@@ -75,6 +75,7 @@ with w.try_lease(p) as held:
         if self.mode=="crash":
             os._exit(17)
         if self.mode=="timeout":time.sleep(60)
+        if self.mode=="parent_loss":time.sleep(24)
         if self.mode=="partial":raise RuntimeError("partial")
         return dict(ok=True)
     def restart(self,p):return dict(ok=True,target="Ubuntu-24.04",new_instance=True)
@@ -176,4 +177,58 @@ class SupervisorTests(unittest.TestCase):
                 while not (child/"exited").exists() and time.monotonic()<until:time.sleep(.05)
                 self.assertTrue((child/"exited").exists())
 
-if __name__=="__main__":unittest.main()
+
+    def test_actual_supervisor_loss_stops_worker_and_restores(self):
+        # Native process termination, not an injected boolean. The watchdog
+        # is outside the supervisor's Python process; the fixture contains
+        # no real WSL descendants or system services.
+        p=self.root/("d"*32)
+        proc=subprocess.Popen([sys.executable,"-B",__file__,"--parent-loss-fixture",str(self.root)],
+            stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        try:
+            deadline=time.monotonic()+12
+            while time.monotonic()<deadline:
+                if (p/"fixture.bin").is_file() and (p/"fixture.bin").read_bytes()==b"disabled":break
+                if proc.poll() is not None:self.fail("fixture supervisor exited")
+                time.sleep(.05)
+            else:self.fail("fixture mutation not observed")
+            proc.kill();proc.wait(timeout=10)
+            self.assertNotEqual(proc.returncode,0)
+            deadline=time.monotonic()+20
+            while time.monotonic()<deadline:
+                if (p/"watchdog-result.json").exists():break
+                time.sleep(.05)
+            else:self.fail("independent recovery result absent")
+            v=json.loads((p/"watchdog-result.json").read_text())
+            self.assertEqual(v["decision"],"RESTORED_REVIEW_REQUIRED",v)
+            self.assertEqual(j.read(p)["phase"],"RESTORED")
+            self.assertEqual((p/"fixture.bin").read_bytes(),b"active")
+            self.assertFalse(v["owner_environment_acceptance"])
+        finally:
+            if proc.poll() is None:proc.kill();proc.wait(timeout=10)
+            # The worker fixture has a bounded natural exit even on RED.
+            # Wait for child leases to be released before temp cleanup.
+            if (p/"worker.lease").exists():
+                deadline=time.monotonic()+25
+                while time.monotonic()<deadline:
+                    try:
+                        with w.try_lease(p) as free:
+                            if free and (p/"watchdog-result.json").exists():break
+                    except OSError:pass
+                    time.sleep(.1)
+
+def parent_loss_fixture(root):
+    b=Backend("parent_loss")
+    ready=dict(scope=q.SCOPE,runner_pin=q.RUNNER_PIN,candidate_pin=q.CANDIDATE_PIN,
+        baseline_sha256=sha(b.raw),inventory_sha256="b"*64,preflight_sha256="c"*64,
+        protected_snapshot_verified=True,workload_census_verified=True,active_containers=0,
+        unrelated_guest_workloads=0,watchdog_verified=True)
+    approval=dict(scope=q.SCOPE,request_id="d"*32,runner_pin=q.RUNNER_PIN,candidate_pin=q.CANDIDATE_PIN,
+        baseline_sha256=ready["baseline_sha256"],operation=q.OP,used=False)
+    s.run_supervisor(pathlib.Path(root),ready,approval,b,worker_timeout_s=35,recovery_timeout_s=8)
+
+if __name__=="__main__":
+    if len(sys.argv)==3 and sys.argv[1]=="--parent-loss-fixture":
+        parent_loss_fixture(sys.argv[2])
+    else:unittest.main()
+
