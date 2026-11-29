@@ -1,6 +1,7 @@
 """Fixed restore transport contract, with fake transport only in tests."""
 import hashlib
 import json
+import ntpath
 import pathlib
 import sys
 import tempfile
@@ -38,17 +39,21 @@ class RestoreAdapterTests(unittest.TestCase):
         (self.guest/"apply-attempt.json").write_text(json.dumps({"attempted":True,"instance":self.baseline["instance"]}),encoding="ascii")
         self.calls=[]
         self.record=j.read(self.p)
+        (self.p/"restore-attempt.json").write_text(json.dumps({"request_id":self.record["request_id"],"baseline_sha256":self.record["baseline_sha256"]}),encoding="ascii")
         self.patch=patch.object(a,"TRANSACTION_SHA256",self.src_hash)
         self.patch.start();self.addCleanup(self.patch.stop)
     def transport(self,args,timeout):
         self.calls.append((args,timeout))
         if args[4:7]==["/usr/bin/wslpath","-a","-u"]:
-            path="/mnt/c/protected/transaction.py" if args[-1].endswith(".py") else "/mnt/c/private/guest"
+            path=self.linux_path(args[-1])
             return dict(returncode=0,stdout=path+"\n",stderr="",timed_out=False,truncated=False)
         if args[-2]=="restore":
             self.write_restored()
             return dict(returncode=0,stdout="",stderr="",timed_out=False,truncated=False)
         self.fail("unexpected transport")
+    def linux_path(self,path):
+        drive,tail=ntpath.splitdrive(path)
+        return "/mnt/"+(drive[0].lower() if drive else "c")+("/"+tail.replace("\\","/").lstrip("/"))
     def write_restored(self,**updates):
         receipt={"restoration":"VERIFIED","state":dict(self.baseline["state"],MainPID="20"),
                  "config":self.baseline["config"],"protected":self.baseline["protected"]}
@@ -66,7 +71,7 @@ class RestoreAdapterTests(unittest.TestCase):
         self.assertEqual(len(self.calls),3)
         args,timeout=self.calls[-1]
         self.assertEqual(args,["C:/Windows/System32/wsl.exe","--distribution","Ubuntu-24.04","--user","root","--exec",
-            "/usr/bin/python3","-I","-B","/mnt/c/protected/transaction.py","restore","/mnt/c/private/guest"])
+            "/usr/bin/python3","-I","-B",self.linux_path(str(self.source)),"restore",self.linux_path(str(self.guest))])
         self.assertEqual(timeout,120)
     def test_rejects_no_quiescence_or_tamper_before_transport(self):
         with self.assertRaisesRegex(ValueError,"OWNED_CHILDREN_NOT_QUIESCENT"):self.invoke(False)
@@ -97,12 +102,13 @@ class RestoreAdapterTests(unittest.TestCase):
             if args[-2]=="restore":
                 return dict(returncode=None,stdout="",stderr="",timed_out=True,truncated=False)
             return self.transport(args,timeout)
+        def invalid(args,timeout):
+            return dict(returncode=0,stdout="/tmp/other.py"+"\n",stderr="",timed_out=False,truncated=False)
+        with self.assertRaisesRegex(ValueError,"WSL_PATH"):self.invoke(transport=invalid)
         with self.assertRaisesRegex(RuntimeError,"RESTORE_TRANSPORT"):self.invoke(transport=bad)
         self.assertEqual(len(self.calls),2)
-        self.calls.clear()
-        def invalid(args,timeout):
-            return dict(returncode=0,stdout="/tmp/other.py\n",stderr="",timed_out=False,truncated=False)
-        with self.assertRaisesRegex(ValueError,"WSL_PATH"):self.invoke(transport=invalid)
+        with self.assertRaisesRegex(ValueError,"PREVIOUS_RESTORE"):self.invoke()
+        self.assertEqual(len(self.calls),2)
     def test_no_remote_cli(self):
         self.assertFalse(hasattr(a,"main"))
 
