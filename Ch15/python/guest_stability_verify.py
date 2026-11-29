@@ -8,10 +8,11 @@ def phase(p,instance):
         h=read_jsonl(p/"host/samples.jsonl");t=read_jsonl(p/"timex-samples.jsonl");g=read_jsonl(p/"service-guard.jsonl")
         a,b=h[0]["monotonic_ns"],h[-1]["monotonic_ns"]
         if b-a<600e9:reasons.append("HOST_DURATION")
-        if not g or not all(x["ok"] is True and x["instance"]==instance and x["state"]=={"ActiveState":"inactive","SubState":"dead","UnitFileState":"disabled","MainPID":"0"} for x in g) or g[0]["monotonic_ns"]>a or g[-1]["monotonic_ns"]<b or any(not 0<y["monotonic_ns"]-x["monotonic_ns"]<=10e9 for x,y in zip(g,g[1:])):reasons.append("SERVICE_GUARD")
+        if not g or not all(x["ok"] is True and x.get("mode")=="qualification" and x["instance"]==instance and x["state"]=={"ActiveState":"inactive","SubState":"dead","UnitFileState":"disabled","MainPID":"0"} for x in g) or g[0]["monotonic_ns"]>a or g[-1]["monotonic_ns"]<b or any(not 0<y["monotonic_ns"]-x["monotonic_ns"]<=10e9 for x,y in zip(g,g[1:])):reasons.append("SERVICE_GUARD")
         if len(t)<120 or abs(t[0]["monotonic_ns"]-a)>10e9 or abs(b-t[-1]["monotonic_ns"])>10e9 or any(not 0<y["monotonic_ns"]-x["monotonic_ns"]<=10e9 for x,y in zip(t,t[1:])):reasons.append("TIMEX_COVERAGE")
         if any(x["modes"]!=0 or abs((x["tick_us"]/10000-1)*1e6+x["freq_ppm"])>1000 for x in t):reasons.append("TIMEX_RATE")
         if not (p/"status.txt").read_text().startswith("EXIT=0\n"):reasons.append("GUEST_EXIT")
+        if p.name=="docker" and (not (p/"residual-diagnostic-containers.txt").is_file() or (p/"residual-diagnostic-containers.txt").read_text().strip()):reasons.append("RESIDUAL_DIAGNOSTIC_CONTAINERS")
     except (OSError,ValueError,KeyError,IndexError,TypeError) as e:reasons.append("EVIDENCE_ERROR:"+type(e).__name__)
     return {"pass":not reasons,"reasons":reasons,"cross_layer":d}
 def run(root,instance):

@@ -12,13 +12,13 @@ class TestGuest(unittest.TestCase):
     def test_platform_rejects_non_wsl(self):
         with self.assertRaises(RuntimeError):g.platform_check()
     def test_reject_foreign_link(self):
-        a=dict(fragment="/unit",sha256="a",links={"known":"target"},unit_file_state="enabled")
+        a=dict(fragment="/unit",sha256="a",links={"known":"target"},runtime_links={},fragment_record={},dropins=[],unit_file_state="enabled")
         b=dict(a,links={"foreign":"target"})
         with patch.object(g,"state",return_value={"UnitFileState":"disabled","ActiveState":"inactive"}),patch.object(g,"config",return_value=b),patch.object(g,"cmd") as c:
             with self.assertRaisesRegex(RuntimeError,"FOREIGN_LINK"):g.restore({"config":a})
             c.assert_not_called()
     def test_reject_changed_fragment(self):
-        a=dict(fragment="/unit",sha256="a",links={},unit_file_state="enabled")
+        a=dict(fragment="/unit",sha256="a",links={},runtime_links={},fragment_record={},dropins=[],unit_file_state="enabled")
         with patch.object(g,"state",return_value={}),patch.object(g,"config",return_value=dict(a,sha256="b")),patch.object(g,"cmd") as c:
             with self.assertRaisesRegex(RuntimeError,"UNIT_CHANGED"):g.restore({"config":a})
             c.assert_not_called()

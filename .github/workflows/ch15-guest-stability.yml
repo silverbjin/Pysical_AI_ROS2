@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
       - run: sudo env CH15_NATIVE_ISOLATED_QA=1 python3 Ch15/tests/test_guest_timesyncd_transaction.py -v
       - run: python3 Ch15/tests/test_guest_stability_verify.py -v
+      - run: python3 Ch15/tests/verify_guest_bundle_map.py Ch15/scripts/wsl_guest_stability_bootstrap.ps1
   windows-0:
     runs-on: windows-2022
     timeout-minutes: 10
@@ -43,6 +44,8 @@ jobs:
             $expected=python -c "import hashlib,subprocess,sys;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/'+sys.argv[1]])).hexdigest())" $p
             if((Get-FileHash (Join-Path $src $p) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected){throw "EMBEDDED_SOURCE_DRIFT $p"}
           }
+          python Ch15/tests/verify_guest_bundle_map.py $raw
+          if($LASTEXITCODE -ne 0){throw 'ALL_BUNDLE_HASHES'}
           python -m py_compile (Join-Path $src 'scripts/guest_timesyncd_transaction.py') (Join-Path $src 'python/guest_stability_verify.py') (Join-Path $src 'python/guest_stability_guard.py')
           if($LASTEXITCODE -ne 0){throw 'PYTHON_COMPILE'}
           $out=Join-Path $env:RUNNER_TEMP 'guest-native-bundle'
@@ -90,6 +93,8 @@ jobs:
             $expected=python -c "import hashlib,subprocess,sys;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/'+sys.argv[1]])).hexdigest())" $p
             if((Get-FileHash (Join-Path $src $p) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected){throw "EMBEDDED_SOURCE_DRIFT $p"}
           }
+          python Ch15/tests/verify_guest_bundle_map.py $raw
+          if($LASTEXITCODE -ne 0){throw 'ALL_BUNDLE_HASHES'}
           python -m py_compile (Join-Path $src 'scripts/guest_timesyncd_transaction.py') (Join-Path $src 'python/guest_stability_verify.py') (Join-Path $src 'python/guest_stability_guard.py')
           if($LASTEXITCODE -ne 0){throw 'PYTHON_COMPILE'}
           $out=Join-Path $env:RUNNER_TEMP 'guest-native-bundle'

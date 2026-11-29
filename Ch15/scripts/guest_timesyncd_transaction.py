@@ -156,7 +156,7 @@ def readonly_preflight(post_restart=False):
             r=cmd(["docker","image","inspect",IMAGE],timeout=10,check=False)
             if r.returncode==0:
                 obj=json.loads(r.stdout)
-                if len(obj)!=1 or IMAGE not in obj[0].get("RepoDigests",[]):raise RuntimeError("IMAGE_DIGEST_MISMATCH")
+                if len(obj)!=1 or not any(x in obj[0].get("RepoDigests",[]) for x in (IMAGE,"docker.io/library/"+IMAGE,"index.docker.io/library/"+IMAGE)):raise RuntimeError("IMAGE_DIGEST_MISMATCH")
                 return {"id":obj[0]["Id"],"digest":IMAGE}
             if time.monotonic()>=end:raise RuntimeError("DOCKER_IMAGE_OR_DAEMON_UNAVAILABLE")
             time.sleep(2)
