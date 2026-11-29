@@ -16,9 +16,9 @@ function Write-Request([string]$id,[string]$op){
     $d=@{schema='ch15.rqa-request.v1';request_id=$id;operation=$op;runner_pin='a4d942e900fd4ad789f528f95b11f7c1cb0ccea1'}
     [IO.File]::WriteAllText((Join-Path $local "uploads/ch15-rqa-inbox/$id.json"),($d|ConvertTo-Json -Compress),$utf8)
 }
-function Await-Receipt([string]$id){
+function Await-Receipt([string]$id,[int]$seconds=65){
     $p=Join-Path $local "workspace/ch15-rqa-control/$id.json"
-    $deadline=[DateTime]::UtcNow.AddSeconds(65)
+    $deadline=[DateTime]::UtcNow.AddSeconds($seconds)
     do {
         if(Test-Path $p){return (Get-Content $p -Raw | ConvertFrom-Json)}
         Start-Sleep -Seconds 2
@@ -38,6 +38,18 @@ try {
     $a=New-ScheduledTaskAction -Execute $py -Argument '--version'
     $t=New-ScheduledTaskTrigger -AtLogOn -User $me.Name
     Register-ScheduledTask -TaskName SentinelX -Action $a -Trigger $t -Principal $principal | Out-Null
+    # Inject an expected hash failure into a disposable copy, not production.
+    $bad=Join-Path $env:RUNNER_TEMP 'ch15-rqa-bad-hash-installer.ps1'
+    $badText=(Get-Content -LiteralPath $script -Raw).Replace('1689ea5a42cb1e1a8d980e10f36e8f1e832cadee92c7eb2a950f30404ae75343',('0'*64))
+    [IO.File]::WriteAllText($bad,$badText,$utf8)
+    $rolledBack=$false
+    try {& $bad} catch {
+        if($_.Exception.Message -notmatch 'RQA_DOWNLOAD_HASH_MISMATCH'){throw}
+        $rolledBack=$true
+    }
+    if(-not $rolledBack -or (Test-Path $root) -or (Test-Path $private) -or (Get-ScheduledTask -TaskName Ch15RemoteQA -ErrorAction SilentlyContinue)){throw 'INSTALL_ROLLBACK_FAILED'}
+    if((Get-FileHash (Join-Path $local 'config.yaml')).Hash -ne $configHash){throw 'ROLLBACK_CHANGED_AGENT'}
+    Write-Host 'RQA_INSTALL_ROLLBACK_PASS'
     & $script
     if(-not (Test-Path (Join-Path $root 'installed-files.json'))){throw 'MISSING_MANIFEST'}
     $task=Get-ScheduledTask -TaskName Ch15RemoteQA
@@ -66,13 +78,20 @@ try {
     Start-ScheduledTask -TaskName Ch15RemoteQA
     Start-Sleep -Seconds 3
     if((Get-FileHash (Join-Path $local "workspace/ch15-rqa-control/$id1.json")).Hash -ne $firstHash){throw 'REPLAY_CHANGED_RECEIPT'}
+    # Third request is triggered only by the configured one-minute schedule.
+    $id3='33333333333333333333333333333333'
+    Write-Request $id3 'host-profile'
+    $three=Await-Receipt $id3 120
+    if($three.status -ne 'COMPLETE' -or $three.request_id -ne $id3){throw 'AUTOMATIC_POLL_RECEIPT'}
+    $three | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $evidence 'receipt3-auto.json') -Encoding utf8
+    Write-Host 'RQA_AUTOMATIC_POLL_PASS manual_start=false'
     Stop-ScheduledTask -TaskName Ch15RemoteQA -ErrorAction SilentlyContinue
     $runner=Join-Path $root 'remote_qa_runner.py'
     [IO.File]::AppendAllText($runner,[Environment]::NewLine+'# CI tamper')
     $refused=$false
     try {& $script} catch {$refused=$true;Write-Host "RQA_EXPECTED_TAMPER_REFUSAL $($_.Exception.Message)"}
     if(-not $refused){throw 'TAMPER_NOT_REFUSED'}
-    Write-Host 'RQA_INSTALL_NATIVE_PASS two_distinct_receipts=2 replay=0 agent_policy_unchanged=true tamper_refused=true'
+    Write-Host 'RQA_INSTALL_NATIVE_PASS distinct_receipts=3 automatic_receipts=1 replay=0 agent_policy_unchanged=true tamper_refused=true'
 } finally {
     foreach($name in @('Ch15RemoteQA','SentinelX')){
         Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
