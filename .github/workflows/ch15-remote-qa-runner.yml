@@ -6,6 +6,8 @@ on:
       - 'Ch15/python/remote_qa_qualification.py'
       - 'Ch15/python/remote_qa_recovery_journal.py'
       - 'Ch15/python/remote_qa_watchdog.py'
+      - 'Ch15/python/remote_qa_restore_adapter.py'
+      - 'Ch15/tests/test_remote_qa_restore_adapter.py'
       - 'Ch15/tests/test_remote_qa_watchdog.py'
       - 'Ch15/tests/test_remote_qa_recovery_journal.py'
       - 'Ch15/tests/test_remote_qa_qualification.py'
@@ -48,6 +50,8 @@ jobs:
         run: python Ch15/tests/test_remote_qa_recovery_journal.py -v
       - name: Independent native watchdog and fixture restoration
         run: python Ch15/tests/test_remote_qa_watchdog.py -v
+      - name: Fixed restore-only transport contract (fixture)
+        run: python Ch15/tests/test_remote_qa_restore_adapter.py -v
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
         id: profile
