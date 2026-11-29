@@ -77,7 +77,8 @@ def inventory_commands(wsl, ps, pwsh):
                      "-p", "UnitFileState", "-p", "FragmentPath", "-p", "DropInPaths",
                      "-p", "NeedDaemonReload"),
         "packages": w("/usr/bin/dpkg-query", "-W", "systemd-timesyncd", "wsl-setup"),
-        "package_owners": w("/usr/bin/dpkg-query", "-S", "/lib/systemd/system/systemd-timesyncd.service", "/lib/systemd/system/systemd-timesyncd.service.d/wsl.conf"),
+        # Composite query: main dispatches collect_package_owners for all fixed aliases.
+        "package_owners": w("/usr/bin/env", "LC_ALL=C", "/usr/bin/dpkg-query", "-S", UNIT),
         "package_verify": w("/usr/bin/dpkg", "-V", "systemd-timesyncd", "wsl-setup"),
         "unit_hashes": w("/usr/bin/sha256sum", UNIT, DROP),
         "unit_stat": w("/usr/bin/stat", "-c", "%a %u %g %F %n", UNIT, DROP),
@@ -89,6 +90,62 @@ def inventory_commands(wsl, ps, pwsh):
         "ros_image": w("/usr/bin/docker", "image", "inspect", "--format", "{{.Id}}", IMAGE),
         "windows_time": p(ps, "& (Join-Path $env:SystemRoot 'System32\\w32tm.exe') /query /status; exit $LASTEXITCODE"),
     }
+
+
+def owner_paths():
+    return {
+        UNIT: "systemd-timesyncd",
+        UNIT.removeprefix("/usr"): "systemd-timesyncd",
+        DROP: "wsl-setup",
+        DROP.removeprefix("/usr"): "wsl-setup",
+    }
+
+def owner_provenance_valid(result):
+    """Require at least one exact database owner for each effective file.
+
+    A missing alias is normal under merged-/usr; a wrong/ambiguous owner,
+    query error, timeout, truncation, or missing file owner is never normal.
+    Preserve every original query result.
+    """
+    queries = result.get("alias_queries")
+    paths = owner_paths()
+    if not isinstance(queries, dict) or set(queries) != set(paths):
+        return False
+    matched = set()
+    for path, expected in paths.items():
+        q = queries[path]
+        if not isinstance(q, dict) or q.get("timed_out") is not False or q.get("truncated") is not False:
+            return False
+        out, err = q.get("stdout"), q.get("stderr")
+        if not isinstance(out, str) or not isinstance(err, str):
+            return False
+        rc = q.get("returncode")
+        if rc == 1 and not out.strip() and err.strip() == "dpkg-query: no path found matching pattern " + path:
+            continue
+        if rc != 0 or err.strip():
+            return False
+        if out.strip() not in (expected + ": " + path, expected + ":amd64: " + path):
+            return False
+        matched.add(expected)
+    return matched == {"systemd-timesyncd", "wsl-setup"}
+
+def collect_package_owners(wsl):
+    queries = {
+        path: run_fixed([wsl, "-d", DISTRO, "--exec", "/usr/bin/env", "LC_ALL=C",
+                         "/usr/bin/dpkg-query", "-S", path], 30)
+        for path in owner_paths()
+    }
+    result = {
+        "alias_queries": queries,
+        "timed_out": any(q.get("timed_out") for q in queries.values()),
+        "truncated": any(q.get("truncated") for q in queries.values()),
+        "stdout": "".join(q.get("stdout", "") for q in queries.values()),
+        "stderr": "".join(q.get("stderr", "") for q in queries.values()),
+        "duration_ns": sum(q.get("duration_ns", 0) for q in queries.values()),
+    }
+    result["returncode"] = 0 if owner_provenance_valid(result) else 1
+    return result
+
 
 def verify_files(root, mapping):
     root = Path(root).resolve(strict=True)
@@ -173,7 +230,8 @@ def preflight_blockers(results, build):
             "SubState":"running","UnitFileState":"enabled","FragmentPath":UNIT,
             "DropInPaths":DROP,"NeedDaemonReload":"no"}.items()):
         blockers.append("service_profile")
-    if not all(h in val("unit_hashes") for h in VENDOR_HASHES) or val("package_verify"):
+    if (not all(h in val("unit_hashes") for h in VENDOR_HASHES) or val("package_verify")
+            or not owner_provenance_valid(results.get("package_owners", {}))):
         blockers.append("package_provenance")
     if val("docker_running"):
         blockers.append("active_workloads")
@@ -291,7 +349,8 @@ def main(argv=None):
     if args.operation == "host-profile":
         # Native profile deliberately does not launch WSL on hosted runners.
         commands = {k: commands[k] for k in ("windows_locale", "wsl_version", "wsl_list")}
-    results = {name: run_fixed(cmd, 30) for name, cmd in commands.items()}
+    results = {name: (collect_package_owners(wsl) if name == "package_owners"
+                      else run_fixed(cmd, 30)) for name, cmd in commands.items()}
     # Native QPC via Python perf_counter_ns. This is a presence witness, not sustained clock evidence.
     q0 = time.perf_counter_ns()
     time.sleep(0.02)
