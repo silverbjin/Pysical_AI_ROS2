@@ -1,0 +1,35 @@
+name: Ch15 state transition mandatory release gate
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/evidence/g09/r10_state_transition_release_receipt.json','Ch15/tests/test_state_transition_release_gate.py','.github/workflows/ch15-state-release-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/python
+            Ch15/tests
+          persist-credentials: false
+      - run: python3 Ch15/tests/test_state_transition_release_gate.py -v
+  release-required:
+    runs-on: ubuntu-24.04
+    needs: gate-regression
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/python
+            Ch15/evidence/g09
+          persist-credentials: false
+      - run: python3 Ch15/python/state_transition_release_gate.py --receipt Ch15/evidence/g09/r10_state_transition_release_receipt.json --require-release --output release-decision.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-decision
+          path: release-decision.json
