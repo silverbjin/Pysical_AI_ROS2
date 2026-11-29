@@ -25,7 +25,7 @@ EXPECTED_PACKAGES={"systemd-timesyncd":"255.4-1ubuntu8.19","wsl-setup":"0.5.10~2
 def fixed_paths():
     if os.name!="nt":raise ValueError("WINDOWS_REQUIRED")
     install=journal.safe_dir(Path(os.environ["ProgramData"])/"Ch15RemoteQA")
-    root=journal.safe_dir(Path(os.environ["LOCALAPPDATA"])/"Ch15RemoteQA/qualification")
+    root=journal.safe_dir(Path(os.environ["LOCALAPPDATA"])/"Ch15RemoteQA/qualification-readiness")
     system=Path(os.environ["SystemRoot"])/"System32"
     return install,root,str(journal.plain(system/"wsl.exe")),str(journal.plain(Path(os.environ["ProgramFiles"])/"PowerShell/7/pwsh.exe"))
 
@@ -89,14 +89,18 @@ def read_snapshot(guest):
     if inv.get("schema")!="ch15.guest.inventory.v2" or inv.get("blockers")!=[] or inv.get("instance")!=base["instance"]:
         raise ValueError("ROOT_INVENTORY")
     checks=inv["checks"]
-    if not all(x.get("ok") is True for x in checks.values()):
+    if set(checks)!={"state","effective_unit","config","protected","systemd_version","vendor_provenance","install_contract"} or not all(x.get("ok") is True for x in checks.values()):
         raise ValueError("ROOT_INVENTORY_CHECK")
     for key,expected in (("config",c),("protected",base["protected"]),("vendor_provenance",prov),("install_contract",base["install_links"])):
         if checks[key]["result"]!=expected:raise ValueError("INVENTORY_DRIFT")
     if base["protected"].get("hv_timesync_implicit") not in ("1","Y","y"):
         raise ValueError("HYPERV_SYNC")
     pre=restore.read_json(guest/"guest-preflight.json")
-    if pre.get("ok") is not True or pre.get("instance")!=base["instance"] or not all(x.get("ok") is True for x in pre["checks"].values()):
+    if (pre.get("ok") is not True or pre.get("instance")!=base["instance"]
+        or set(pre["checks"])!={"docker_image","no_active_containers","cc","python3","bash","timeout","service","disk_free"}
+        or not all(x.get("ok") is True for x in pre["checks"].values())
+        or pre["checks"]["no_active_containers"]["result"] is not True
+        or pre["checks"]["docker_image"]["result"]["digest"]!=runner.IMAGE):
         raise ValueError("NORMAL_PREFLIGHT")
     return hashlib.sha256(raw).hexdigest(),base
 
