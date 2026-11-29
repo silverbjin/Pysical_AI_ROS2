@@ -6,6 +6,9 @@ integration tests use a disposable service fixture and the fixed restore
 adapter's test transport. Direct child handles are not a WSL child census.
 """
 import math
+import os
+import threading
+from multiprocessing.connection import wait
 import multiprocessing as mp
 import time
 from pathlib import Path
@@ -25,7 +28,29 @@ def wait_until(predicate,seconds):
         if left<=0:return False
         time.sleep(min(POLL,left))
 
+def stop_worker_on_supervisor_loss():
+    """The spawned worker owns only itself; never signal a recycled PID.
+
+    A parent sentinel is an OS process/pipe handle, not a heartbeat or a
+    guessed PID. If the native supervisor dies, stop this worker even while
+    its Python control flow is blocked. The independent watchdog must still
+    prove guest descendants quiescent before restoration. This does not
+    prove survival of a shared Windows Task Scheduler job or power loss.
+    """
+    parent=mp.parent_process()
+    if parent is None:raise RuntimeError("WORKER_PARENT_HANDLE_REQUIRED")
+    sentinel=parent.sentinel
+    def monitor():
+        try:
+            wait([sentinel])
+        except Exception:
+            # Unverifiable supervision is unsafe for this worker too.
+            os._exit(72)
+        os._exit(71)
+    threading.Thread(target=monitor,name="rqa-parent-sentinel",daemon=True).start()
+
 def worker_main(p,ready,approval,backend,start_gate,recovery_timeout):
+    stop_worker_on_supervisor_loss()
     p=Path(p)
     lease=watchdog.worker_lease(p)
     lease.__enter__()
