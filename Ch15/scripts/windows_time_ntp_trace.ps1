@@ -364,12 +364,21 @@ function Pkt-Idle([string]$Phase) {
     return ($s.exit -eq 0 -and $f.exit -eq 0 -and (Idle-Text $s.stdout) -and (Empty-FilterText $f.stdout))
 }
 function Own-Filter([string]$Text,[string]$Name) {
-    # Require one exact unique label; reject unknown format/other filter rows.
-    $lines=@($Text -split '\r?\n'|Where-Object { $_.Trim() })
-    $hits=@($lines|Where-Object {$_ -match [regex]::Escape($Name)})
-    if($hits.Count -ne 1){return $false}
-    $other=@($lines|Where-Object {$_ -notmatch [regex]::Escape($Name) -and $_ -match '^\s*\d+\s+\S'})
-    return ($other.Count -eq 0 -and $Text -match '(?i)\bUDP\b' -and $Text -match '\b123\b')
+    # Require exact single UDP/123 row and known column layout. Never clear an unknown set.
+    $lines=@($Text -split '\r?\n'|ForEach-Object {$_.Trim()}|Where-Object {$_})
+    if($lines.Count -ne 4){return $false}
+    return ($lines[0] -match '^(?i:Packet Filters|\ud328\ud0b7 \ud544\ud130):$' -and
+      $lines[1] -match '^(?i:#\s+(Name|\uc774\ub984)\s+(Protocol|\ud504\ub85c\ud1a0\ucf5c)\s+(Port|\ud3ec\ud2b8))$' -and
+      $lines[2] -match '^[-\s]+$' -and
+      $lines[3] -match ('^1\s+'+[regex]::Escape($Name)+'\s+(?i:UDP)\s+123$'))
+}
+function Confirm-Capture([string]$Phase) {
+    $s=Pkt ($Phase+'-active') @('status')
+    $f=Pkt ($Phase+'-filters') @('filter','list')
+    if($s.exit -ne 0 -or (Idle-Text $s.stdout) -or $s.stdout.IndexOf($script:etl,[StringComparison]::OrdinalIgnoreCase) -lt 0 -or
+       $f.exit -ne 0 -or -not (Own-Filter $f.stdout $script:filterName) -or $f.stdout.Trim() -cne $script:filterSnapshot){
+        throw 'CAPTURE_OR_FILTER_OWNERSHIP_UNCONFIRMED'
+    }
 }
 function Begin-Capture {
     if(-not (Pkt-Idle 'immediate')){throw 'PKTMON_NOT_PROVABLY_IDLE_EMPTY'}
@@ -388,8 +397,7 @@ function Begin-Capture {
     $r=Pkt 'capture-start' @('start','--capture','--comp','nics','--pkt-size','128','--file-name',('"'+$script:etl+'"'),'--file-size','16','--log-mode','circular') 30
     Require-Ok $r 'CAPTURE_START_FAILED'
     $script:captureOwned=$true
-    $s=Pkt 'capture-active' @('status')
-    if($s.exit -ne 0 -or (Idle-Text $s.stdout) -or $s.stdout.IndexOf($script:etl,[StringComparison]::OrdinalIgnoreCase) -lt 0){throw 'CAPTURE_OWNERSHIP_UNCONFIRMED'}
+    Confirm-Capture 'capture-started'
     $script:status.capture_started=$true
     $script:status.capture_start_qpc_s=Now-Qpc
 }
@@ -400,19 +408,25 @@ function End-Capture {
             $s=Pkt 'capture-before-stop' @('status')
             Require-Ok $s 'CAPTURE_STATUS_FAILED'
             if(-not (Idle-Text $s.stdout)){
-                if(-not $script:captureOwned -or $s.stdout.IndexOf($script:etl,[StringComparison]::OrdinalIgnoreCase) -lt 0){throw 'FOREIGN_CAPTURE_NO_STOP'}
+                if($s.stdout.IndexOf($script:etl,[StringComparison]::OrdinalIgnoreCase) -lt 0){throw 'FOREIGN_CAPTURE_NO_STOP'}
+                Confirm-Capture 'cleanup-owner'
                 [void](Pkt 'capture-counters' @('counters'))
-                Require-Ok (Pkt 'capture-stop' @('stop') 30) 'CAPTURE_STOP_FAILED'
+                $stop=Pkt 'capture-stop' @('stop') 30
+                Require-Ok $stop 'CAPTURE_STOP_FAILED'
+                $script:status.capture_loss_report=$stop.stdout
+                $script:status.capture_no_events_lost_explicit=($stop.stdout -match '(?i)\(No events lost\)')
             }
             $s=Pkt 'capture-after-stop' @('status')
             if($s.exit -ne 0 -or -not (Idle-Text $s.stdout)){throw 'CAPTURE_STOP_UNVERIFIED'}
             $script:status.capture_stop_qpc_s=Now-Qpc
         }
         if($script:filterAttempted){
+            $idle=Pkt 'filter-cleanup-status' @('status')
+            if($idle.exit -ne 0 -or -not (Idle-Text $idle.stdout)){throw 'ACTIVE_SESSION_NO_FILTER_REMOVE'}
             $f=Pkt 'filter-before-remove' @('filter','list')
             Require-Ok $f 'FILTER_LIST_FAILED'
             if(-not (Empty-FilterText $f.stdout)){
-                if(-not (Own-Filter $f.stdout $script:filterName) -or -not $script:filterSnapshot -or $f.stdout.Trim() -cne $script:filterSnapshot){throw 'FOREIGN_OR_UNKNOWN_FILTER_NO_REMOVE'}
+                if(-not (Own-Filter $f.stdout $script:filterName) -or ($script:filterSnapshot -and $f.stdout.Trim() -cne $script:filterSnapshot)){throw 'FOREIGN_OR_UNKNOWN_FILTER_NO_REMOVE'}
                 # This Windows command removes all filters; only use with exact sole owned filter.
                 Require-Ok (Pkt 'filter-remove-owned' @('filter','remove')) 'FILTER_REMOVE_FAILED'
             }
@@ -472,19 +486,22 @@ function Run-NtpTrace($Original,$Base,$SysBase) {
     $before=Get-TraceSample 'before-resync' $Original
     Save-Json 'before-resync.json' $before
     if($before.observation.state -ne 'Running'){Set-Hold 'SERVICE_STOPPED_NO_RESYNC';return}
+    Confirm-Capture 'before-resync'
+    if((Get-State).state -ne 'Running'){Set-Hold 'SERVICE_STOPPED_NO_RESYNC';return}
     $script:status.resync_attempts=1
     $script:status.resync_start_qpc_s=Now-Qpc
     Note 'SINGLE_RESYNC_REDISCOVER'
     $res=Native 'w32tm.exe' @('/resync','/rediscover') 45 'resync'
     $script:status.resync_exit=$res.exit
     $script:status.resync_end_qpc_s=Now-Qpc
-    $t0=Now-Qpc;$samples=@();$seenStopped=$false
+    $t0=Now-Qpc;$samples=@();$seenStopped=$false;$nextCheck=0
     do{
         $o=Observe-Service
         if($o.state -eq 'Stopped'){$seenStopped=$true}
         elseif($seenStopped -and $o.state -eq 'Running'){$script:status.concurrent_restart_detected=$true}
         $sample=@{qpc_s=(Now-Qpc);elapsed_s=((Now-Qpc)-$t0);observation=$o}
         $samples+=$sample;Save-Json 'timeline.json' $samples
+        if($sample.elapsed_s -ge $nextCheck){Confirm-Capture ('observe-'+$samples.Count);$nextCheck=$sample.elapsed_s+15}
         if($sample.elapsed_s -ge 60){break}
         if($samples.Count -ge 40){throw 'OBSERVATION_LIMIT'}
         Wait-Qpc 2
@@ -492,6 +509,9 @@ function Run-NtpTrace($Original,$Base,$SysBase) {
     $after=Get-TraceSample 'after-resync' $Original
     Save-Json 'after-resync.json' $after
     $script:status.observed_s=$samples[-1].elapsed_s;$script:status.samples=$samples.Count
+    $script:status.max_sample_gap_s=0
+    for($i=1;$i -lt $samples.Count;$i++){$script:status.max_sample_gap_s=[Math]::Max($script:status.max_sample_gap_s,($samples[$i].qpc_s-$samples[$i-1].qpc_s))}
+    $script:status.coverage_complete=($samples[0].elapsed_s -le 12 -and $samples[-1].elapsed_s -ge 60 -and $script:status.max_sample_gap_s -le 12)
     $script:status.internal_sync_healthy=($after.healthy -eq $true)
     $script:status.fresh_sync_candidate=($after.healthy -eq $true -and $null -ne $after.sync.sync.last_sync_text -and $after.sync.sync.last_sync_text -cne $before.sync.sync.last_sync_text -and $null -ne $after.sync.sync.age_s -and $after.sync.sync.age_s -le ((Now-Qpc)-$script:status.resync_start_qpc_s+2))
     $events=Read-NewEvents 'observed' $Base
@@ -501,7 +521,7 @@ function Run-NtpTrace($Original,$Base,$SysBase) {
     $final=Read-Snapshot 'observed-final'
     $script:status.config_unchanged=Same-Static $Original $final
     $script:status.result='NTP_TRACE_OBSERVED_REVIEW_REQUIRED'
-    if(-not $script:status.config_unchanged){$script:status.result='NTP_TRACE_OBSERVATION_HOLD'}
+    if(-not $script:status.config_unchanged -or -not $script:status.coverage_complete){$script:status.result='NTP_TRACE_OBSERVATION_HOLD'}
 }
 function Run-TraceExperiment {
     $original=$null;$base=$null;$sys=$null
@@ -525,11 +545,13 @@ function Run-TraceExperiment {
         $pre=Read-Snapshot 'pre-start'
         if(-not (Is-Expected $pre) -or -not (Same-Static $original $pre)){Set-Hold 'STATE_OR_CONFIG_CHANGED_NO_START';return}
         try{Check-Preflight $pre.state (Get-Management)}catch{Set-Hold $_.Exception.Message;return}
+        [IO.File]::AppendAllText((Join-Path $script:root 'manual-rollback.txt'),([Environment]::NewLine+'# Pktmon: inspect status/filter list and capture-plan.json. Only stop an exact owned ETL session; remove filters ONLY if the sole exact owned filter remains. Never stop/delete another capture.'+[Environment]::NewLine),$script:utf8)
         Run-NtpTrace $original $base $sys
     }catch{$script:status.error=$_.Exception.Message;$script:status.error_location=$_.ScriptStackTrace;Note ('NTP_TRACE_ERROR '+$_.Exception.Message)}
     finally{
         if($script:filterAttempted -or $script:captureAttempted){End-Capture}
         if($script:attempted){
+            try{$ev=Read-NewEvents 'before-restore' $base;if(@($ev.events|Where-Object id -eq 257).Count -gt 1){$script:status.concurrent_restart_detected=$true}}catch{$script:status.pre_restore_events_error=$_.Exception.Message}
             try{Restore-Start $original}catch{$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error=$_.Exception.Message}
             try{[void](Read-NewEvents 'post-restore' $base);System-New 'post-restore' $sys}catch{$script:status.post_restore_events_error=$_.Exception.Message}
         }
@@ -538,6 +560,9 @@ function Run-TraceExperiment {
         }
         if($script:status.resync_attempts -eq 1 -and $script:status.capture_cleanup -eq 'VERIFIED'){
             try{$refs=@(Measure-Refs 'after');$script:status.external_offsets_pass=Check-Offsets $refs;$script:status.external_reference_coverage=Check-Offsets $refs -ReachableOnly}catch{$script:status.error=$_.Exception.Message}
+        }
+        if($script:attempted -and $script:status.rollback -eq 'VERIFIED'){
+            try{$last=Read-Snapshot 'final-after-reference';if($last.state.state -ne 'Stopped' -or -not (Same-Static $original $last)){$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error='FINAL_STATE_CHANGED_AFTER_RESTORE'}}catch{$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error=$_.Exception.Message}
         }
         $complete=($script:status.result -in @('NTP_TRACE_PREFLIGHT_HOLD','NTP_TRACE_OBSERVED_REVIEW_REQUIRED','NTP_TRACE_OBSERVATION_HOLD') -and -not $script:status.error -and $script:status.capture_cleanup -in @('VERIFIED','NOT_NEEDED') -and $script:status.rollback -in @('VERIFIED','NOT_NEEDED'))
         $script:status.execution_status=if($complete){'COMPLETE'}else{'INCOMPLETE'}

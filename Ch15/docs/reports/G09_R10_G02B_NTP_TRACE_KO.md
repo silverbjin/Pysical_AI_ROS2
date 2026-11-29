@@ -7,3 +7,6 @@ Run 46211226444: raw SHA 및 parser PASS. Windows Server2022의 실제 빈 필�
 
 ## 오프라인 분석기
 PCAPNG EPB/IPv4/IPv6/VLAN, UDP123 양방향 포트, Local 주소와 DNS peer 정황, NTP mode3/4 및 요청 Transmit↔응답 Originate 정확한 대응, LI/stratum/zero timestamp/version 확인, duplicate header 억제. packet header 후보이지 NTP 인증이나 서비스 수용 증명 아님. 미지원 링크/단편/절단 및 무패킷은 별도 기록; 캡처 손실/회전/관측 위치 때문에 부재로 단정 금지. ZIP/manifest/source 독립 검수 후 오프라인 분석. 사용자 PC에 Python 설치 요구 없음.
+
+## 실제 API 검수 및 안전 경계 강화
+Run 46211293866 실제 Server2022 capture/filter/convert/cleanup roundtrip PASS. Run 46211394341 actual probe + offline parser 9/9 PASS. Native 출력에서 # Name Protocol Port 단일 행을 확인하여 exact 4-line filter readback 적용, partial mutation 복원 및 capture owner/filter drift 점검 강화. Owner의 실제 한국어 pktmon 출력은 아직 확보되지 않았으며 지원하지 않는 출력은 fail-closed. 18 lifecycle fixtures per shell, 실제 native capture/convert two shells, 1 read-only CI stripchart, no live W32Time mutation. Capture status path 및 sole filter 동시 확인은 best-effort ownership; atomic isolation 아님. 재동기화 이후 60초 추가 관측, 이전 180초 실험 반복 아님. Restore 전에 신규 start event 확인, 최종 외부 측정 이후 상태도 재확인. 패킷은 offline analyzer로 별도 검수.
