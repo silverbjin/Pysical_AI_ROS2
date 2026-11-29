@@ -175,3 +175,5 @@
 
 ## 최종 G01 회귀 검수
 Run 46208212178 SUCCESS. Linux job141175691194 and Windows job141175691362 each 11/11 targeted route/session unit tests PASS. Windows also downloaded exact historical lifecycle PIN e3f5d9ec9d0e500c87f8f71217152da596b981fa, verified raw SHA256, loaded LibraryOnly, exercised actual old Invoke-LifeExperiment preflight with sanitized Local snapshot and mocked no-write dependencies; reproduced UNSUPPORTED_ORIGINAL_LIFECYCLE_NO_CHANGE and no mutation. No Windows service change. G00 owner parity complete, G01 route/fixture complete; G02 single normal start experiment approval required, owner experiment NOT_RUN. No new archive collector or repeated prior mission/CI suites. G03 new mutating runner not yet released. G04 blocked. Main and PR208 untouched.
+
+- G02 ordinary W32Time start-only experiment approved; standalone implementation, CI/owner pending. No settings change, restore original Stopped, no resync/retry; F06 FAIL/F01 NOT_RUN/main HOLD.

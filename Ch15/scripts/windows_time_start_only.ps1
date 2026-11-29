@@ -332,6 +332,7 @@ function Restore-Start($Original){
     try{
         $s=Get-State
         if($s.state -ne 'Stopped'){
+            if($script:status.concurrent_restart_detected){throw 'EXTERNAL_RESTART_NO_AUTOMATIC_STOP'}
             $pre=Read-Snapshot 'restore-before'
             if(-not (Same-Static $Original $pre)){throw 'EXTERNAL_CONFIG_CHANGE_NO_AUTOMATIC_STOP'}
             if($pre.state.state -ne 'Stopped'){
@@ -352,10 +353,14 @@ function Run-Observation($Original,$Base){
     $script:status.clock_correction_possible=$true;$script:attempted=$true
     Note 'ORDINARY_SERVICE_START_ONCE'
     $r=Invoke-OneStart;$script:status.start_exit=$r.exit
+    if($r.exit -eq 1056){$script:attempted=$false;$script:status.concurrent_start_detected=$true;Set-Hold 'CONCURRENT_START_NO_OWNERSHIP';return}
     $timeline=@();$syncs=@();$nextSync=0.
     do{
         $t=Now-Qpc;$i=$timeline.Count+1;$o=Observe-Service
         $row=@{index=$i;qpc_s=$t;elapsed_s=($t-$t0);end_qpc_s=(Now-Qpc);observation=$o}
+        if($timeline.Count -gt 0 -and $timeline[-1].observation.state -eq 'Stopped' -and $o.state -eq 'Running'){
+            $script:status.concurrent_restart_detected=$true
+        }
         $timeline+=$row
         Save-Json 'timeline.json' $timeline
         if($row.elapsed_s -ge $nextSync -and $o.state -eq 'Running'){
@@ -418,7 +423,13 @@ function Run-StartExperiment {
         $complete=($script:status.result -in @('START_ONLY_PREFLIGHT_HOLD','START_ONLY_OBSERVED_REVIEW_REQUIRED','START_ONLY_OBSERVATION_HOLD') -and -not $script:status.error -and ((-not $script:attempted -and $script:status.rollback -eq 'NOT_NEEDED') -or ($script:attempted -and $script:status.rollback -eq 'VERIFIED')))
         $script:status.execution_status=if($complete){'COMPLETE'}else{'INCOMPLETE'}
         if(-not $complete){$script:status.result='START_ONLY_INCOMPLETE'}
-        Pack
+        try{Pack}catch{
+            $script:status.archive_error=$_.Exception.Message
+            $script:status.result='START_ONLY_INCOMPLETE'
+            $script:status.execution_status='INCOMPLETE'
+            try{Save-Json 'status.json' $script:status}catch{}
+            throw 'START_ONLY_EVIDENCE_PACK_FAILED'
+        }
         Write-Host "EXECUTION_STATUS=$($script:status.execution_status)"
         Write-Host "ACCEPTANCE_STATUS=HOLD"
         Write-Host $script:status.result

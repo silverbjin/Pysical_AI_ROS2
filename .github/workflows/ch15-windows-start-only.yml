@@ -1,0 +1,105 @@
+name: Ch15 G02 start-only experiment QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/scripts/windows_time_start_only.ps1','Ch15/tests/test_windows_time_start_only.ps1','.github/workflows/ch15-windows-start-only.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa-0:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/scripts
+            Ch15/tests
+          persist-credentials: false
+      - name: Exact Raw source and lifecycle fixtures
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'start-only.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_start_only.ps1" -OutFile $raw
+          $expected=python -c "import hashlib,subprocess; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_start_only.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected){throw 'RAW_HASH_FAIL'}
+          Write-Host "START_ONLY_RAW_SHA256=$expected"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          $denied=$false
+          try{& $raw -StartOnlyApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          . $raw -LibraryOnly
+          $script:root=Join-Path $env:RUNNER_TEMP 'native-read'
+          New-Item -ItemType Directory -Path $script:root | Out-Null
+          $s=Read-Snapshot 'native'
+          Write-Backup $s.state
+          $o=Observe-Service
+          if(-not $s.tasks_json -or -not $s.registry_json -or -not (Test-Path (Join-Path $script:root 'w32time-before.reg'))){throw 'NATIVE_READ_BACKUP_FAIL'}
+          Write-Host 'NATIVE_READ_BACKUP_PASS; NO SERVICE CHANGE'
+          $exe=(Get-Process -Id $PID).Path
+          $test=(Resolve-Path Ch15/tests/test_windows_time_start_only.ps1).Path
+          foreach($case in @('healthy','short','running','unknown-trigger','managed','reference-fail','event-disabled','partial-start','query-fail','event-gap','stop-fail','drift','concurrent-start','restart','pack-fail')){
+            $dir=Join-Path $env:RUNNER_TEMP ('fixture-'+$case)
+            & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -OutputRoot $dir
+            if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
+          }
+          Write-Host 'START_ONLY_QA_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: start-only-powershell
+          path: |
+            ${{ runner.temp }}/fixture-*.zip
+            ${{ runner.temp }}/fixture-*.zip.sha256
+  qa-1:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/scripts
+            Ch15/tests
+          persist-credentials: false
+      - name: Exact Raw source and lifecycle fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'start-only.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_start_only.ps1" -OutFile $raw
+          $expected=python -c "import hashlib,subprocess; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_start_only.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected){throw 'RAW_HASH_FAIL'}
+          Write-Host "START_ONLY_RAW_SHA256=$expected"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          $denied=$false
+          try{& $raw -StartOnlyApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          . $raw -LibraryOnly
+          $script:root=Join-Path $env:RUNNER_TEMP 'native-read'
+          New-Item -ItemType Directory -Path $script:root | Out-Null
+          $s=Read-Snapshot 'native'
+          Write-Backup $s.state
+          $o=Observe-Service
+          if(-not $s.tasks_json -or -not $s.registry_json -or -not (Test-Path (Join-Path $script:root 'w32time-before.reg'))){throw 'NATIVE_READ_BACKUP_FAIL'}
+          Write-Host 'NATIVE_READ_BACKUP_PASS; NO SERVICE CHANGE'
+          $exe=(Get-Process -Id $PID).Path
+          $test=(Resolve-Path Ch15/tests/test_windows_time_start_only.ps1).Path
+          foreach($case in @('healthy','short','running','unknown-trigger','managed','reference-fail','event-disabled','partial-start','query-fail','event-gap','stop-fail','drift','concurrent-start','restart','pack-fail')){
+            $dir=Join-Path $env:RUNNER_TEMP ('fixture-'+$case)
+            & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -OutputRoot $dir
+            if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
+          }
+          Write-Host 'START_ONLY_QA_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: start-only-pwsh
+          path: |
+            ${{ runner.temp }}/fixture-*.zip
+            ${{ runner.temp }}/fixture-*.zip.sha256
