@@ -125,7 +125,7 @@ try {
     Write-Host 'RQA_UPGRADE_BAD_HASH_REFUSAL_PASS'
     # Fail after the protected replacement to exercise actual rollback.
     $fault=Join-Path $env:RUNNER_TEMP 'rqa-injected-upgrade.ps1'
-    $faultText=(Get-Content -LiteralPath $upgrade -Raw).Replace('    $specs=$newSpecs'+[Environment]::NewLine+'    Verify-Files','    $specs=$newSpecs'+[Environment]::NewLine+'    Verify-Files')
+    $faultText=Get-Content -LiteralPath $upgrade -Raw
     # Exact LF/CRLF independent insertion immediately after all replacements.
     $faultText=$faultText.Replace('    $specs=$newSpecs','    if($changed){throw "RQA_CI_POST_COPY_FAILURE"}'+[Environment]::NewLine+'    $specs=$newSpecs')
     [IO.File]::WriteAllText($fault,$faultText,$utf8)
