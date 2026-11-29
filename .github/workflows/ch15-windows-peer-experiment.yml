@@ -1,0 +1,103 @@
+name: Ch15 peer-only experiment QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/scripts/windows_time_peer_experiment.ps1','Ch15/tests/test_windows_time_peer_experiment.ps1','.github/workflows/ch15-windows-peer-experiment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa-0:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'peer.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_peer_experiment.ps1" -OutFile $raw
+          $hash=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_peer_experiment.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'RAW_HASH_FAIL'}
+          Write-Host "PEER_RAW_SHA256=$hash"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          $exe=(Get-Process -Id $PID).Path
+          $test=(Resolve-Path Ch15/tests/test_windows_time_peer_experiment.ps1).Path
+          foreach($case in @('healthy','unsynced','offset-fail','empty-pcap','resync-nonzero','profile','stopped','managed','busy','reference-fail','partial-update','effective-fail','capture-fail','restore-fail','foreign-peer','static-drift')){
+            & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot (Join-Path $env:RUNNER_TEMP ('peer-'+$case))
+            if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
+          }
+          $denied=$false
+          try{& $raw -PeerExperimentApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          # Hosted CI cannot match the exact Client profile. No mutation allowed.
+          if((Get-CimInstance Win32_OperatingSystem).ProductType -eq 1){throw 'CI_CLIENT_UNEXPECTED_NO_MUTATION'}
+          $out=Join-Path $env:RUNNER_TEMP 'peer-native'
+          & $raw -PeerExperimentApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $hash -OutputRoot $out
+          $z=@(Get-ChildItem $out -Filter '*.zip')
+          if($z.Count -ne 1){throw 'NATIVE_ARCHIVE_MISSING'}
+          $dest=Join-Path $env:RUNNER_TEMP 'native-verify';Expand-Archive $z[0].FullName -DestinationPath $dest
+          $s=Get-Content (Join-Path $dest 'status.json') -Raw|ConvertFrom-Json
+          if($s.result -ne 'PEER_PREFLIGHT_HOLD' -or $s.reason -ne 'CLIENT_PROFILE_MISMATCH' -or $s.peer_update_attempts -ne 0 -or $s.resync_attempts -ne 0){throw 'NATIVE_NO_MUTATION_FAIL'}
+          Write-Host 'PEER_NATIVE_ENTRYPOINT_HOLD_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peer-powershell
+          path: |
+            ${{ runner.temp }}/peer-*.zip
+            ${{ runner.temp }}/peer-*.zip.sha256
+            ${{ runner.temp }}/peer-native/*.zip
+            ${{ runner.temp }}/peer-native/*.zip.sha256
+  qa-1:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'peer.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_peer_experiment.ps1" -OutFile $raw
+          $hash=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_peer_experiment.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'RAW_HASH_FAIL'}
+          Write-Host "PEER_RAW_SHA256=$hash"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          $exe=(Get-Process -Id $PID).Path
+          $test=(Resolve-Path Ch15/tests/test_windows_time_peer_experiment.ps1).Path
+          foreach($case in @('healthy','unsynced','offset-fail','empty-pcap','resync-nonzero','profile','stopped','managed','busy','reference-fail','partial-update','effective-fail','capture-fail','restore-fail','foreign-peer','static-drift')){
+            & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot (Join-Path $env:RUNNER_TEMP ('peer-'+$case))
+            if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
+          }
+          $denied=$false
+          try{& $raw -PeerExperimentApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          # Hosted CI cannot match the exact Client profile. No mutation allowed.
+          if((Get-CimInstance Win32_OperatingSystem).ProductType -eq 1){throw 'CI_CLIENT_UNEXPECTED_NO_MUTATION'}
+          $out=Join-Path $env:RUNNER_TEMP 'peer-native'
+          & $raw -PeerExperimentApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $hash -OutputRoot $out
+          $z=@(Get-ChildItem $out -Filter '*.zip')
+          if($z.Count -ne 1){throw 'NATIVE_ARCHIVE_MISSING'}
+          $dest=Join-Path $env:RUNNER_TEMP 'native-verify';Expand-Archive $z[0].FullName -DestinationPath $dest
+          $s=Get-Content (Join-Path $dest 'status.json') -Raw|ConvertFrom-Json
+          if($s.result -ne 'PEER_PREFLIGHT_HOLD' -or $s.reason -ne 'CLIENT_PROFILE_MISMATCH' -or $s.peer_update_attempts -ne 0 -or $s.resync_attempts -ne 0){throw 'NATIVE_NO_MUTATION_FAIL'}
+          Write-Host 'PEER_NATIVE_ENTRYPOINT_HOLD_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peer-pwsh
+          path: |
+            ${{ runner.temp }}/peer-*.zip
+            ${{ runner.temp }}/peer-*.zip.sha256
+            ${{ runner.temp }}/peer-native/*.zip
+            ${{ runner.temp }}/peer-native/*.zip.sha256
