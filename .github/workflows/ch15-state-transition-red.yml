@@ -1,0 +1,22 @@
+name: Ch15 state transition hardening RED witness
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/fixtures/r10_owner_state_transition.json','Ch15/tests/test_windows_state_transition.ps1','.github/workflows/ch15-state-transition-red.yml']
+permissions:
+  contents: read
+jobs:
+  legacy:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'legacy.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/4f7d94c3150fc3c1e15ba4ef477fb991a956ca51/Ch15/scripts/windows_time_ntp_trace.ps1 -OutFile $raw
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8c4a0cf4c9b9ddc746879eb10533faed54ca835e8df2f35c23a2da0e8eee2ff7'){throw 'LEGACY_HASH_FAIL'}
+          & Ch15/tests/test_windows_state_transition.ps1 -RunnerPath $raw -FixturePath Ch15/tests/fixtures/r10_owner_state_transition.json -OutDir (Join-Path $env:RUNNER_TEMP 'red') -ExpectLegacy

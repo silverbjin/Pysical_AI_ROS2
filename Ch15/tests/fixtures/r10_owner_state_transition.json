@@ -1,0 +1,659 @@
+{
+  "schema": "ch15.owner-state-transition.v1",
+  "source_archive_sha256": "b4de34a71955e35aca3af03de4685d6d8d29014195bcb388e557e1102bae5071",
+  "sanitization": "two runtime timestamps replaced with small monotonic synthetic values; 53 key/name/kind rows and static values retained; no raw host identifiers",
+  "before": [
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "AnnounceFlags",
+      "kind": "DWord",
+      "value_json": "10"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "ClockAdjustmentAuditLimit",
+      "kind": "DWord",
+      "value_json": "800"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "ClockHoldoverPeriod",
+      "kind": "DWord",
+      "value_json": "50000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "EventLogFlags",
+      "kind": "DWord",
+      "value_json": "2"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "FrequencyCorrectRate",
+      "kind": "DWord",
+      "value_json": "4"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "HoldPeriod",
+      "kind": "DWord",
+      "value_json": "5"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "LargePhaseOffset",
+      "kind": "DWord",
+      "value_json": "50000000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "LastKnownGoodTime",
+      "kind": "QWord",
+      "value_json": "1000000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "LocalClockDispersion",
+      "kind": "DWord",
+      "value_json": "10"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxAllowedPhaseOffset",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxNegPhaseCorrection",
+      "kind": "DWord",
+      "value_json": "54000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxPollInterval",
+      "kind": "DWord",
+      "value_json": "15"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxPosPhaseCorrection",
+      "kind": "DWord",
+      "value_json": "54000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MinPollInterval",
+      "kind": "DWord",
+      "value_json": "10"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "PhaseCorrectRate",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "PollAdjustFactor",
+      "kind": "DWord",
+      "value_json": "5"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "SpikeWatchPeriod",
+      "kind": "DWord",
+      "value_json": "900"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "TimeJumpAuditOffset",
+      "kind": "DWord",
+      "value_json": "28800"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "UpdateInterval",
+      "kind": "DWord",
+      "value_json": "360000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "UtilizeSslTimeData",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config\\Status",
+      "name": "LastGoodSampleInfo",
+      "kind": "String",
+      "value_json": "\"1000001;time.windows.com,0x9\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "NtpServer",
+      "kind": "String",
+      "value_json": "\"time.windows.com,0x9\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "ServiceDll",
+      "kind": "ExpandString",
+      "value_json": "\"%systemroot%\\\\system32\\\\w32time.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "ServiceDllUnloadOnStop",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "ServiceMain",
+      "kind": "String",
+      "value_json": "\"SvchostEntry_W32Time\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "Type",
+      "kind": "String",
+      "value_json": "\"NTP\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "AllowNonstandardModeCombinations",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "CompatibilityFlags",
+      "kind": "DWord",
+      "value_json": "-2147483648"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "CrossSiteSyncFlags",
+      "kind": "DWord",
+      "value_json": "2"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "DllName",
+      "kind": "ExpandString",
+      "value_json": "\"%systemroot%\\\\system32\\\\w32time.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "EventLogFlags",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "InputProvider",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "LargeSampleSkew",
+      "kind": "DWord",
+      "value_json": "3"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "ResolvePeerBackoffMaxTimes",
+      "kind": "DWord",
+      "value_json": "7"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "ResolvePeerBackoffMinutes",
+      "kind": "DWord",
+      "value_json": "15"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "SignatureAuthAllowed",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "SpecialPollInterval",
+      "kind": "DWord",
+      "value_json": "32768"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "SpecialPollTimeRemaining",
+      "kind": "MultiString",
+      "value_json": "[\"time.windows.com,802d665\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "AllowNonstandardModeCombinations",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainDisable",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainEntryTimeout",
+      "kind": "DWord",
+      "value_json": "16"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainLoggingRate",
+      "kind": "DWord",
+      "value_json": "30"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainMaxEntries",
+      "kind": "DWord",
+      "value_json": "128"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainMaxHostEntries",
+      "kind": "DWord",
+      "value_json": "4"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "DllName",
+      "kind": "ExpandString",
+      "value_json": "\"%systemroot%\\\\system32\\\\w32time.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "EventLogFlags",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "InputProvider",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "RequireSecureTimeSyncRequests",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\VMICTimeProvider",
+      "name": "DllName",
+      "kind": "ExpandString",
+      "value_json": "\"%SystemRoot%\\\\System32\\\\vmictimeprovider.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\VMICTimeProvider",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\VMICTimeProvider",
+      "name": "InputProvider",
+      "kind": "DWord",
+      "value_json": "1"
+    }
+  ],
+  "after": [
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "AnnounceFlags",
+      "kind": "DWord",
+      "value_json": "10"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "ClockAdjustmentAuditLimit",
+      "kind": "DWord",
+      "value_json": "800"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "ClockHoldoverPeriod",
+      "kind": "DWord",
+      "value_json": "50000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "EventLogFlags",
+      "kind": "DWord",
+      "value_json": "2"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "FrequencyCorrectRate",
+      "kind": "DWord",
+      "value_json": "4"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "HoldPeriod",
+      "kind": "DWord",
+      "value_json": "5"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "LargePhaseOffset",
+      "kind": "DWord",
+      "value_json": "50000000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "LastKnownGoodTime",
+      "kind": "QWord",
+      "value_json": "2000000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "LocalClockDispersion",
+      "kind": "DWord",
+      "value_json": "10"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxAllowedPhaseOffset",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxNegPhaseCorrection",
+      "kind": "DWord",
+      "value_json": "54000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxPollInterval",
+      "kind": "DWord",
+      "value_json": "15"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MaxPosPhaseCorrection",
+      "kind": "DWord",
+      "value_json": "54000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "MinPollInterval",
+      "kind": "DWord",
+      "value_json": "10"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "PhaseCorrectRate",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "PollAdjustFactor",
+      "kind": "DWord",
+      "value_json": "5"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "SpikeWatchPeriod",
+      "kind": "DWord",
+      "value_json": "900"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "TimeJumpAuditOffset",
+      "kind": "DWord",
+      "value_json": "28800"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "UpdateInterval",
+      "kind": "DWord",
+      "value_json": "360000"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+      "name": "UtilizeSslTimeData",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config\\Status",
+      "name": "LastGoodSampleInfo",
+      "kind": "String",
+      "value_json": "\"2000001;time.windows.com,0x9\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "NtpServer",
+      "kind": "String",
+      "value_json": "\"time.windows.com,0x9\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "ServiceDll",
+      "kind": "ExpandString",
+      "value_json": "\"%systemroot%\\\\system32\\\\w32time.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "ServiceDllUnloadOnStop",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "ServiceMain",
+      "kind": "String",
+      "value_json": "\"SvchostEntry_W32Time\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+      "name": "Type",
+      "kind": "String",
+      "value_json": "\"NTP\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "AllowNonstandardModeCombinations",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "CompatibilityFlags",
+      "kind": "DWord",
+      "value_json": "-2147483648"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "CrossSiteSyncFlags",
+      "kind": "DWord",
+      "value_json": "2"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "DllName",
+      "kind": "ExpandString",
+      "value_json": "\"%systemroot%\\\\system32\\\\w32time.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "EventLogFlags",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "InputProvider",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "LargeSampleSkew",
+      "kind": "DWord",
+      "value_json": "3"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "ResolvePeerBackoffMaxTimes",
+      "kind": "DWord",
+      "value_json": "7"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "ResolvePeerBackoffMinutes",
+      "kind": "DWord",
+      "value_json": "15"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "SignatureAuthAllowed",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "SpecialPollInterval",
+      "kind": "DWord",
+      "value_json": "32768"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpClient",
+      "name": "SpecialPollTimeRemaining",
+      "kind": "MultiString",
+      "value_json": "[\"time.windows.com,802d665\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "AllowNonstandardModeCombinations",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainDisable",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainEntryTimeout",
+      "kind": "DWord",
+      "value_json": "16"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainLoggingRate",
+      "kind": "DWord",
+      "value_json": "30"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainMaxEntries",
+      "kind": "DWord",
+      "value_json": "128"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "ChainMaxHostEntries",
+      "kind": "DWord",
+      "value_json": "4"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "DllName",
+      "kind": "ExpandString",
+      "value_json": "\"%systemroot%\\\\system32\\\\w32time.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "EventLogFlags",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "InputProvider",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer",
+      "name": "RequireSecureTimeSyncRequests",
+      "kind": "DWord",
+      "value_json": "0"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\VMICTimeProvider",
+      "name": "DllName",
+      "kind": "ExpandString",
+      "value_json": "\"%SystemRoot%\\\\System32\\\\vmictimeprovider.dll\""
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\VMICTimeProvider",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value_json": "1"
+    },
+    {
+      "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\VMICTimeProvider",
+      "name": "InputProvider",
+      "kind": "DWord",
+      "value_json": "1"
+    }
+  ],
+  "packet": {
+    "rx": 1,
+    "tx": 1,
+    "etl_bytes": 11529,
+    "pcap_bytes": 188,
+    "epb": 0,
+    "conversion_exit": 0
+  },
+  "sync": {
+    "leap": 0,
+    "stratum": 5,
+    "last_error": 0,
+    "external_median_s": 0.606094
+  }
+}
