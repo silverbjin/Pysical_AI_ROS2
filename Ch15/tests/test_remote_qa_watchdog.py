@@ -144,5 +144,54 @@ class WatchdogTests(unittest.TestCase):
                 w.await_watchdog(self.p,timeout_s=.1,poll_s=.05)
         self.assertEqual(j.read(self.p)["phase"],"ARMED")
 
+
+    def test_recovery_precondition_does_not_consume_restore_claim(self):
+        # Lease release alone does not prove guest descendants are gone.
+        j.advance(self.p,"APPROVAL_CONSUMED")
+        j.advance(self.p,"MUTATION_POSSIBLE")
+        (self.p/"fixture.bin").write_bytes(b"disabled")
+        calls=[]
+        def restore(record):
+            calls.append(record)
+            (self.p/"fixture.bin").write_bytes(b"active")
+            return dict(restoration="VERIFIED",protected_preserved=True,
+                        baseline_sha256=record["baseline_sha256"],
+                        evidence_sha256=hashlib.sha256(b"active").hexdigest())
+        blocked=w.watch(self.p,restore,timeout_s=.1,poll_s=.05,
+                        pre_restore=lambda record:False)
+        self.assertEqual(blocked["decision"],"RECOVERY_REQUIRED")
+        self.assertFalse((self.p/"restore-attempt.json").exists())
+        self.assertEqual(calls,[])
+        self.assertEqual(j.read(self.p)["phase"],"MUTATION_POSSIBLE")
+        # A new independent recovery invocation after proven quiescence
+        # may make the FIRST attempt, not retry an uncertain write.
+        recovered=w.watch(self.p,restore,timeout_s=.1,poll_s=.05,
+                          pre_restore=lambda record:True)
+        self.assertEqual(recovered["decision"],"RESTORED_REVIEW_REQUIRED")
+        self.assertEqual(len(calls),1)
+        self.assertEqual(j.read(self.p)["phase"],"RESTORED")
+        again=w.watch(self.p,restore,timeout_s=.1,poll_s=.05,
+                      pre_restore=lambda record:True)
+        self.assertEqual(again["restore_evidence_sha256"],
+                         j.read(self.p)["restore_evidence_sha256"])
+        self.assertEqual(len(calls),1)
+
+    def test_precondition_exception_and_uncertain_claim_fail_closed(self):
+        j.advance(self.p,"APPROVAL_CONSUMED")
+        j.advance(self.p,"MUTATION_POSSIBLE")
+        def unverified(record):
+            raise RuntimeError("census unavailable")
+        r=w.watch(self.p,lambda _:self.fail("restore without census"),
+                  timeout_s=.1,poll_s=.05,pre_restore=unverified)
+        self.assertEqual(r["decision"],"RECOVERY_REQUIRED")
+        self.assertFalse((self.p/"restore-attempt.json").exists())
+        r=w.watch(self.p,lambda _:None,timeout_s=.1,poll_s=.05,
+                  pre_restore=lambda record:True)
+        self.assertEqual(r["decision"],"RECOVERY_REQUIRED")
+        self.assertTrue((self.p/"restore-attempt.json").exists())
+        r=w.watch(self.p,lambda _:self.fail("uncertain restore repeated"),
+                  timeout_s=.1,poll_s=.05,pre_restore=lambda record:True)
+        self.assertEqual(r["decision"],"RECOVERY_REQUIRED")
+
 if __name__=="__main__":
     unittest.main()
