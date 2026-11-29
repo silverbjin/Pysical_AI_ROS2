@@ -1,0 +1,4 @@
+# Ch15 Remote QA Runner — 구현 계약
+2026-11-29. 기준 a8e2bcbb83143ba6aefd3fa2828c78b3030dd926. 독립 feat/ch15-remote-qa-runner, Draft PR to clock-stability only.
+첫 단계 RQA-01/02/06: Windows native Python 3.12 stdlib, 고정 host-profile/inventory 동작, 명령 인자 사용자 입력 없음, subprocess shell=False, 제한 timeout, WSL explicit Ubuntu-24.04, 파일 해시 및 package provenance 후보 조회, Docker read-only inventory. 전용 workspace 고유 증거 디렉터리. 수집 영수증은 언제나 HOLD, 승인/병합 false. 보호된 설치 위치와 launcher는 별도 검수, 현재 SentinelX allowlist/설정 미변경. RQA-03/04 실제 clock collector 및 고정 PIN bundle 검수 후 추가; RQA-05 변경은 별도 승인·복원/장애 검수 후; RQA-07 기존 gate 별도 계약. 실제 Windows/WSL2 환경 시험 전 owner 배포 금지. Native hosted Windows profile은 실제 WSL2 E2E 아님.
+검수 순서: 테스트 RED → minimal implementation → Linux/Windows native matrix → 실제 logs/Artifact → 교육용 보고서. 기존 완료된 기능 PIN 및 QG 게이트/receipt 보존.
