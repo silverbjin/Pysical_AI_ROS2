@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'Ch15/python/remote_qa_runner.py'
+      - 'Ch15/python/remote_qa_qualification.py'
+      - 'Ch15/tests/test_remote_qa_qualification.py'
       - 'Ch15/python/remote_qa_bundle_manifest.json'
       - 'Ch15/tests/test_remote_qa_runner.py'
       - 'Ch15/docs/CH15_REMOTE_QA_RUNNER_KO.md'
@@ -36,6 +38,8 @@ jobs:
         env:
           RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
         run: python Ch15/tests/test_remote_qa_runner.py -v
+      - name: Qualification protocol failure injection (no mutation)
+        run: python Ch15/tests/test_remote_qa_qualification.py -v
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
         id: profile
