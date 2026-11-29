@@ -30,7 +30,12 @@ jobs:
           $tokens=$null;$errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
           if($errors.Count){throw ($errors|Out-String)}
+          $denied=$false
+          try{& $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
           . $raw -LibraryOnly
+          if(-not (Idle-Text 'Packet Monitor is not running.') -or (Idle-Text 'Packet Monitor is running.')){throw 'IDLE_FIXTURE_FAIL'}
+          if(-not (Empty-FilterText "Packet Filters:`n    None") -or (Empty-FilterText "Packet Filters:`n 1 Foreign UDP 123")){throw 'EMPTY_FIXTURE_FAIL'}
           $script:root=Join-Path $env:RUNNER_TEMP 'pkt-probe'
           New-Item -ItemType Directory -Path $script:root | Out-Null
           $script:status=@{}
@@ -51,9 +56,21 @@ jobs:
           if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'NATIVE_CAPTURE_CLEANUP_FAIL'}
           Convert-Capture
           Write-Host 'NATIVE_CAPTURE_ROUNDTRIP_PASS'
+          python -c "import sys,pathlib,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import analyze;print('NATIVE_PCAP_PARSE='+json.dumps(analyze(pathlib.Path(sys.argv[1]).read_bytes())))" $script:pcap
+          if($LASTEXITCODE -ne 0){throw 'NATIVE_PCAP_PARSE_FAIL'}
+          # Real entrypoint: only exercise the no-mutation path on the actual CI environment.
+          $nativeState=Get-State
+          if($nativeState.state -ne 'Stopped' -or $nativeState.start -ne 3 -or $nativeState.peers -cne 'time.windows.com,0x9'){
+            $ownerOut=Join-Path $env:RUNNER_TEMP 'native-hold'
+            & $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -OutputRoot $ownerOut
+            $z=@(Get-ChildItem $ownerOut -Filter '*.zip')
+            if($z.Count -ne 1){throw 'NATIVE_HOLD_ARCHIVE_MISSING'}
+            python -c "import sys,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import verify_archive;r=verify_archive(sys.argv[1]);assert r['status']['execution_status']=='COMPLETE' and r['status']['result']=='NTP_TRACE_PREFLIGHT_HOLD' and r['status']['start_attempts']==0 and r['status']['resync_attempts']==0;print('NATIVE_ENTRYPOINT_HOLD_PASS')" $z[0].FullName
+            if($LASTEXITCODE -ne 0){throw 'NATIVE_ENTRYPOINT_VERIFY_FAIL'}
+          }else{Write-Host 'NATIVE_ENTRYPOINT_SKIPPED_POSSIBLE_OWNER_MATCH'}
           $exe=(Get-Process -Id $PID).Path
           $test=(Resolve-Path Ch15/tests/test_windows_time_ntp_trace.ps1).Path
-          foreach($case in @('healthy','unsynced','resync-nonzero','natural-stop','busy','foreign-filter','already-running','managed','filter-partial','capture-partial','start-race','capture-stop-fail','filter-drift','restore-fail','config-drift','external-restart','convert-fail','pack-fail')){
+          foreach($case in @('healthy','unsynced','resync-nonzero','natural-stop','busy','foreign-filter','already-running','managed','filter-partial','capture-partial','start-race','capture-stop-fail','filter-drift','foreign-session-after-start','restore-fail','config-drift','external-restart','convert-fail','pack-fail')){
             $dir=Join-Path $env:RUNNER_TEMP ('ntp-fixture-'+$case)
             & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot $dir
             if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
@@ -67,6 +84,8 @@ jobs:
             ${{ runner.temp }}/pkt-probe/
             ${{ runner.temp }}/ntp-fixture-*.zip
             ${{ runner.temp }}/ntp-fixture-*.zip.sha256
+            ${{ runner.temp }}/native-hold/*.zip
+            ${{ runner.temp }}/native-hold/*.zip.sha256
   probe-pwsh:
     runs-on: windows-latest
     timeout-minutes: 8
@@ -90,7 +109,12 @@ jobs:
           $tokens=$null;$errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
           if($errors.Count){throw ($errors|Out-String)}
+          $denied=$false
+          try{& $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
           . $raw -LibraryOnly
+          if(-not (Idle-Text 'Packet Monitor is not running.') -or (Idle-Text 'Packet Monitor is running.')){throw 'IDLE_FIXTURE_FAIL'}
+          if(-not (Empty-FilterText "Packet Filters:`n    None") -or (Empty-FilterText "Packet Filters:`n 1 Foreign UDP 123")){throw 'EMPTY_FIXTURE_FAIL'}
           $script:root=Join-Path $env:RUNNER_TEMP 'pkt-probe'
           New-Item -ItemType Directory -Path $script:root | Out-Null
           $script:status=@{}
@@ -111,9 +135,21 @@ jobs:
           if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'NATIVE_CAPTURE_CLEANUP_FAIL'}
           Convert-Capture
           Write-Host 'NATIVE_CAPTURE_ROUNDTRIP_PASS'
+          python -c "import sys,pathlib,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import analyze;print('NATIVE_PCAP_PARSE='+json.dumps(analyze(pathlib.Path(sys.argv[1]).read_bytes())))" $script:pcap
+          if($LASTEXITCODE -ne 0){throw 'NATIVE_PCAP_PARSE_FAIL'}
+          # Real entrypoint: only exercise the no-mutation path on the actual CI environment.
+          $nativeState=Get-State
+          if($nativeState.state -ne 'Stopped' -or $nativeState.start -ne 3 -or $nativeState.peers -cne 'time.windows.com,0x9'){
+            $ownerOut=Join-Path $env:RUNNER_TEMP 'native-hold'
+            & $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -OutputRoot $ownerOut
+            $z=@(Get-ChildItem $ownerOut -Filter '*.zip')
+            if($z.Count -ne 1){throw 'NATIVE_HOLD_ARCHIVE_MISSING'}
+            python -c "import sys,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import verify_archive;r=verify_archive(sys.argv[1]);assert r['status']['execution_status']=='COMPLETE' and r['status']['result']=='NTP_TRACE_PREFLIGHT_HOLD' and r['status']['start_attempts']==0 and r['status']['resync_attempts']==0;print('NATIVE_ENTRYPOINT_HOLD_PASS')" $z[0].FullName
+            if($LASTEXITCODE -ne 0){throw 'NATIVE_ENTRYPOINT_VERIFY_FAIL'}
+          }else{Write-Host 'NATIVE_ENTRYPOINT_SKIPPED_POSSIBLE_OWNER_MATCH'}
           $exe=(Get-Process -Id $PID).Path
           $test=(Resolve-Path Ch15/tests/test_windows_time_ntp_trace.ps1).Path
-          foreach($case in @('healthy','unsynced','resync-nonzero','natural-stop','busy','foreign-filter','already-running','managed','filter-partial','capture-partial','start-race','capture-stop-fail','filter-drift','restore-fail','config-drift','external-restart','convert-fail','pack-fail')){
+          foreach($case in @('healthy','unsynced','resync-nonzero','natural-stop','busy','foreign-filter','already-running','managed','filter-partial','capture-partial','start-race','capture-stop-fail','filter-drift','foreign-session-after-start','restore-fail','config-drift','external-restart','convert-fail','pack-fail')){
             $dir=Join-Path $env:RUNNER_TEMP ('ntp-fixture-'+$case)
             & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot $dir
             if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
@@ -127,6 +163,8 @@ jobs:
             ${{ runner.temp }}/pkt-probe/
             ${{ runner.temp }}/ntp-fixture-*.zip
             ${{ runner.temp }}/ntp-fixture-*.zip.sha256
+            ${{ runner.temp }}/native-hold/*.zip
+            ${{ runner.temp }}/native-hold/*.zip.sha256
   parser:
     runs-on: ubuntu-24.04
     steps:

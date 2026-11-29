@@ -372,10 +372,15 @@ function Own-Filter([string]$Text,[string]$Name) {
       $lines[2] -match '^[-\s]+$' -and
       $lines[3] -match ('^1\s+'+[regex]::Escape($Name)+'\s+(?i:UDP)\s+123$'))
 }
+function Own-Session([string]$Text) {
+    # Match a complete path value, not a substring of a different filename.
+    $rx='(?im)^[^\r\n:]+:[ \t]*'+[regex]::Escape($script:etl)+'[ \t]*$'
+    return ([regex]::Matches($Text,$rx).Count -eq 1)
+}
 function Confirm-Capture([string]$Phase) {
     $s=Pkt ($Phase+'-active') @('status')
     $f=Pkt ($Phase+'-filters') @('filter','list')
-    if($s.exit -ne 0 -or (Idle-Text $s.stdout) -or $s.stdout.IndexOf($script:etl,[StringComparison]::OrdinalIgnoreCase) -lt 0 -or
+    if($s.exit -ne 0 -or (Idle-Text $s.stdout) -or -not (Own-Session $s.stdout) -or
        $f.exit -ne 0 -or -not (Own-Filter $f.stdout $script:filterName) -or $f.stdout.Trim() -cne $script:filterSnapshot){
         throw 'CAPTURE_OR_FILTER_OWNERSHIP_UNCONFIRMED'
     }
@@ -408,11 +413,15 @@ function End-Capture {
             $s=Pkt 'capture-before-stop' @('status')
             Require-Ok $s 'CAPTURE_STATUS_FAILED'
             if(-not (Idle-Text $s.stdout)){
-                if($s.stdout.IndexOf($script:etl,[StringComparison]::OrdinalIgnoreCase) -lt 0){throw 'FOREIGN_CAPTURE_NO_STOP'}
-                Confirm-Capture 'cleanup-owner'
+                if(-not (Own-Session $s.stdout)){throw 'FOREIGN_CAPTURE_NO_STOP'}
+                # If our exact session is still active, stop it even after filter drift.
+                # Leaving our capture running could collect packets outside the approved scope.
+                # Foreign/unknown filter sets remain untouched.
+                $script:status.capture_stop_owned_path_verified=$true
                 [void](Pkt 'capture-counters' @('counters'))
                 $stop=Pkt 'capture-stop' @('stop') 30
                 Require-Ok $stop 'CAPTURE_STOP_FAILED'
+                $script:status.capture_stopped_by_runner=$true
                 $script:status.capture_loss_report=$stop.stdout
                 $script:status.capture_no_events_lost_explicit=($stop.stdout -match '(?i)\(No events lost\)')
             }
@@ -533,6 +542,7 @@ function Run-TraceExperiment {
         $m=Get-Management;Save-Json 'management.json' $m
         try{Check-Preflight $original.state $m}catch{Set-Hold $_.Exception.Message;return}
         if(-not (Is-Expected $original) -or $s.state -ne 'Stopped' -or -not (Same-Config $s $original.state)){Set-Hold 'EXPECTED_NETWORK_STOPPED_0X9_NOT_PRESENT';return}
+        Save-Json 'runtime-fingerprint.json' @{ps_version=$PSVersionTable.PSVersion.ToString();ui_culture=(Get-UICulture).Name;os_build=[Environment]::OSVersion.Version.Build;pktmon_version=(Get-Item (Join-Path $env:SystemRoot 'System32pktmon.exe')).VersionInfo.FileVersion}
         if(-not (Pkt-Idle 'before')){Set-Hold 'PKTMON_BUSY_OR_UNKNOWN_FORMAT';return}
         $refs=@(Measure-Refs 'before')
         if(-not (Safe-Refs $refs)){Set-Hold 'EXTERNAL_REFERENCE_UNSAFE_OR_UNAVAILABLE';return}

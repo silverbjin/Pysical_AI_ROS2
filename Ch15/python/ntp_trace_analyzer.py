@@ -35,7 +35,8 @@ def pcap_frames(data):
         elif typ in (2,3):
             stats["unsupported_packet_blocks"]+=1
         at+=n
-    # Emit stats even for an empty trace.
+    if endian is None: raise ValueError('section missing')
+    # Emit stats even for a valid empty trace.
     yield None,b"",0,stats
 
 def udp_packet(link,frame):

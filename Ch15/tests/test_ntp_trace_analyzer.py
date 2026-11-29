@@ -42,6 +42,7 @@ class TestNtp(unittest.TestCase):
         with self.assertRaises(ValueError):list(pcap_frames(capture([])[:-1]))
     def test_empty(self):
         self.assertEqual(self.run_frames([])["boundary"],"NO_VALID_REQUEST_OBSERVED")
+        with self.assertRaises(ValueError):list(pcap_frames(b""))
     def test_unknown_link(self):
         r=analyze(capture([b"abc"],link=147),[LOCAL],[PEER]);self.assertEqual(r["counts"]["unsupported_linktype"],1)
     def test_wrong_direction(self):

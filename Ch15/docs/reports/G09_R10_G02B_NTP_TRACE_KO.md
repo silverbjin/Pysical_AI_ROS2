@@ -10,3 +10,6 @@ PCAPNG EPB/IPv4/IPv6/VLAN, UDP123 양방향 포트, Local 주소와 DNS peer 정
 
 ## 실제 API 검수 및 안전 경계 강화
 Run 46211293866 실제 Server2022 capture/filter/convert/cleanup roundtrip PASS. Run 46211394341 actual probe + offline parser 9/9 PASS. Native 출력에서 # Name Protocol Port 단일 행을 확인하여 exact 4-line filter readback 적용, partial mutation 복원 및 capture owner/filter drift 점검 강화. Owner의 실제 한국어 pktmon 출력은 아직 확보되지 않았으며 지원하지 않는 출력은 fail-closed. 18 lifecycle fixtures per shell, 실제 native capture/convert two shells, 1 read-only CI stripchart, no live W32Time mutation. Capture status path 및 sole filter 동시 확인은 best-effort ownership; atomic isolation 아님. 재동기화 이후 60초 추가 관측, 이전 180초 실험 반복 아님. Restore 전에 신규 start event 확인, 최종 외부 측정 이후 상태도 재확인. 패킷은 offline analyzer로 별도 검수.
+
+## 종료 안전성 추가 보강
+Run 46211599746 pwsh 18/18 fixture 및 실제 capture roundtrip 성공 확인. 기존 filter-drift fixture는 소유 세션 정지를 보류하는 설계였으나 이는 capture 잔류 위험이 있으므로 변경: 정확한 ETL 경로의 소유 세션은 정지하고, 외부/미확인 filter는 보존한다. 다른 ETL 경로의 세션은 절대 중지하지 않는다. 상태 판별은 whole path value, native locale/version 기록. 실제 CI raw hash guard, real no-mutation entrypoint archive, 실제 native PCAP 구조 파싱 및 19개 isolated fixture per shell을 검수한다. PCAPNG 빈 파일은 invalid, 유효 empty section만 허용. 원본에 개인 IP 등이 있어 공개하지 않는다.

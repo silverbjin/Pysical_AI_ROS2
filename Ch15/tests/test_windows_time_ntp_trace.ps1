@@ -58,6 +58,9 @@ function Native($Exe,$ArgList,$Seconds,$Name){
         $script:resyncs++;if($script:case -eq 'resync-nonzero'){$exit=1}
     }elseif($Exe -eq 'w32tm.exe' -and $a -eq '/query /peers'){}
     else{throw "UNEXPECTED_NATIVE $Exe $a"}
+    if($Exe -eq 'pktmon.exe' -and $a -eq 'status' -and $script:case -eq 'foreign-session-after-start' -and $script:resyncs){
+        $script:foreign=$true;$out='Log file: foreign.etl'
+    }
     $r=@{exit=$exit;stdout=$out;stderr=''};Save-Json ($Name+'.json') $r;return $r
 }
 if($Case -eq 'pack-fail'){function Pack{throw 'FIXTURE_PACK_FAILURE'}}
@@ -78,6 +81,7 @@ $exp=@{
  'start-race'=@('NTP_TRACE_PREFLIGHT_HOLD','NOT_NEEDED','VERIFIED',1,0,0,1,$false)
  'capture-stop-fail'=@('NTP_TRACE_INCOMPLETE','VERIFIED','FAILED_OR_UNVERIFIED',1,1,1,0,$true)
  'filter-drift'=@('NTP_TRACE_INCOMPLETE','VERIFIED','FAILED_OR_UNVERIFIED',1,1,1,0,$true)
+ 'foreign-session-after-start'=@('NTP_TRACE_INCOMPLETE','VERIFIED','FAILED_OR_UNVERIFIED',1,1,1,0,$true)
  'restore-fail'=@('NTP_TRACE_INCOMPLETE','FAILED_OR_UNVERIFIED','VERIFIED',1,1,1,1,$true)
  'config-drift'=@('NTP_TRACE_INCOMPLETE','FAILED_OR_UNVERIFIED','VERIFIED',1,1,0,1,$true)
  'external-restart'=@('NTP_TRACE_INCOMPLETE','FAILED_OR_UNVERIFIED','VERIFIED',1,1,0,1,$true)
@@ -87,6 +91,9 @@ $exp=@{
 $actual=@($script:status.result,$script:status.rollback,$script:status.capture_cleanup,$script:starts,$script:resyncs,$script:stops,$script:removes,$thrown)
 if(($actual -join '|') -cne ($exp -join '|')){throw ("FIXTURE_FAIL $Case actual="+($actual -join '|')+" expected="+($exp -join '|')+" status="+($script:status|ConvertTo-Json -Compress))}
 if($script:status.owner_environment_acceptance){throw 'FALSE_ACCEPTANCE'}
+if($Case -eq 'filter-drift' -and ($script:active -or $script:capstops -ne 1 -or -not $script:status.capture_stopped_by_runner)){throw 'OWN_CAPTURE_LEFT_ACTIVE'}
+if($Case -eq 'foreign-session-after-start' -and (-not $script:active -or $script:capstops -ne 0)){throw 'FOREIGN_CAPTURE_STOPPED'}
+if($Case -in @('healthy','unsynced','resync-nonzero','natural-stop','start-race','capture-partial','restore-fail','config-drift','external-restart','convert-fail','pack-fail') -and ($script:active -or $script:filter)){throw 'CAPTURE_RESIDUAL'}
 if($Case -eq 'healthy' -and -not $script:status.fresh_sync_candidate){throw 'FRESH_CANDIDATE_MISSING'}
 if($Case -eq 'unsynced' -and $script:status.internal_sync_healthy){throw 'FALSE_SYNC'}
 if($Case -ne 'pack-fail'){
