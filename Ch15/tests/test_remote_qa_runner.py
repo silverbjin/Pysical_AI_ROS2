@@ -90,7 +90,9 @@ class RunnerTests(unittest.TestCase):
         if not candidate:
             self.skipTest("candidate checkout not supplied")
         manifest=pathlib.Path(r.__file__).with_name("remote_qa_bundle_manifest.json")
-        entries=json.loads(manifest.read_text(encoding="utf-8"))["entries"]
+        raw=manifest.read_bytes()
+        print("RQA_MANIFEST_BYTES",len(raw),"CRLF",raw.count(b"\r\n"),"SHA256",hashlib.sha256(raw).hexdigest())
+        entries=json.loads(raw)["entries"]
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d)
             for dest,rec in entries.items():
@@ -101,6 +103,37 @@ class RunnerTests(unittest.TestCase):
             p=root/"scripts/clock_diag_windows.ps1"
             p.write_bytes(p.read_bytes()+b"\n")
             with self.assertRaises(ValueError): r.verify_pinned_bundle(root,manifest)
+
+    def test_archive_member_and_outer_hash(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            run=root/("a"*32)
+            run.mkdir()
+            payload=b'{"mode":"preflight"}\n'
+            (run/"status.json").write_bytes(payload)
+            (run/"manifest.sha256").write_bytes((hashlib.sha256(payload).hexdigest()+"  status.json\n").encode())
+            archive=root/(run.name+".zip")
+            with zipfile.ZipFile(archive,"w") as z:
+                z.write(run/"status.json","status.json")
+                z.write(run/"manifest.sha256","manifest.sha256")
+            sha=hashlib.sha256(archive.read_bytes()).hexdigest()
+            side=archive.with_suffix(".zip.sha256")
+            side.write_text(sha+"  "+archive.name,encoding="utf-8")
+            self.assertEqual(r.verify_collector_archive(root),(run,sha))
+            with zipfile.ZipFile(archive,"a") as z:
+                z.writestr("unexpected.txt","extra")
+            side.write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+"  "+archive.name,encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"COLLECTOR_ZIP_COVERAGE"):
+                r.verify_collector_archive(root)
+
+    def test_blocked_preflight_never_dispatches(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            res=r.execute_preflight({},19045,"not-a-real-executable","not-a-real-wsl",root)
+            self.assertFalse(res["pass"])
+            self.assertFalse(res["guest_stability_candidate"])
+            self.assertEqual(list(root.iterdir()),[])
 
 if __name__=="__main__":
     unittest.main()
