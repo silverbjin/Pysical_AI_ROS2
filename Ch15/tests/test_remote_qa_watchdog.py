@@ -24,6 +24,7 @@ import remote_qa_recovery_journal as j
 import remote_qa_watchdog as w
 p=Path(sys.argv[2]); fixture=p/'fixture.bin'
 with w.worker_lease(p):
+    w.await_watchdog(p,timeout_s=5,poll_s=.05)
     j.advance(p,'APPROVAL_CONSUMED')
     j.advance(p,'MUTATION_POSSIBLE')
     fixture.write_bytes(b'disabled')
@@ -65,9 +66,17 @@ class WatchdogTests(unittest.TestCase):
         p.communicate(timeout=10)
     def worker(self):
         p=self.spawn(WORKER)
+        until=time.monotonic()+5
+        while time.monotonic()<until and not (self.p/"worker-claim.json").exists():
+            if p.poll() is not None:self.fail(p.communicate()[1])
+            time.sleep(.05)
+        self.assertTrue((self.p/"worker-claim.json").exists())
+        self.assertEqual((self.p/"fixture.bin").read_bytes(),b"active")
+        self.assertEqual(j.read(self.p)["phase"],"ARMED")
+        watcher=self.spawn(WATCHER)
         until=time.monotonic()+10
         while time.monotonic()<until:
-            if (self.p/"fixture.bin").read_bytes()==b"disabled": return p
+            if (self.p/"fixture.bin").read_bytes()==b"disabled": return p,watcher
             if p.poll() is not None:self.fail(p.communicate()[1])
             time.sleep(.05)
         self.fail("worker did not mutate fixture")
@@ -76,8 +85,7 @@ class WatchdogTests(unittest.TestCase):
         self.assertEqual(p.returncode,0,err)
         return json.loads(out)
     def test_independent_watchdog_restores_after_actual_worker_kill(self):
-        worker=self.worker()
-        watcher=self.spawn(WATCHER)
+        worker,watcher=self.worker()
         until=time.monotonic()+5
         while time.monotonic()<until and not (self.p/"watchdog-observed.json").exists():
             time.sleep(.05)
@@ -93,14 +101,16 @@ class WatchdogTests(unittest.TestCase):
         # No second restore call after terminal state.
         self.assertEqual(self.result(self.spawn(WATCHER))["decision"],"RESTORED_REVIEW_REQUIRED")
     def test_live_worker_blocks_restore(self):
-        worker=self.worker()
+        worker,watcher=self.worker()
         r=w.watch(self.p,lambda _:self.fail("concurrent restore"),timeout_s=.15,poll_s=.05)
         self.assertEqual(r["decision"],"WORKER_ACTIVE_REVIEW_REQUIRED")
         self.assertEqual((self.p/"fixture.bin").read_bytes(),b"disabled")
         worker.kill();worker.wait(timeout=10)
     def test_uncertain_restore_not_retried(self):
-        worker=self.worker();worker.kill();worker.wait(timeout=10)
+        worker,watcher=self.worker()
+        watcher.kill();watcher.wait(timeout=10)
         (self.p/"fixture.bin").write_bytes(b"foreign")
+        worker.kill();worker.wait(timeout=10)
         self.assertEqual(self.result(self.spawn(WATCHER))["decision"],"RECOVERY_REQUIRED")
         self.assertEqual(self.result(self.spawn(WATCHER))["decision"],"RECOVERY_REQUIRED")
         self.assertEqual((self.p/"fixture.bin").read_bytes(),b"foreign")
@@ -109,11 +119,30 @@ class WatchdogTests(unittest.TestCase):
         r=w.watch(self.p,lambda _:self.fail("no mutation"),timeout_s=.1,poll_s=.05)
         self.assertEqual(r["decision"],"HOLD_NO_RETRY")
     def test_bad_witness_blocks_retry(self):
-        worker=self.worker();worker.kill();worker.wait(timeout=10)
+        worker,watcher=self.worker();watcher.kill();watcher.wait(timeout=10)
+        worker.kill();worker.wait(timeout=10)
         r=w.watch(self.p,lambda _:dict(restoration="VERIFIED",protected_preserved=True,
             baseline_sha256="0"*64,evidence_sha256="1"*64),timeout_s=.1,poll_s=.05)
         self.assertEqual(r["decision"],"RECOVERY_REQUIRED")
         r=w.watch(self.p,lambda _:self.fail("replayed"),timeout_s=.1,poll_s=.05)
         self.assertEqual(r["decision"],"RECOVERY_REQUIRED")
+
+    def test_no_watchdog_never_mutates_and_no_worker_replay(self):
+        with w.worker_lease(self.p):
+            with self.assertRaisesRegex(RuntimeError,"WATCHDOG_NOT_OBSERVED"):
+                w.await_watchdog(self.p,timeout_s=.1,poll_s=.05)
+        self.assertEqual((self.p/"fixture.bin").read_bytes(),b"active")
+        self.assertEqual(j.read(self.p)["phase"],"ARMED")
+        with self.assertRaises(FileExistsError):
+            with w.worker_lease(self.p):self.fail("replayed worker")
+
+    def test_wrong_watchdog_binding_never_authorizes(self):
+        with w.worker_lease(self.p):
+            (self.p/"watchdog-observed.json").write_text(
+                json.dumps({"request_id":"b"*32,"baseline_sha256":"a"*64,"worker_lease":"HELD"}),encoding="ascii")
+            with self.assertRaisesRegex(ValueError,"WATCHDOG_BINDING"):
+                w.await_watchdog(self.p,timeout_s=.1,poll_s=.05)
+        self.assertEqual(j.read(self.p)["phase"],"ARMED")
+
 if __name__=="__main__":
     unittest.main()
