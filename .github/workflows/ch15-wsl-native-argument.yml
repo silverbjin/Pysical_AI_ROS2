@@ -1,0 +1,52 @@
+name: Ch15 WSL native argument boundary
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/test_wsl_native_argument_contract.ps1','.github/workflows/ch15-wsl-native-argument.yml']
+permissions:
+  contents: read
+jobs:
+  powershell:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'guest.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/wsl_guest_stability_bootstrap.ps1" -OutFile $raw
+          $hash=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/wsl_guest_stability_bootstrap.ps1'])).hexdigest())"
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash){throw 'RAW_HASH'}
+          Write-Host "ARGUMENT_QA_RAW_SHA256=$hash"
+          & Ch15/tests/test_wsl_native_argument_contract.ps1 -RunnerPath $raw -OutputRoot (Join-Path $env:RUNNER_TEMP 'argument-qa')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: argument-powershell
+          path: ${{ runner.temp }}/argument-qa
+  pwsh:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'guest.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/wsl_guest_stability_bootstrap.ps1" -OutFile $raw
+          $hash=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/wsl_guest_stability_bootstrap.ps1'])).hexdigest())"
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash){throw 'RAW_HASH'}
+          Write-Host "ARGUMENT_QA_RAW_SHA256=$hash"
+          & Ch15/tests/test_wsl_native_argument_contract.ps1 -RunnerPath $raw -OutputRoot (Join-Path $env:RUNNER_TEMP 'argument-qa')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: argument-pwsh
+          path: ${{ runner.temp }}/argument-qa
