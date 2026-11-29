@@ -27,11 +27,61 @@ function Expand-VerifiedBundle($Dir){
     return $rows
 }
 function Save-Json($Path,$Value){[IO.File]::WriteAllText($Path,(ConvertTo-Json -InputObject $Value -Depth 32),(New-Object Text.UTF8Encoding($false)))}
+function Join-NativeArguments([string[]]$Arguments){
+    # WSL parses its option prefix from the raw Windows command line. Never
+    # quote simple flags. For arguments with spaces, use standard Windows
+    # trailing-backslash escaping; reject ambiguous control chars/quotes.
+    $parts=@(foreach($a in $Arguments){
+        if($null -eq $a -or $a -match '["\x00-\x1f]'){throw 'UNSUPPORTED_NATIVE_ARGUMENT'}
+        if($a.Length -eq 0){'""'}
+        elseif($a -match '\s'){
+            $trailing=[regex]::Match($a,'\\+$').Value
+            '"'+$a+$trailing+'"'
+        }else{$a}
+    })
+    return ($parts -join ' ')
+}
+function Invoke-Wsl([string[]]$Arguments,[int]$Seconds,[string]$Label){
+    # Fixed System32 executable; no alias, PATH lookup, default-distro fallback,
+    # cmd.exe or shell interpolation. All callers supply explicit distribution.
+    if($Arguments.Count -lt 2 -or $Arguments[0] -notin @('--distribution','--terminate','--list','--version','--help')){throw 'UNSUPPORTED_WSL_COMMAND'}
+    if($Arguments[0] -in @('--distribution','--terminate') -and $Arguments[1] -cne $Distro){throw 'WSL_TARGET_MISMATCH'}
+    return (Invoke-Bounded (Join-Path $env:SystemRoot 'System32\wsl.exe') $Arguments $Seconds $Label)
+}
+function Wsl-TransportProbe {
+    # All of the following execute before prepare/apply. Verify the exact
+    # source path, destination directory and argv in both user contexts.
+    $probeWin=Join-Path $script:root 'transport probe.txt'
+    $payload='ch15-transport-'+[Guid]::NewGuid().ToString('N')
+    [IO.File]::WriteAllText($probeWin,$payload,(New-Object Text.UTF8Encoding($false)))
+    $probeLinux=WslPath $probeWin
+    $sourceHash=(Get-FileHash -LiteralPath (Join-Path $script:src 'scripts/guest_timesyncd_transaction.py') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $probeHash=(Get-FileHash -LiteralPath $probeWin -Algorithm SHA256).Hash.ToLowerInvariant()
+    $python='import os,sys,json,hashlib,pathlib; p=pathlib.Path(sys.argv[1]); q=pathlib.Path(sys.argv[2]); d=pathlib.Path(sys.argv[3]); print(json.dumps(dict(uid=os.geteuid(),distro=os.environ.get("WSL_DISTRO_NAME"),kernel=os.uname().release,source_sha=hashlib.sha256(p.read_bytes()).hexdigest(),probe_sha=hashlib.sha256(q.read_bytes()).hexdigest(),output_dir=d.is_dir(),writable=os.access(d,os.W_OK),argv=sys.argv[4:])))'
+    # Python -c text contains double quotes; pass a verified script file instead
+    # of shell code or encoded arguments interpreted by a shell.
+    $probeScript=Join-Path $script:root 'transport_probe.py'
+    [IO.File]::WriteAllText($probeScript,$python,(New-Object Text.UTF8Encoding($false)))
+    $linuxScript=WslPath $probeScript
+    $token='path with spaces'
+    $rows=@()
+    foreach($asRoot in @($false,$true)){
+        $a=@('--distribution',$Distro)
+        if($asRoot){$a+=@('--user','root')}
+        $a+=@('--exec','python3',$linuxScript,$script:guestPath,$probeLinux,$script:guestOut,$token)
+        $r=Invoke-Wsl $a 60 ('transport-'+$(if($asRoot){'root'}else{'user'}))
+        if($r.exit -ne 0 -or $r.encoding -ne 'UTF8_STRICT'){throw 'WSL_TRANSPORT_PROCESS_FAILED'}
+        $j=ConvertFrom-Json -InputObject $r.stdout
+        if($j.distro -cne $Distro -or $j.kernel -notmatch 'microsoft-standard-wsl2' -or $j.source_sha -cne $sourceHash -or $j.probe_sha -cne $probeHash -or $j.output_dir -ne $true -or $j.writable -ne $true -or @($j.argv).Count -ne 1 -or $j.argv[0] -cne $token -or ($asRoot -and $j.uid -ne 0) -or (-not $asRoot -and $j.uid -le 0)){throw 'WSL_TRANSPORT_IDENTITY_OR_PAYLOAD_FAILED'}
+        $rows+=$j
+    }
+    Save-Json (Join-Path $script:root 'transport-receipt.json') @{status='PASS';contexts=$rows}
+}
+
 function Invoke-Bounded([string]$Exe,[string[]]$Arguments,[int]$Seconds,[string]$Label){
     $psi=New-Object Diagnostics.ProcessStartInfo
     $psi.FileName=$Exe
-    foreach($a in $Arguments){if($a -match '["\r\n]'){throw 'UNSUPPORTED_NATIVE_ARGUMENT'}}
-    $psi.Arguments=(@($Arguments|ForEach-Object{'"'+$_+'"'}) -join ' ')
+    $psi.Arguments=Join-NativeArguments $Arguments
     $psi.UseShellExecute=$false;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true;$psi.CreateNoWindow=$true
     $p=New-Object Diagnostics.Process;$p.StartInfo=$psi
     $om=New-Object IO.MemoryStream;$em=New-Object IO.MemoryStream
@@ -49,13 +99,13 @@ function Invoke-Bounded([string]$Exe,[string[]]$Arguments,[int]$Seconds,[string]
         try{$ot=$enc.GetString($ob);$et=$enc.GetString($eb)}catch{
             $encoding='CONSOLE_FALLBACK_RAW_PRESERVED';$ot=[Console]::OutputEncoding.GetString($ob);$et=[Console]::OutputEncoding.GetString($eb)
         }
-        $r=@{exit=$p.ExitCode;stdout=$ot;stderr=$et;encoding=$encoding;stdout_base64=[Convert]::ToBase64String($ob);stderr_base64=[Convert]::ToBase64String($eb)}
+        $r=@{exe=$Exe;argument_list=$Arguments;serialized_arguments=$psi.Arguments;exit=$p.ExitCode;stdout=$ot;stderr=$et;encoding=$encoding;stdout_base64=[Convert]::ToBase64String($ob);stderr_base64=[Convert]::ToBase64String($eb)}
         Save-Json (Join-Path $script:root ($Label+'-command.json')) $r
         return $r
     }finally{$p.Dispose();$om.Dispose();$em.Dispose()}
 }
 function Restart-Target{
-    $r=Invoke-Bounded 'wsl.exe' @('--terminate',$Distro) 60 'terminate-target'
+    $r=Invoke-Wsl @('--terminate',$Distro) 60 'terminate-target'
     if($r.exit -ne 0){throw 'DISTRO_TERMINATE_FAILED'}
 }
 function Invoke-Diagnostic{
@@ -72,7 +122,7 @@ function Evaluate-Guest{
     $inputDir=WslPath $dirs[0].FullName
     $gatePath=Join-Path $script:root 'guest-gate.json'
     $gateLinux=(WslPath $script:root)+'/guest-gate.json'
-    $r=Invoke-Bounded 'wsl.exe' @('-d',$Distro,'--exec','python3',$verify,$inputDir,$gateLinux,($script:guestOut+'/verify.json')) 120 'guest-gate'
+    $r=Invoke-Wsl @('--distribution',$Distro,'--exec','python3',$verify,$inputDir,$gateLinux,($script:guestOut+'/verify.json')) 120 'guest-gate'
     return @{exit=$r.exit;gate=(Get-Content -Raw -LiteralPath $gatePath|ConvertFrom-Json)}
 }
 function Verify-Archive([string]$Zip){
@@ -106,16 +156,16 @@ function Verify-Archive([string]$Zip){
 }
 
 function WslPath($Path){
-    $r=Invoke-Bounded 'wsl.exe' @('-d',$Distro,'--exec','wslpath','-a','-u',$Path) 60 ('wslpath-'+[Guid]::NewGuid().ToString('N'))
+    $r=Invoke-Wsl @('--distribution',$Distro,'--exec','wslpath','-a','-u',$Path) 60 ('wslpath-'+[Guid]::NewGuid().ToString('N'))
     $p=$r.stdout.Trim()
-    if($r.exit -ne 0 -or $r.encoding -ne 'UTF8_STRICT' -or $p.IndexOf([char]0) -ge 0 -or -not $p.StartsWith('/')){throw 'WSL_PATH_FAILED'}
+    if($r.exit -ne 0 -or $r.encoding -ne 'UTF8_STRICT' -or $p.IndexOf([char]0) -ge 0 -or $p -match '[\r\n]' -or -not $p.StartsWith('/')){throw 'WSL_PATH_FAILED'}
     return $p
 }
 function Guest([string]$Action,[bool]$Root=$true){
-    $args2=@('-d',$Distro)
-    if($Root){$args2+=@('-u','root')}
+    $args2=@('--distribution',$Distro)
+    if($Root){$args2+=@('--user','root')}
     $args2+=@('--exec','python3',$script:guestPath,$Action,$script:guestOut)
-    $r=Invoke-Bounded 'wsl.exe' $args2 120 ('guest-'+$Action)
+    $r=Invoke-Wsl $args2 120 ('guest-'+$Action)
     if($r.exit -ne 0){throw "GUEST_ACTION_FAILED $Action"}
 }
 function Host-Reference($Phase){
@@ -211,6 +261,7 @@ try{
     $guestDir=Join-Path $script:root 'guest';New-Item -ItemType Directory -Path $guestDir|Out-Null
     $script:guestPath=WslPath (Join-Path $script:src 'scripts/guest_timesyncd_transaction.py')
     $script:guestOut=WslPath $guestDir
+    Wsl-TransportProbe
     Run-GuestTransaction
 }catch{
     if(-not (Test-Path -LiteralPath (Join-Path $script:root 'status.json'))){
