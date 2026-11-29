@@ -1,0 +1,14 @@
+import json, pathlib, subprocess, sys, time
+out=pathlib.Path(sys.argv[1]);done=pathlib.Path(sys.argv[2])
+bad=False
+with out.open("x",buffering=1) as f:
+    while True:
+        t=time.monotonic_ns()
+        p=subprocess.run(["systemctl","show","systemd-timesyncd.service","-p","ActiveState","-p","SubState","-p","UnitFileState","-p","MainPID"],text=True,capture_output=True,timeout=10)
+        s=dict(x.split("=",1) for x in p.stdout.splitlines() if "=" in x)
+        ok=p.returncode==0 and s=={"ActiveState":"inactive","SubState":"dead","UnitFileState":"disabled","MainPID":"0"}
+        f.write(json.dumps({"monotonic_ns":t,"state":s,"ok":ok})+"\n")
+        bad|=not ok
+        if done.exists():break
+        time.sleep(2)
+sys.exit(int(bad))

@@ -1,0 +1,3 @@
+# G09-R10 WSL2 게스트 시간 계통 단일화
+
+기준 독립 HEAD 364102f901299206c8d99cb31ae5df14786cb76d; main/PR208 불변. 기존 실제 일시 중지 실험 5→0 steps, tick9167→10000, 전체 drift16326ppm FAIL; 신규 승인에 따라 Ubuntu-24.04 timesyncd만 disable --now, 정확한 원래 enabled/running 및 링크 백업, 배포판만 terminate, 재기동 fingerprint 확인, 620s idle/load 수집 후 각각 전체 유효600s 엄격 gate. Windows/Hyper-V/chronyd 설정 변경 없음. Guest gate 실패 또는 pack 실패는 원래 service enable --now 및 설정 readback; 정상 guest candidate일 때만 비활성화 유지, Windows accuracy 독립 HOLD 유지. Windows 절대 시각 실패는 게스트 단일화의 효과와 별도이며 최종 환경 인수 금지. 강제 종료/전원 차단은 자동 복원 보장 안 됨. 실제 WSL2 검수 NOT_RUN. F06 FAIL/F01 NOT_RUN/main HOLD. 후보 CI 필요.
