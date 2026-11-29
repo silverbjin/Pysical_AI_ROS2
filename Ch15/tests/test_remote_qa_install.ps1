@@ -12,8 +12,8 @@ $script=Join-Path $PSScriptRoot '../scripts/install_ch15_remote_qa.ps1'
 $me=[Security.Principal.WindowsIdentity]::GetCurrent()
 $principal=New-ScheduledTaskPrincipal -UserId $me.Name -LogonType Interactive -RunLevel Limited
 $utf8=[System.Text.UTF8Encoding]::new($false)
-function Write-Request([string]$id,[string]$op){
-    $d=@{schema='ch15.rqa-request.v1';request_id=$id;operation=$op;runner_pin='a4d942e900fd4ad789f528f95b11f7c1cb0ccea1'}
+function Write-Request([string]$id,[string]$op,[string]$pin='a4d942e900fd4ad789f528f95b11f7c1cb0ccea1'){
+    $d=@{schema='ch15.rqa-request.v1';request_id=$id;operation=$op;runner_pin=$pin}
     [IO.File]::WriteAllText((Join-Path $local "uploads/ch15-rqa-inbox/$id.json"),($d|ConvertTo-Json -Compress),$utf8)
 }
 function Await-Receipt([string]$id,[int]$seconds=65){
@@ -101,11 +101,58 @@ try {
     Write-Host 'RQA_AUTOMATIC_POLL_PASS manual_start=false'
     Stop-ScheduledTask -TaskName Ch15RemoteQA -ErrorAction SilentlyContinue
     $runner=Join-Path $root 'remote_qa_runner.py'
+    $originalRunner=[IO.File]::ReadAllBytes($runner)
     [IO.File]::AppendAllText($runner,[Environment]::NewLine+'# CI tamper')
     $refused=$false
     try {& $script} catch {$refused=$true;Write-Host "RQA_EXPECTED_TAMPER_REFUSAL $($_.Exception.Message)"}
     if(-not $refused){throw 'TAMPER_NOT_REFUSED'}
     Write-Host 'RQA_INSTALL_NATIVE_PASS distinct_receipts=3 automatic_receipts=1 replay=0 agent_policy_unchanged=true tamper_refused=true'
+    [IO.File]::WriteAllBytes($runner,$originalRunner)
+    & $script
+    $upgrade=Join-Path $PSScriptRoot '../scripts/upgrade_ch15_remote_qa_runner.ps1'
+    $oldManifestHash=(Get-FileHash (Join-Path $root 'installed-files.json')).Hash
+    $oldReceiptHash=(Get-FileHash (Join-Path $local "workspace/ch15-rqa-control/$id1.json")).Hash
+    # Reject a wrong download digest before changing the existing installation.
+    $badUpgrade=Join-Path $env:RUNNER_TEMP 'rqa-bad-upgrade.ps1'
+    $badText=(Get-Content -LiteralPath $upgrade -Raw).Replace('638660f8f525d4bda907089d3fc52862f9da11afe87953eab09613157a112d55',('0'*64))
+    [IO.File]::WriteAllText($badUpgrade,$badText,$utf8)
+    $refused=$false
+    try{& $badUpgrade}catch{
+        if($_.Exception.Message -notmatch 'RQA_UPGRADE_DOWNLOAD_HASH'){throw}
+        $refused=$true
+    }
+    if(-not $refused -or (Get-FileHash (Join-Path $root 'installed-files.json')).Hash -ne $oldManifestHash){throw 'RQA_BAD_UPGRADE_CHANGED_INSTALL'}
+    Write-Host 'RQA_UPGRADE_BAD_HASH_REFUSAL_PASS'
+    # Fail after the protected replacement to exercise actual rollback.
+    $fault=Join-Path $env:RUNNER_TEMP 'rqa-injected-upgrade.ps1'
+    $faultText=(Get-Content -LiteralPath $upgrade -Raw).Replace('    $specs=$newSpecs'+[Environment]::NewLine+'    Verify-Files','    $specs=$newSpecs'+[Environment]::NewLine+'    Verify-Files')
+    # Exact LF/CRLF independent insertion immediately after all replacements.
+    $faultText=$faultText.Replace('    $specs=$newSpecs','    if($changed){throw "RQA_CI_POST_COPY_FAILURE"}'+[Environment]::NewLine+'    $specs=$newSpecs')
+    [IO.File]::WriteAllText($fault,$faultText,$utf8)
+    $rolledBack=$false
+    try{& $fault}catch{
+        if($_.Exception.Message -notmatch 'RQA_CI_POST_COPY_FAILURE'){throw}
+        $rolledBack=$true
+    }
+    if(-not $rolledBack -or (Get-FileHash (Join-Path $root 'installed-files.json')).Hash -ne $oldManifestHash){throw 'RQA_UPGRADE_ROLLBACK_FAILED'}
+    & $script
+    Write-Host 'RQA_UPGRADE_ROLLBACK_PASS'
+    & $upgrade
+    & $upgrade
+    if((Get-FileHash (Join-Path $local "workspace/ch15-rqa-control/$id1.json")).Hash -ne $oldReceiptHash){throw 'RQA_OLD_RECEIPT_CHANGED'}
+    if((Get-FileHash (Join-Path $local 'config.yaml')).Hash -ne $configHash){throw 'RQA_AGENT_POLICY_CHANGED'}
+    $newPin='e9ca48d2a83aabe2bdd185f90f565aeeba4fc3f4'
+    $id4='44444444444444444444444444444444'
+    Write-Request $id4 'host-profile' $newPin
+    $four=Await-Receipt $id4 120
+    if($four.status -ne 'COMPLETE' -or $four.runner_pin -ne $newPin){throw 'RQA_UPGRADED_AUTOMATIC_REQUEST_FAILED'}
+    $four | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $evidence 'receipt4-upgraded.json') -Encoding utf8
+    $detail=($four.result.stdout | ConvertFrom-Json)
+    $profile=Get-Content -LiteralPath (Join-Path $detail.evidence_path 'receipt.json') -Raw | ConvertFrom-Json
+    if($profile.runner_sha256 -ne '638660f8f525d4bda907089d3fc52862f9da11afe87953eab09613157a112d55'){throw 'RQA_UPGRADED_HASH_WITNESS'}
+    $profile | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $evidence 'profile4-upgraded.json') -Encoding utf8
+    Write-Host 'RQA_UPGRADE_NATIVE_PASS old_receipt_preserved=true agent_policy_unchanged=true automatic_request=true'
+
 } finally {
     foreach($name in @('Ch15RemoteQA','SentinelX')){
         Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
