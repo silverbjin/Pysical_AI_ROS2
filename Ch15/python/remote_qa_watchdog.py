@@ -12,6 +12,7 @@ import json
 import math
 import os
 import time
+import uuid
 from pathlib import Path
 
 import remote_qa_recovery_journal as journal
@@ -58,18 +59,60 @@ def worker_lease(path):
     with try_lease(path) as acquired:
         if not acquired:
             raise RuntimeError("WORKER_LEASE_BUSY")
-        if journal.read(path)["phase"]!="ARMED":
+        r=journal.read(path)
+        if r["phase"]!="ARMED":
             raise RuntimeError("WORKER_PHASE_NOT_ARMED")
         if (Path(path)/"restore-attempt.json").exists():
             raise RuntimeError("RECOVERY_ALREADY_CLAIMED")
+        marker(journal.safe_dir(path),"worker-claim.json",binding(r))
         yield
 
+def binding(r):
+    return {"request_id":r["request_id"],"baseline_sha256":r["baseline_sha256"],
+            "worker_lease":"HELD"}
+
 def marker(p,name,record):
-    with (p/name).open("xb") as f:
-        f.write((json.dumps(record,sort_keys=True)+"\n").encode("ascii"))
-        f.flush()
-        os.fsync(f.fileno())
-    journal.flush_directory(p)
+    # Publish a complete exclusive marker; no half-written observer ack.
+    tmp=p/("."+uuid.uuid4().hex+".tmp")
+    try:
+        with tmp.open("xb") as f:
+            f.write((json.dumps(record,sort_keys=True)+"\n").encode("ascii"))
+            f.flush()
+            os.fsync(f.fileno())
+        os.link(tmp,p/name)
+        journal.flush_directory(p)
+    finally:
+        if tmp.exists():tmp.unlink()
+
+def check_binding(p,name,expected):
+    found=json.loads(journal.plain(p/name).read_text(encoding="ascii"))
+    if found!=expected:raise ValueError("WATCHDOG_BINDING")
+
+def await_watchdog(path,timeout_s=10,poll_s=.05):
+    """Call while holding the worker lease, before consumption/mutation.
+
+    This handshake proves observation, not continuous watcher liveness.
+    A trusted supervisor must independently supervise the real watcher.
+    """
+    if (type(timeout_s) not in (int,float) or type(poll_s) not in (int,float)
+        or not math.isfinite(timeout_s) or not math.isfinite(poll_s)
+        or not 0<timeout_s<=60 or poll_s<=0):
+        raise ValueError("WATCHDOG_WAIT_ARGUMENT")
+    p=journal.safe_dir(path)
+    r=journal.read(p)
+    if r["phase"]!="ARMED":raise ValueError("WATCHDOG_PHASE")
+    expected=binding(r)
+    check_binding(p,"worker-claim.json",expected)
+    end=time.monotonic()+timeout_s
+    while True:
+        try:
+            check_binding(p,"watchdog-observed.json",expected)
+            return
+        except FileNotFoundError:
+            pass
+        left=end-time.monotonic()
+        if left<=0:raise RuntimeError("WATCHDOG_NOT_OBSERVED")
+        time.sleep(min(left,poll_s))
 
 def watch(path,restore,timeout_s=1200,poll_s=.25):
     """Restore at most once, only after worker lease release.
@@ -116,10 +159,17 @@ def watch(path,restore,timeout_s=1200,poll_s=.25):
                     result["decision"]="RESTORED_REVIEW_REQUIRED"
                     result["restore_evidence_sha256"]=witness["evidence_sha256"]
                     return result
+                expected=binding(journal.read(p))
                 try:
-                    marker(p,"watchdog-observed.json",{"worker_lease":"HELD"})
-                except FileExistsError:
-                    journal.plain(p/"watchdog-observed.json")
+                    check_binding(p,"worker-claim.json",expected)
+                except FileNotFoundError:
+                    # Worker holds the lease but has not published its claim.
+                    pass
+                else:
+                    try:
+                        marker(p,"watchdog-observed.json",expected)
+                    except FileExistsError:
+                        check_binding(p,"watchdog-observed.json",expected)
             remaining=deadline-time.monotonic()
             if remaining<=0:
                 result["decision"]="WORKER_ACTIVE_REVIEW_REQUIRED"
