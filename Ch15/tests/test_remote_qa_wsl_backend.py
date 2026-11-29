@@ -166,4 +166,89 @@ class ReadinessTests(unittest.TestCase):
                 self.assertEqual(len(self.calls),8)
         finally:sys.path[:]=old_path
 
+
+class GuestOwnershipTests(unittest.TestCase):
+    def setUp(self):
+        import remote_qa_guest_ownership as ownership
+        self.o=ownership
+        self.rid="a"*32
+        self.group={"request_id":self.rid,"instance":{"boot_id":"12345678-1234-1234-1234-123456789abc","pid1_start_ticks":10},
+                    "device":3,"inode":20,"populated":1}
+        self.docker={"engine":"fixture-engine","request_id":self.rid,"all":["b"*64],"active":[],"request":[],"legacy":[]}
+
+    def test_cgroup_recursive_event_and_identity_contract(self):
+        self.assertEqual(self.o.parse_events("populated 0\nfrozen 0\n"),0)
+        self.assertEqual(self.o.parse_events("populated 1\nfrozen 0\n"),1)
+        for invalid in ("","frozen 0","populated 2","populated 0\npopulated 1","populated false"):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                self.o.parse_events(invalid)
+        empty=dict(self.group,populated=0)
+        self.assertTrue(self.o.group_empty(self.group,empty))
+        self.assertFalse(self.o.group_empty(self.group,self.group))
+        self.assertFalse(self.o.group_empty(self.group,dict(empty,inode=21)))
+        self.assertFalse(self.o.group_empty(self.group,dict(empty,instance=dict(empty["instance"],pid1_start_ticks=11))))
+        self.assertFalse(self.o.group_empty(self.group,dict(empty,request_id="c"*32)))
+        self.assertFalse(self.o.group_empty(empty,empty))
+        with self.assertRaises(ValueError):self.o.group_empty(self.group,dict(empty,populated=False))
+        with self.assertRaises(ValueError):self.o.group_name("../bad")
+
+    def test_proc_stat_comm_parentheses(self):
+        raw="22 (odd ) name (x)) S "+" ".join(["0"]*18+["42","0"])
+        self.assertEqual(self.o.process_start_ticks(raw,22),42)
+        for pid,invalid in ((23,raw),(22,"22 (x) S"),(22,raw.replace("42","0"))):
+            with self.assertRaises(ValueError):self.o.process_start_ticks(invalid,pid)
+
+    @unittest.skipUnless(sys.platform=="linux","actual Linux procfs only")
+    def test_native_process_birth_identity_and_missing_group(self):
+        import subprocess
+        p=subprocess.Popen([sys.executable,"-c","import time; time.sleep(10)"])
+        try:
+            proc=pathlib.Path("/proc")/str(p.pid)/"stat"
+            ticks=self.o.process_start_ticks(proc.read_text(),p.pid)
+            self.assertGreater(ticks,0)
+            self.assertEqual(ticks,self.o.process_start_ticks(proc.read_text(),p.pid))
+            self.assertEqual(self.o.guest_instance(),self.o.guest_instance())
+        finally:
+            p.terminate()
+            p.wait(timeout=5)
+        self.assertFalse(proc.exists())
+        # Never create a group or mutate the hosted runner.
+        with self.assertRaises((OSError,ValueError)):
+            self.o.observe_group("f"*32)
+
+    def test_docker_full_id_contract_blocks_stopped_and_unowned_residuals(self):
+        base=self.docker
+        self.assertTrue(self.o.docker_residual_free(base,dict(base)))
+        extra="c"*64
+        for changes in ({"all":[*base["all"],extra]},
+                        {"all":[*base["all"],extra],"request":[extra]},
+                        {"all":[*base["all"],extra],"legacy":[extra]},
+                        {"active":base["all"]},{"all":[]},{"engine":"different-engine"}):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.o.docker_residual_free(base,dict(base,**changes)))
+        for bad in ("a"*12,"a"*64+"\n"+"a"*64,"garbage"," "+"b"*64):
+            with self.assertRaises(ValueError):self.o.parse_ids(bad)
+        with self.assertRaises(ValueError):
+            self.o.docker_residual_free(base,dict(base,request=[extra]))
+
+    def test_docker_observation_fixed_read_only_calls_and_drift(self):
+        calls=[]
+        def read(args):
+            calls.append(args)
+            if args[0]=="info":return "fixture-engine\n"
+            if "--all" in args and "--filter" not in args:return "b"*64+"\n"
+            return ""
+        with patch.object(self.o,"_docker_read",side_effect=read):
+            self.assertEqual(self.o.observe_docker(self.rid),self.docker)
+        self.assertEqual(len(calls),10)
+        self.assertTrue(all(a[0]=="info" or a[:2]==("container","ls") for a in calls))
+        self.assertIn(("container","ls","--all","--quiet","--no-trunc","--filter","label=ch15.rqa.request="+self.rid),calls)
+        self.assertIn(("container","ls","--all","--quiet","--no-trunc","--filter","label=ch15.clock.diagnostic"),calls)
+        def drifting(args):
+            result=read(args)
+            return "different-engine\n" if len(calls)>15 and args[0]=="info" else result
+        # first engine at call 11, second at call 16
+        with patch.object(self.o,"_docker_read",side_effect=drifting),self.assertRaisesRegex(ValueError,"DOCKER_CENSUS_DRIFT"):
+            self.o.observe_docker(self.rid)
+
 if __name__=="__main__":unittest.main()
