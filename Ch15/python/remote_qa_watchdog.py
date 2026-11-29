@@ -119,12 +119,17 @@ def await_watchdog(path,timeout_s=10,poll_s=.05):
         if left<=0:raise RuntimeError("WATCHDOG_NOT_OBSERVED")
         time.sleep(min(left,poll_s))
 
-def watch(path,restore,timeout_s=1200,poll_s=.25):
+def watch(path,restore,timeout_s=1200,poll_s=.25,*,pre_restore=None):
     """Restore at most once, only after worker lease release.
 
     The trusted restore adapter must verify child-process quiescence,
     original baseline and protected state, and produce genuine evidence.
     On uncertain restore leave the exclusive attempt marker for review.
+    A trusted read-only pre_restore guard runs under the released worker lease
+    before consuming the exclusive restore claim. Failure to prove quiescence
+    leaves the transaction blocked but does not claim a write that never began.
+    An existing attempt marker always blocks automatic retry. The adapter
+    must still recheck quiescence immediately before its actual dispatch.
     A live worker at deadline is HOLD; never kill an unidentified PID or
     restore concurrently. Production supervisor deadline/termination is
     a separate mandatory integration boundary.
@@ -135,7 +140,8 @@ def watch(path,restore,timeout_s=1200,poll_s=.25):
     try:
         if (type(timeout_s) not in (int,float) or type(poll_s) not in (int,float)
             or not math.isfinite(timeout_s) or not math.isfinite(poll_s)
-            or timeout_s<=0 or poll_s<=0 or timeout_s>3600 or not callable(restore)):
+            or timeout_s<=0 or poll_s<=0 or timeout_s>3600 or not callable(restore)
+            or (pre_restore is not None and not callable(pre_restore))):
             raise ValueError("WATCHDOG_ARGUMENT")
         p=journal.safe_dir(path)
         deadline=time.monotonic()+timeout_s
@@ -149,7 +155,16 @@ def watch(path,restore,timeout_s=1200,poll_s=.25):
                         return result
                     if phase in ("RESTORED","CLOSED"):
                         result["decision"]="RESTORED_REVIEW_REQUIRED"
+                        result["restore_evidence_sha256"]=r["restore_evidence_sha256"]
                         return result
+                    claim=p/"restore-attempt.json"
+                    if claim.exists() or claim.is_symlink():
+                        raise ValueError("PREVIOUS_RESTORE_REVIEW_REQUIRED")
+                    if pre_restore is not None:
+                        if pre_restore(dict(r)) is not True:
+                            raise ValueError("OWNED_CHILDREN_NOT_QUIESCENT")
+                        if journal.read(p)!=r:
+                            raise ValueError("PRE_RESTORE_JOURNAL_DRIFT")
                     # Claim before calling the adapter. A killed watchdog or
                     # failed restore is uncertain, never an automatic retry.
                     marker(p,"restore-attempt.json",{
