@@ -46,14 +46,14 @@ class ReadinessTests(unittest.TestCase):
         if "/usr/bin/docker" in args:return good()
         action=args[-2]
         if action=="preflight":
-            self.write("guest-preflight.json",dict(ok=True,instance=self.instance,checks={"docker":{"ok":True}}))
+            self.write("guest-preflight.json",dict(ok=True,instance=self.instance,checks={k:dict(ok=True,result=v) for k,v in (("docker_image",{"digest":runner.IMAGE}),("no_active_containers",True),("cc","cc"),("python3","Python"),("bash","bash"),("timeout","timeout"),("service",self.state),("disk_free",1000))}))
         elif action=="prepare":
             g=self.out/self.id/"guest"
             (g/"unit-file.backup").write_bytes(self.unit)
             (g/"dropin-1.backup").write_bytes(self.drop)
             self.write("original.json",self.base)
             self.write("preflight-inventory.json",dict(schema="ch15.guest.inventory.v2",instance=self.instance,blockers=[],
-                checks={k:dict(ok=True,result=v) for k,v in (("config",self.config),("protected",self.protected),("vendor_provenance",self.prov),("install_contract",list(self.links)))}))
+                checks={k:dict(ok=True,result=v) for k,v in (("state",self.state),("effective_unit","fixture"),("systemd_version","255"),("config",self.config),("protected",self.protected),("vendor_provenance",self.prov),("install_contract",list(self.links)))}))
         else:self.fail("unexpected action "+action)
         return good()
     def run_case(self,transport=None):return b.prepare_readonly(self.install,self.out,self.id,"W",transport or self.transport)
@@ -93,5 +93,17 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(b.collector_argv("P",self.bundle,self.out)[-7:],["620","-OutputRoot",str(self.out),"-SourcePin",b.PIN,"-Mode","qualification"])
         with self.assertRaisesRegex(ValueError,"GUEST_ACTION"):b.guest_argv("W","S","D","shell")
         self.assertEqual(self.calls,[])
+
+
+    def test_incomplete_inventory_or_preflight_cannot_pass(self):
+        self.run_case()
+        g=self.out/self.id/"guest"
+        inv=json.loads((g/"preflight-inventory.json").read_text())
+        pre=json.loads((g/"guest-preflight.json").read_text())
+        self.write("preflight-inventory.json",dict(inv,checks={}))
+        with self.assertRaisesRegex(ValueError,"ROOT_INVENTORY_CHECK"):b.read_snapshot(g)
+        self.write("preflight-inventory.json",inv)
+        self.write("guest-preflight.json",dict(pre,checks={}))
+        with self.assertRaisesRegex(ValueError,"NORMAL_PREFLIGHT"):b.read_snapshot(g)
 
 if __name__=="__main__":unittest.main()
