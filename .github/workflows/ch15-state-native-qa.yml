@@ -1,0 +1,83 @@
+name: Ch15 state transition isolated native and artifact QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/test_windows_state_native_isolation.ps1','Ch15/python/state_transition_release_gate.py','.github/workflows/ch15-state-native-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated-0:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/tests
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'ntp-trace.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7/Ch15/scripts/windows_time_ntp_trace.ps1 -OutFile $raw
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb'){throw 'RAW_SHA_FAIL'}
+          & Ch15/tests/test_windows_state_native_isolation.ps1 -RunnerPath $raw -FixturePath Ch15/tests/fixtures/r10_owner_state_transition.json -OutputRoot (Join-Path $env:RUNNER_TEMP 'isolated-state')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-state-powershell
+          path: |
+            ${{ runner.temp }}/isolated-state.zip
+            ${{ runner.temp }}/isolated-state.zip.sha256
+  isolated-1:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/tests
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'ntp-trace.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7/Ch15/scripts/windows_time_ntp_trace.ps1 -OutFile $raw
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb'){throw 'RAW_SHA_FAIL'}
+          & Ch15/tests/test_windows_state_native_isolation.ps1 -RunnerPath $raw -FixturePath Ch15/tests/fixtures/r10_owner_state_transition.json -OutputRoot (Join-Path $env:RUNNER_TEMP 'isolated-state')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-state-pwsh
+          path: |
+            ${{ runner.temp }}/isolated-state.zip
+            ${{ runner.temp }}/isolated-state.zip.sha256
+  capture-artifacts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/python
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pktmon-probe-ps51
+          run-id: 46216320135
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ps51
+      - uses: actions/download-artifact@v4
+        with:
+          name: pktmon-probe-pwsh
+          run-id: 46216320135
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pwsh
+      - run: |
+          python3 Ch15/python/state_transition_release_gate.py --artifact-dir ps51 --pin 96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7 --sha256 cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb --output ps51-gate.json
+          python3 Ch15/python/state_transition_release_gate.py --artifact-dir pwsh --pin 96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7 --sha256 cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb --output pwsh-gate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-capture-gate
+          path: '*-gate.json'
