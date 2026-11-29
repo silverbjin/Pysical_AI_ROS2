@@ -2,7 +2,7 @@ name: Ch15 G02-B NTP trace QA
 on:
   push:
     branches: [feat/ch15-wsl2-clock-stability]
-    paths: ['Ch15/scripts/windows_time_ntp_trace.ps1','.github/workflows/ch15-windows-ntp-trace.yml','Ch15/tests/test_windows_time_ntp_trace.ps1','Ch15/python/ntp_trace_analyzer.py','Ch15/tests/test_ntp_trace_analyzer.py']
+    paths: ['Ch15/scripts/windows_time_ntp_trace.ps1','.github/workflows/ch15-windows-ntp-trace.yml','Ch15/tests/test_windows_time_ntp_trace.ps1','Ch15/python/ntp_trace_analyzer.py','Ch15/tests/test_ntp_trace_analyzer.py','Ch15/tests/test_windows_ntp_encoding.ps1']
   workflow_dispatch:
 permissions:
   contents: read
@@ -78,6 +78,9 @@ jobs:
             & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot $dir
             if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
           }
+          $encodingTest=(Resolve-Path Ch15/tests/test_windows_ntp_encoding.ps1).Path
+          & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $encodingTest -RunnerPath $raw -FixtureRoot (Join-Path $env:RUNNER_TEMP 'encoding-fixture')
+          if($LASTEXITCODE -ne 0){throw 'ENCODING_FIXTURE_FAIL'}
           Write-Host 'NTP_TRACE_QA_PASS'
       - uses: actions/upload-artifact@v4
         if: always()
@@ -160,6 +163,9 @@ jobs:
             & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot $dir
             if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
           }
+          $encodingTest=(Resolve-Path Ch15/tests/test_windows_ntp_encoding.ps1).Path
+          & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $encodingTest -RunnerPath $raw -FixtureRoot (Join-Path $env:RUNNER_TEMP 'encoding-fixture')
+          if($LASTEXITCODE -ne 0){throw 'ENCODING_FIXTURE_FAIL'}
           Write-Host 'NTP_TRACE_QA_PASS'
       - uses: actions/upload-artifact@v4
         if: always()

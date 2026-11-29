@@ -14,7 +14,61 @@ function Note([string]$Message) {
     [IO.File]::AppendAllText((Join-Path $script:root 'progress.log'),("$([Diagnostics.Stopwatch]::GetTimestamp()) $Message"+[Environment]::NewLine),$script:utf8)
 }
 
+# Decode the byte stream, never the caller's console-decoded StreamReader.
+function Decode-NativeBytes([byte[]]$Bytes,[int[]]$FallbackPages=@()){
+    if($Bytes.Length -eq 0){return @{text='';encoding='EMPTY';valid=$true}}
+    $candidates=@()
+    if($Bytes.Length -ge 2 -and $Bytes[0] -eq 255 -and $Bytes[1] -eq 254){
+        try{$t=(New-Object Text.UnicodeEncoding($false,$true,$true)).GetString($Bytes,2,$Bytes.Length-2);return @{text=$t;encoding='UTF16LE_BOM';valid=$true}}catch{return @{text='';encoding='INVALID_UTF16';valid=$false}}
+    }
+    if($Bytes.Length -ge 2 -and $Bytes[0] -eq 254 -and $Bytes[1] -eq 255){
+        try{$t=(New-Object Text.UnicodeEncoding($true,$true,$true)).GetString($Bytes,2,$Bytes.Length-2);return @{text=$t;encoding='UTF16BE_BOM';valid=$true}}catch{return @{text='';encoding='INVALID_UTF16';valid=$false}}
+    }
+    try{
+        $t=(New-Object Text.UTF8Encoding($false,$true)).GetString($Bytes).TrimStart([char]0xfeff)
+        if($t.IndexOf([char]0) -lt 0){return @{text=$t;encoding='UTF8_STRICT';valid=$true}}
+    }catch{}
+    foreach($cp in @($FallbackPages|Select-Object -Unique)){
+        if($cp -le 0 -or $cp -in @(65001,1200,1201)){continue}
+        try{
+            $enc=[Text.Encoding]::GetEncoding($cp,[Text.EncoderFallback]::ExceptionFallback,[Text.DecoderFallback]::ExceptionFallback)
+            $t=$enc.GetString($Bytes)
+            if($t.IndexOf([char]0) -lt 0 -and $t.IndexOf([char]0xfffd) -lt 0){$candidates+=@{text=$t;encoding="CP$cp"}}
+        }catch{}
+    }
+    if($candidates.Count -gt 0){
+        $same=$true;foreach($x in $candidates){if($x.text -cne $candidates[0].text){$same=$false}}
+        if($same){return @{text=$candidates[0].text;encoding=$candidates[0].encoding;valid=$true}}
+    }
+    return @{text='';encoding='UNKNOWN_OR_AMBIGUOUS';valid=$false}
+}
+function Raw-Native([string]$Exe,[string[]]$ArgList,[int]$Seconds,[string]$Name,[int[]]$FallbackPages=@()){
+    $psi=New-Object Diagnostics.ProcessStartInfo
+    $psi.FileName=Join-Path $env:SystemRoot ('System32\'+$Exe)
+    $psi.Arguments=$ArgList -join ' '
+    $psi.UseShellExecute=$false;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true;$psi.CreateNoWindow=$true
+    $p=New-Object Diagnostics.Process;$p.StartInfo=$psi
+    $om=New-Object IO.MemoryStream;$em=New-Object IO.MemoryStream
+    try{
+        if(-not $p.Start()){throw 'NATIVE_START_FAILED'}
+        $ot=$p.StandardOutput.BaseStream.CopyToAsync($om);$et=$p.StandardError.BaseStream.CopyToAsync($em)
+        $timedOut=-not $p.WaitForExit($Seconds*1000)
+        if($timedOut){$p.Kill();[void]$p.WaitForExit(5000)}
+        if(-not [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($ot,$et),5000)){throw 'NATIVE_RAW_PIPE_TIMEOUT'}
+        [byte[]]$ob=$om.ToArray();[byte[]]$eb=$em.ToArray()
+        $o=Decode-NativeBytes $ob $FallbackPages;$e=Decode-NativeBytes $eb $FallbackPages
+        $r=@{exit=$(if($timedOut){-1}else{$p.ExitCode});stdout=$o.text;stderr=$e.text;stdout_encoding=$o.encoding;stderr_encoding=$e.encoding;stdout_valid=$o.valid;stderr_valid=$e.valid;stdout_base64=[Convert]::ToBase64String($ob);stderr_base64=[Convert]::ToBase64String($eb);timed_out=$timedOut}
+        Save-Json ($Name+'.json') $r
+        return $r
+    }finally{$p.Dispose();$om.Dispose();$em.Dispose()}
+}
+
 function Native([string]$Exe,[string[]]$ArgList,[int]$Seconds,[string]$Name) {
+    if($Exe -eq 'pktmon.exe'){
+        $ui=(Get-UICulture).TextInfo
+        $pages=@($ui.ANSICodePage,$ui.OEMCodePage,[Console]::OutputEncoding.CodePage)
+        return (Raw-Native $Exe $ArgList $Seconds $Name $pages)
+    }
     $psi=New-Object Diagnostics.ProcessStartInfo
     $psi.FileName=Join-Path $env:SystemRoot ('System32\'+$Exe)
     $psi.Arguments=$ArgList -join ' '
@@ -353,7 +407,7 @@ function Pkt([string]$Name,[string[]]$ArgList,[int]$Timeout=20){
     return (Native 'pktmon.exe' $ArgList $Timeout $Name)
 }
 function Idle-Text([string]$Text) {
-    return ($Text.Trim() -match '^(?i:Packet Monitor is not running\.?|Packet monitor is not active\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\uac00 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\ub294 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?)$')
+    return ($Text.Trim() -match '^(?i:Packet Monitor is not running\.?|Packet monitor is not active\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\uac00 \uc2e4\ud589\ud558\uace0 \uc788\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\uac00 \uc2e4\ud589\ub418\uace0 \uc788\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\uac00 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\uac00 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\ub294 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?)$')
 }
 function Empty-FilterText([string]$Text) {
     return ($Text.Trim() -match '^(?i:There are no packet filters\.?|No packet filters\.?|Packet Filters:[ \t]*\r?\n[ \t]*None|\ud328\ud0b7 \ud544\ud130:[ \t]*\r?\n[ \t]*\uc5c6\uc74c|\ud328\ud0b7 \ud544\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4\.?|\ud328\ud0b7 \ud544\ud130\ub294 \uc5c6\uc2b5\ub2c8\ub2e4\.?)$')
@@ -368,7 +422,7 @@ function Own-Filter([string]$Text,[string]$Name) {
     $lines=@($Text -split '\r?\n'|ForEach-Object {$_.Trim()}|Where-Object {$_})
     if($lines.Count -ne 4){return $false}
     return ($lines[0] -match '^(?i:Packet Filters|\ud328\ud0b7 \ud544\ud130):$' -and
-      $lines[1] -match '^(?i:#\s+(Name|\uc774\ub984)\s+(Protocol|\ud504\ub85c\ud1a0\ucf5c)\s+(Port|\ud3ec\ud2b8))$' -and
+      $lines[1] -match '^(?i:(?:#|\ubc88\ud638)\s+(Name|\uc774\ub984|\ud544\ud130 \uc774\ub984)\s+(Protocol|\ud504\ub85c\ud1a0\ucf5c)\s+(Port|\ud3ec\ud2b8))$' -and
       $lines[2] -match '^[-\s]+$' -and
       $lines[3] -match ('^1\s+'+[regex]::Escape($Name)+'\s+(?i:UDP)\s+123$'))
 }
