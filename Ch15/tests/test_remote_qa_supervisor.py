@@ -6,6 +6,8 @@ WSL transport. No actual clock/service commands are invoked.
 import hashlib
 import json
 import pathlib
+import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -15,6 +17,7 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"python"))
 import remote_qa_qualification as q
 import remote_qa_recovery_journal as j
 import remote_qa_restore_adapter as a
+import remote_qa_watchdog as w
 try:
     import remote_qa_supervisor as s
 except ModuleNotFoundError:
@@ -45,8 +48,31 @@ class Backend:
     def apply(self,p):
         (p/"guest/apply-attempt.json").write_text(json.dumps({"attempted":True,"instance":self.base["instance"]}),encoding="ascii")
         (p/"fixture.bin").write_bytes(b"disabled")
+        if self.mode=="residual_native":
+            child=p/"owned-child";child.mkdir()
+            (child/"worker.lease").write_bytes(b"0")
+            code="""import sys,time
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+import remote_qa_watchdog as w
+p=Path(sys.argv[2])
+with w.try_lease(p) as held:
+    assert held
+    (p/"live").write_bytes(b"1")
+    until=time.monotonic()+12
+    while not (p/"stop").exists() and time.monotonic()<until:
+        time.sleep(.05)
+(p/"exited").write_bytes(b"1")
+"""
+            proc=subprocess.Popen([sys.executable,"-B","-c",code,str(pathlib.Path(w.__file__).parent),str(child)],
+                stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            until=time.monotonic()+5
+            while not (child/"live").exists() and time.monotonic()<until:
+                if proc.poll() is not None:raise RuntimeError("child failed")
+                time.sleep(.05)
+            if not (child/"live").exists():raise RuntimeError("child not ready")
+            os._exit(18)
         if self.mode=="crash":
-            import os
             os._exit(17)
         if self.mode=="timeout":time.sleep(60)
         if self.mode=="partial":raise RuntimeError("partial")
@@ -55,6 +81,8 @@ class Backend:
     def collect(self,p):
         return dict(ok=True,idle_coverage_s=620,load_coverage_s=620,step_count=1 if self.mode=="bad_clock" else 0,full_gate_pass=self.mode!="bad_clock")
     def quiescent(self,p):
+        if self.mode=="residual_native":
+            with w.try_lease(p/"owned-child") as free:return free
         return self.mode!="residual"
     def restore(self,p,record):
         import ntpath
@@ -63,6 +91,7 @@ class Backend:
                 drive,tail=ntpath.splitdrive(args[-1])
                 return dict(returncode=0,stdout="/mnt/"+(drive[0].lower() if drive else "c")+"/"+tail.replace("\\","/").lstrip("/")+"\n",stderr="",timed_out=False,truncated=False)
             if args[-2]!="restore":raise AssertionError("not restore")
+            if self.mode=="watchdog_crash":os._exit(19)
             if self.mode=="restore_fail":return dict(returncode=1,stdout="",stderr="",timed_out=False,truncated=False)
             (p/"fixture.bin").write_bytes(b"active")
             receipt={"restoration":"VERIFIED","state":dict(self.base["state"],MainPID="20"),"config":self.base["config"],"protected":self.base["protected"]}
@@ -114,7 +143,7 @@ class SupervisorTests(unittest.TestCase):
                 self.assertEqual(j.read(p)["phase"],"CLOSED")
                 self.assertEqual((p/"fixture.bin").read_bytes(),b"active")
     def test_residual_or_restore_failure_no_retry(self):
-        for mode in ("residual","restore_fail"):
+        for mode in ("residual","restore_fail","watchdog_crash"):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as tmp:
                 self.root=pathlib.Path(tmp)
                 r,p,ready,approval,b=self.run_case(mode)
@@ -128,5 +157,23 @@ class SupervisorTests(unittest.TestCase):
         self.assertEqual(r["decision"],"HOLD",r)
         self.assertEqual((p/"fixture.bin").read_bytes(),b"active")
         self.assertFalse((p/"guest/apply-attempt.json").exists())
+
+
+    def test_real_residual_child_blocks_restore(self):
+        try:
+            r,p,*_=self.run_case("residual_native")
+            self.assertEqual(r["decision"],"RECOVERY_REQUIRED",r)
+            self.assertEqual(r["worker_exitcode"],18)
+            self.assertTrue((p/"owned-child/live").exists())
+            self.assertFalse((p/"owned-child/exited").exists())
+            self.assertFalse((p/"restore-dispatch.json").exists())
+            self.assertEqual((p/"fixture.bin").read_bytes(),b"disabled")
+        finally:
+            child=self.root/("d"*32)/"owned-child"
+            if child.exists():
+                (child/"stop").write_bytes(b"1")
+                until=time.monotonic()+13
+                while not (child/"exited").exists() and time.monotonic()<until:time.sleep(.05)
+                self.assertTrue((child/"exited").exists())
 
 if __name__=="__main__":unittest.main()
