@@ -38,3 +38,44 @@ $a=$false;$b=$false
 try{$a=$m1.WaitOne(0);$b=$m2.WaitOne(0);if(-not ($a -and $b)){throw 'MUTEX_REENTRANCY_FAIL'}}
 finally{if($b){$m2.ReleaseMutex()};if($a){$m1.ReleaseMutex()};$m2.Dispose();$m1.Dispose()}
 Write-Host 'OWNER_QUALIFICATION_FIXTURES_PASS'
+
+# Exercise real synchronous child invocation and artifact preservation without W32Time mutation.
+$child=Join-Path $OutputRoot 'synthetic-child.ps1'
+$childCode=@'
+param([switch]$NtpTraceApproved,[string]$SourcePin,[string]$SourceSha256,[string]$OutputRoot)
+$ErrorActionPreference='Stop'
+if(-not $NtpTraceApproved){throw 'MISSING_APPROVAL'}
+$m=New-Object Threading.Mutex($false,'Global\Ch15QualificationFixture')
+$acquired=$false
+try{
+    $acquired=$m.WaitOne(0);if(-not $acquired){throw 'CHILD_MUTEX_FAIL'}
+    $d=Join-Path $OutputRoot 'inner';New-Item -ItemType Directory -Force -Path $d|Out-Null
+    Copy-Item $PSCommandPath (Join-Path $d 'executed-source.ps1')
+    @{pin=$SourcePin;sha256=$SourceSha256}|ConvertTo-Json|Set-Content -Encoding ASCII (Join-Path $d 'source-receipt.json')
+    @{execution_status=$(if($env:CH15_QA_CHILD_CASE -eq 'throw'){'INCOMPLETE'}else{'COMPLETE'});result='SYNTHETIC';start_attempts=1;resync_attempts=1;owner_environment_acceptance=$false;rollback='VERIFIED'}|ConvertTo-Json|Set-Content -Encoding ASCII (Join-Path $d 'status.json')
+    $rows=@(Get-ChildItem $d -File|ForEach-Object{(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$_.Name})
+    Set-Content -Encoding ASCII (Join-Path $d 'manifest.sha256') $rows
+    $zip=$d+'.zip';Compress-Archive -Path (Join-Path $d '*') -DestinationPath $zip
+    $h=(Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    if($env:CH15_QA_CHILD_CASE -eq 'bad-sidecar'){$h='0'*64}
+    Set-Content -Encoding ASCII ($zip+'.sha256') ($h+'  inner.zip')
+    if($env:CH15_QA_CHILD_CASE -eq 'throw'){throw 'SYNTHETIC_CHILD_FAILED'}
+}finally{if($acquired){$m.ReleaseMutex()};$m.Dispose()}
+'@
+Set-Content -Encoding ASCII -LiteralPath $child -Value $childCode
+$h=(Get-FileHash -LiteralPath $child -Algorithm SHA256).Hash.ToLowerInvariant()
+$m=New-Object Threading.Mutex($false,'Global\Ch15QualificationFixture');$locked=$false
+try{
+    $locked=$m.WaitOne(0);if(-not $locked){throw 'FIXTURE_MUTEX_FAIL'}
+    foreach($case in @('complete','throw','bad-sidecar')){
+        $env:CH15_QA_CHILD_CASE=$case
+        $e=Join-Path $OutputRoot ('child-evidence-'+$case);New-Item -ItemType Directory -Path $e|Out-Null
+        $r=$null;$failed=$false
+        try{$r=Invoke-QualificationChild $child ('a'*40) $h (Join-Path $OutputRoot ('child-root-'+$case)) $e}catch{$failed=$true;if($case -ne 'bad-sidecar'){throw}}
+        if(-not (Test-Path (Join-Path $e 'production-evidence.zip')) -or -not (Test-Path (Join-Path $e 'production-evidence-original.sha256'))){throw 'RAW_CHILD_EVIDENCE_LOST'}
+        if($case -eq 'complete' -and ($failed -or $r.error -or $r.status.execution_status -ne 'COMPLETE' -or $r.members -ne 3)){throw 'CHILD_COMPLETE_FAIL'}
+        if($case -eq 'throw' -and ($failed -or $r.error -ne 'SYNTHETIC_CHILD_FAILED' -or $r.status.execution_status -ne 'INCOMPLETE')){throw 'CHILD_INCOMPLETE_FAIL'}
+        if($case -eq 'bad-sidecar' -and -not $failed){throw 'CHILD_BAD_HASH_ACCEPTED'}
+        Write-Host "QUALIFICATION_CHILD_FIXTURE_PASS=$case"
+    }
+}finally{Remove-Item Env:CH15_QA_CHILD_CASE -ErrorAction SilentlyContinue;if($locked){$m.ReleaseMutex()};$m.Dispose()}

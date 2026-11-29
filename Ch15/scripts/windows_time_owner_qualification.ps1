@@ -69,6 +69,28 @@ function Decide-Qualification($InputState){
     if(-not $InputState.references_safe){return 'REFERENCE_HOLD'}
     return 'QUALIFICATION_ELIGIBLE'
 }
+function Invoke-QualificationChild([string]$Dependency,[string]$Pin,[string]$Sha,[string]$ChildRoot,[string]$EvidenceDir){
+    # Production invokes the unmodified candidate entrypoint; fixture tests invoke a synthetic script.
+    if((Get-FileHash -LiteralPath $Dependency -Algorithm SHA256).Hash.ToLowerInvariant() -cne $Sha){throw 'CHILD_RAW_HASH_INVALID'}
+    $result=@{error=$null;archive_sha256=$null;members=0;status=$null;source_receipt=$null}
+    try{
+        & $Dependency -NtpTraceApproved -SourcePin $Pin -SourceSha256 $Sha -OutputRoot $ChildRoot
+    }catch{$result.error=$_.Exception.Message}
+    $archives=@(Get-ChildItem -LiteralPath $ChildRoot -Filter '*.zip' -File -ErrorAction SilentlyContinue)
+    if($archives.Count -ne 1){throw 'CHILD_ARCHIVE_COUNT'}
+    $child=$archives[0];$side=$child.FullName+'.sha256'
+    # Preserve raw child archive and sidecar even if independent verification later fails.
+    $dest=Join-Path $EvidenceDir 'production-evidence.zip'
+    Copy-Item -LiteralPath $child.FullName -Destination $dest
+    if(Test-Path -LiteralPath $side){Copy-Item -LiteralPath $side -Destination (Join-Path $EvidenceDir 'production-evidence-original.sha256')}
+    $h=((Get-Content -LiteralPath $side -Raw) -split '\s+')[0]
+    $checked=Read-VerifiedZip $dest $h
+    $cs=$checked['status.json'];$sr=$checked['source-receipt.json']
+    if($checked.executed_source_sha256 -cne $Sha -or $sr.pin -cne $Pin -or $sr.sha256 -cne $Sha -or $cs.start_attempts -notin @(0,1) -or $cs.resync_attempts -notin @(0,1) -or $cs.owner_environment_acceptance -ne $false){throw 'CHILD_CONTRACT_MISMATCH'}
+    $result.archive_sha256=$checked.sha256;$result.members=$checked.members;$result.status=$cs;$result.source_receipt=$sr
+    return $result
+}
+
 if($LibraryOnly){return}
 if($InspectOnly -eq $QualificationApproved){throw 'SELECT_EXACTLY_ONE_MODE'}
 if($QualificationPin -cnotmatch '^[0-9a-f]{40}$' -or $QualificationSha256 -cnotmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $QualificationSha256){throw 'QUALIFICATION_SOURCE_HASH_INVALID'}
@@ -138,7 +160,7 @@ try{
         if($obs.state -ne $cur.state.state){$q.preflight_ok=$false;$q.errors.state='SERVICE_STATE_CHANGED_DURING_INSPECTION'}
         if($obs.state -eq 'Running'){[void](Read-Sync 'qualification-current')}
     }catch{$q.errors.snapshot=$_.Exception.Message}
-    try{$q.pkt_idle=Pkt-Idle 'qualification';[void](Pkt 'qualification-start-help' @('start','help'))}catch{$q.errors.pktmon=$_.Exception.Message}
+    try{$q.pkt_idle=Pkt-Idle 'qualification';[void](Pkt 'qualification-help' @('help'))}catch{$q.errors.pktmon=$_.Exception.Message}
     try{
         $refs=@(Measure-Refs 'qualification')
         $q.references_safe=Safe-Refs $refs
@@ -148,23 +170,21 @@ try{
     $decision=Decide-Qualification @{approved=[bool]$QualificationApproved;prior_verified=$q.prior_verified;profile_match=$q.profile_match;preflight_ok=$q.preflight_ok;static_equal=$q.static_equal;service_state=$q.service_state;pkt_idle=$q.pkt_idle;references_safe=$q.references_safe}
     $q.decision=$decision
     if($decision -ne 'QUALIFICATION_ELIGIBLE'){$q.execution_status='COMPLETE';return}
-    # One authorized candidate invocation only. The candidate revalidates preconditions
-    # and takes the same mutex recursively in this synchronous PowerShell invocation.
+    # Recheck immediately before the candidate reads its own baseline under the same mutex.
+    $recheck=Read-Snapshot 'qualification-pre-invoke'
+    if(-not (Is-Expected $recheck) -or -not (Same-Static $orig $recheck)){
+        $q.decision='STATE_OR_CONFIG_CHANGED_BEFORE_INVOKE_HOLD';$q.execution_status='COMPLETE';return
+    }
+    Check-Preflight $recheck.state (Get-Management)
+    if(-not (Pkt-Idle 'qualification-pre-invoke')){$q.decision='PKTMON_CHANGED_BEFORE_INVOKE_HOLD';$q.execution_status='COMPLETE';return}
+    # One authorized candidate invocation only, synchronous and same named mutex.
     # Never stop a pre-existing Running service based on stale evidence.
     $childRoot=Join-Path $QualificationRoot ('child-'+[Guid]::NewGuid().ToString('N'))
     $q.production_invocations=1
-    try{
-        & $dependency -NtpTraceApproved -SourcePin $script:candidatePin -SourceSha256 $script:candidateSha -OutputRoot $childRoot
-    }catch{$q.errors.child=$_.Exception.Message}
-    $archives=@(Get-ChildItem -LiteralPath $childRoot -Filter '*.zip' -File -ErrorAction SilentlyContinue)
-    if($archives.Count -ne 1){throw 'CHILD_ARCHIVE_COUNT'}
-    $child=$archives[0];$side=$child.FullName+'.sha256'
-    $h=((Get-Content -LiteralPath $side -Raw) -split '\s+')[0]
-    $checked=Read-VerifiedZip $child.FullName $h
-    $cs=$checked['status.json'];$sr=$checked['source-receipt.json']
-    if($checked.executed_source_sha256 -cne $script:candidateSha -or $sr.pin -cne $script:candidatePin -or $sr.sha256 -cne $script:candidateSha -or $cs.start_attempts -gt 1 -or $cs.resync_attempts -gt 1 -or $cs.owner_environment_acceptance){throw 'CHILD_CONTRACT_MISMATCH'}
-    Copy-Item -LiteralPath $child.FullName -Destination (Join-Path $qualificationDir 'production-evidence.zip')
-    QSave 'production-receipt.json' @{sha256=$checked.sha256;members=$checked.members;source_pin=$sr.pin;source_sha256=$sr.sha256;status=$cs}
+    $result=Invoke-QualificationChild $dependency $script:candidatePin $script:candidateSha $childRoot $qualificationDir
+    if($result.error){$q.errors.child=$result.error}
+    $cs=$result.status;$sr=$result.source_receipt
+    QSave 'production-receipt.json' @{sha256=$result.archive_sha256;members=$result.members;source_pin=$sr.pin;source_sha256=$sr.sha256;status=$cs}
     $q.production_status=$cs.result;$q.production_rollback=$cs.rollback
     $q.decision='QUALIFICATION_EVIDENCE_REVIEW_REQUIRED'
     if($cs.execution_status -ne 'COMPLETE' -or $q.errors.ContainsKey('child')){throw 'PRODUCTION_EXECUTION_INCOMPLETE'}

@@ -28,14 +28,14 @@ jobs:
           try{& $raw -InspectOnly -QualificationPin $env:GITHUB_SHA -QualificationSha256 ('0'*64)}catch{if($_.Exception.Message -match 'QUALIFICATION_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
           if(-not $denied){throw 'HASH_GUARD_FAIL'}
           $out=Join-Path $env:RUNNER_TEMP 'qualification-evidence'
-          & $raw -InspectOnly -QualificationPin $env:GITHUB_SHA -QualificationSha256 $blob -QualificationRoot $out -PriorArchive (Join-Path $env:RUNNER_TEMP 'not-present.zip')
+          & $raw -QualificationApproved -QualificationPin $env:GITHUB_SHA -QualificationSha256 $blob -QualificationRoot $out -PriorArchive (Join-Path $env:RUNNER_TEMP 'not-present.zip')
           $z=@(Get-ChildItem $out -Filter '*.zip')
           if($z.Count -ne 1){throw 'NATIVE_INSPECT_ARCHIVE_MISSING'}
           . $raw -LibraryOnly
           $r=Read-VerifiedZip $z[0].FullName (((Get-Content ($z[0].FullName+'.sha256') -Raw) -split '\s+')[0])
           $s=$r['status.json']
-          if($r.executed_source_sha256 -ne $blob -or $s.execution_status -ne 'COMPLETE' -or $s.decision -ne 'INSPECT_ONLY' -or $s.production_invocations -ne 0 -or $s.owner_environment_acceptance -or $s.release_authorized){throw 'NATIVE_INSPECT_RECEIPT_FAIL'}
-          Write-Host "NATIVE_INSPECT_PASS members=$($r.members)"
+          if($r.executed_source_sha256 -ne $blob -or $s.execution_status -ne 'COMPLETE' -or $s.decision -ne 'PRIOR_EVIDENCE_HOLD' -or $s.production_invocations -ne 0 -or $s.owner_environment_acceptance -or $s.release_authorized){throw 'NATIVE_INSPECT_RECEIPT_FAIL'}
+          Write-Host "NATIVE_APPROVED_MISSING_PRIOR_HOLD_PASS members=$($r.members)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -65,14 +65,14 @@ jobs:
           try{& $raw -InspectOnly -QualificationPin $env:GITHUB_SHA -QualificationSha256 ('0'*64)}catch{if($_.Exception.Message -match 'QUALIFICATION_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
           if(-not $denied){throw 'HASH_GUARD_FAIL'}
           $out=Join-Path $env:RUNNER_TEMP 'qualification-evidence'
-          & $raw -InspectOnly -QualificationPin $env:GITHUB_SHA -QualificationSha256 $blob -QualificationRoot $out -PriorArchive (Join-Path $env:RUNNER_TEMP 'not-present.zip')
+          & $raw -QualificationApproved -QualificationPin $env:GITHUB_SHA -QualificationSha256 $blob -QualificationRoot $out -PriorArchive (Join-Path $env:RUNNER_TEMP 'not-present.zip')
           $z=@(Get-ChildItem $out -Filter '*.zip')
           if($z.Count -ne 1){throw 'NATIVE_INSPECT_ARCHIVE_MISSING'}
           . $raw -LibraryOnly
           $r=Read-VerifiedZip $z[0].FullName (((Get-Content ($z[0].FullName+'.sha256') -Raw) -split '\s+')[0])
           $s=$r['status.json']
-          if($r.executed_source_sha256 -ne $blob -or $s.execution_status -ne 'COMPLETE' -or $s.decision -ne 'INSPECT_ONLY' -or $s.production_invocations -ne 0 -or $s.owner_environment_acceptance -or $s.release_authorized){throw 'NATIVE_INSPECT_RECEIPT_FAIL'}
-          Write-Host "NATIVE_INSPECT_PASS members=$($r.members)"
+          if($r.executed_source_sha256 -ne $blob -or $s.execution_status -ne 'COMPLETE' -or $s.decision -ne 'PRIOR_EVIDENCE_HOLD' -or $s.production_invocations -ne 0 -or $s.owner_environment_acceptance -or $s.release_authorized){throw 'NATIVE_INSPECT_RECEIPT_FAIL'}
+          Write-Host "NATIVE_APPROVED_MISSING_PRIOR_HOLD_PASS members=$($r.members)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
