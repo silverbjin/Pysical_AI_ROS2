@@ -41,7 +41,8 @@ foreach($argv in $cases){
     if($r.exit -ne 0 -or ($obj.args|ConvertTo-Json -Compress) -cne ($argv|ConvertTo-Json -Compress) -or $obj.raw -match '"(?:--distribution|--user|--exec|--terminate|-a|-u)"'){throw "RAW_ARGV_CASE_FAIL $i"}
     Write-Host "RAW_ARGV_CASE_PASS=$i";$i++
 }
-foreach($bad in @('bad"quote',"bad"+[char]0,"bad"+[char]10)){
+foreach($bad in @('bad"quote',('bad'+[char]0),('bad'+[char]10))){
+    if($bad.Length -lt 4 -or $bad -notmatch '["\x00-\x1f]'){throw 'BAD_FIXTURE_CONSTRUCTION'}
     $denied=$false
     try{[void](Join-NativeArguments @($bad))}catch{if($_.Exception.Message -match 'UNSUPPORTED_NATIVE_ARGUMENT'){$denied=$true}else{throw}}
     if(-not $denied){throw 'BAD_ARG_ACCEPTED'}
