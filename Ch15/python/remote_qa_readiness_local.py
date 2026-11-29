@@ -21,9 +21,6 @@ def main():
     import remote_qa_wsl_backend as backend
     import remote_qa_runner as runner
     from remote_qa_watchdog import marker
-    if hashlib.sha256(Path(runner.__file__).read_bytes()).hexdigest()!="638660f8f525d4bda907089d3fc52862f9da11afe87953eab09613157a112d55":
-        raise SystemExit("INSTALLED_RUNNER_DRIFT")
-    install,root,wsl,_=backend.fixed_paths()
     workspace=journal.safe_dir(Path(os.environ["LOCALAPPDATA"])/"SentinelX/workspace")
     export=workspace/"ch15-rqa-readiness"
     if not export.exists():export.mkdir(exist_ok=False)
@@ -32,6 +29,9 @@ def main():
     out=export/request
     out.mkdir(exist_ok=False)
     try:
+        if hashlib.sha256(Path(runner.__file__).read_bytes()).hexdigest()!="638660f8f525d4bda907089d3fc52862f9da11afe87953eab09613157a112d55":
+            raise ValueError("INSTALLED_RUNNER_DRIFT")
+        install,root,wsl=backend.fixed_paths()
         result=backend.prepare_readonly(install,root,request,wsl,runner.run_fixed)
         # Only the metadata snapshot (hashes, paths, service state), not raw
         # config content or backup files, is copied to the review channel.
@@ -49,6 +49,8 @@ def main():
     marker(out,"receipt.json",result)
     print("RQA_READINESS_"+("COLLECTED_REVIEW_REQUIRED" if result["decision"]=="HOLD_OPERATOR_REVIEW" else "HOLD"))
     print("request_id="+request)
+    if result["decision"]!="HOLD_OPERATOR_REVIEW":
+        print("reason="+result["error_type"]+":"+result["error"])
     return int(result["decision"]!="HOLD_OPERATOR_REVIEW")
 if __name__=="__main__":
     sys.exit(main())
