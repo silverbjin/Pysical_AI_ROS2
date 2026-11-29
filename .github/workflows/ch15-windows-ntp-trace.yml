@@ -54,3 +54,13 @@ jobs:
         with:
           name: pktmon-probe
           path: ${{ runner.temp }}/pkt-probe/
+  parser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/python
+            Ch15/tests
+          persist-credentials: false
+      - run: python3 Ch15/tests/test_ntp_trace_analyzer.py -v

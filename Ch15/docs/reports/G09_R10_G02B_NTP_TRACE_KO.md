@@ -4,3 +4,6 @@
 
 ## 1차 실제 CI RED
 Run 46211226444: raw SHA 및 parser PASS. Windows Server2022의 실제 빈 필터 출력은 `Packet Filters:\r\n    None`으로 기존 문서 사례의 문구와 달라 preflight 차단. 기존 설정 무변경, capture NOT_RUN. 실제 출력 fixture를 추가해 정확한 빈 필터 문구만 허용; 알 수 없는 출력은 여전히 HOLD.
+
+## 오프라인 분석기
+PCAPNG EPB/IPv4/IPv6/VLAN, UDP123 양방향 포트, Local 주소와 DNS peer 정황, NTP mode3/4 및 요청 Transmit↔응답 Originate 정확한 대응, LI/stratum/zero timestamp/version 확인, duplicate header 억제. packet header 후보이지 NTP 인증이나 서비스 수용 증명 아님. 미지원 링크/단편/절단 및 무패킷은 별도 기록; 캡처 손실/회전/관측 위치 때문에 부재로 단정 금지. ZIP/manifest/source 독립 검수 후 오프라인 분석. 사용자 PC에 Python 설치 요구 없음.
