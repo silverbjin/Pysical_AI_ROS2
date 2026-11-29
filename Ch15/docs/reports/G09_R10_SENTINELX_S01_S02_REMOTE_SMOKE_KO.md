@@ -1,0 +1,12 @@
+# G09-R10 SentinelX S01/S02 원격 연결 검수
+2026-11-29 KST. 사용자 모드 설치 완료 후 실제 원격 API 조회. 사용자 계정/host ID/개인 경로/등록 정보는 공개하지 않음.
+- S01/SX01: 실제 host 1, operational=true, free plan slot 1/1, agent 0.23.60 AMD64. PASS.
+- SX02: capabilities full 실제 조회. exec_mode=allowlist, script_run disabled, seven allowed command prefixes, services empty, only dedicated workspace/uploads rw, config not writable. exec default60s/max600s (background upper limit not verified on this host). PASS scoped.
+- SX03: whoami actual Windows interactive user (not LocalSystem), hostname matches enrolled host. PASS.
+- SX04: wsl.exe --version exit0, NUL-delimited output numeric WSL3.0.1.0, kernel package6.18.40.1-1, Windows10.0.19045.6456. Actual wsl.exe --list --verbose exit0, Ubuntu22.04 default Stopped, Ubuntu24.04 Stopped v2, docker-desktop Stopped v2. Explicit target required; not actual running kernel check. ko-KR actual; remote shell Windows PowerShell5.1.19041.6456, pwsh7.7.0 availability unverified. PASS scoped.
+- SX05: attempted exact read-only wsl.exe -d Ubuntu-24.04 --exec /usr/bin/id, rejected command_not_allowed before execution; no distro startup by this command. BLOCKED.
+- SX06: dedicated workspace list success, zero entries. PASS.
+- SX07: benign 28-byte ASCII test file in uploads, upload SHA256 89a7bc20f2d83671a98d3c034bc6ffd6eaa59800efee86ca25e679fd8fec7adb, read back content exact CH15_SX07_FILE_ROUNDTRIP_V1 newline. PASS; harmless witness retained.
+- SX08: long execution NOT_RUN. Host advertised synchronous max600s; do not assume 620s phases fit.
+## Next boundary
+Existing operator policy deliberately prevents config edit and general script execution. Do not bypass it or enable broad wsl.exe/powershell/cmd/script_run. One local operator-approved policy extension for specific read-only prefixes (explicit Ubuntu24.04 id/uname/ps PID1, systemctl show, package and Docker query, PowerShell/host time read-only). Keep file scopes, save config backup, restart only SentinelX scheduled task, recheck capabilities. Read-only command prefixes are not full security sandbox. No Windows time changes, WSL shutdown/restart, service mutation, Docker stop, other projects, or release. Later scoped approved transaction wrapper and durable local evidence required, not generic shell. Owner remote QA scope different from original isolated lab; QG07 remains BLOCKED pending actual environment access and revised contract review, QG08 NOT_RUN, QG10 HOLD, F06 FAIL, F01 NOT_RUN. No CI rerun or main merge. Report only; candidate PIN unchanged.
