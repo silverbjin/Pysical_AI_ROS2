@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zipfile
 
 DISTRO = "Ubuntu-24.04"
 IMAGE = "ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6"
@@ -22,6 +23,8 @@ CANDIDATE_SHA256 = "6f4eb849209178be00ace6e0958a80b8d5fae6ebd08d35bd56c186bfdeb8
 UNIT = "/usr/lib/systemd/system/systemd-timesyncd.service"
 DROP = UNIT + ".d/wsl.conf"
 MAX_OUTPUT = 1024 * 1024
+BUNDLE_MANIFEST_SHA256 = "631dc66d8a72446bdeabb8035d5436cd5f168d7f2c53ebca309b27e906b53213"
+VENDOR_HASHES = ("f7e5b08e61f52c3fd8fc9d3f96668cc12109499a3e4eb74f0e91cf068e7e063a", "39adb1108fa7eb579fde48980ec5af63e20d9a41290b5909cf70d370007e75a6")
 
 def decode_output(data):
     if not data:
@@ -84,7 +87,7 @@ def inventory_commands(wsl, ps, pwsh):
         "docker_version": w("/usr/bin/docker", "version"),
         "docker_running": w("/usr/bin/docker", "ps", "-q"),
         "ros_image": w("/usr/bin/docker", "image", "inspect", "--format", "{{.Id}}", IMAGE),
-        "windows_time": p(ps, "& $env:SystemRoot\System32\w32tm.exe /query /status; exit $LASTEXITCODE"),
+        "windows_time": p(ps, "& (Join-Path $env:SystemRoot 'System32\\w32tm.exe') /query /status; exit $LASTEXITCODE"),
     }
 
 def verify_files(root, mapping):
@@ -127,9 +130,149 @@ def write_evidence(root, receipt):
     verify_files(path, manifest)
     return path
 
+
+def verify_pinned_bundle(root, manifest):
+    raw = Path(manifest).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != BUNDLE_MANIFEST_SHA256:
+        raise ValueError("PINNED_MANIFEST_HASH_MISMATCH")
+    m = json.loads(raw)
+    if m.get("candidate_pin") != CANDIDATE_PIN or m.get("schema") != "ch15.remote-qa-pinned-bundle.v1":
+        raise ValueError("PINNED_MANIFEST_SCOPE")
+    entries = m["entries"]
+    if len(entries) != 12:
+        raise ValueError("PINNED_MANIFEST_COUNT")
+    verify_files(root, {k: v["sha256"] for k, v in entries.items()})
+    for name, rec in entries.items():
+        if (Path(root) / name).stat().st_size != rec["bytes"]:
+            raise ValueError("PINNED_SIZE_MISMATCH")
+    return len(entries)
+
+def preflight_blockers(results, build):
+    expected = set(inventory_commands("W", "P", "P7"))
+    blockers = []
+    if expected - results.keys():
+        blockers.append("missing_queries")
+    if any(x.get("returncode") != 0 or x.get("timed_out") or x.get("truncated") for x in results.values()):
+        blockers.append("query_failed")
+    def val(k):
+        return results.get(k, {}).get("stdout", "").strip()
+    if build != 19045:
+        blockers.append("windows_build")
+    if val("windows_locale") != "ko-KR":
+        blockers.append("locale")
+    if val("powershell_version") != "7.7.0":
+        blockers.append("powershell_version")
+    if not re.search(r"(?<![\d.])3\.0\.1\.0(?![\d.])", val("wsl_version")):
+        blockers.append("wsl_version")
+    if val("kernel") != "6.18.40.1-microsoft-standard-WSL2" or val("pid1") != "systemd" or not val("ubuntu").startswith("Ubuntu 24.04"):
+        blockers.append("guest_profile")
+    if not re.match(r"uid=[1-9]\d*\(", val("normal_id")) or not val("root_id").startswith("uid=0("):
+        blockers.append("identity")
+    service = dict(x.split("=", 1) for x in val("service").splitlines() if "=" in x)
+    if any(service.get(k) != v for k, v in {"LoadState":"loaded", "ActiveState":"active",
+            "SubState":"running","UnitFileState":"enabled","FragmentPath":UNIT,
+            "DropInPaths":DROP,"NeedDaemonReload":"no"}.items()):
+        blockers.append("service_profile")
+    if not all(h in val("unit_hashes") for h in VENDOR_HASHES) or val("package_verify"):
+        blockers.append("package_provenance")
+    if val("docker_running"):
+        blockers.append("active_workloads")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", val("ros_image")):
+        blockers.append("pinned_ros_image")
+    return blockers
+
+def preflight_argv(pwsh, bundle, output):
+    return [pwsh, "-NoProfile", "-NonInteractive", "-File",
+            str(bundle / "scripts/clock_diag_windows.ps1"),
+            "-Distro", DISTRO, "-Seconds", "30", "-OutputRoot", str(output),
+            "-SourcePin", CANDIDATE_PIN, "-Mode", "preflight"]
+
+def verify_collector_archive(root):
+    root = Path(root)
+    children = [p for p in root.iterdir() if p.is_dir()]
+    if len(children) != 1 or not re.fullmatch(r"[0-9a-f]{32}", children[0].name):
+        raise ValueError("COLLECTOR_RUN_DIRECTORY")
+    run = children[0]
+    mapping = {}
+    for line in (run / "manifest.sha256").read_text(encoding="utf-8-sig").splitlines():
+        sha, name = line.split("  ", 1)
+        if name in mapping:
+            raise ValueError("DUPLICATE_MANIFEST")
+        mapping[name] = sha
+    actual = {p.relative_to(run).as_posix() for p in run.rglob("*") if p.is_file()} - {"manifest.sha256"}
+    if actual != set(mapping) or "status.json" not in mapping:
+        raise ValueError("COLLECTOR_MANIFEST_COVERAGE")
+    verify_files(run, mapping)
+    archive = root / (run.name + ".zip")
+    sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+    sidecar = archive.with_suffix(".zip.sha256").read_text(encoding="utf-8-sig").split()[0]
+    if sha != sidecar:
+        raise ValueError("COLLECTOR_ARCHIVE_HASH")
+    with zipfile.ZipFile(archive) as z:
+        entries = [i.filename.replace("\\", "/") for i in z.infolist() if not i.is_dir()]
+        if len(entries) != len(set(entries)) or set(entries) != set(mapping) | {"manifest.sha256"}:
+            raise ValueError("COLLECTOR_ZIP_COVERAGE")
+        for i in z.infolist():
+            if i.is_dir():
+                continue
+            name = i.filename.replace("\\", "/")
+            expected = mapping.get(name, hashlib.sha256((run / "manifest.sha256").read_bytes()).hexdigest())
+            if hashlib.sha256(z.read(i)).hexdigest() != expected:
+                raise ValueError("COLLECTOR_ZIP_MEMBER_HASH")
+    return run, sha
+
+def execute_preflight(results, build, pwsh, wsl, root):
+    summary = {"scope":"PREFLIGHT_PLUMBING_ONLY", "pass":False,
+               "guest_stability_candidate":False, "owner_environment_acceptance":False}
+    blockers = preflight_blockers(results, build)
+    if blockers:
+        summary["blockers"] = blockers
+        return summary
+    base = Path(__file__).resolve().parent
+    bundle = base / "bundle"
+    manifest = base / "remote_qa_bundle_manifest.json"
+    try:
+        verify_pinned_bundle(bundle, manifest)
+        expected = set(json.loads(manifest.read_bytes())["entries"])
+        if {p.relative_to(bundle).as_posix() for p in bundle.rglob("*") if p.is_file()} != expected:
+            raise ValueError("UNEXPECTED_BUNDLE_CONTENT")
+        fingerprint_code = 'import json,pathlib; print(json.dumps({"instance":{"boot_id":pathlib.Path("/proc/sys/kernel/random/boot_id").read_text().strip(),"pid1_start_ticks":pathlib.Path("/proc/1/stat").read_text().rsplit(")",1)[1].split()[19]}}))'
+        witness = run_fixed([wsl,"-d",DISTRO,"--exec","/usr/bin/python3","-c",fingerprint_code],30)
+        if witness["returncode"] != 0 or witness["timed_out"] or witness["truncated"]:
+            raise ValueError("INSTANCE_QUERY_FAILED")
+        original = json.loads(witness["stdout"])
+        if not original.get("instance", {}).get("boot_id") or not original["instance"].get("pid1_start_ticks"):
+            raise ValueError("INSTANCE_QUERY_INVALID")
+        running = run_fixed([wsl,"-d",DISTRO,"--exec","/usr/bin/docker","ps","-q"],30)
+        if running["returncode"] != 0 or running["timed_out"] or running["truncated"] or running["stdout"].strip():
+            raise ValueError("ACTIVE_WORKLOAD_OR_QUERY_FAILURE")
+        work = root / uuid.uuid4().hex
+        work.mkdir(exist_ok=False)
+        instance = work / "original-instance.json"
+        instance.write_text(json.dumps(original)+"\n",encoding="utf-8")
+        output = work / "collector"
+        result = run_fixed(preflight_argv(pwsh,bundle,output),420)
+        summary["collector_result"] = result
+        if result["returncode"] != 0 or result["timed_out"] or result["truncated"]:
+            raise ValueError("COLLECTOR_INCOMPLETE_INSPECT_OWNED_CHILDREN")
+        verify_pinned_bundle(bundle,manifest)
+        run, sha = verify_collector_archive(output)
+        decision = work / "preflight-decision.json"
+        verdict = run_fixed([sys.executable,"-B",str(bundle/"python/guest_preflight_verify.py"),str(run),str(decision),str(instance)],30)
+        if verdict["returncode"] != 0 or verdict["timed_out"] or verdict["truncated"]:
+            raise ValueError("PREFLIGHT_VERIFIER_FAILED")
+        v = json.loads(decision.read_text(encoding="utf-8"))
+        if v.get("scope") != "PREFLIGHT_PLUMBING_ONLY" or v.get("pass") is not True or v.get("guest_stability_candidate") is not False or v.get("owner_environment_acceptance") is not False:
+            raise ValueError("PREFLIGHT_VERIFIER_SCOPE")
+        summary.update({"pass":True,"archive_sha256":sha,"checks":v["phases"],"evidence_directory":str(work)})
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, IndexError, zipfile.BadZipFile) as exc:
+        summary["error"] = str(exc)
+    return summary
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(allow_abbrev=False)
-    p.add_argument("operation", choices=("host-profile", "inventory"))
+    p.add_argument("operation", choices=("host-profile", "inventory", "preflight"))
     return p.parse_args(argv)
 
 def main(argv=None):
@@ -140,7 +283,10 @@ def main(argv=None):
     system = Path(os.environ["SystemRoot"]) / "System32"
     ps = str(system / "WindowsPowerShell/v1.0/powershell.exe")
     wsl = str(system / "wsl.exe")
-    pwsh = str(Path(os.environ["ProgramFiles"]) / "PowerShell/7/pwsh.exe")
+    pwsh_path = Path(os.environ["ProgramFiles"]) / "PowerShell/7/pwsh.exe"
+    if not pwsh_path.exists():
+        pwsh_path = Path(os.environ["LOCALAPPDATA"]) / "Microsoft/WindowsApps/pwsh.exe"
+    pwsh = str(pwsh_path)
     commands = inventory_commands(wsl, ps, pwsh)
     if args.operation == "host-profile":
         # Native profile deliberately does not launch WSL on hosted runners.
@@ -154,10 +300,14 @@ def main(argv=None):
     receipt["windows_build"] = sys.getwindowsversion().build
     receipt["qpc_delta_ns"] = q1 - q0
     root = Path(os.environ["LOCALAPPDATA"]) / "SentinelX/workspace/ch15-rqa"
+    root.mkdir(parents=True, exist_ok=True)
+    if args.operation == "preflight":
+        receipt["preflight"] = execute_preflight(results, receipt["windows_build"], pwsh, wsl, root)
     path = write_evidence(root, receipt)
     print(json.dumps({"decision": "HOLD", "collection": receipt["collection"], "evidence_path": str(path)}))
     # Host-profile records missing WSL capability as data; inventory must fail on missing required queries.
-    return int(q1 <= q0 or (args.operation == "inventory" and bool(receipt["failed_queries"])))
+    return int(q1 <= q0 or (args.operation == "inventory" and bool(receipt["failed_queries"])) or
+               (args.operation == "preflight" and not receipt["preflight"]["pass"]))
 
 if __name__ == "__main__":
     sys.exit(main())
