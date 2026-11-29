@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'Ch15/python/remote_qa_runner.py'
+      - 'Ch15/python/remote_qa_bundle_manifest.json'
       - 'Ch15/tests/test_remote_qa_runner.py'
       - 'Ch15/docs/CH15_REMOTE_QA_RUNNER_KO.md'
       - '.github/workflows/ch15-remote-qa-runner.yml'
@@ -24,7 +25,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Checkout immutable collector source
+        uses: actions/checkout@v4
+        with:
+          ref: 0816a5d116063fd0816c3de50d3a00a4fe0043cb
+          path: rqa-candidate-source
+          persist-credentials: false
+          sparse-checkout: Ch15
       - name: Native unit and boundary tests
+        env:
+          RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
         run: python Ch15/tests/test_remote_qa_runner.py -v
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
