@@ -127,9 +127,10 @@ class QualificationStages:
         attempt=restore.read_json(self.guest/"apply-attempt.json")
         if attempt!={"attempted":True,"instance":self.base["instance"]} or not disabled(restore.read_json(self.guest/"applied.json")):
             raise ValueError("APPLY_WITNESS")
+        watchdog.marker(self.path,"apply-verified.json",{"baseline_sha256":self.digest})
         return {"ok":True}
     def restart(self):
-        if not (self.path/"stage-apply.done.json").is_file() or not disabled(restore.read_json(self.guest/"applied.json")):
+        if not (self.path/"apply-verified.json").is_file() or not (self.path/"stage-apply.done.json").is_file() or not disabled(restore.read_json(self.guest/"applied.json")):
             raise ValueError("APPLY_REQUIRED")
         self.dispatch("terminate",backend.restart_argv(self.wsl),60)
         self.guest_action("verify")
@@ -143,9 +144,10 @@ class QualificationStages:
             or checks["no_active_containers"]["result"] is not True or checks["docker_image"]["result"]["digest"]!=runner.IMAGE
             or not disabled(checks["service"]["result"])):
             raise ValueError("POSTFLIGHT")
+        watchdog.marker(self.path,"restart-verified.json",{"instance":inst,"baseline_sha256":self.digest})
         return {"ok":True,"target":backend.DISTRO,"new_instance":True}
     def collect(self):
-        if not (self.path/"stage-postflight.done.json").is_file():raise ValueError("POSTFLIGHT_REQUIRED")
+        if not (self.path/"restart-verified.json").is_file() or not (self.path/"stage-postflight.done.json").is_file():raise ValueError("POSTFLIGHT_REQUIRED")
         inst=check_disabled_snapshot(restore.read_json(self.guest/"verify.json"),self.base)
         output=self.path/"collector"
         if output.exists():raise ValueError("COLLECTOR_ALREADY_EXISTS")
@@ -156,7 +158,9 @@ class QualificationStages:
             or status.get("source_pin")!=backend.PIN or status.get("result")!="COLLECTION_COMPLETE_REVIEW_REQUIRED"):
             raise ValueError("COLLECTOR_STATUS")
         gate=self.path/"guest-gate.json"
-        self.dispatch("evaluate",[sys.executable,"-I","-B",str(self.bundle/"python/guest_stability_verify.py"),
+        # -I would remove the pinned sibling analyzer from sys.path.
+        # Ignore external Python environment and user site, retain script path.
+        self.dispatch("evaluate",[sys.executable,"-E","-s","-B",str(self.bundle/"python/guest_stability_verify.py"),
             str(run),str(gate),str(self.guest/"verify.json")],180)
         result=verify_full_gate(restore.read_json(gate))
         self.guest_action("final")
