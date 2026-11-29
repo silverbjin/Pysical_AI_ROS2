@@ -2,6 +2,8 @@
 import hashlib
 import json
 import pathlib
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -56,7 +58,7 @@ class StageTests(unittest.TestCase):
             if action=="apply":
                 if self.mode=="timeout":return dict(returncode=None,stdout="",stderr="",timed_out=True,truncated=False)
                 self.write(self.guest/"apply-attempt.json",dict(attempted=True,instance=self.base["instance"]))
-                self.write(self.guest/"applied.json",self.disabled)
+                self.write(self.guest/"applied.json",self.disabled if self.mode!="bad_apply" else dict(self.disabled,MainPID="10"))
             elif action in ("verify","final"):
                 witness=self.witness()
                 if self.mode=="same_instance":witness["instance"]=self.base["instance"]
@@ -66,7 +68,7 @@ class StageTests(unittest.TestCase):
                 checks={k:dict(ok=True,result=v) for k,v in (
                     ("docker_image",{"digest":runner.IMAGE}),("no_active_containers",True),("cc","cc"),
                     ("python3","Python"),("bash","bash"),("timeout","timeout"),("service",self.disabled),("disk_free",1000))}
-                self.write(self.guest/"guest-postflight.json",dict(ok=True,instance=self.inst,checks=checks))
+                self.write(self.guest/"guest-postflight.json",dict(ok=self.mode!="bad_postflight",instance=self.inst,checks=checks))
             else:self.fail("unexpected guest action")
             return good()
         if args[0]=="P":
@@ -121,4 +123,30 @@ class StageTests(unittest.TestCase):
         self.assertEqual(path,str(local/"Microsoft/WindowsApps/pwsh.exe"))
         with self.assertRaisesRegex(ValueError,"VERSION_DRIFT"):
             s.resolve_collector_pwsh(pf,local,lambda a,t:good("7.6.0"))
+
+    def test_exit_zero_without_semantic_witness_blocks_next_stage(self):
+        self.mode="bad_apply"
+        with self.assertRaisesRegex(ValueError,"APPLY_WITNESS"):self.stages.apply()
+        with self.assertRaisesRegex(ValueError,"APPLY_REQUIRED"):self.stages.restart()
+        self.assertEqual(len(self.calls),1)
+
+    def test_failed_postflight_cannot_dispatch_collector(self):
+        self.stages.apply();self.mode="bad_postflight"
+        with self.assertRaisesRegex(ValueError,"POSTFLIGHT"):self.stages.restart()
+        with self.assertRaisesRegex(ValueError,"POSTFLIGHT_REQUIRED"):self.stages.collect()
+        self.assertEqual(len(self.calls),4)
+
+    def test_actual_pinned_verifier_import_and_incomplete_evidence(self):
+        source=os.environ.get("RQA_CANDIDATE_GIT")
+        if not source:self.skipTest("immutable candidate checkout required")
+        verifier=pathlib.Path(source)/"Ch15/python/guest_stability_verify.py"
+        empty=self.root/"empty";empty.mkdir()
+        for phase in ("idle","docker"):(empty/phase).mkdir()
+        instance=self.root/"instance.json";self.write(instance,{"instance":self.inst})
+        result=subprocess.run([sys.executable,"-E","-s","-B",str(verifier),str(empty),str(self.root/"gate.json"),str(instance)],capture_output=True,text=True,timeout=30)
+        # Incomplete evidence must not pass; the real sibling import must work.
+        self.assertNotEqual(result.returncode,0)
+        self.assertNotIn("ModuleNotFoundError",result.stderr)
+        self.assertNotIn("ImportError",result.stderr)
+
 if __name__=="__main__":unittest.main()
