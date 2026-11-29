@@ -23,8 +23,10 @@ foreach($text in @($idle,$alt,$empty)){
 if(Idle-Text $broken){throw 'MOJIBAKE_ACCEPTED'}
 if(Idle-Text ($idle+' extra')){throw 'EXTRA_TEXT_ACCEPTED'}
 if(Empty-FilterText ($empty+[Environment]::NewLine+'1 foreign UDP 123')){throw 'EXTRA_FILTER_ACCEPTED'}
+$d=Decode-NativeBytes ([byte[]](255,255,255)) @()
+if($d.valid){throw 'INVALID_UTF8_BYTES_ACCEPTED'}
 $d=Decode-NativeBytes ([byte[]](255,255,255)) @(949)
-if($d.valid){throw 'INVALID_BYTES_ACCEPTED'}
+if((Idle-Text $d.text) -or (Empty-FilterText $d.text)){throw 'NON_STATE_BYTES_ACCEPTED'}
 # Exercise actual redirected byte stream with child emitting exact bytes, not text.
 foreach($enc in @($u,$ko)){
     $bytes=$enc.GetBytes($idle+[Environment]::NewLine)
@@ -34,4 +36,10 @@ foreach($enc in @($u,$ko)){
     $r=Raw-Native 'WindowsPowerShell\v1.0\powershell.exe' @('-NoProfile','-NonInteractive','-EncodedCommand',$arg) 15 ('child-'+$enc.CodePage) @(949)
     if($r.exit -ne 0 -or $r.stdout_base64 -cne $b64 -or -not (Idle-Text $r.stdout)){throw 'REAL_RAW_PIPE_FAIL'}
 }
+$script:etl=Join-Path $script:root 'ntp.etl'
+$columns=From-Esc '# \uc774\ub984 \ud504\ub85c\ud1a0\ucf5c \ud3ec\ud2b8'
+$filter=@($header,$columns,'- ---- -------- ----','1 Ch15Ntp12345678 UDP 123') -join [Environment]::NewLine
+if(-not (Own-Filter $filter 'Ch15Ntp12345678') -or (Own-Filter ($filter+[Environment]::NewLine+'2 foreign UDP 123') 'Ch15Ntp12345678')){throw 'KO_FILTER_OWNERSHIP_FAIL'}
+$active=(From-Esc '\ub85c\uadf8 \ud30c\uc77c:')+' '+$script:etl
+if(-not (Own-Session $active) -or (Own-Session ($active+'.other'))){throw 'KO_SESSION_OWNERSHIP_FAIL'}
 Write-Host 'KO_ENCODING_FIXTURES_PASS'

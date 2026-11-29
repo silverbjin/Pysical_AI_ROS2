@@ -33,7 +33,7 @@ function Decode-NativeBytes([byte[]]$Bytes,[int[]]$FallbackPages=@()){
         try{
             $enc=[Text.Encoding]::GetEncoding($cp,[Text.EncoderFallback]::ExceptionFallback,[Text.DecoderFallback]::ExceptionFallback)
             $t=$enc.GetString($Bytes)
-            if($t.IndexOf([char]0) -lt 0 -and $t.IndexOf([char]0xfffd) -lt 0){$candidates+=@{text=$t;encoding="CP$cp"}}
+            if($t.IndexOf([char]0) -lt 0 -and $t.IndexOf([char]0xfffd) -lt 0 -and [Convert]::ToBase64String($enc.GetBytes($t)) -ceq [Convert]::ToBase64String($Bytes)){$candidates+=@{text=$t;encoding="CP$cp"}}
         }catch{}
     }
     if($candidates.Count -gt 0){
