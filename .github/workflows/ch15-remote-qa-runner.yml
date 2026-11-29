@@ -15,6 +15,8 @@ on:
       - 'Ch15/scripts/collect_ch15_remote_qa_readiness.ps1'
       - 'Ch15/tests/test_remote_qa_wsl_backend.py'
       - 'Ch15/tests/test_remote_qa_supervisor.py'
+      - 'Ch15/tests/scheduled_recovery_fixture.py'
+      - 'Ch15/tests/test_remote_qa_scheduled_recovery.ps1'
       - 'Ch15/tests/test_remote_qa_restore_adapter.py'
       - 'Ch15/tests/test_remote_qa_watchdog.py'
       - 'Ch15/tests/test_remote_qa_recovery_journal.py'
@@ -95,6 +97,10 @@ jobs:
             }
             Write-Host 'RQA_READINESS_LAUNCHER_SOURCE_PASS modules=5 syntax=true live_wsl=false'
           }finally{Remove-Item -LiteralPath $stage -Recurse -Force}
+      - name: Independent Windows scheduled recovery fixture
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./Ch15/tests/test_remote_qa_scheduled_recovery.ps1
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
         id: profile
