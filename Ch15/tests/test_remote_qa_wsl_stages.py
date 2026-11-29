@@ -89,12 +89,31 @@ class StageTests(unittest.TestCase):
         self.assertEqual(v["load_coverage_s"],620)
         self.assertEqual(v["archive_sha256"],"d"*64)
         self.assertEqual(len(self.calls),7)
+        self.assertEqual([timeout for _,timeout in self.calls],list(s.deadlines.STAGE_TIMEOUTS.values()))
         self.assertEqual(self.calls[1][0],["W","--terminate","Ubuntu-24.04"])
         self.assertEqual(self.calls[4][1],3300)
         self.assertIn("620",self.calls[4][0])
         self.assertEqual(len(list(self.p.glob("stage-*.done.json"))),7)
         with self.assertRaises(FileExistsError):self.stages.apply()
         self.assertEqual(len(self.calls),7)
+    def test_qualification_deadline_contract_rejects_readonly_broker_and_fixture_caps(self):
+        d=s.deadlines
+        self.assertEqual(d.STAGE_TOTAL,4080)
+        self.assertEqual(d.WORKER_TIMEOUT,4500)
+        self.assertEqual(d.PHASE_SECONDS,620)
+        self.assertLess(d.BROKER_SUBPROCESS_LIMIT,2*d.PHASE_SECONDS)
+        self.assertLess(d.BROKER_TASK_LIMIT,2*d.PHASE_SECONDS)
+        self.assertTrue(d.verify_budget(d.WORKER_TIMEOUT,d.RECOVERY_TIMEOUT,d.WORKER_TASK_LIMIT,d.RECOVERY_TASK_LIMIT))
+        for caps in ((3000,180,3500,3600),(4080,300,5400,6000),(4500,299,5400,6000),
+                     (4500,300,4800,6000),(4500,300,5400,5700),(True,300,5400,6000)):
+            with self.subTest(caps=caps),self.assertRaises(ValueError):d.verify_budget(*caps)
+        with self.assertRaisesRegex(ValueError,"STAGE_DEADLINE_CONTRACT"):
+            self.stages.dispatch("apply",["unexpected"],119)
+        with self.assertRaisesRegex(ValueError,"QUALIFICATION_GUEST_STAGE"):
+            self.stages.guest_action("restore")
+        self.assertEqual(self.calls,[])
+        self.assertEqual(list(self.p.glob("stage-*.claim.json")),[])
+
     def test_missing_guard_or_apply_never_mutates(self):
         with self.assertRaisesRegex(ValueError,"APPLY_REQUIRED"):self.stages.restart()
         self.allow=False
