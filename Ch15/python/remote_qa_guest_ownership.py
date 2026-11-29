@@ -47,8 +47,8 @@ def guest_instance():
     if not BOOT.fullmatch(boot):
         raise ValueError("BOOT_ID")
     return {"boot_id": boot,
-            "pid1_start_ticks": process_start_ticks(
-                Path("/proc/1/stat").read_text(encoding="utf-8"), 1)}
+            "pid1_start_ticks": str(process_start_ticks(
+                Path("/proc/1/stat").read_text(encoding="utf-8"), 1))}
 
 
 def parse_events(raw):
@@ -64,7 +64,9 @@ def parse_events(raw):
 
 
 def group_name(rid):
-    return "ch15-rqa-" + request_id(rid) + ".scope"
+    # A top-level slice avoids the scope disappearing when its last process
+    # exits. Production must explicitly retain the slice until review.
+    return "ch15rqa" + request_id(rid) + ".slice"
 
 
 def _mount_is_unified():
@@ -90,7 +92,7 @@ def observe_group(rid):
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
     fds = []
     try:
-        for component in (str(CGROUP_ROOT), "system.slice", name):
+        for component in (str(CGROUP_ROOT), name):
             fd = os.open(component, flags, **({"dir_fd": fds[-1]} if fds else {}))
             fds.append(fd)
         stat = os.fstat(fds[-1])
@@ -120,7 +122,8 @@ def group_empty(expected, observed):
         instance = item["instance"]
         if (not isinstance(instance, dict) or set(instance) != {"boot_id", "pid1_start_ticks"}
                 or not isinstance(instance["boot_id"], str) or not BOOT.fullmatch(instance["boot_id"])
-                or type(instance["pid1_start_ticks"]) is not int or instance["pid1_start_ticks"] <= 0
+                or not isinstance(instance["pid1_start_ticks"], str)
+                or not re.fullmatch(r"[1-9][0-9]*", instance["pid1_start_ticks"])
                 or type(item["device"]) is not int or item["device"] < 0
                 or type(item["inode"]) is not int or item["inode"] <= 0
                 or type(item["populated"]) is not int or item["populated"] not in (0, 1)):
