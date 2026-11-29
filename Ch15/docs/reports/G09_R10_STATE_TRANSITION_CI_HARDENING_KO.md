@@ -7,3 +7,6 @@
 
 ## CI release gate wiring
 Native Windows probe must independently see both the actual ephemeral client request and its paired server response in converted PCAPNG. Capture API success is named separately. ETL event provider/id inventory and text conversion retained for failure analysis. Lifecycle/encoding tests run before final native gate assertion, so one failed capture cannot conceal fixture results. Synthetic state-transition tests also verify exact peer/task/unknown/type/missing/duplicate changes denied. Candidate uses previous approved capture scope (UDP123, bounded bytes/storage), no new local command or deployment.
+
+## CI candidate RED
+46215948546 both Windows native API roundtrip and preflight hold PASS, comp all still produced empty PCAP on stripchart. Fixture parser RED: JS replacement string with PowerShell dollar/apostrophe sequence expanded the suffix of the fixture file. Correct exact counters line and remove duplicated suffix; do not loosen assertions. New native gate workflow already queued, not released.
