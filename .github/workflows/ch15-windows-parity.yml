@@ -32,6 +32,7 @@ jobs:
           $n=@('2:1:4f27f2de-14e2-430b-a549-7cd48cbc8245:0','2:2:cc4ba62a-162e-4648-847a-b6bdf993e335:0')
           if ((Trigger-Class $n) -ne 'NETWORK_ON_OFF' -or (Classify 'NETWORK_ON_OFF' 'Stopped' 'UNAVAILABLE') -ne 'NETWORK_ALREADY_CONFIGURED_SERVICE_STOPPED') {throw 'OWNER_FIXTURE_FAIL'}
           if ((Classify 'NETWORK_ON_OFF' 'Running' 'UNHEALTHY') -ne 'RUNNING_SYNC_UNHEALTHY') {throw 'SYNC_FIXTURE_FAIL'}
+          if ((Classify 'NO_TRIGGER' 'Running' 'HEALTHY_OTHER_SOURCE') -ne 'RUNNING_SYNC_HEALTHY_OTHER_SOURCE') {throw 'OTHER_SOURCE_FIXTURE_FAIL'}
           $out=Join-Path $env:RUNNER_TEMP 'parity-output'
           & $raw -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -Seconds 60 -OutputRoot $out
           python Ch15/tests/windows_time_parity_verify.py $out
@@ -68,6 +69,7 @@ jobs:
           $n=@('2:1:4f27f2de-14e2-430b-a549-7cd48cbc8245:0','2:2:cc4ba62a-162e-4648-847a-b6bdf993e335:0')
           if ((Trigger-Class $n) -ne 'NETWORK_ON_OFF' -or (Classify 'NETWORK_ON_OFF' 'Stopped' 'UNAVAILABLE') -ne 'NETWORK_ALREADY_CONFIGURED_SERVICE_STOPPED') {throw 'OWNER_FIXTURE_FAIL'}
           if ((Classify 'NETWORK_ON_OFF' 'Running' 'UNHEALTHY') -ne 'RUNNING_SYNC_UNHEALTHY') {throw 'SYNC_FIXTURE_FAIL'}
+          if ((Classify 'NO_TRIGGER' 'Running' 'HEALTHY_OTHER_SOURCE') -ne 'RUNNING_SYNC_HEALTHY_OTHER_SOURCE') {throw 'OTHER_SOURCE_FIXTURE_FAIL'}
           $out=Join-Path $env:RUNNER_TEMP 'parity-output'
           & $raw -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -Seconds 60 -OutputRoot $out
           python Ch15/tests/windows_time_parity_verify.py $out

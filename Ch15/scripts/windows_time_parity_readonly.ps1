@@ -115,6 +115,7 @@ function Classify([string]$Trigger,[string]$State,[string]$Sync){
     if($State -eq 'Stopped' -and $Trigger -eq 'DOMAIN_TRIGGER'){return 'DOMAIN_TRIGGER_SERVICE_STOPPED'}
     if($State -eq 'Stopped'){return 'SERVICE_STOPPED_OTHER_TRIGGER'}
     if($State -eq 'Running' -and $Sync -eq 'HEALTHY'){return 'RUNNING_SYNC_HEALTHY_OBSERVED'}
+    if($State -eq 'Running' -and $Sync -eq 'HEALTHY_OTHER_SOURCE'){return 'RUNNING_SYNC_HEALTHY_OTHER_SOURCE'}
     if($State -eq 'Running' -and $Sync -eq 'UNHEALTHY'){return 'RUNNING_SYNC_UNHEALTHY'}
     return 'STATE_OR_SYNC_UNCONFIRMED'
 }
@@ -162,15 +163,15 @@ function Event-Probe([string]$Name,[string]$Channel,[string]$Provider,[int[]]$Id
     if($Ids.Count){$filter.Id=$Ids}
     $r=Probe $Name {
         $events=@(Get-WinEvent -FilterHashtable $filter -MaxEvents 2000 -ErrorAction Stop)
-        $matches=@()
+        $matchedEvents=@()
         foreach($e in $events){
             $xml=$e.ToXml()
             if(-not $Match -or $xml -match $Match){
-                $matches+= [ordered]@{record_id=$e.RecordId;id=$e.Id;time=$e.TimeCreated;provider=$e.ProviderName;xml=$xml}
+                $matchedEvents+= [ordered]@{record_id=$e.RecordId;id=$e.Id;time=$e.TimeCreated;provider=$e.ProviderName;xml=$xml}
             }
         }
         # Include search coverage even when no matched events exist.
-        [ordered]@{scanned=$events.Count;limit=2000;truncation_possible=($events.Count -ge 2000);matched=$matches.Count;events=$matches;match_result=$(if($matches.Count){'MATCH'}else{'NO_MATCH'})}
+        [ordered]@{scanned=$events.Count;limit=2000;truncation_possible=($events.Count -ge 2000);matched=$matchedEvents.Count;events=$matchedEvents;match_result=$(if($matchedEvents.Count){'MATCH'}else{'NO_MATCH'})}
     }
 }
 function Task-Snapshot([string]$Phase){
@@ -201,10 +202,10 @@ function Snapshot([string]$Phase){
         $hosts=@($s.data[0].peer -split '\s+' | ForEach-Object {($_ -split ',')[0]})
         $sourceMatch=(($source.stdout.Trim() -split ',')[0] -in $hosts)
     }
-    $syncClass=if($q.state -ne 'OK' -or -not $numeric){'UNAVAILABLE'}elseif($sync.healthy -and $sourceMatch){'HEALTHY'}else{'UNHEALTHY'}
+    $syncClass=if($q.state -ne 'OK' -or -not $numeric){'UNAVAILABLE'}elseif($sync.healthy -and $sourceMatch){'HEALTHY'}elseif($sync.healthy){'HEALTHY_OTHER_SOURCE'}else{'UNHEALTHY'}
     $triggerClass=if($t.state -eq 'ERROR'){'UNAVAILABLE'}else{Trigger-Class $t.data}
     $service=if($s.state -eq 'OK'){$s.data[0].state}else{'UNKNOWN'}
-    $decision=[ordered]@{service=$service;trigger_class=$triggerClass;sync=$syncClass;numeric_sync=$sync;source_match=$sourceMatch;classification=(Classify $triggerClass $service $syncClass);core_collected=($s.state -eq 'OK' -and $t.state -in @('OK','NO_MATCH') -and $reg.state -eq 'OK' -and $tasks.state -eq 'OK' -and $qc.state -eq 'OK' -and $tr.state -eq 'OK')}
+    $decision=[ordered]@{service=$service;trigger_class=$triggerClass;sync=$syncClass;numeric_sync=$sync;source_match=$sourceMatch;source_text=$source.stdout.Trim();classification=(Classify $triggerClass $service $syncClass);core_collected=($s.state -eq 'OK' -and $t.state -in @('OK','NO_MATCH') -and $reg.state -eq 'OK' -and $tasks.state -eq 'OK' -and $qc.state -eq 'OK' -and $tr.state -eq 'OK')}
     Save ($Phase+'-decision.json') $decision
     return $decision
 }
@@ -279,7 +280,7 @@ try{
     $status.coverage_complete=($admin -and $before.core_collected -and $after.core_collected -and $status.observed_s -ge $Seconds -and @($timeline|Where-Object {$_.service_probe -ne 'OK' -or $_.ip_probe -eq 'ERROR' -or $_.udp_probe -eq 'ERROR'}).Count -eq 0)
     $status.execution_status=if($status.coverage_complete){'COMPLETE'}else{'PARTIAL'}
     $status.note='No remediation or synchronization requested; external stripchart is not service UDP123 proof; no reboot/network transition tested.'
-}catch{$status.error=$_.Exception.Message}
+}catch{$status.error=$_.Exception.Message;$status.error_id=$_.FullyQualifiedErrorId;$status.error_location=$_.ScriptStackTrace;Write-Host ('DIAGNOSTIC_ERROR='+$status.error);Write-Host ('DIAGNOSTIC_LOCATION='+$status.error_location)}
 finally{Save 'status.json' $status;Pack-Parity}
 Write-Host ("EXECUTION_STATUS="+$status.execution_status)
 Write-Host ("BEFORE_CLASS="+$status.before_class)
