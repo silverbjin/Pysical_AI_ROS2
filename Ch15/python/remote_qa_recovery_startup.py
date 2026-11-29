@@ -120,6 +120,8 @@ def recover_pending(root, restore, pre_restore, timeout_s=300):
             witness = watchdog.watch(p, lambda record: restore(p, record),
                                      timeout_s=timeout_s, pre_restore=guard)
             result["decision"] = witness["decision"]
+            result["initial_phase"] = expected["phase"]
+            result["phase"] = journal.read(p)["phase"]
             result["watchdog"] = witness
             return result
     except Exception as exc:
