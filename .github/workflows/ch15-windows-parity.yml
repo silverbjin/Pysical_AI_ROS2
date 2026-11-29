@@ -7,16 +7,8 @@ on:
 permissions:
   contents: read
 jobs:
-  native-readonly:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-2022
-            shell: powershell
-          - os: windows-latest
-            shell: pwsh
-    runs-on: ${{ matrix.os }}
+  native-ps51:
+    runs-on: windows-2022
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +16,7 @@ jobs:
           sparse-checkout: Ch15
           persist-credentials: false
       - name: Raw integrity and actual same diagnostic
-        shell: ${{ matrix.shell }}
+        shell: powershell
         run: |
           $ErrorActionPreference='Stop'
           $path='Ch15/scripts/windows_time_parity_readonly.ps1'
@@ -47,7 +39,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: parity-${{ matrix.os }}-${{ matrix.shell }}
+          name: parity-windows-2022-powershell
+          path: |
+            ${{ runner.temp }}/parity-output/*.zip
+            ${{ runner.temp }}/parity-output/*.zip.sha256
+  native-pwsh:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - name: Raw integrity and actual same diagnostic
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $path='Ch15/scripts/windows_time_parity_readonly.ps1'
+          $raw=Join-Path $env:RUNNER_TEMP 'parity.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/$path" -OutFile $raw
+          $expected=python -c "import hashlib,subprocess; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_parity_readonly.ps1'])).hexdigest())"
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {throw 'RAW_HASH_FAIL'}
+          Write-Host "PARITY_RAW_SHA256=$expected"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if ($errors.Count) {throw ($errors|Out-String)}
+          . $raw -LibraryOnly
+          $n=@('2:1:4f27f2de-14e2-430b-a549-7cd48cbc8245:0','2:2:cc4ba62a-162e-4648-847a-b6bdf993e335:0')
+          if ((Trigger-Class $n) -ne 'NETWORK_ON_OFF' -or (Classify 'NETWORK_ON_OFF' 'Stopped' 'UNAVAILABLE') -ne 'NETWORK_ALREADY_CONFIGURED_SERVICE_STOPPED') {throw 'OWNER_FIXTURE_FAIL'}
+          if ((Classify 'NETWORK_ON_OFF' 'Running' 'UNHEALTHY') -ne 'RUNNING_SYNC_UNHEALTHY') {throw 'SYNC_FIXTURE_FAIL'}
+          $out=Join-Path $env:RUNNER_TEMP 'parity-output'
+          & $raw -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -Seconds 60 -OutputRoot $out
+          python Ch15/tests/windows_time_parity_verify.py $out
+          if ($LASTEXITCODE -ne 0) {throw 'PARITY_EVIDENCE_VERIFY_FAIL'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-windows-latest-pwsh
           path: |
             ${{ runner.temp }}/parity-output/*.zip
             ${{ runner.temp }}/parity-output/*.zip.sha256
