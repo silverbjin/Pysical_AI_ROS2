@@ -1,0 +1,50 @@
+name: Ch15 exact guest bundle native smoke and full-window gate
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/verify_guest_bundle_native.py','.github/workflows/ch15-guest-bundle-native.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: guest-stability-powershell
+          run-id: 46222159480
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence/ps51
+      - uses: actions/download-artifact@v4
+        with:
+          name: guest-stability-pwsh
+          run-id: 46222159480
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence/pwsh
+      - run: |
+          mkdir -p audit
+          cp evidence/ps51/guest-native-bundle/*.zip audit/ps51-inner.zip
+          cp evidence/pwsh/guest-native-bundle/*.zip audit/pwsh-inner.zip
+          python3 - <<'PY'
+          import pathlib,zipfile
+          for d in ("ps51","pwsh"):
+              p=next(pathlib.Path("evidence",d,"guest-native-bundle").glob("*.zip"))
+              with zipfile.ZipFile("audit/"+d+".zip","w") as z:
+                  z.write(p,"guest-native-bundle/"+p.name)
+                  z.write(str(p)+".sha256","guest-native-bundle/"+p.name+".sha256")
+              pathlib.Path("audit/"+d+"-inner.zip").unlink()
+          PY
+          python3 Ch15/tests/verify_guest_bundle_native.py audit 869b0c1f07331d3f41f121ccb399e3654436def4 bfceeeee48739efb5afb30b3c416ecdc61d0793ea71d798f9fc0d4b94a7c31e2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest-bundle-native-smoke
+          path: |
+            audit/native-smoke-receipt.json
+            audit/idle-smoke
