@@ -77,5 +77,47 @@ class JournalTests(unittest.TestCase):
         j.advance(p,"APPROVAL_CONSUMED")
         self.assertEqual(j.inspect(p)["decision"],"HOLD_NO_RETRY")
 
+
+    def test_concurrent_reader_and_writer_share_lock(self):
+        p=self.arm()
+        reader_code=("import sys,time;from pathlib import Path;sys.path.insert(0,sys.argv[1]);"
+            "import remote_qa_recovery_journal as j;"
+            "p=Path(sys.argv[2]);exec('with j.locked(p):\\n"
+            " with (p/\"state.json\").open(\"rb\") as f:\\n"
+            "  (p/\"reader-ready\").write_bytes(b\"1\")\\n"
+            "  until=time.monotonic()+10\\n"
+            "  while not (p/\"reader-release\").exists() and time.monotonic()<until:time.sleep(.02)\\n"
+            "  assert (p/\"reader-release\").exists()\\n')")
+        writer_code=("import sys;from pathlib import Path;sys.path.insert(0,sys.argv[1]);"
+            "import remote_qa_recovery_journal as j;p=Path(sys.argv[2]);"
+            "(p/'writer-ready').write_bytes(b'1');j.advance(p,'APPROVAL_CONSUMED')")
+        args=[sys.executable,"-B","-c"]
+        with subprocess.Popen(args+[reader_code,str(PYTHON),str(p)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as reader:
+            try:
+                deadline=time.monotonic()+5
+                while not (p/"reader-ready").exists() and time.monotonic()<deadline:
+                    if reader.poll() is not None:self.fail(reader.communicate()[1])
+                    time.sleep(.02)
+                self.assertTrue((p/"reader-ready").exists())
+                with subprocess.Popen(args+[writer_code,str(PYTHON),str(p)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as writer:
+                    try:
+                        deadline=time.monotonic()+3
+                        while not (p/"writer-ready").exists() and time.monotonic()<deadline:
+                            if writer.poll() is not None:self.fail(writer.communicate()[1])
+                            time.sleep(.02)
+                        self.assertTrue((p/"writer-ready").exists())
+                        time.sleep(.15)
+                        self.assertIsNone(writer.poll())
+                        (p/"reader-release").write_bytes(b"1")
+                        _,err=writer.communicate(timeout=8)
+                        self.assertEqual(writer.returncode,0,err)
+                    finally:
+                        if writer.poll() is None:writer.kill();writer.wait()
+                _,err=reader.communicate(timeout=8)
+                self.assertEqual(reader.returncode,0,err)
+            finally:
+                if reader.poll() is None:reader.kill();reader.wait()
+        self.assertEqual(j.read(p)["phase"],"APPROVAL_CONSUMED")
+
 if __name__=="__main__":
     unittest.main()
