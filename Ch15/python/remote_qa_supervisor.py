@@ -101,7 +101,10 @@ def watcher_main(p,backend,timeout):
         # The live backend must bind this to the fixed restore-only adapter;
         # fixture tests execute that same adapter with a fake transport.
         return backend.restore(p,record)
-    r=watchdog.watch(p,restore,timeout_s=timeout,poll_s=POLL)
+    # Test-only native binding: do not consume a restore attempt while a
+    # descendant is still live. Recheck again inside restore before dispatch.
+    r=watchdog.watch(p,restore,timeout_s=timeout,poll_s=POLL,
+                     pre_restore=lambda record:backend.quiescent(p) is True)
     watchdog.marker(p,"watchdog-result.json",r)
 
 def owned_stop(proc):
