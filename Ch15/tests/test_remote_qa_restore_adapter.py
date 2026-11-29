@@ -24,6 +24,7 @@ class RestoreAdapterTests(unittest.TestCase):
         self.source=self.install/"bundle/scripts/guest_timesyncd_transaction.py"
         self.source.parent.mkdir(parents=True)
         self.source.write_bytes(b"fixture source")
+        (self.install/"remote_qa_bundle_manifest.json").write_bytes(b"fixture manifest")
         self.src_hash=hashlib.sha256(self.source.read_bytes()).hexdigest()
         self.baseline={"state":{"LoadState":"loaded","ActiveState":"active","SubState":"running","UnitFileState":"enabled","MainPID":"10"},
             "config":{"fragment_record":{"sha256":hashlib.sha256(b"vendor unit").hexdigest()},"dropins":[{"sha256":hashlib.sha256(b"vendor dropin").hexdigest()}]},
