@@ -28,3 +28,14 @@ jobs:
           python-version: '3.12'
       - name: Broker boundary tests
         run: python Ch15/tests/test_remote_qa_broker.py -v
+      - name: Native Windows installation and scheduled dispatch
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./Ch15/tests/test_remote_qa_install.ps1
+      - name: Upload installation evidence
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rqa-native-installer-evidence
+          path: ${{ runner.temp }}/ch15-rqa-installer-evidence/**
+          if-no-files-found: warn
