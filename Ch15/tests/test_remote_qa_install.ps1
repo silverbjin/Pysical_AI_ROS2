@@ -1,0 +1,84 @@
+$ErrorActionPreference = 'Stop'
+# Real Windows hosted-runner integration, disposable CI paths only.
+$root=Join-Path $env:ProgramData 'Ch15RemoteQA'
+$local=Join-Path $env:LOCALAPPDATA 'SentinelX'
+$private=Join-Path $env:LOCALAPPDATA 'Ch15RemoteQA'
+if ((Test-Path $root) -or (Test-Path $local) -or (Test-Path $private) -or
+    (Get-ScheduledTask -TaskName SentinelX -ErrorAction SilentlyContinue) -or
+    (Get-ScheduledTask -TaskName Ch15RemoteQA -ErrorAction SilentlyContinue)) {throw 'CI_FIXTURE_NOT_CLEAN'}
+$evidence=Join-Path $env:RUNNER_TEMP 'ch15-rqa-installer-evidence'
+New-Item -ItemType Directory -Path $evidence | Out-Null
+$script=Join-Path $PSScriptRoot '../scripts/install_ch15_remote_qa.ps1'
+$me=[Security.Principal.WindowsIdentity]::GetCurrent()
+$principal=New-ScheduledTaskPrincipal -UserId $me.Name -LogonType Interactive -RunLevel Limited
+$utf8=[System.Text.UTF8Encoding]::new($false)
+function Write-Request([string]$id,[string]$op){
+    $d=@{schema='ch15.rqa-request.v1';request_id=$id;operation=$op;runner_pin='a4d942e900fd4ad789f528f95b11f7c1cb0ccea1'}
+    [IO.File]::WriteAllText((Join-Path $local "uploads/ch15-rqa-inbox/$id.json"),($d|ConvertTo-Json -Compress),$utf8)
+}
+function Await-Receipt([string]$id){
+    $p=Join-Path $local "workspace/ch15-rqa-control/$id.json"
+    $deadline=[DateTime]::UtcNow.AddSeconds(65)
+    do {
+        if(Test-Path $p){return (Get-Content $p -Raw | ConvertFrom-Json)}
+        Start-Sleep -Seconds 2
+    } while([DateTime]::UtcNow -lt $deadline)
+    Get-ScheduledTask -TaskName Ch15RemoteQA | Select-Object TaskName,State | Format-List | Out-Host
+    Get-ScheduledTaskInfo -TaskName Ch15RemoteQA | Format-List | Out-Host
+    throw 'NATIVE_TASK_RECEIPT_TIMEOUT'
+}
+try {
+    New-Item -ItemType Directory -Path (Join-Path $local 'workspace'),(Join-Path $local 'uploads') -Force | Out-Null
+    python -m venv (Join-Path $local '.venv')
+    if($LASTEXITCODE -ne 0){throw 'CI_VENV'}
+    $py=Join-Path $local '.venv/Scripts/python.exe'
+    $config=@{exec_mode='allowlist';disabled_ops=@('script_run');allowed_commands=@('whoami','wsl.exe --version');file_ops=@{paths=@(@{path=(Join-Path $local 'workspace');access='rw'},@{path=(Join-Path $local 'uploads');access='rw'})}}
+    [IO.File]::WriteAllText((Join-Path $local 'config.yaml'),($config|ConvertTo-Json -Depth 8),$utf8)
+    $configHash=(Get-FileHash (Join-Path $local 'config.yaml')).Hash
+    $a=New-ScheduledTaskAction -Execute $py -Argument '--version'
+    $t=New-ScheduledTaskTrigger -AtLogOn -User $me.Name
+    Register-ScheduledTask -TaskName SentinelX -Action $a -Trigger $t -Principal $principal | Out-Null
+    & $script
+    if(-not (Test-Path (Join-Path $root 'installed-files.json'))){throw 'MISSING_MANIFEST'}
+    $task=Get-ScheduledTask -TaskName Ch15RemoteQA
+    if($task.Principal.RunLevel.ToString() -ne 'Limited' -or $task.Principal.LogonType.ToString() -ne 'Interactive'){throw 'TASK_PRIVILEGE'}
+    if((Get-FileHash (Join-Path $local 'config.yaml')).Hash -ne $configHash){throw 'AGENT_POLICY_CHANGED'}
+    $manifest=Get-Content (Join-Path $root 'installed-files.json') -Raw | ConvertFrom-Json
+    if(@($manifest.PSObject.Properties).Count -ne 15){throw 'INSTALL_FILE_COUNT'}
+    $manifest | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $evidence 'installed-files.json') -Encoding utf8
+    Export-ScheduledTask -TaskName Ch15RemoteQA | Set-Content (Join-Path $evidence 'task.xml') -Encoding utf8
+    & $script
+    $id1='11111111111111111111111111111111'
+    Write-Request $id1 'host-profile'
+    Start-ScheduledTask -TaskName Ch15RemoteQA
+    $one=Await-Receipt $id1
+    if($one.status -ne 'COMPLETE' -or $one.decision -ne 'HOLD' -or $one.owner_environment_acceptance){throw 'FIRST_NATIVE_RECEIPT'}
+    $one | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $evidence 'receipt1.json') -Encoding utf8
+    $id2='22222222222222222222222222222222'
+    Write-Request $id2 'host-profile'
+    $deadline=[DateTime]::UtcNow.AddSeconds(20)
+    while((Get-ScheduledTask -TaskName Ch15RemoteQA).State -eq 'Running' -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 500}
+    Start-ScheduledTask -TaskName Ch15RemoteQA
+    $two=Await-Receipt $id2
+    if($two.status -ne 'COMPLETE' -or $one.request_id -eq $two.request_id){throw 'SECOND_NATIVE_RECEIPT'}
+    $two | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $evidence 'receipt2.json') -Encoding utf8
+    $firstHash=(Get-FileHash (Join-Path $local "workspace/ch15-rqa-control/$id1.json")).Hash
+    Start-ScheduledTask -TaskName Ch15RemoteQA
+    Start-Sleep -Seconds 3
+    if((Get-FileHash (Join-Path $local "workspace/ch15-rqa-control/$id1.json")).Hash -ne $firstHash){throw 'REPLAY_CHANGED_RECEIPT'}
+    Stop-ScheduledTask -TaskName Ch15RemoteQA -ErrorAction SilentlyContinue
+    $runner=Join-Path $root 'remote_qa_runner.py'
+    [IO.File]::AppendAllText($runner,[Environment]::NewLine+'# CI tamper')
+    $refused=$false
+    try {& $script} catch {$refused=$true;Write-Host "RQA_EXPECTED_TAMPER_REFUSAL $($_.Exception.Message)"}
+    if(-not $refused){throw 'TAMPER_NOT_REFUSED'}
+    Write-Host 'RQA_INSTALL_NATIVE_PASS two_distinct_receipts=2 replay=0 agent_policy_unchanged=true tamper_refused=true'
+} finally {
+    foreach($name in @('Ch15RemoteQA','SentinelX')){
+        Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+        Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue
+    }
+    foreach($p in @($root,$local,$private)){
+        if(Test-Path $p){Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue}
+    }
+}
