@@ -27,7 +27,9 @@ def fixed_paths():
     install=journal.safe_dir(Path(os.environ["ProgramData"])/"Ch15RemoteQA")
     root=journal.safe_dir(Path(os.environ["LOCALAPPDATA"])/"Ch15RemoteQA/qualification-readiness")
     system=Path(os.environ["SystemRoot"])/"System32"
-    return install,root,str(journal.plain(system/"wsl.exe")),str(journal.plain(Path(os.environ["ProgramFiles"])/"PowerShell/7/pwsh.exe"))
+    # Readiness uses WSL only. PowerShell 7 is a later collector dependency;
+    # do not resolve or execute it at this read-only boundary.
+    return install,root,str(journal.plain(system/"wsl.exe"))
 
 def check_bundle(install):
     install=journal.safe_dir(install)
