@@ -1,0 +1,29 @@
+name: Ch15 Remote QA Installer
+on:
+  pull_request:
+    paths:
+      - 'Ch15/python/remote_qa_broker.py'
+      - 'Ch15/scripts/install_ch15_remote_qa.ps1'
+      - 'Ch15/tests/test_remote_qa_broker.py'
+      - 'Ch15/tests/test_remote_qa_install.ps1'
+      - 'Ch15/docs/CH15_REMOTE_QA_INSTALL_KO.md'
+      - '.github/workflows/ch15-remote-qa-install.yml'
+permissions:
+  contents: read
+jobs:
+  broker:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Broker boundary tests
+        run: python Ch15/tests/test_remote_qa_broker.py -v
