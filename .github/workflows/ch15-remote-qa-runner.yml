@@ -65,6 +65,8 @@ jobs:
       - name: Fixed WSL readiness and command binding (fixture)
         run: python Ch15/tests/test_remote_qa_wsl_backend.py -v
       - name: Fixed qualification stage chain (fixture transport)
+        env:
+          RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
         run: python Ch15/tests/test_remote_qa_wsl_stages.py -v
       - name: Verify local readiness launcher syntax and immutable module downloads
         if: runner.os == 'Windows'
