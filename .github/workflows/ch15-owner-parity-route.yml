@@ -11,11 +11,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/python
+            Ch15/tests
+          persist-credentials: false
       - run: python3 Ch15/tests/test_windows_time_parity_route.py -v
   reproduce-owner:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/python
+            Ch15/tests
+          persist-credentials: false
       - name: Reproduce prior lifecycle preflight with actual sanitized owner state
         shell: pwsh
         run: |
