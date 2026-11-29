@@ -135,5 +135,58 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse(res["guest_stability_candidate"])
             self.assertEqual(list(root.iterdir()),[])
 
+    def test_owner_mixed_usr_paths(self):
+        # Actual owner inventory returned wsl-setup under /lib and missed the unit.
+        from unittest.mock import patch
+        calls=[]
+        def fake(argv,timeout):
+            calls.append(argv)
+            lines={
+                "/usr/lib/systemd/system/systemd-timesyncd.service":("systemd-timesyncd: /usr/lib/systemd/system/systemd-timesyncd.service\n",0),
+                "/lib/systemd/system/systemd-timesyncd.service":("",1),
+                "/usr/lib/systemd/system/systemd-timesyncd.service.d/wsl.conf":("",1),
+                "/lib/systemd/system/systemd-timesyncd.service.d/wsl.conf":("wsl-setup: /lib/systemd/system/systemd-timesyncd.service.d/wsl.conf\n",0),
+            }
+            out,rc=lines[argv[-1]]
+            return {"returncode":rc,"stdout":out,"stderr":"" if rc==0 else "dpkg-query: no path found matching pattern "+argv[-1],"timed_out":False,"truncated":False,"duration_ns":1}
+        with patch.object(r,"run_fixed",side_effect=fake):
+            result=r.collect_package_owners("W")
+        self.assertEqual(result["returncode"],0)
+        self.assertEqual(len(calls),4)
+        self.assertTrue(r.owner_provenance_valid(result))
+
+    def test_owner_rejects_wrong_or_missing_owner(self):
+        from unittest.mock import patch
+        for fault in ("wrong","missing","timeout","ambiguous"):
+            with self.subTest(fault=fault):
+                def fake(argv,timeout):
+                    path=argv[-1]
+                    if path.endswith("wsl.conf"):
+                        pkg="wsl-setup"
+                    else:
+                        pkg="systemd-timesyncd"
+                    rc=0; out=pkg+": "+path+"\n"; err=""; timed=False
+                    if not path.endswith("wsl.conf"):
+                        if fault=="wrong": out="other-package: "+path+"\n"
+                        elif fault=="missing": rc=1;out="";err="dpkg-query: no path found matching pattern "+path
+                        elif fault=="timeout": rc=None;out="";timed=True
+                        elif fault=="ambiguous": out=pkg+", other-package: "+path+"\n"
+                    return {"returncode":rc,"stdout":out,"stderr":err,"timed_out":timed,"truncated":False,"duration_ns":1}
+                with patch.object(r,"run_fixed",side_effect=fake):
+                    result=r.collect_package_owners("W")
+                self.assertNotEqual(result["returncode"],0)
+                self.assertFalse(r.owner_provenance_valid(result))
+
+    def test_owner_rejects_partial_fabricated_success(self):
+        self.assertFalse(r.owner_provenance_valid({"returncode":0,"stdout":"systemd-timesyncd: /usr/lib/systemd/system/systemd-timesyncd.service\n"}))
+
+    def test_native_dpkg_owner_query(self):
+        import shutil
+        if not shutil.which("dpkg-query"):
+            self.skipTest("native Debian package database unavailable")
+        a=r.run_fixed(["dpkg-query","-S","/usr/bin/dpkg-query"],10)
+        self.assertEqual(a["returncode"],0)
+        self.assertIn("dpkg: /usr/bin/dpkg-query",a["stdout"])
+
 if __name__=="__main__":
     unittest.main()
