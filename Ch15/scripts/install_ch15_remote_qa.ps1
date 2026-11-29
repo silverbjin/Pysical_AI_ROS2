@@ -2,7 +2,7 @@
 # Execute locally in an elevated PowerShell belonging to the same logged-in
 # Windows user as the existing SentinelX per-user scheduled task.
 [CmdletBinding()]
-param()
+param([switch]$EnableExistingTask)
 $ErrorActionPreference='Stop'
 $me=[Security.Principal.WindowsIdentity]::GetCurrent()
 $principalCheck=[Security.Principal.WindowsPrincipal]::new($me)
@@ -107,23 +107,40 @@ function Verify-Files {
         if($manifest.PSObject.Properties[$s.dest].Value -ne $s.sha -or (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $s.sha){throw "RQA_INSTALL_HASH_MISMATCH $($s.dest)"}
     }
 }
-function Verify-Task {
+function Verify-Task([switch]$AllowDisabled) {
     $t=Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
     if((Sid $t.Principal.UserId) -ne $user.Value -or $t.Principal.RunLevel.ToString() -ne 'Limited' -or $t.Principal.LogonType.ToString() -ne 'Interactive'){throw 'RQA_TASK_PRINCIPAL'}
     if(@($t.Actions).Count -ne 1 -or $t.Actions[0].Execute -ne $python -or $t.Actions[0].Arguments -ne $taskArgs -or $t.Actions[0].WorkingDirectory -ne $root){throw 'RQA_TASK_ACTION'}
     if($t.Settings.MultipleInstances.ToString() -ne 'IgnoreNew' -or $t.Settings.ExecutionTimeLimit -ne 'PT20M'){throw 'RQA_TASK_LIMITS'}
     if(@($t.Triggers).Count -ne 2 -or -not @($t.Triggers | Where-Object {$_.Repetition.Interval -eq 'PT1M'}).Count){throw 'RQA_TASK_TRIGGER'}
+    if(@($t.Triggers | Where-Object {-not $_.Enabled}).Count){throw 'RQA_TASK_TRIGGER_DISABLED'}
+    if(-not $AllowDisabled -and (-not $t.Settings.Enabled -or $t.State.ToString() -eq 'Disabled')){throw 'RQA_TASK_DISABLED'}
+    if(-not $AllowDisabled -and $t.State.ToString() -notin @('Ready','Running','Queued')){throw 'RQA_TASK_NOT_RUNNABLE'}
 }
 Verify-Agent
 $existing=Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 if((Test-Path -LiteralPath $root) -or $existing){
     if(-not (Test-Path -LiteralPath $root) -or -not $existing){throw 'RQA_PARTIAL_INSTALL_REVIEW_REQUIRED'}
     Verify-Files
-    Verify-Task
+    Verify-Task -AllowDisabled:$EnableExistingTask
     foreach($p in @($inbox,$results,$state)){Assert-Plain $p}
+    if($EnableExistingTask){
+        $before=Get-ScheduledTask -TaskName $taskName
+        if(-not $before.Settings.Enabled -or $before.State.ToString() -eq 'Disabled'){
+            try {
+                Enable-ScheduledTask -TaskName $taskName -ErrorAction Stop | Out-Null
+                Verify-Task
+            } catch {
+                Disable-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue | Out-Null
+                throw
+            }
+            Write-Host 'RQA_EXISTING_TASK_ENABLED'
+        }else{Verify-Task}
+    }
     Write-Host 'RQA_INSTALL_ALREADY_VERIFIED'
     return
 }
+if($EnableExistingTask){throw 'RQA_REPAIR_REQUIRES_EXISTING_INSTALL'}
 if(Test-Path -LiteralPath $private){throw 'RQA_EXISTING_PRIVATE_STATE_REVIEW_REQUIRED'}
 $createdRoot=$false
 $createdTask=$false
