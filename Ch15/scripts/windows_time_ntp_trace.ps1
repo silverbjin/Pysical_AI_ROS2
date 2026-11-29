@@ -542,7 +542,7 @@ function Run-TraceExperiment {
         $m=Get-Management;Save-Json 'management.json' $m
         try{Check-Preflight $original.state $m}catch{Set-Hold $_.Exception.Message;return}
         if(-not (Is-Expected $original) -or $s.state -ne 'Stopped' -or -not (Same-Config $s $original.state)){Set-Hold 'EXPECTED_NETWORK_STOPPED_0X9_NOT_PRESENT';return}
-        Save-Json 'runtime-fingerprint.json' @{ps_version=$PSVersionTable.PSVersion.ToString();ui_culture=(Get-UICulture).Name;os_build=[Environment]::OSVersion.Version.Build;pktmon_version=(Get-Item (Join-Path $env:SystemRoot 'System32pktmon.exe')).VersionInfo.FileVersion}
+        Save-Json 'runtime-fingerprint.json' @{ps_version=$PSVersionTable.PSVersion.ToString();ui_culture=(Get-UICulture).Name;os_build=[Environment]::OSVersion.Version.Build;pktmon_version=(Get-Item (Join-Path $env:SystemRoot (Join-Path 'System32' 'pktmon.exe'))).VersionInfo.FileVersion}
         if(-not (Pkt-Idle 'before')){Set-Hold 'PKTMON_BUSY_OR_UNKNOWN_FORMAT';return}
         $refs=@(Measure-Refs 'before')
         if(-not (Safe-Refs $refs)){Set-Hold 'EXTERNAL_REFERENCE_UNSAFE_OR_UNAVAILABLE';return}

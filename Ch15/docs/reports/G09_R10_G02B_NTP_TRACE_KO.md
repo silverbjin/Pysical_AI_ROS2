@@ -16,3 +16,6 @@ Run 46211599746 pwsh 18/18 fixture 및 실제 capture roundtrip 성공 확인. �
 
 ## 실제 출력 CRLF 회귀 수정
 Run 46211765607 pwsh job141186842949 RED: native active status includes CRLF and full exact ETL path; multiline regex end anchor did not consume CR, ownership falsely unconfirmed, cleanup refused (CI ephemeral runner only, no W32Time mutation). Split native output into lines before whole path match; add CRLF exact-path, suffix and foreign-path fixtures. No release from RED candidate.
+
+## 실제 entrypoint 및 fixture RED 수정
+Run 46211869791: both Windows shells native capture/cleanup/PCAP parse and actual no-mutation entrypoint HOLD/ZIP PASS, parser PASS. Both healthy fixtures stopped before mutation: runtime fingerprint path was incorrectly assembled as System32pktmon.exe by generated JS string escaping. Use nested Join-Path; no global path changes. Native PCAP had zero packet blocks, not a network result. No owner release from RED candidate.
