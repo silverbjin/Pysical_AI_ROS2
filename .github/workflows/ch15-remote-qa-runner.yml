@@ -28,11 +28,16 @@ jobs:
         run: python Ch15/tests/test_remote_qa_runner.py -v
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
-        run: python Ch15/python/remote_qa_runner.py host-profile
+        id: profile
+        shell: pwsh
+        run: |
+          python Ch15/python/remote_qa_runner.py host-profile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "path=$(Join-Path $env:LOCALAPPDATA 'SentinelX/workspace/ch15-rqa')" >> $env:GITHUB_OUTPUT
       - name: Upload host-profile evidence
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: rqa-native-windows-profile
-          path: ${{ env.LOCALAPPDATA }}/SentinelX/workspace/ch15-rqa/**
+          path: ${{ steps.profile.outputs.path }}/**
           if-no-files-found: error
