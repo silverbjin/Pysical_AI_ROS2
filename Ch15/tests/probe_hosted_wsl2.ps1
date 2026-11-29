@@ -26,7 +26,9 @@ try{
     $receipt.stage='VERSION'
     [void](Invoke-Probe 'version' @('--version') 30)
     $list=Invoke-Probe 'list-before' @('--list','--quiet') 30
-    if($list.exit -ne 0 -or $list.stdout.Replace([string][char]0,'').Trim()){throw 'RUNNER_NOT_EMPTY_NO_PROVISION'}
+    $decoded=$list.stdout.Replace([string][char]0,'').Trim()
+    $empty=($list.exit -eq 0 -and -not $decoded) -or ($list.exit -eq -1 -and $decoded -match '^Windows Subsystem for Linux has no installed distributions\.')
+    if(-not $empty){throw 'RUNNER_NOT_EMPTY_OR_UNRECOGNIZED_NO_PROVISION'}
     $receipt.stage='IMAGE_DOWNLOAD'
     & curl.exe --fail --location --silent --show-error --max-time 240 --output $tar 'https://cloud-images.ubuntu.com/wsl/releases/noble/current/ubuntu-noble-wsl-amd64-24.04lts.rootfs.tar.gz'
     if($LASTEXITCODE -ne 0){throw 'IMAGE_DOWNLOAD_FAIL'}
@@ -51,7 +53,9 @@ finally{
         try{
             $r=Invoke-Probe 'unregister-owned' @('--unregister',$name) 120
             $after=Invoke-Probe 'list-after' @('--list','--quiet') 30
-            $receipt.cleanup=if($after.exit -eq 0 -and $after.stdout.Replace([string][char]0,'') -notmatch [regex]::Escape($name)){'VERIFIED'}else{'FAILED_OR_UNVERIFIED'}
+            $decodedAfter=$after.stdout.Replace([string][char]0,'').Trim()
+            $emptyAfter=($after.exit -eq 0 -and -not $decodedAfter) -or ($after.exit -eq -1 -and $decodedAfter -match '^Windows Subsystem for Linux has no installed distributions\.')
+            $receipt.cleanup=if($emptyAfter){'VERIFIED'}else{'FAILED_OR_UNVERIFIED'}
         }catch{$receipt.cleanup='FAILED_OR_UNVERIFIED';$receipt.cleanup_error=$_.Exception.Message}
     }
     if(Test-Path -LiteralPath $tar){Remove-Item -LiteralPath $tar -Force}
