@@ -69,5 +69,38 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(SystemExit): r.parse_args(["mutation"])
         with self.assertRaises(SystemExit): r.parse_args(["inventory","--command","whoami"])
 
+    def test_preflight_fixed_contract(self):
+        a=r.preflight_argv("P7", pathlib.Path("bundle"), pathlib.Path("out"))
+        self.assertEqual(a[0],"P7")
+        self.assertEqual(a[a.index("-Seconds")+1],"30")
+        self.assertEqual(a[a.index("-Mode")+1],"preflight")
+        self.assertEqual(a[a.index("-Distro")+1],"Ubuntu-24.04")
+        self.assertNotIn("qualification",a)
+
+    def test_preflight_blocks_incomplete_and_other_workloads(self):
+        self.assertIn("missing_queries",r.preflight_blockers({},19045))
+        results={k:{"returncode":0,"stdout":""} for k in r.inventory_commands("W","P","P7")}
+        results["docker_running"]["stdout"]="unrelated-container\n"
+        self.assertIn("active_workloads",r.preflight_blockers(results,19045))
+        self.assertIn("windows_build",r.preflight_blockers(results,26100))
+
+    def test_pinned_bundle_from_git_objects(self):
+        import os
+        candidate=os.environ.get("RQA_CANDIDATE_GIT")
+        if not candidate:
+            self.skipTest("candidate checkout not supplied")
+        manifest=pathlib.Path(r.__file__).with_name("remote_qa_bundle_manifest.json")
+        entries=json.loads(manifest.read_text(encoding="utf-8"))["entries"]
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            for dest,rec in entries.items():
+                p=root/dest
+                p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_bytes(subprocess.check_output(["git","-C",candidate,"show","HEAD:"+rec["source"]]))
+            self.assertEqual(r.verify_pinned_bundle(root,manifest),12)
+            p=root/"scripts/clock_diag_windows.ps1"
+            p.write_bytes(p.read_bytes()+b"\n")
+            with self.assertRaises(ValueError): r.verify_pinned_bundle(root,manifest)
+
 if __name__=="__main__":
     unittest.main()
