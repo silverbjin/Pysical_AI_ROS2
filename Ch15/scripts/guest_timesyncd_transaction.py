@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """R10 guest transaction. Only the explicitly approved timesyncd unit is writable."""
-import argparse, hashlib, json, os, re, subprocess, sys, time
+import argparse, hashlib, json, os, re, subprocess, sys, time, fcntl
 from pathlib import Path
 
 SERVICE="systemd-timesyncd.service"
@@ -85,7 +85,7 @@ def protect_snapshot():
     p=Path("/sys/module/hv_utils/parameters/timesync_implicit")
     out["hv_timesync_implicit"]=p.read_text().strip() if p.exists() else None
     return out
-def main():
+def execute():
     p=argparse.ArgumentParser();p.add_argument("action",choices=["preflight","prepare","apply","verify","restore","final"]);p.add_argument("directory",type=Path);a=p.parse_args()
     platform_check()
     d=a.directory;baseline=d/"original.json"
@@ -98,8 +98,11 @@ def main():
         original=prepare(expected_links=expected)
         original["protected"]=protect_snapshot()
         if original["protected"]["hv_timesync_implicit"] not in ("1","Y","y"):raise RuntimeError("HYPERV_IMPLICIT_SYNC_NOT_CONFIRMED")
+        (d/"unit-file.backup").write_bytes(Path(original["config"]["fragment"]).read_bytes())
+        if sha(d/"unit-file.backup")!=original["config"]["sha256"]:raise RuntimeError("UNIT_BACKUP_SHA_MISMATCH")
         save(baseline,original);return
     original=json.loads(baseline.read_text())
+    if sha(d/"unit-file.backup")!=original["config"]["sha256"]:raise RuntimeError("UNIT_BACKUP_SHA_MISMATCH")
     if a.action=="apply":
         if protect_snapshot()!=original["protected"]:raise RuntimeError("PROTECTED_STATE_CHANGED_BEFORE_APPLY")
         save(d/"apply-attempt.json",{"attempted":True})
@@ -113,6 +116,21 @@ def main():
         return
     s=state();c=config();instance=fingerprint();protected=protect_snapshot()
     ok=disabled(s) and not c["links"] and same_fragment(c,original["config"]) and protected==original["protected"] and instance!=original["instance"]
+    if a.action=="final":ok=ok and instance==json.loads((d/"verify.json").read_text())["instance"]
     save(d/(a.action+".json"),{"state":s,"config":c,"instance":instance,"protected":protected,"verified":ok})
     if not ok:raise RuntimeError("RESTART_OR_PROTECTED_STATE_NOT_VERIFIED")
+def main():
+    # Root lock serializes approved guest operations, including a timed-out partial apply.
+    if len(sys.argv)>1 and sys.argv[1]=="preflight":
+        execute();return
+    if os.geteuid()!=0:raise RuntimeError("ROOT_REQUIRED_FOR_GUEST_TRANSACTION")
+    platform_check()
+    with open("/run/lock/ch15-timesyncd-transaction.lock","a") as lock:
+        until=time.monotonic()+30
+        while True:
+            try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);break
+            except BlockingIOError:
+                if time.monotonic()>until:raise RuntimeError("GUEST_LOCK_TIMEOUT")
+                time.sleep(.2)
+        execute()
 if __name__=="__main__":main()

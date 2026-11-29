@@ -45,6 +45,13 @@ jobs:
           }
           python -m py_compile (Join-Path $src 'scripts/guest_timesyncd_transaction.py') (Join-Path $src 'python/guest_stability_verify.py') (Join-Path $src 'python/guest_stability_guard.py')
           if($LASTEXITCODE -ne 0){throw 'PYTHON_COMPILE'}
+          $out=Join-Path $env:RUNNER_TEMP 'guest-native-bundle'
+          & $raw -VerifyBundleOnly -SourcePin $env:GITHUB_SHA -SourceSha256 $h -OutputRoot $out
+          $z=@(Get-ChildItem -LiteralPath $out -Filter '*.zip')
+          if($z.Count -ne 1){throw 'NATIVE_BUNDLE_ARCHIVE_MISSING'}
+          . $raw -LibraryOnly
+          if((Verify-Archive $z[0].FullName) -lt 12){throw 'NATIVE_BUNDLE_MANIFEST'}
+          Write-Host 'GUEST_STABILITY_NATIVE_BUNDLE_PASS'
           Write-Host 'GUEST_STABILITY_QA_PASS'
       - uses: actions/upload-artifact@v4
         if: always()
@@ -53,6 +60,8 @@ jobs:
           path: |
             ${{ runner.temp }}/guest-qa/*.zip
             ${{ runner.temp }}/guest-qa/*.zip.sha256
+            ${{ runner.temp }}/guest-native-bundle/*.zip
+            ${{ runner.temp }}/guest-native-bundle/*.zip.sha256
   windows-1:
     runs-on: windows-latest
     timeout-minutes: 10
@@ -83,6 +92,13 @@ jobs:
           }
           python -m py_compile (Join-Path $src 'scripts/guest_timesyncd_transaction.py') (Join-Path $src 'python/guest_stability_verify.py') (Join-Path $src 'python/guest_stability_guard.py')
           if($LASTEXITCODE -ne 0){throw 'PYTHON_COMPILE'}
+          $out=Join-Path $env:RUNNER_TEMP 'guest-native-bundle'
+          & $raw -VerifyBundleOnly -SourcePin $env:GITHUB_SHA -SourceSha256 $h -OutputRoot $out
+          $z=@(Get-ChildItem -LiteralPath $out -Filter '*.zip')
+          if($z.Count -ne 1){throw 'NATIVE_BUNDLE_ARCHIVE_MISSING'}
+          . $raw -LibraryOnly
+          if((Verify-Archive $z[0].FullName) -lt 12){throw 'NATIVE_BUNDLE_MANIFEST'}
+          Write-Host 'GUEST_STABILITY_NATIVE_BUNDLE_PASS'
           Write-Host 'GUEST_STABILITY_QA_PASS'
       - uses: actions/upload-artifact@v4
         if: always()
@@ -91,3 +107,5 @@ jobs:
           path: |
             ${{ runner.temp }}/guest-qa/*.zip
             ${{ runner.temp }}/guest-qa/*.zip.sha256
+            ${{ runner.temp }}/guest-native-bundle/*.zip
+            ${{ runner.temp }}/guest-native-bundle/*.zip.sha256

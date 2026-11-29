@@ -9,6 +9,17 @@ $rows=@(Expand-VerifiedBundle $script:src)
 if($rows.Count -ne 10){throw 'BUNDLE_COUNT'}
 foreach($r in $rows){if((Get-FileHash (Join-Path $script:src $r.path) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $r.sha256){throw 'BUNDLE_HASH'}}
 $originalPack=(Get-Item Function:Pack-Evidence).ScriptBlock
+$script:root=$OutputRoot
+$exe=(Get-Process -Id $PID).Path
+$child='[Console]::OpenStandardOutput().Write([byte[]](65,66,67),0,3);exit 0'
+$arg=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($child))
+$r=Invoke-Bounded $exe @('-NoProfile','-NonInteractive','-EncodedCommand',$arg) 15 'native-byte-fixture'
+if($r.exit -ne 0 -or $r.stdout -cne 'ABC' -or $r.stdout_base64 -cne 'QUJD'){throw 'NATIVE_RAW_PIPE_FAIL'}
+$arg=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('Start-Sleep -Seconds 30'))
+$timeout=$false
+try{[void](Invoke-Bounded $exe @('-NoProfile','-NonInteractive','-EncodedCommand',$arg) 1 'native-timeout-fixture')}catch{if($_.Exception.Message -match 'NATIVE_TIMEOUT'){$timeout=$true}else{throw}}
+if(-not $timeout){throw 'NATIVE_TIMEOUT_FALSE_PASS'}
+Write-Host 'NATIVE_RAW_PIPE_AND_TIMEOUT_PASS'
 foreach($case in @('pass','host-fail','preflight-fail','apply-fail','restart-fail','verify-fail','diagnostic-fail','gate-fail','final-fail','restore-fail','pack-fail')){
     $script:root=Join-Path $OutputRoot $case;New-Item -ItemType Directory -Path $script:root|Out-Null
     $script:case=$case;$script:actions=@();$script:actualDisabled=$false
