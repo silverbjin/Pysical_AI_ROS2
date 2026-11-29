@@ -166,7 +166,7 @@ function Measure-Refs([string]$Phase) {
             if($v.Count%2){$med=$sorted[$mid]}else{$med=($sorted[$mid-1]+$sorted[$mid])/2}
             $max=($v|ForEach-Object{[Math]::Abs($_)}|Measure-Object -Maximum).Maximum
         }
-        $rows+=@{host=$server;count=$v.Count;values_s=$v;median_s=$med;max_abs_s=$max;reachable=($r.exit -eq 0 -and $v.Count -ge 4)}
+        $rows+=@{host=$server;count=$v.Count;values_s=$v;median_s=$med;max_abs_s=$max;exit=$r.exit;reachable=($r.exit -eq 0 -and $v.Count -ge 4)}
     }
     Save-Json ($Phase+'-offsets.json') $rows
     return $rows
@@ -775,11 +775,28 @@ function Peer-Expected($S){
 }
 function Normalize-PeerRegistry([string]$Json,[string]$ExpectedPeer){
     $rows=ConvertFrom-Json -InputObject $Json -ErrorAction Stop
-    $rows=@($rows);$peerCount=0
+    $rows=@($rows);$peerCount=0;$pollCount=0
     foreach($r in $rows){
         if($r.key -ceq 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time\Parameters' -and $r.name -ceq 'NtpServer'){
             if($r.kind -cne 'String' -or (ConvertFrom-Json -InputObject $r.value_json) -cne $ExpectedPeer){throw 'PEER_REGISTRY_VALUE_OR_KIND_MISMATCH'}
             $r.value_json=ConvertTo-Json -InputObject $script:oldPeer -Compress;$peerCount++
+        }
+        # Microsoft documents SpecialPollTimeRemaining as W32Time-maintained.
+        # Admit only the known MultiString path with bounded old/new-host hex entries.
+        if($r.key -ceq 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpClient' -and $r.name -ceq 'SpecialPollTimeRemaining'){
+            if($r.kind -cne 'MultiString' -or -not $r.value_json.TrimStart().StartsWith('[')){throw 'POLL_RUNTIME_KIND_INVALID'}
+            $v=ConvertFrom-Json -InputObject $r.value_json;$v=@($v)
+            if($v.Count -lt 1 -or $v.Count -gt 16){throw 'POLL_RUNTIME_COUNT_INVALID'}
+            $seen=@{}
+            foreach($entry in $v){
+                if($entry -isnot [string]){throw 'POLL_RUNTIME_VALUE_INVALID'}
+                if($entry -ceq ''){continue}
+                if($entry -cnotmatch '^(time\.windows\.com|time\.cloudflare\.com),[0-9a-fA-F]{1,16}$'){throw 'POLL_RUNTIME_VALUE_INVALID'}
+                $h=($entry -split ',')[0]
+                if($seen.ContainsKey($h)){throw 'POLL_RUNTIME_DUPLICATE_PEER'}
+                $seen[$h]=$true
+            }
+            $r.value_json='["time.windows.com,0"]';$pollCount++
         }
         if($r.key -ceq 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time\Config\Status' -and $r.name -ceq 'LastGoodSampleInfo' -and $r.kind -ceq 'String'){
             $v=ConvertFrom-Json -InputObject $r.value_json
@@ -788,7 +805,7 @@ function Normalize-PeerRegistry([string]$Json,[string]$ExpectedPeer){
             $r.value_json=ConvertTo-Json -InputObject ($Matches[1]+';'+$script:oldPeer) -Compress
         }
     }
-    if($peerCount -ne 1){throw 'PEER_ROW_COUNT_INVALID'}
+    if($peerCount -ne 1 -or $pollCount -ne 1){throw 'PEER_OR_POLL_ROW_COUNT_INVALID'}
     return (ConvertTo-Json -InputObject $rows -Compress -Depth 16)
 }
 function Peer-Compare($Original,$Current,[string]$ExpectedPeer){
@@ -803,12 +820,15 @@ function Peer-Compare($Original,$Current,[string]$ExpectedPeer){
     }catch{$r.error=$_.Exception.Message}
     return $r
 }
+function Peer-EffectiveText([string]$Text,[string]$Expected){
+    $all=[regex]::Matches($Text,'(?im)^[ \t]*NtpServer[ \t]*:[^\r\n]*')
+    if($all.Count -ne 1){return $false}
+    $rx='(?i)^[ \t]*NtpServer[ \t]*:[ \t]*'+[regex]::Escape($Expected)+'[ \t]*\((?:Local|\ub85c\uceec)\)[ \t]*$'
+    return ($all[0].Value -match $rx)
+}
 function Peer-Effective([string]$Phase,[string]$Expected){
     $r=Native 'w32tm.exe' @('/query','/configuration') 10 ($Phase+'-effective-config')
-    # The configuration key is an invariant name; require an exact peer and local origin.
-    $rx='(?im)^[ \t]*NtpServer[ \t]*:[ \t]*'+[regex]::Escape($Expected)+'[ \t]*\((?:Local|\ub85c\uceec)\)[ \t]*\r?$'
-    $matches=[regex]::Matches($r.stdout,$rx)
-    return ($r.exit -eq 0 -and $matches.Count -eq 1)
+    return ($r.exit -eq 0 -and (Peer-EffectiveText $r.stdout $Expected))
 }
 function Peer-Update([string]$Peer,[string]$Phase){
     if($Peer -cnotin @($script:oldPeer,$script:newPeer)){throw 'UNAPPROVED_PEER'}
@@ -833,7 +853,7 @@ function Peer-RefBaseline {
         $v=@($rr|ForEach-Object {$_.values_s}|Sort-Object)
         $med=$null;$max=$null
         if($v.Count){$mid=[int][Math]::Floor($v.Count/2);$med=if($v.Count%2){$v[$mid]}else{($v[$mid-1]+$v[$mid])/2};$max=($v|ForEach-Object{[Math]::Abs($_)}|Measure-Object -Maximum).Maximum}
-        $rows+=@{host=$hostName;count=$v.Count;median_s=$med;max_abs_s=$max;reachable=($rr.Count -eq 2 -and $v.Count -ge 8 -and $v.Count -le 10)}
+        $rows+=@{host=$hostName;count=$v.Count;median_s=$med;max_abs_s=$max;reachable=($rr.Count -eq 2 -and @($rr|Where-Object {$_.exit -eq 0}).Count -eq 2 -and $v.Count -ge 8 -and $v.Count -le 10)}
     }
     Save-Json 'baseline-combined.json' $rows
     return $rows
@@ -913,7 +933,7 @@ function Run-PeerExperiment {
             if($samples.Count -gt 0 -and ($at-$last) -gt 35){$healthy=$false}
             if($samples.Count -eq 0 -and ($at-$t0) -gt 35){$healthy=$false}
             $last=$at
-            $samples+=@{qpc_s=$at;elapsed_s=($at-$t0);observation=$o;sync=$q;healthy_fresh=$ok}
+            $samples+=@{qpc_s=$at;utc_ticks=[DateTime]::UtcNow.Ticks;elapsed_s=($at-$t0);observation=$o;sync=$q;healthy_fresh=$ok}
             Save-Json 'timeline.json' $samples
             if(($at-$t0) -ge 180){break}
             if($samples.Count -ge 20){throw 'OBSERVATION_LIMIT'}
@@ -936,18 +956,28 @@ function Run-PeerExperiment {
         $ev=Read-NewEvents 'candidate' $base;System-New 'candidate' $sys
         $script:status.lifecycle_events_clear=(@($ev.events|Where-Object id -in @(257,258)).Count -eq 0)
         $script:status.result='PEER_OBSERVATION_HOLD'
-        if($script:status.continuous_internal_candidate -and $script:status.final_internal_candidate -and $script:status.external_offsets_pass -and $script:status.lifecycle_events_clear -and $script:status.packet_analysis -eq 'PACKET_BLOCKS_PRESENT_OFFLINE_REVIEW_REQUIRED' -and $script:status.capture_no_events_lost_explicit -and $script:status.capture_text_saved){$script:status.result='PEER_CANDIDATE_OFFLINE_REVIEW_REQUIRED'}
+        if($script:status.resync_exit -eq 0 -and $script:status.continuous_internal_candidate -and $script:status.final_internal_candidate -and $script:status.external_offsets_pass -and $script:status.lifecycle_events_clear -and $script:status.packet_analysis -eq 'PACKET_BLOCKS_PRESENT_OFFLINE_REVIEW_REQUIRED' -and $script:status.capture_no_events_lost_explicit -and $script:status.capture_text_saved){$script:status.result='PEER_CANDIDATE_OFFLINE_REVIEW_REQUIRED'}
     }catch{$script:status.error=$_.Exception.Message;$script:status.error_location=$_.ScriptStackTrace}
     finally{
         # Restore configuration even when capture or measurement fails; never change service lifecycle.
         if(($script:filterAttempted -or $script:captureAttempted) -and $script:status.capture_cleanup -ne 'VERIFIED'){End-Capture}
         if($attempt){Restore-Peer $original $pidExpected}
-        if($attempt -and $base){try{[void](Read-NewEvents 'post-restore' $base);System-New 'post-restore' $sys}catch{$script:status.post_restore_events_error=$_.Exception.Message}}
+        if($attempt -and $base){
+            try{
+                $post=Read-NewEvents 'post-restore' $base;System-New 'post-restore' $sys
+                $script:status.full_lifecycle_events_clear=(@($post.events|Where-Object id -in @(257,258)).Count -eq 0)
+                if(-not $script:status.full_lifecycle_events_clear){$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error='SERVICE_LIFECYCLE_CHANGED'}
+            }catch{$script:status.post_restore_events_error=$_.Exception.Message;$script:status.rollback='FAILED_OR_UNVERIFIED'}
+        }
         if($script:status.capture_cleanup -eq 'VERIFIED' -and $script:status.capture_started -and -not $script:status.packet_analysis){try{Convert-Capture}catch{$script:status.packet_error=$_.Exception.Message}}
         $complete=($script:status.result -in @('PEER_PREFLIGHT_HOLD','PEER_OBSERVATION_HOLD','PEER_CANDIDATE_OFFLINE_REVIEW_REQUIRED') -and -not $script:status.error -and $script:status.rollback -in @('NOT_NEEDED','VERIFIED') -and $script:status.capture_cleanup -in @('NOT_NEEDED','VERIFIED'))
         $script:status.execution_status=if($complete){'COMPLETE'}else{'INCOMPLETE'}
         if(-not $complete){$script:status.result='PEER_INCOMPLETE'}
-        Pack
+        try{Pack}catch{
+            $script:status.execution_status='INCOMPLETE';$script:status.result='PEER_INCOMPLETE';$script:status.archive_error=$_.Exception.Message
+            try{Save-Json 'status.json' $script:status}catch{}
+            throw 'PEER_PACK_FAILED'
+        }
         Write-Host "EXECUTION_STATUS=$($script:status.execution_status)"
         Write-Host "RESULT=$($script:status.result)"
         Write-Host "ROLLBACK=$($script:status.rollback)"

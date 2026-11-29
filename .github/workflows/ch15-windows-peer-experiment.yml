@@ -13,7 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: Ch15/tests
+          sparse-checkout: |
+            Ch15/tests
+            Ch15/python
           persist-credentials: false
       - shell: powershell
         run: |
@@ -28,7 +30,7 @@ jobs:
           if($errors.Count){throw ($errors|Out-String)}
           $exe=(Get-Process -Id $PID).Path
           $test=(Resolve-Path Ch15/tests/test_windows_time_peer_experiment.ps1).Path
-          foreach($case in @('healthy','unsynced','offset-fail','empty-pcap','resync-nonzero','profile','stopped','managed','busy','reference-fail','partial-update','effective-fail','capture-fail','restore-fail','foreign-peer','static-drift')){
+          foreach($case in @('healthy','unsynced','offset-fail','empty-pcap','resync-nonzero','profile','stopped','managed','busy','reference-fail','partial-update','effective-fail','capture-fail','restore-fail','foreign-peer','static-drift','bad-poll','post-restore-restart')){
             & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot (Join-Path $env:RUNNER_TEMP ('peer-'+$case))
             if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
           }
@@ -45,6 +47,27 @@ jobs:
           $s=Get-Content (Join-Path $dest 'status.json') -Raw|ConvertFrom-Json
           if($s.result -ne 'PEER_PREFLIGHT_HOLD' -or $s.reason -ne 'CLIENT_PROFILE_MISMATCH' -or $s.peer_update_attempts -ne 0 -or $s.resync_attempts -ne 0){throw 'NATIVE_NO_MUTATION_FAIL'}
           Write-Host 'PEER_NATIVE_ENTRYPOINT_HOLD_PASS'
+          . $raw -LibraryOnly
+          $script:root=Join-Path $env:RUNNER_TEMP 'peer-native-capture'
+          New-Item -ItemType Directory -Path $script:root|Out-Null
+          $script:status=@{result='CI_CLOUDFLARE_REFERENCE_INCOMPLETE';owner_environment_acceptance=$false}
+          $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
+          Copy-Item $raw (Join-Path $script:root 'executed-source.ps1')
+          try{
+            try{
+              Begin-Capture
+              python Ch15/tests/ntp_ci_cloudflare_probe.py (Join-Path $script:root 'ci-probe.json')
+              if($LASTEXITCODE -ne 0){throw 'CLOUDFLARE_SOCKET_FAIL'}
+              Wait-Qpc 2
+            }finally{if($script:filterAttempted -or $script:captureAttempted){End-Capture}}
+            if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'CLOUDFLARE_CAPTURE_CLEANUP_FAIL'}
+            Convert-Capture
+            Require-Ok (Pkt 'etl-text' @('etl2txt',('"'+$script:etl+'"'),'--out',('"'+(Join-Path $script:root 'ntp.txt')+'"')) 40) 'ETL_TEXT_FAIL'
+            python Ch15/python/state_transition_release_verify.py --native-dir $script:root --version 3 --output (Join-Path $script:root 'native-v3-gate.json')
+            if($LASTEXITCODE -ne 0){throw 'CLOUDFLARE_PACKET_GATE_FAIL'}
+            $script:status.result='CI_CLOUDFLARE_REFERENCE_PASS'
+          }finally{Pack}
+          Write-Host 'CI_CLOUDFLARE_REFERENCE_PASS'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -60,7 +83,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: Ch15/tests
+          sparse-checkout: |
+            Ch15/tests
+            Ch15/python
           persist-credentials: false
       - shell: pwsh
         run: |
@@ -75,7 +100,7 @@ jobs:
           if($errors.Count){throw ($errors|Out-String)}
           $exe=(Get-Process -Id $PID).Path
           $test=(Resolve-Path Ch15/tests/test_windows_time_peer_experiment.ps1).Path
-          foreach($case in @('healthy','unsynced','offset-fail','empty-pcap','resync-nonzero','profile','stopped','managed','busy','reference-fail','partial-update','effective-fail','capture-fail','restore-fail','foreign-peer','static-drift')){
+          foreach($case in @('healthy','unsynced','offset-fail','empty-pcap','resync-nonzero','profile','stopped','managed','busy','reference-fail','partial-update','effective-fail','capture-fail','restore-fail','foreign-peer','static-drift','bad-poll','post-restore-restart')){
             & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot (Join-Path $env:RUNNER_TEMP ('peer-'+$case))
             if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
           }
@@ -92,6 +117,27 @@ jobs:
           $s=Get-Content (Join-Path $dest 'status.json') -Raw|ConvertFrom-Json
           if($s.result -ne 'PEER_PREFLIGHT_HOLD' -or $s.reason -ne 'CLIENT_PROFILE_MISMATCH' -or $s.peer_update_attempts -ne 0 -or $s.resync_attempts -ne 0){throw 'NATIVE_NO_MUTATION_FAIL'}
           Write-Host 'PEER_NATIVE_ENTRYPOINT_HOLD_PASS'
+          . $raw -LibraryOnly
+          $script:root=Join-Path $env:RUNNER_TEMP 'peer-native-capture'
+          New-Item -ItemType Directory -Path $script:root|Out-Null
+          $script:status=@{result='CI_CLOUDFLARE_REFERENCE_INCOMPLETE';owner_environment_acceptance=$false}
+          $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
+          Copy-Item $raw (Join-Path $script:root 'executed-source.ps1')
+          try{
+            try{
+              Begin-Capture
+              python Ch15/tests/ntp_ci_cloudflare_probe.py (Join-Path $script:root 'ci-probe.json')
+              if($LASTEXITCODE -ne 0){throw 'CLOUDFLARE_SOCKET_FAIL'}
+              Wait-Qpc 2
+            }finally{if($script:filterAttempted -or $script:captureAttempted){End-Capture}}
+            if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'CLOUDFLARE_CAPTURE_CLEANUP_FAIL'}
+            Convert-Capture
+            Require-Ok (Pkt 'etl-text' @('etl2txt',('"'+$script:etl+'"'),'--out',('"'+(Join-Path $script:root 'ntp.txt')+'"')) 40) 'ETL_TEXT_FAIL'
+            python Ch15/python/state_transition_release_verify.py --native-dir $script:root --version 3 --output (Join-Path $script:root 'native-v3-gate.json')
+            if($LASTEXITCODE -ne 0){throw 'CLOUDFLARE_PACKET_GATE_FAIL'}
+            $script:status.result='CI_CLOUDFLARE_REFERENCE_PASS'
+          }finally{Pack}
+          Write-Host 'CI_CLOUDFLARE_REFERENCE_PASS'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
