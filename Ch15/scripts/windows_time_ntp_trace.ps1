@@ -356,7 +356,7 @@ function Idle-Text([string]$Text) {
     return ($Text.Trim() -match '^(?i:Packet Monitor is not running\.?|Packet monitor is not active\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\uac00 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?|\ud328\ud0b7 \ubaa8\ub2c8\ud130\ub294 \uc2e4\ud589 \uc911\uc774 \uc544\ub2d9\ub2c8\ub2e4\.?)$')
 }
 function Empty-FilterText([string]$Text) {
-    return ($Text.Trim() -match '^(?i:There are no packet filters\.?|No packet filters\.?|\ud328\ud0b7 \ud544\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4\.?|\ud328\ud0b7 \ud544\ud130\ub294 \uc5c6\uc2b5\ub2c8\ub2e4\.?)$')
+    return ($Text.Trim() -match '^(?i:There are no packet filters\.?|No packet filters\.?|Packet Filters:[ \t]*\r?\n[ \t]*None|\ud328\ud0b7 \ud544\ud130:[ \t]*\r?\n[ \t]*\uc5c6\uc74c|\ud328\ud0b7 \ud544\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4\.?|\ud328\ud0b7 \ud544\ud130\ub294 \uc5c6\uc2b5\ub2c8\ub2e4\.?)$')
 }
 function Pkt-Idle([string]$Phase) {
     $s=Pkt ($Phase+'-pkt-status') @('status')
