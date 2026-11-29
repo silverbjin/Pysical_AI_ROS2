@@ -168,6 +168,7 @@ class SupervisorTests(unittest.TestCase):
             self.assertTrue((p/"owned-child/live").exists())
             self.assertFalse((p/"owned-child/exited").exists())
             self.assertFalse((p/"restore-dispatch.json").exists())
+            self.assertFalse((p/"restore-attempt.json").exists())
             self.assertEqual((p/"fixture.bin").read_bytes(),b"disabled")
         finally:
             child=self.root/("d"*32)/"owned-child"
@@ -176,6 +177,15 @@ class SupervisorTests(unittest.TestCase):
                 until=time.monotonic()+13
                 while not (child/"exited").exists() and time.monotonic()<until:time.sleep(.05)
                 self.assertTrue((child/"exited").exists())
+        # Independent subsequent watcher invocation: no previous restore write,
+        # worker is gone and its actual owned child has released the lease.
+        backend=Backend("residual_native")
+        recovered=w.watch(p,lambda record:backend.restore(p,record),timeout_s=3,
+                          pre_restore=lambda record:backend.quiescent(p))
+        self.assertEqual(recovered["decision"],"RESTORED_REVIEW_REQUIRED",recovered)
+        self.assertEqual(j.read(p)["phase"],"RESTORED")
+        self.assertEqual((p/"fixture.bin").read_bytes(),b"active")
+        self.assertTrue((p/"restore-dispatch.json").exists())
 
 
     def test_actual_supervisor_loss_stops_worker_and_restores(self):
