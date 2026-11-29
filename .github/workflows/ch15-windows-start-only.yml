@@ -40,6 +40,19 @@ jobs:
           $o=Observe-Service
           if(-not $s.tasks_json -or -not $s.registry_json -or -not (Test-Path (Join-Path $script:root 'w32time-before.reg'))){throw 'NATIVE_READ_BACKUP_FAIL'}
           Write-Host 'NATIVE_READ_BACKUP_PASS; NO SERVICE CHANGE'
+          $log=Get-WinEvent -ListLog 'Microsoft-Windows-Time-Service/Operational' -ErrorAction Stop
+          if($log.IsEnabled){
+            $head=Event-Head 'native-head'
+            $new=Read-NewEvents 'native-new' $head
+            if($new.count -lt 0){throw 'NATIVE_EVENT_QUERY_FAIL'}
+            if($head.record_id -gt 1 -and $head.oldest_record -lt $head.record_id){
+              $past=@{record_id=($head.record_id-1)}
+              $one=Read-NewEvents 'native-one' $past
+              if($one.count -lt 1){throw 'NATIVE_EVENT_XPATH_FAIL'}
+              Write-Host 'NATIVE_EVENT_XPATH_PASS'
+            }
+            Write-Host 'NATIVE_EVENT_HEAD_PASS'
+          }else{Write-Host 'NATIVE_EVENT_CHANNEL_DISABLED_NOT_RUN'}
           $exe=(Get-Process -Id $PID).Path
           $test=(Resolve-Path Ch15/tests/test_windows_time_start_only.ps1).Path
           foreach($case in @('healthy','short','running','unknown-trigger','managed','reference-fail','event-disabled','partial-start','query-fail','event-gap','stop-fail','drift','concurrent-start','restart','pack-fail')){
@@ -88,6 +101,19 @@ jobs:
           $o=Observe-Service
           if(-not $s.tasks_json -or -not $s.registry_json -or -not (Test-Path (Join-Path $script:root 'w32time-before.reg'))){throw 'NATIVE_READ_BACKUP_FAIL'}
           Write-Host 'NATIVE_READ_BACKUP_PASS; NO SERVICE CHANGE'
+          $log=Get-WinEvent -ListLog 'Microsoft-Windows-Time-Service/Operational' -ErrorAction Stop
+          if($log.IsEnabled){
+            $head=Event-Head 'native-head'
+            $new=Read-NewEvents 'native-new' $head
+            if($new.count -lt 0){throw 'NATIVE_EVENT_QUERY_FAIL'}
+            if($head.record_id -gt 1 -and $head.oldest_record -lt $head.record_id){
+              $past=@{record_id=($head.record_id-1)}
+              $one=Read-NewEvents 'native-one' $past
+              if($one.count -lt 1){throw 'NATIVE_EVENT_XPATH_FAIL'}
+              Write-Host 'NATIVE_EVENT_XPATH_PASS'
+            }
+            Write-Host 'NATIVE_EVENT_HEAD_PASS'
+          }else{Write-Host 'NATIVE_EVENT_CHANNEL_DISABLED_NOT_RUN'}
           $exe=(Get-Process -Id $PID).Path
           $test=(Resolve-Path Ch15/tests/test_windows_time_start_only.ps1).Path
           foreach($case in @('healthy','short','running','unknown-trigger','managed','reference-fail','event-disabled','partial-start','query-fail','event-gap','stop-fail','drift','concurrent-start','restart','pack-fail')){

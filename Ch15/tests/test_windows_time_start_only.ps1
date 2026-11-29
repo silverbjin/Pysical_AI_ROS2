@@ -1,8 +1,11 @@
 param([Parameter(Mandatory=$true)][string]$RunnerPath,[Parameter(Mandatory=$true)][string]$Case,[Parameter(Mandatory=$true)][string]$OutputRoot)
 $ErrorActionPreference='Stop'
-. $RunnerPath -LibraryOnly
-$script:root=$OutputRoot
+$fixtureRoot=$OutputRoot
+. $RunnerPath -LibraryOnly -OutputRoot $fixtureRoot
+$script:root=$fixtureRoot
+if(Test-Path $script:root){throw 'FIXTURE_DIR_COLLISION'}
 New-Item -ItemType Directory -Path $script:root -Force|Out-Null
+if($script:root -ne $fixtureRoot){throw 'FIXTURE_ROOT_DRIFT'}
 $script:case=$Case;$script:clock=100.;$script:state='Stopped';$script:starts=0;$script:stops=0;$script:startAt=$null
 $script:originalTrigger=@('2:1:4f27f2de-14e2-430b-a549-7cd48cbc8245:0','2:2:cc4ba62a-162e-4648-847a-b6bdf993e335:0')
 if($Case -eq 'running'){$script:state='Running'}
