@@ -280,3 +280,107 @@ try{
     Assert ($script:peer -eq 'time.windows.com,0x9' -and $script:status.rollback -eq 'VERIFIED' -and $script:status.execution_status -eq 'INCOMPLETE') 'pack failure rollback'
 }finally{Remove-Item -LiteralPath $script:root -Recurse -Force}
 Write-Host 'POLL_LIFECYCLE_QA_PASS; NO REAL TIME MUTATION'
+
+# Real SCM round-trip on a disposable disabled CI service; never mutate W32Time.
+. $RunnerPath -LibraryOnly
+Initialize-TriggerApi
+$fixture='Ch15TriggerFixture'+[Guid]::NewGuid().ToString('N')
+try{
+    & sc.exe create $fixture binPath= "$env:SystemRoot\System32\cmd.exe /c exit 0" start= disabled | Out-Host
+    if($LASTEXITCODE -ne 0){throw 'FIXTURE_CREATE_FAILED'}
+    foreach($original in @(@($script:domainStart),@($script:domainStart,$script:domainStop))){
+        [Ch15TriggerNative]::RestoreDomain($fixture,[string[]]$original)
+        $actual=@([Ch15TriggerNative]::Read($fixture))
+        Assert (Same-Triggers $original $actual) 'native original typed trigger'
+        & sc.exe triggerinfo $fixture start/networkon stop/networkoff | Out-Host
+        if($LASTEXITCODE -ne 0){throw 'FIXTURE_NETWORK_TRIGGER_FAILED'}
+        Assert (Network-Triggers @([Ch15TriggerNative]::Read($fixture))) 'native network trigger exact GUIDs'
+        [Ch15TriggerNative]::RestoreDomain($fixture,[string[]]$original)
+        Assert (Same-Triggers $original @([Ch15TriggerNative]::Read($fixture))) 'native exact original restoration'
+    }
+}finally{
+    & sc.exe delete $fixture | Out-Host
+    if($LASTEXITCODE -ne 0){throw 'FIXTURE_DELETE_FAILED'}
+}
+Assert (-not (Supported-Domain @($script:domainStart,'3:2:other:0'))) 'unknown original blocked'
+Assert (-not (Supported-Domain @($script:domainStart,$script:domainStart))) 'duplicate original blocked'
+$script:root=Join-Path ([IO.Path]::GetTempPath()) ('ch15-life-read-'+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $script:root|Out-Null
+try{
+    $live=Life-Snapshot 'native-life'
+    Assert ($live.tasks_json -match 'Synchronize' -or $live.tasks_json -match 'Time Synchronization') 'native scheduled task XML backup'
+    Assert ($live.registry_json.Length -gt 10) 'native lifecycle registry snapshot'
+    Assert ((Get-ChildItem $script:root -Filter 'native-life-task-*.xml').Count -gt 0) 'native task XML file'
+}finally{Remove-Item -LiteralPath $script:root -Recurse -Force}
+# Mock environment dependencies; actual lifecycle and archive finalizer.
+function Life-FixtureSnap {
+    return @{state=@{state=$script:lifeState;start=3;delayed=$null;type='NTP';peers='time.windows.com,0x9';ntp_enabled=1};registry_json='fixed';qc='fixed';triggers=@($script:lifeTriggers);tasks_json='fixed'}
+}
+function Get-State {return (Life-FixtureSnap).state}
+function Get-Management {return @{domain=($script:case -eq 'managed');policy=$false;mdm_policy=$false;mdm_url=$false;enrollment=$false;identity=@{AzureAdJoined='NO';EnterpriseJoined='NO';DomainJoined='NO';WorkplaceJoined='NO'}}}
+function Write-Backup($Original){Save-Json 'before-state.json' $Original;Set-Content (Join-Path $script:root 'w32time-before.reg') 'fixture'}
+function Life-History($Phase){}
+function Life-Snapshot($Phase){
+    $s=Life-FixtureSnap
+    if($script:case -eq 'task-drift' -and (Network-Triggers $s.triggers)){$s.tasks_json='different'}
+    Save-Json ($Phase+'-snapshot.json') $s
+    return $s
+}
+function Apply-LifeTrigger{
+    Assert (Test-Path (Join-Path $script:root 'manual-rollback.txt')) 'life backup before apply'
+    $script:lifeTriggers=@($script:networkTriggers)
+    if($script:case -eq 'partial'){throw 'fixture apply failure'}
+}
+function Restore-LifeTriggers($Rows){
+    if($script:case -eq 'rollback-fail'){throw 'fixture restore failure'}
+    $script:lifeTriggers=@($Rows)
+}
+function Start-Time{$script:lifeState='Running';$script:starts++}
+function Stop-Time{$script:lifeState='Stopped'}
+function Poll-Now{return $script:clock}
+function Poll-Wait($Seconds){$script:clock+=$Seconds;if($script:case -in @('stops','rollback-fail')){$script:lifeState='Stopped'}}
+function Measure-Refs($Phase){
+    $bad=($script:case -eq 'offset-fail' -and $Phase -eq 'life-after')
+    $v=if($bad){1.0}else{.015}
+    return @(@{reachable=$true;count=5;median_s=$v;max_abs_s=$v},@{reachable=$true;count=5;median_s=$v;max_abs_s=$v})
+}
+function Query-Time($Phase){return @{source='time.windows.com,0x9';source_exit=0;status_exit=0;sync=@{healthy=($script:case -eq 'sync-healthy')}}}
+function Test-Life($Case,$Expected,$Rollback,[bool]$Throw=$false){
+    $script:case=$Case;$script:clock=100.;$script:lifeState='Stopped';$script:lifeTriggers=@($script:domainStart);$script:starts=0;$script:changed=$false
+    if($Case -eq 'unknown'){$script:lifeTriggers=@('99:1:unknown:0')}
+    $script:root=Join-Path ([IO.Path]::GetTempPath()) ('ch15-life-'+[Guid]::NewGuid().ToString('N'));$base=$script:root
+    New-Item -ItemType Directory -Path $base|Out-Null
+    $script:status=@{result='WINDOWS_TIME_INCOMPLETE';rollback='NOT_NEEDED';clock_correction_attempted=$false}
+    try{
+        $caught=$false
+        try{Invoke-LifeLifecycle}catch{if($_.Exception.Message -notmatch 'WINDOWS_LIFECYCLE_EXECUTION_INCOMPLETE'){throw};$caught=$true}
+        Assert ($caught -eq $Throw) "$Case lifecycle terminal"
+        Assert ($script:starts -le 1) "$Case bounded start"
+        $zip=$base+'.zip';$dest=$base+'-unpack'
+        $hash=((Get-Content ($zip+'.sha256') -Raw)-split '\s+')[0]
+        Assert ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -eq $hash) "$Case archive SHA"
+        Expand-Archive $zip -DestinationPath $dest
+        $s=Get-Content (Join-Path $dest 'status.json') -Raw|ConvertFrom-Json
+        Assert ($s.result -eq $Expected -and $s.rollback -eq $Rollback -and -not $s.owner_environment_acceptance) "$Case decision"
+        if($Expected -eq 'WINDOWS_LIFECYCLE_CANDIDATE_REVIEW_REQUIRED'){
+            Assert ((Network-Triggers $script:lifeTriggers) -and $script:lifeState -eq 'Running' -and $s.sync_healthy -eq ($Case -eq 'sync-healthy')) "$Case independent lifecycle and sync"
+        }elseif($Rollback -eq 'VERIFIED'){Assert ((Same-Triggers $script:lifeTriggers @($script:domainStart)) -and $script:lifeState -eq 'Stopped') "$Case original restored"}
+        foreach($line in (Get-Content (Join-Path $dest 'manifest.sha256'))){$p=$line -split '  ',2;Assert ((Get-FileHash (Join-Path $dest $p[1]) -Algorithm SHA256).Hash.ToLowerInvariant() -eq $p[0]) "$Case member $($p[1])"}
+    }finally{Remove-Item -LiteralPath $base,($base+'.zip'),($base+'.zip.sha256'),($base+'-unpack') -Recurse -Force -ErrorAction SilentlyContinue}
+}
+Test-Life 'sync-hold' 'WINDOWS_LIFECYCLE_CANDIDATE_REVIEW_REQUIRED' 'NOT_NEEDED'
+Test-Life 'sync-healthy' 'WINDOWS_LIFECYCLE_CANDIDATE_REVIEW_REQUIRED' 'NOT_NEEDED'
+Test-Life 'managed' 'WINDOWS_LIFECYCLE_HOLD' 'NOT_NEEDED'
+Test-Life 'unknown' 'WINDOWS_LIFECYCLE_HOLD' 'NOT_NEEDED'
+Test-Life 'stops' 'WINDOWS_LIFECYCLE_HOLD' 'VERIFIED'
+Test-Life 'offset-fail' 'WINDOWS_LIFECYCLE_HOLD' 'VERIFIED'
+Test-Life 'partial' 'WINDOWS_LIFECYCLE_INCOMPLETE' 'VERIFIED' $true
+Test-Life 'rollback-fail' 'WINDOWS_LIFECYCLE_INCOMPLETE' 'FAILED_OR_UNVERIFIED' $true
+Test-Life 'task-drift' 'WINDOWS_LIFECYCLE_INCOMPLETE' 'FAILED_OR_UNVERIFIED' $true
+$script:case='sync-hold';$script:clock=100.;$script:lifeState='Stopped';$script:lifeTriggers=@($script:domainStart);$script:starts=0;$script:changed=$false
+$script:root=Join-Path ([IO.Path]::GetTempPath()) ('ch15-life-pack-'+[Guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $script:root|Out-Null
+$script:status=@{result='WINDOWS_TIME_INCOMPLETE';rollback='NOT_NEEDED';clock_correction_attempted=$false}
+function Pack {throw 'fixture pack failure'}
+try{Reject {Invoke-LifeLifecycle} 'LIFECYCLE_EVIDENCE_PACK_FAILED';Assert ($script:status.rollback -eq 'VERIFIED' -and $script:lifeState -eq 'Stopped') 'life archive failure rollback'}
+finally{Remove-Item -LiteralPath $script:root -Recurse -Force}
+Write-Host 'LIFECYCLE_QA_PASS'

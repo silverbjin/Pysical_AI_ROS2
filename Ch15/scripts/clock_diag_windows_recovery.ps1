@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$LibraryOnly,[switch]$VerifyOnly,[switch]$Approved,[switch]$PollChangeApproved,[string]$SourcePin,[string]$SourceSha256,
+param([switch]$LibraryOnly,[switch]$VerifyOnly,[switch]$Approved,[switch]$PollChangeApproved,[switch]$LifecycleApproved,[string]$SourcePin,[string]$SourceSha256,
       [string]$OutputRoot=(Join-Path $HOME 'ch15-windows-time-evidence'))
 $ErrorActionPreference='Stop'
 $script:root=$null
@@ -479,8 +479,242 @@ function Invoke-PollLifecycle {
         Complete-Poll $original
     }
 }
+
+# R10 lifecycle experiment: typed SCM readback and exact supported restoration.
+function Initialize-TriggerApi {
+    if ('Ch15TriggerNative' -as [type]) {return}
+    Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+public static class Ch15TriggerNative {
+    [StructLayout(LayoutKind.Sequential)] struct Info { public uint Count; public IntPtr Triggers, Reserved; }
+    [StructLayout(LayoutKind.Sequential)] struct Trigger { public uint Type, Action; public IntPtr Subtype; public uint DataCount; public IntPtr Data; }
+    [DllImport("advapi32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr OpenSCManager(string a,string b,uint access);
+    [DllImport("advapi32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr OpenService(IntPtr scm,string name,uint access);
+    [DllImport("advapi32.dll", SetLastError=true)] static extern bool CloseServiceHandle(IntPtr h);
+    [DllImport("advapi32.dll", EntryPoint="QueryServiceConfig2W", SetLastError=true)] static extern bool Query(IntPtr h,uint level,IntPtr data,uint size,out uint needed);
+    [DllImport("advapi32.dll", EntryPoint="ChangeServiceConfig2W", SetLastError=true)] static extern bool Change(IntPtr h,uint level,ref Info info);
+    static void Fail() { throw new Win32Exception(Marshal.GetLastWin32Error()); }
+    public static string[] Read(string name) {
+        IntPtr scm=OpenSCManager(null,null,1), h=IntPtr.Zero, mem=IntPtr.Zero;
+        if(scm==IntPtr.Zero) Fail();
+        try {
+            h=OpenService(scm,name,1); if(h==IntPtr.Zero) Fail();
+            uint n; bool ok=Query(h,8,IntPtr.Zero,0,out n);
+            if(ok || Marshal.GetLastWin32Error()!=122 || n==0 || n>65536) throw new InvalidOperationException("TRIGGER_QUERY_SIZE");
+            mem=Marshal.AllocHGlobal((int)n); if(!Query(h,8,mem,n,out n)) Fail();
+            Info x=(Info)Marshal.PtrToStructure(mem,typeof(Info));
+            if(x.Count>64 || (x.Count>0 && x.Triggers==IntPtr.Zero)) throw new InvalidOperationException("TRIGGER_QUERY_COUNT");
+            string[] result=new string[x.Count];
+            for(int i=0;i<result.Length;i++) {
+                Trigger t=(Trigger)Marshal.PtrToStructure(IntPtr.Add(x.Triggers,i*Marshal.SizeOf(typeof(Trigger))),typeof(Trigger));
+                if(t.Subtype==IntPtr.Zero) throw new InvalidOperationException("TRIGGER_NO_SUBTYPE");
+                Guid g=(Guid)Marshal.PtrToStructure(t.Subtype,typeof(Guid));
+                result[i]=t.Type+":"+t.Action+":"+g.ToString("D")+":"+t.DataCount;
+            }
+            return result;
+        } finally {if(mem!=IntPtr.Zero)Marshal.FreeHGlobal(mem);if(h!=IntPtr.Zero)CloseServiceHandle(h);CloseServiceHandle(scm);}
+    }
+    // Only the exact known, data-free domain trigger configurations may be restored.
+    public static void RestoreDomain(string name,string[] rows) {
+        const string start="3:1:1ce20aba-9851-4421-9430-1ddeb766e809:0";
+        const string stop="3:2:ddaf516e-58c2-4866-9574-c3b615d42ea1:0";
+        if(rows==null || rows.Length<1 || rows.Length>2 || Array.IndexOf(rows,start)<0 || (rows.Length==2 && Array.IndexOf(rows,stop)<0)) throw new InvalidOperationException("UNSUPPORTED_ORIGINAL_TRIGGER");
+        IntPtr scm=OpenSCManager(null,null,1),h=IntPtr.Zero,mem=IntPtr.Zero;
+        if(scm==IntPtr.Zero)Fail();
+        IntPtr[] guids=new IntPtr[rows.Length];
+        try {
+            h=OpenService(scm,name,2);if(h==IntPtr.Zero)Fail();
+            int size=Marshal.SizeOf(typeof(Trigger));
+            mem=Marshal.AllocHGlobal(size*rows.Length);
+            for(int i=0;i<rows.Length;i++){
+                string[] p=rows[i].Split(':'); guids[i]=Marshal.AllocHGlobal(16);
+                Marshal.StructureToPtr(new Guid(p[2]),guids[i],false);
+                Trigger t=new Trigger{Type=3,Action=UInt32.Parse(p[1]),Subtype=guids[i],DataCount=0,Data=IntPtr.Zero};
+                Marshal.StructureToPtr(t,IntPtr.Add(mem,i*size),false);
+            }
+            Info x=new Info{Count=(uint)rows.Length,Triggers=mem,Reserved=IntPtr.Zero};
+            if(!Change(h,8,ref x))Fail();
+        } finally {foreach(IntPtr p in guids)if(p!=IntPtr.Zero)Marshal.FreeHGlobal(p);if(mem!=IntPtr.Zero)Marshal.FreeHGlobal(mem);if(h!=IntPtr.Zero)CloseServiceHandle(h);CloseServiceHandle(scm);}
+    }
+}
+'@
+}
+$script:domainStart='3:1:1ce20aba-9851-4421-9430-1ddeb766e809:0'
+$script:domainStop='3:2:ddaf516e-58c2-4866-9574-c3b615d42ea1:0'
+$script:networkTriggers=@('2:1:4f27f2de-14e2-430b-a549-7cd48cbc8245:0','2:2:cc4ba62a-162e-4648-847a-b6bdf993e335:0')
+function Supported-Domain($Rows) {
+    return (@($Rows).Count -in @(1,2) -and $script:domainStart -cin @($Rows) -and (@($Rows).Count -eq 1 -or $script:domainStop -cin @($Rows)))
+}
+function Same-Triggers($A,$B) {return ((@($A) -join '|') -ceq (@($B) -join '|'))}
+function Network-Triggers($Rows) {return (@($Rows).Count -eq 2 -and $script:networkTriggers[0] -cin @($Rows) -and $script:networkTriggers[1] -cin @($Rows))}
+function Read-LifeTriggers {Initialize-TriggerApi;return [Ch15TriggerNative]::Read('W32Time')}
+function Restore-LifeTriggers($Rows) {Initialize-TriggerApi;[Ch15TriggerNative]::RestoreDomain('W32Time',[string[]]$Rows)}
+function Read-LifeTasks([string]$Phase) {
+    $tasks=@(Get-ScheduledTask -TaskPath '\Microsoft\Windows\Time Synchronization\' -ErrorAction Stop | Sort-Object TaskName)
+    if(-not $tasks.Count){throw 'TASK_BACKUP_UNAVAILABLE'}
+    $rows=@();$i=0
+    foreach($t in $tasks){
+        $xml=Export-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction Stop
+        if(-not $xml){throw 'TASK_XML_EMPTY'}
+        $i++
+        [IO.File]::WriteAllText((Join-Path $script:root "$Phase-task-$i.xml"),[string]$xml,[Text.Encoding]::Unicode)
+        $rows+= [ordered]@{name=$t.TaskName;path=$t.TaskPath;enabled=[bool]$t.Settings.Enabled;xml=[string]$xml}
+        try{Save-Json "$Phase-task-$i-runtime.json" (Get-ScheduledTaskInfo -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction Stop)}
+        catch{Save-Json "$Phase-task-$i-runtime-error.json" @{error=$_.Exception.Message}}
+    }
+    return $rows
+}
+function Life-Snapshot([string]$Phase) {
+    $s=Get-State
+    $rows=@(Read-PollRegistry)
+    $qc=Native 'sc.exe' @('qc','W32Time') 15 ($Phase+'-qc');Require-Ok $qc 'SERVICE_CONFIG_QUERY_FAILED'
+    $raw=Native 'sc.exe' @('qtriggerinfo','W32Time') 15 ($Phase+'-trigger');Require-Ok $raw 'TRIGGER_QUERY_FAILED'
+    $tr=@(Read-LifeTriggers)
+    $tasks=@(Read-LifeTasks $Phase)
+    $snap=@{state=$s;registry_json=(ConvertTo-Json -InputObject $rows -Depth 10 -Compress);qc=$qc.stdout;triggers=$tr;tasks_json=(ConvertTo-Json -InputObject $tasks -Depth 10 -Compress)}
+    Save-Json ($Phase+'-snapshot.json') $snap
+    return $snap
+}
+function Same-LifeConfig($A,$B) {
+    return ((Same-Config $A.state $B.state) -and $A.registry_json -ceq $B.registry_json -and $A.qc -ceq $B.qc -and $A.tasks_json -ceq $B.tasks_json)
+}
+function Life-History([string]$Phase) {
+    # Only read logs; never enable an event channel or alter tasks.
+    try{
+        $name=(Get-Service W32Time).DisplayName
+        $scm=@(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Service Control Manager';Id=7035,7036,7040,7000,7001,7023,7024,7031,7034} -MaxEvents 2000 -ErrorAction Stop | Where-Object {$_.ToXml() -match ('W32Time|'+[regex]::Escape($name))} | Select-Object RecordId,TimeCreated,Id,Message)
+        Save-Json ($Phase+'-scm.json') $scm
+    }catch{Save-Json ($Phase+'-scm-error.json') @{error=$_.Exception.Message}}
+    try{Save-Json ($Phase+'-boot.json') @(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-General';Id=12,13} -MaxEvents 12|Select-Object RecordId,TimeCreated,Id,Message)}
+    catch{Save-Json ($Phase+'-boot-error.json') @{error=$_.Exception.Message}}
+    try{Save-Json ($Phase+'-task-events.json') @(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TaskScheduler/Operational'} -MaxEvents 2000 -ErrorAction Stop|Where-Object {$_.ToXml() -match 'Time Synchronization'}|Select-Object RecordId,TimeCreated,Id,Message)}
+    catch{Save-Json ($Phase+'-task-events-error.json') @{error=$_.Exception.Message}}
+}
+function Life-Hold([string]$Reason) {
+    $script:status.result='WINDOWS_LIFECYCLE_HOLD';$script:status.hold_reason=$Reason;Note ("LIFECYCLE_HOLD="+$Reason)
+}
+function Apply-LifeTrigger {Require-Ok (Native 'sc.exe' @('triggerinfo','W32Time','start/networkon','stop/networkoff') 30 'life-apply') 'TRIGGER_APPLY_FAILED'}
+function Restore-Life($Original) {
+    $script:status.rollback='FAILED_OR_UNVERIFIED'
+    try{
+        Check-Preflight (Get-State) (Get-Management)
+        $cur=Life-Snapshot 'life-rollback-before'
+        if(-not (Same-LifeConfig $Original $cur)){throw 'EXTERNAL_CONFIG_CHANGE_NO_OVERWRITE'}
+        if(Network-Triggers $cur.triggers){Restore-LifeTriggers $Original.triggers}
+        elseif(-not (Same-Triggers $cur.triggers $Original.triggers)){throw 'UNEXPECTED_TRIGGER_NO_OVERWRITE'}
+        if($Original.state.state -eq 'Stopped' -and (Get-State).state -ne 'Stopped'){Stop-Time}
+        if($Original.state.state -eq 'Running' -and (Get-State).state -ne 'Running'){Start-Time}
+        $after=Life-Snapshot 'life-rollback-after'
+        if(-not (Same-LifeConfig $Original $after) -or -not (Same-Triggers $Original.triggers $after.triggers) -or $after.state.state -ne $Original.state.state){throw 'LIFECYCLE_ROLLBACK_MISMATCH'}
+        $script:status.rollback='VERIFIED';Note 'ORIGINAL_TRIGGER_AND_SERVICE_STATE_RESTORED'
+    }catch{$script:status.rollback_error=$_.Exception.Message;Note ('ROLLBACK_UNVERIFIED '+$_.Exception.Message)}
+}
+function Write-LifeRollback {
+    $lines=@(
+      '# Elevated PowerShell: only if rollback is needed. Keep the original run directory intact.',
+      '# Do not import the entire registry or change tasks. No UTC rewind.',
+      '# Run the following commands from the ORIGINAL evidence directory:',
+      '$dir=(Get-Location).Path',
+      '$receipt=Get-Content (Join-Path $dir "source-receipt.json") -Raw | ConvertFrom-Json',
+      '$src=Join-Path $dir "executed-source.ps1"',
+      'if ((Get-FileHash $src -Algorithm SHA256).Hash.ToLowerInvariant() -ne $receipt.sha256) { throw "SOURCE_HASH_MISMATCH" }',
+      '. $src -LibraryOnly',
+      '$script:root=Join-Path $dir ("manual-rollback-"+[Guid]::NewGuid().ToString("N"))',
+      'New-Item -ItemType Directory -Path $script:root | Out-Null',
+      '$original=Get-Content (Join-Path $dir "life-original-snapshot.json") -Raw | ConvertFrom-Json',
+      '$script:status=@{rollback="NOT_NEEDED"}',
+      'if (-not (Supported-Domain $original.triggers)) { throw "UNSUPPORTED_ORIGINAL_TRIGGER" }',
+      'Restore-Life $original',
+      'Save-Json "manual-rollback-result.json" $script:status',
+      'if ($script:status.rollback -ne "VERIFIED") { throw "ROLLBACK_UNVERIFIED" }'
+    )
+    [IO.File]::WriteAllLines((Join-Path $script:root 'manual-rollback.txt'),[string[]]$lines,$script:utf8)
+}
+function Invoke-LifeExperiment($Original,$Mgmt) {
+    try{Check-Preflight $Original.state $Mgmt}catch{Life-Hold $_.Exception.Message;return}
+    if($Original.state.start -ne 3 -or $Original.state.peers -cne 'time.windows.com,0x9' -or -not (Supported-Domain $Original.triggers)){Life-Hold 'UNSUPPORTED_ORIGINAL_LIFECYCLE_NO_CHANGE';return}
+    $refs=@(Measure-Refs 'life-before')
+    if(-not (Check-Offsets $refs -ReachableOnly) -or [Math]::Abs($refs[0].median_s-$refs[1].median_s) -gt .2 -or $refs[0].max_abs_s -gt 30 -or $refs[1].max_abs_s -gt 30){Life-Hold 'EXTERNAL_REFERENCE_UNSAFE_NO_CHANGE';return}
+    $pre=Life-Snapshot 'life-preapply'
+    if(-not (Same-LifeConfig $Original $pre) -or -not (Same-Triggers $Original.triggers $pre.triggers) -or $pre.state.state -ne $Original.state.state){Life-Hold 'CONFIG_DRIFT_NO_CHANGE';return}
+    try{Check-Preflight $pre.state (Get-Management)}catch{Life-Hold $_.Exception.Message;return}
+    Write-LifeRollback
+    $script:changed=$true;$script:status.mutation_attempted=$true
+    $script:status.clock_correction_attempted=$true # service may synchronize as a side effect
+    Note 'APPLY_NETWORK_TRIGGER_ONLY'
+    Apply-LifeTrigger
+    $applied=Life-Snapshot 'life-applied'
+    if(-not (Same-LifeConfig $Original $applied) -or -not (Network-Triggers $applied.triggers)){Life-Hold 'TRIGGER_CHANGE_NOT_ISOLATED';return}
+    if($applied.state.state -ne 'Running'){Note 'START_EXISTING_W32TIME_ONCE';Start-Time}
+    $start=Poll-Now
+    $rows=@()
+    # Observe a bounded 60s minimum, no forced network disconnect/reboot/resync.
+    foreach($i in 0..6){
+        if($i -gt 0){Poll-Wait 10}
+        $s=Get-State
+        $rows+=@{qpc_s=(Poll-Now);state=$s.state}
+        Save-Json 'life-service-observations.json' $rows
+        if($s.state -ne 'Running'){Life-Hold 'SERVICE_STOPPED_DURING_OBSERVATION';return}
+    }
+    if((Poll-Now)-$start -lt 59.9){Life-Hold 'OBSERVATION_TOO_SHORT';return}
+    $external=@(Measure-Refs 'life-after')
+    $q=Query-Time 'life-after'
+    $script:status.sync_healthy=(Check-Sync $q $Original.state)
+    $script:status.external_offsets_pass=(Check-Offsets $external)
+    $after=Life-Snapshot 'life-after'
+    if(-not (Same-LifeConfig $Original $after) -or -not (Network-Triggers $after.triggers) -or $after.state.state -ne 'Running'){Life-Hold 'POST_LIFECYCLE_GATE_FAILED';return}
+    if(-not $script:status.external_offsets_pass){Life-Hold 'POST_EXTERNAL_OFFSET_GATE_FAILED';return}
+    # Lifecycle candidate is independent from actual NTP synchronization acceptance.
+    $script:status.result='WINDOWS_LIFECYCLE_CANDIDATE_REVIEW_REQUIRED'
+}
+function Complete-Life($Original) {
+    $candidate=($script:status.result -eq 'WINDOWS_LIFECYCLE_CANDIDATE_REVIEW_REQUIRED' -and $script:changed -and -not $script:status.error)
+    if($candidate){
+        try{$final=Life-Snapshot 'life-final';if(-not (Same-LifeConfig $Original $final) -or -not (Network-Triggers $final.triggers) -or $final.state.state -ne 'Running'){Life-Hold 'FINAL_LIFECYCLE_DRIFT';$candidate=$false}}
+        catch{$script:status.error=$_.Exception.Message;$candidate=$false}
+    }
+    if(-not $candidate -and $script:changed){Restore-Life $Original}
+    $hold=($script:status.result -eq 'WINDOWS_LIFECYCLE_HOLD' -and -not $script:status.error -and ((-not $script:changed -and $script:status.rollback -eq 'NOT_NEEDED') -or ($script:changed -and $script:status.rollback -eq 'VERIFIED')))
+    $complete=($candidate -or $hold)
+    $script:status.execution_status=if($complete){'COMPLETE'}else{'INCOMPLETE'}
+    $script:status.acceptance_status=if($candidate){'LIFECYCLE_CANDIDATE_REVIEW_REQUIRED'}else{'HOLD'}
+    $script:status.trigger_retained=$candidate
+    $script:status.owner_environment_acceptance=$false
+    $script:status.reboot_persistence='NOT_RUN'
+    $script:status.network_transition='NOT_RUN'
+    if(-not $complete){$script:status.result='WINDOWS_LIFECYCLE_INCOMPLETE'}
+    try{Pack}catch{
+        $script:status.archive_error=$_.Exception.Message
+        if($candidate){Restore-Life $Original}
+        $script:status.result='WINDOWS_LIFECYCLE_INCOMPLETE';$script:status.execution_status='INCOMPLETE';$script:status.acceptance_status='HOLD';$script:status.trigger_retained=$false
+        try{Save-Json 'status.json' $script:status}catch{}
+        throw 'LIFECYCLE_EVIDENCE_PACK_FAILED'
+    }
+    Write-Host "EXECUTION_STATUS=$($script:status.execution_status)"
+    Write-Host "ACCEPTANCE_STATUS=$($script:status.acceptance_status)"
+    Write-Host $script:status.result
+    Write-Host "ROLLBACK=$($script:status.rollback)"
+    Write-Host "W32TIME_SYNC_HEALTHY=$($script:status.sync_healthy)"
+    Write-Host 'NEXT_ACTION=UPLOAD_EVIDENCE_FOR_REVIEW; NO_AUTOMATIC_RETRY; WSL2_GATE_HOLD'
+    if(-not $complete){throw 'WINDOWS_LIFECYCLE_EXECUTION_INCOMPLETE'}
+}
+function Invoke-LifeLifecycle {
+    $original=$null;$script:status.mode='NETWORK_TRIGGER_CHANGE';$script:status.mutation_attempted=$false
+    try{
+        $state=Get-State
+        Write-Backup $state
+        $mg=Get-Management;Save-Json 'life-management.json' $mg
+        Life-History 'life-before'
+        $original=Life-Snapshot 'life-original'
+        if(-not (Same-Config $state $original.state) -or $state.state -ne $original.state.state){Life-Hold 'BACKUP_STATE_CHANGED_NO_CHANGE'}
+        else{Invoke-LifeExperiment $original $mg}
+    }catch{$script:status.error=$_.Exception.Message;Note ('LIFECYCLE_EXECUTION_ERROR '+$_.Exception.Message)}
+    finally{Life-History 'life-after';Complete-Life $original}
+}
 if($LibraryOnly){return}
-if((([int][bool]$VerifyOnly+[int][bool]$Approved+[int][bool]$PollChangeApproved) -ne 1) -or $SourcePin -notmatch '^[0-9a-f]{40}$' -or $SourceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $SourceSha256){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
+if((([int][bool]$VerifyOnly+[int][bool]$Approved+[int][bool]$PollChangeApproved+[int][bool]$LifecycleApproved) -ne 1) -or $SourcePin -notmatch '^[0-9a-f]{40}$' -or $SourceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $SourceSha256){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
 $principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'ELEVATED_POWERSHELL_REQUIRED'}
 $mutex=New-Object Threading.Mutex($false,'Global\Ch15WindowsTimeRecovery')
@@ -491,6 +725,12 @@ try{
     $script:root=Join-Path $OutputRoot ([Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $script:root -Force|Out-Null
     $script:status=@{result='WINDOWS_TIME_INCOMPLETE';source_pin=$SourcePin;source_sha256=$SourceSha256;clock_correction_attempted=$false;rollback='NOT_NEEDED';owner_environment_acceptance=$false}
+    if($LifecycleApproved){
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;lifecycle_approved=$true}
+        Invoke-LifeLifecycle
+        return
+    }
     if($PollChangeApproved){
         Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
         Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;poll_change_approved=$true;approved=$false;verify_only=$false}
