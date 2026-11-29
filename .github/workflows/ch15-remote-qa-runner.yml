@@ -4,6 +4,8 @@ on:
     paths:
       - 'Ch15/python/remote_qa_runner.py'
       - 'Ch15/python/remote_qa_qualification.py'
+      - 'Ch15/python/remote_qa_recovery_journal.py'
+      - 'Ch15/tests/test_remote_qa_recovery_journal.py'
       - 'Ch15/tests/test_remote_qa_qualification.py'
       - 'Ch15/python/remote_qa_bundle_manifest.json'
       - 'Ch15/tests/test_remote_qa_runner.py'
@@ -40,6 +42,8 @@ jobs:
         run: python Ch15/tests/test_remote_qa_runner.py -v
       - name: Qualification protocol failure injection (no mutation)
         run: python Ch15/tests/test_remote_qa_qualification.py -v
+      - name: Native worker kill and recovery journal
+        run: python Ch15/tests/test_remote_qa_recovery_journal.py -v
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
         id: profile
