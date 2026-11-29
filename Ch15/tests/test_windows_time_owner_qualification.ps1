@@ -1,12 +1,30 @@
 param([string]$RunnerPath,[string]$OutputRoot)
 $ErrorActionPreference='Stop'
 . $RunnerPath -LibraryOnly
+$fp=@{build='19045';product_type=1;ps_version='7.7.0';ui_culture='ko-KR';pktmon_version='10.0.19041.4522 (WinBuild.160101.0800)'}
+$profile=Get-ClientProfile $fp
+if(-not $profile.match -or $profile.pktmon_normalized -cne '10.0.19041.4522'){throw 'ACTUAL_OWNER_VERSION_REGRESSION'}
+foreach($v in @('10.0.19041.4522','10.0.19041.4522 (WinBuild.160101.0800)')){
+    $fp.pktmon_version=$v;if(-not (Get-ClientProfile $fp).match){throw 'VALID_VERSION_REJECTED'}
+}
+foreach($v in @('10.0.19041.45220','10.0.19041.4523','10.0.19041.4522 extra','10.0.19041.4522 (WinBuild.invalid)','10.0.19041.4522.1','')){
+    $fp.pktmon_version=$v;if((Get-ClientProfile $fp).match){throw 'INVALID_VERSION_ACCEPTED'}
+}
+$fp.pktmon_version='10.0.19041.4522 (WinBuild.160101.0800)'
+foreach($pair in @(@('build','22631'),@('product_type',3),@('ps_version','7.6.0'),@('ui_culture','en-US'))){
+    $x=$fp.Clone();$x[$pair[0]]=$pair[1];if((Get-ClientProfile $x).match){throw 'OTHER_PROFILE_MISMATCH_ACCEPTED'}
+}
+Write-Host 'OWNER_EXACT_PROFILE_REGRESSION_PASS'
 $base=@{approved=$true;prior_verified=$true;profile_match=$true;preflight_ok=$true;static_equal=$true;service_state='Stopped';pkt_idle=$true;references_safe=$true}
 if((Decide-Qualification $base) -ne 'QUALIFICATION_ELIGIBLE'){throw 'ELIGIBLE_FAIL'}
 foreach($case in @(@('approved',$false,'INSPECT_ONLY'),@('prior_verified',$false,'PRIOR_EVIDENCE_HOLD'),@('profile_match',$false,'CLIENT_PROFILE_HOLD'),@('preflight_ok',$false,'CONFIG_OR_MANAGEMENT_HOLD'),@('static_equal',$false,'CONFIG_OR_MANAGEMENT_HOLD'),@('service_state','Running','ORIGINAL_STOPPED_NOT_CONFIRMED_HOLD'),@('service_state','UNKNOWN','ORIGINAL_STOPPED_NOT_CONFIRMED_HOLD'),@('pkt_idle',$false,'PKTMON_HOLD'),@('references_safe',$false,'REFERENCE_HOLD'))){
     $x=$base.Clone();$x[$case[0]]=$case[1]
     if((Decide-Qualification $x) -ne $case[2]){throw "DECISION_FAIL $($case[0])"}
 }
+$actual=$base.Clone();$actual.service_state='Running';$actual.references_safe=$false
+$reasons=@(Get-QualificationBlockers $actual)
+if(($reasons -join '|') -cne 'ORIGINAL_STOPPED_NOT_CONFIRMED_HOLD|REFERENCE_HOLD' -or (Decide-Qualification $actual) -ne 'ORIGINAL_STOPPED_NOT_CONFIRMED_HOLD'){throw 'ACTUAL_OWNER_MULTI_BLOCKER_REGRESSION'}
+Write-Host 'OWNER_MULTI_BLOCKER_REGRESSION_PASS'
 New-Item -ItemType Directory -Path $OutputRoot -Force|Out-Null
 $d=Join-Path $OutputRoot 'zip-fixture';New-Item -ItemType Directory -Path $d|Out-Null
 Set-Content -LiteralPath (Join-Path $d 'status.json') -Value '{"execution_status":"COMPLETE"}' -Encoding ASCII

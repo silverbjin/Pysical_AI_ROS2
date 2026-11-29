@@ -58,6 +58,25 @@ function Read-VerifiedZip([string]$Path,[string]$ExpectedSha,[int]$ExpectedMembe
         return $r
     }finally{$zip.Dispose()}
 }
+function Get-ClientProfile($Fingerprint){
+    # Allow only the observed optional build metadata, not an arbitrary version prefix.
+    $version=[string]$Fingerprint.pktmon_version
+    $m=[regex]::Match($version,'^\s*([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)(?: \(WinBuild\.[0-9]+\.[0-9]+\))?\s*$')
+    $normalized=if($m.Success){$m.Groups[1].Value}else{$null}
+    $checks=[ordered]@{build=([string]$Fingerprint.build -ceq '19045');product_type=($Fingerprint.product_type -eq 1);ps_version=($Fingerprint.ps_version -ceq '7.7.0');ui_culture=($Fingerprint.ui_culture -ceq 'ko-KR');pktmon_version=($normalized -ceq '10.0.19041.4522')}
+    return @{match=(-not ($checks.Values -contains $false));pktmon_raw=$version;pktmon_normalized=$normalized;checks=$checks}
+}
+function Get-QualificationBlockers($InputState){
+    $reasons=@()
+    if(-not $InputState.prior_verified){$reasons+='PRIOR_EVIDENCE_HOLD'}
+    if(-not $InputState.profile_match){$reasons+='CLIENT_PROFILE_HOLD'}
+    if(-not $InputState.preflight_ok -or -not $InputState.static_equal){$reasons+='CONFIG_OR_MANAGEMENT_HOLD'}
+    if($InputState.service_state -ne 'Stopped'){$reasons+='ORIGINAL_STOPPED_NOT_CONFIRMED_HOLD'}
+    if(-not $InputState.pkt_idle){$reasons+='PKTMON_HOLD'}
+    if(-not $InputState.references_safe){$reasons+='REFERENCE_HOLD'}
+    return $reasons
+}
+
 function Decide-Qualification($InputState){
     # A new explicit approval is required; the prior resync approval is already consumed.
     if(-not $InputState.approved){return 'INSPECT_ONLY'}
@@ -145,7 +164,9 @@ try{
     $os=Get-CimInstance Win32_OperatingSystem -OperationTimeoutSec 5
     $fp=@{build=[string]$os.BuildNumber;product_type=[int]$os.ProductType;ps_version=$PSVersionTable.PSVersion.ToString();ui_culture=(Get-UICulture).Name;pktmon_version=(Get-Item -LiteralPath (Join-Path $env:SystemRoot 'System32\pktmon.exe')).VersionInfo.FileVersion;last_boot=$os.LastBootUpTime;computer_name=$env:COMPUTERNAME}
     QSave 'runtime-fingerprint.json' $fp
-    $q.profile_match=($fp.build -eq '19045' -and $fp.product_type -eq 1 -and $fp.ps_version -eq '7.7.0' -and $fp.ui_culture -eq 'ko-KR' -and $fp.pktmon_version -eq '10.0.19041.4522')
+    $profile=Get-ClientProfile $fp
+    QSave 'client-profile-comparison.json' $profile
+    $q.profile_match=$profile.match
     $q.service_state='UNKNOWN';$q.preflight_ok=$false;$q.static_equal=$false;$q.pkt_idle=$false;$q.references_safe=$false
     try{
         $cur=Read-Snapshot 'qualification-before';$q.service_state=$cur.state.state
@@ -167,7 +188,9 @@ try{
         $q.external_offsets_pass=Check-Offsets $refs
     }catch{$q.errors.references=$_.Exception.Message}
     try{[void](Event-Head 'qualification')}catch{$q.errors.events=$_.Exception.Message;$q.preflight_ok=$false}
-    $decision=Decide-Qualification @{approved=[bool]$QualificationApproved;prior_verified=$q.prior_verified;profile_match=$q.profile_match;preflight_ok=$q.preflight_ok;static_equal=$q.static_equal;service_state=$q.service_state;pkt_idle=$q.pkt_idle;references_safe=$q.references_safe}
+    $qualificationState=@{approved=[bool]$QualificationApproved;prior_verified=$q.prior_verified;profile_match=$q.profile_match;preflight_ok=$q.preflight_ok;static_equal=$q.static_equal;service_state=$q.service_state;pkt_idle=$q.pkt_idle;references_safe=$q.references_safe}
+    $q.blockers=@(Get-QualificationBlockers $qualificationState)
+    $decision=Decide-Qualification $qualificationState
     $q.decision=$decision
     if($decision -ne 'QUALIFICATION_ELIGIBLE'){$q.execution_status='COMPLETE';return}
     # Recheck immediately before the candidate reads its own baseline under the same mutex.
