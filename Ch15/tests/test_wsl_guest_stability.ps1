@@ -1,6 +1,8 @@
 param([string]$RunnerPath,[string]$OutputRoot)
 $ErrorActionPreference='Stop'
+$qaRoot=$OutputRoot
 . $RunnerPath -LibraryOnly
+$OutputRoot=$qaRoot
 $script:src=Join-Path $OutputRoot 'source'
 New-Item -ItemType Directory -Force -Path $OutputRoot|Out-Null
 $rows=@(Expand-VerifiedBundle $script:src)

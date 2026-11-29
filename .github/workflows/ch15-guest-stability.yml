@@ -2,7 +2,7 @@ name: Ch15 guest stability transaction QA
 on:
   push:
     branches: [feat/ch15-wsl2-clock-stability]
-    paths: ['Ch15/scripts/wsl_guest_stability_bootstrap.ps1','Ch15/scripts/guest_timesyncd_transaction.py','Ch15/python/guest_stability_verify.py','Ch15/python/guest_stability_guard.py','Ch15/tests/test_wsl_guest_stability.ps1','Ch15/tests/test_guest_timesyncd_transaction.py','.github/workflows/ch15-guest-stability.yml']
+    paths: ['Ch15/scripts/wsl_guest_stability_bootstrap.ps1','Ch15/scripts/guest_timesyncd_transaction.py','Ch15/python/guest_stability_verify.py','Ch15/python/guest_stability_guard.py','Ch15/tests/test_wsl_guest_stability.ps1','Ch15/tests/test_guest_timesyncd_transaction.py','Ch15/tests/test_guest_stability_verify.py','.github/workflows/ch15-guest-stability.yml']
 permissions:
   contents: read
 jobs:
@@ -14,6 +14,7 @@ jobs:
           sparse-checkout: Ch15
           persist-credentials: false
       - run: sudo env CH15_NATIVE_ISOLATED_QA=1 python3 Ch15/tests/test_guest_timesyncd_transaction.py -v
+      - run: python3 Ch15/tests/test_guest_stability_verify.py -v
   windows-0:
     runs-on: windows-2022
     timeout-minutes: 10
