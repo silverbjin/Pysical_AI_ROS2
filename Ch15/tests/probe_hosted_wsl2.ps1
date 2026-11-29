@@ -1,4 +1,4 @@
-param([string]$Out)
+param([string]$Out,[switch]$InstallPinnedWsl)
 $ErrorActionPreference='Stop'
 if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'HOSTED_DISPOSABLE_ONLY'}
 New-Item -ItemType Directory -Force -Path $Out|Out-Null
@@ -7,6 +7,7 @@ $name='Ch15-QA-'+[Guid]::NewGuid().ToString('N')
 $dir=Join-Path $env:RUNNER_TEMP $name
 $tar=Join-Path $env:RUNNER_TEMP ($name+'.tar.gz')
 $expected='2a790896740b14d637dbdc583cce1ba081ac53b9e9cdb46dc09a2f73abbd9934'
+$msi=Join-Path $env:RUNNER_TEMP ($name+'.msi')
 $receipt=@{scope='DISPOSABLE_HOSTED_ONLY';capability='NOT_RUN';image_sha256=$expected;registered=$false;cleanup='NOT_NEEDED';stage='INIT'}
 function Invoke-Probe([string]$Label,[string[]]$Args,[int]$Timeout=120){
     $psi=New-Object Diagnostics.ProcessStartInfo
@@ -29,6 +30,30 @@ try{
     $decoded=$list.stdout.Replace([string][char]0,'').Trim()
     $empty=($list.exit -eq 0 -and -not $decoded) -or ($list.exit -eq -1 -and $decoded -match '^Windows Subsystem for Linux has no installed distributions\.')
     if(-not $empty){throw 'RUNNER_NOT_EMPTY_OR_UNRECOGNIZED_NO_PROVISION'}
+    if($InstallPinnedWsl){
+        $receipt.stage='HOST_FEATURES'
+        $features=@(Get-WindowsOptionalFeature -Online -ErrorAction Stop|Where-Object FeatureName -in @('Microsoft-Windows-Subsystem-Linux','VirtualMachinePlatform','Microsoft-Hyper-V-All')|Select-Object FeatureName,State)
+        $features|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 (Join-Path $Out 'windows-features.json')
+        $hostInfo=@{os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption,BuildNumber);computer=(Get-CimInstance Win32_ComputerSystem|Select-Object HypervisorPresent);cpu=@(Get-CimInstance Win32_Processor|Select-Object VirtualizationFirmwareEnabled,SecondLevelAddressTranslationExtensions);wsl_file=(Get-Item $wsl).VersionInfo.FileVersion}
+        $hostInfo|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 (Join-Path $Out 'host-profile.json')
+        $receipt.stage='PINNED_WSL_MSI'
+        & curl.exe --fail --location --silent --show-error --max-time 240 --output $msi 'https://github.com/microsoft/WSL/releases/download/3.0.1/wsl.3.0.1.0.x64.msi'
+        if($LASTEXITCODE -ne 0){throw 'WSL_MSI_DOWNLOAD_FAIL'}
+        $expectedMsi='28b1a0d013640a2ac95898ea705fa186e5b4ff767a1c1b49257161bc106599c6'
+        if((Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expectedMsi){throw 'WSL_MSI_SHA_MISMATCH'}
+        $sig=Get-AuthenticodeSignature -LiteralPath $msi
+        $receipt.msi_sha256=$expectedMsi;$receipt.msi_signature=[string]$sig.Status
+        if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft Corporation'){throw 'WSL_MSI_SIGNATURE_INVALID'}
+        # Disposable GitHub-hosted runner only. No reboot or feature changes.
+        $installer=Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\msiexec.exe') -ArgumentList @('/i',('"'+$msi+'"'),'/qn','/norestart','/L*v',('"'+(Join-Path $Out 'msi.log')+'"')) -PassThru
+        if(-not $installer.WaitForExit(180000)){try{$installer.Kill()}catch{};throw 'WSL_MSI_TIMEOUT'}
+        $receipt.msi_exit=$installer.ExitCode
+        if($installer.ExitCode -eq 3010){throw 'WSL_MSI_REBOOT_REQUIRED'}
+        if($installer.ExitCode -ne 0){throw 'WSL_MSI_INSTALL_FAILED'}
+        $receipt.stage='VERSION_AFTER_MSI'
+        $ver=Invoke-Probe 'version-after-msi' @('--version') 30
+        if($ver.exit -ne 0 -or $ver.stdout.Replace([string][char]0,'') -notmatch '3\.0\.1\.0'){throw 'PINNED_WSL_VERSION_UNCONFIRMED'}
+    }
     $receipt.stage='IMAGE_DOWNLOAD'
     & curl.exe --fail --location --silent --show-error --max-time 240 --output $tar 'https://cloud-images.ubuntu.com/wsl/releases/noble/current/ubuntu-noble-wsl-amd64-24.04lts.rootfs.tar.gz'
     if($LASTEXITCODE -ne 0){throw 'IMAGE_DOWNLOAD_FAIL'}
@@ -59,6 +84,7 @@ finally{
         }catch{$receipt.cleanup='FAILED_OR_UNVERIFIED';$receipt.cleanup_error=$_.Exception.Message}
     }
     if(Test-Path -LiteralPath $tar){Remove-Item -LiteralPath $tar -Force}
+    if(Test-Path -LiteralPath $msi){Remove-Item -LiteralPath $msi -Force}
     $receipt|ConvertTo-Json -Depth 8|Set-Content -Encoding utf8 (Join-Path $Out 'capability.json')
     Write-Host ($receipt|ConvertTo-Json -Compress)
 }

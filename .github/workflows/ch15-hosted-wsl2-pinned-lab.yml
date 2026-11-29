@@ -1,0 +1,24 @@
+name: Ch15 pinned official WSL2 lab capability
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['.github/workflows/ch15-hosted-wsl2-pinned-lab.yml']
+permissions:
+  contents: read
+jobs:
+  actual-wsl2-pinned-lab:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/tests
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          & Ch15/tests/probe_hosted_wsl2.ps1 -Out (Join-Path $env:RUNNER_TEMP 'wsl-pinned-lab') -InstallPinnedWsl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-wsl2-pinned-lab
+          path: ${{ runner.temp }}/wsl-pinned-lab
