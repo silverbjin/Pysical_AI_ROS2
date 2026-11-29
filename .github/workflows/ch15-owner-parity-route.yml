@@ -1,0 +1,42 @@
+name: Ch15 owner parity state regression
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/python/windows_time_parity_route.py','Ch15/tests/test_windows_time_parity_route.py','Ch15/tests/fixtures/r10_windows_owner_parity.json','.github/workflows/ch15-owner-parity-route.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 Ch15/tests/test_windows_time_parity_route.py -v
+  reproduce-owner:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce prior lifecycle preflight with actual sanitized owner state
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $pin='e3f5d9ec9d0e500c87f8f71217152da596b981fa'
+          $raw=Join-Path $env:RUNNER_TEMP 'previous-lifecycle.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$pin/Ch15/scripts/clock_diag_windows_recovery.ps1" -OutFile $raw
+          if ((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne '31a86d0cc7de0913f5e41840b4781d0f6d67bd5f0380c926ed3a4cde2e6ce5a0') {throw 'SOURCE_HASH_FAIL'}
+          . $raw -LibraryOnly
+          $f=Get-Content Ch15/tests/fixtures/r10_windows_owner_parity.json -Raw | ConvertFrom-Json
+          $script:root=Join-Path $env:RUNNER_TEMP 'owner-route-fixture'
+          New-Item -ItemType Directory -Path $script:root | Out-Null
+          $script:status=@{result='INCOMPLETE';mutation_attempted=$false}
+          $script:changed=$false
+          $o=@{state=@{state=$f.state;start=$f.start;peers=$f.peer;type=$f.type;ntp_enabled=$f.ntp_enabled};triggers=@($f.triggers)}
+          function Check-Preflight($a,$b){}
+          function Measure-Refs($phase){throw 'UNEXPECTED_MUTATION_PATH'}
+          function Apply-LifeTrigger {throw 'UNEXPECTED_MUTATION'}
+          Invoke-LifeExperiment $o @{}
+          if($script:status.hold_reason -ne 'UNSUPPORTED_ORIGINAL_LIFECYCLE_NO_CHANGE' -or $script:changed){throw 'OWNER_REPRODUCTION_FAIL'}
+          if(-not (Network-Triggers $o.triggers)){throw 'NETWORK_TRIGGER_MISMATCH'}
+          Write-Host 'OWNER_ORIGINAL_PREFLIGHT_REPRODUCED; NO MUTATION'
+          python Ch15/tests/test_windows_time_parity_route.py -v
+          if($LASTEXITCODE -ne 0){throw 'ROUTE_TEST_FAIL'}
