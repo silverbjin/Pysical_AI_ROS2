@@ -175,10 +175,12 @@ $stage=Join-Path $env:ProgramData ('Ch15RemoteQA-upgrade-'+[guid]::NewGuid().ToS
 $disabled=$false
 $changed=$false
 $keepStage=$false
+$stageCreated=$false
 $names=@('remote_qa_runner.py','remote_qa_broker.py','installed-files.json')
 try {
     Assert-Plain $env:ProgramData
     New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+    $stageCreated=$true
     Protect-Root $stage
     foreach($s in @($newSpecs | Where-Object {$_.dest -in @('remote_qa_runner.py','remote_qa_broker.py')})){
         $dest=Join-Path $stage ('new-'+$s.dest)
@@ -188,6 +190,10 @@ try {
         if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $s.sha){throw 'RQA_UPGRADE_DOWNLOAD_HASH'}
     }
     # A single admin-authorized pause of the QA task, never SentinelX or WSL.
+    Verify-Task
+    Assert-IdleQueue
+    Assert-NoTaskInstance
+    if((Get-ScheduledTask -TaskName $taskName).State.ToString() -ne 'Ready'){throw 'RQA_TASK_NOT_IDLE'}
     Disable-ScheduledTask -TaskName $taskName -ErrorAction Stop | Out-Null
     $disabled=$true
     Assert-NoTaskInstance
@@ -234,5 +240,5 @@ try {
     }
     throw $failure
 } finally {
-    if(-not $keepStage -and (Test-Path -LiteralPath $stage)){Remove-Item -LiteralPath $stage -Recurse -Force}
+    if($stageCreated -and -not $keepStage -and (Test-Path -LiteralPath $stage)){Remove-Item -LiteralPath $stage -Recurse -Force}
 }
