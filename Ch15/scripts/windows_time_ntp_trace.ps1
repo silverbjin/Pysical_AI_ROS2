@@ -375,7 +375,7 @@ function Own-Filter([string]$Text,[string]$Name) {
 function Own-Session([string]$Text) {
     # Match a complete path value, not a substring of a different filename.
     $rx='(?im)^[^\r\n:]+:[ \t]*'+[regex]::Escape($script:etl)+'[ \t]*$'
-    return ([regex]::Matches($Text,$rx).Count -eq 1)
+    return (@(($Text -split '\r?\n')|Where-Object {$_ -match $rx}).Count -eq 1)
 }
 function Confirm-Capture([string]$Phase) {
     $s=Pkt ($Phase+'-active') @('status')

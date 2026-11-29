@@ -13,3 +13,6 @@ Run 46211293866 실제 Server2022 capture/filter/convert/cleanup roundtrip PASS.
 
 ## 종료 안전성 추가 보강
 Run 46211599746 pwsh 18/18 fixture 및 실제 capture roundtrip 성공 확인. 기존 filter-drift fixture는 소유 세션 정지를 보류하는 설계였으나 이는 capture 잔류 위험이 있으므로 변경: 정확한 ETL 경로의 소유 세션은 정지하고, 외부/미확인 filter는 보존한다. 다른 ETL 경로의 세션은 절대 중지하지 않는다. 상태 판별은 whole path value, native locale/version 기록. 실제 CI raw hash guard, real no-mutation entrypoint archive, 실제 native PCAP 구조 파싱 및 19개 isolated fixture per shell을 검수한다. PCAPNG 빈 파일은 invalid, 유효 empty section만 허용. 원본에 개인 IP 등이 있어 공개하지 않는다.
+
+## 실제 출력 CRLF 회귀 수정
+Run 46211765607 pwsh job141186842949 RED: native active status includes CRLF and full exact ETL path; multiline regex end anchor did not consume CR, ownership falsely unconfirmed, cleanup refused (CI ephemeral runner only, no W32Time mutation). Split native output into lines before whole path match; add CRLF exact-path, suffix and foreign-path fixtures. No release from RED candidate.

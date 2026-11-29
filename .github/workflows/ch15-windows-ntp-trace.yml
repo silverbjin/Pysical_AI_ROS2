@@ -38,6 +38,9 @@ jobs:
           if(-not (Empty-FilterText "Packet Filters:`n    None") -or (Empty-FilterText "Packet Filters:`n 1 Foreign UDP 123")){throw 'EMPTY_FIXTURE_FAIL'}
           $script:root=Join-Path $env:RUNNER_TEMP 'pkt-probe'
           New-Item -ItemType Directory -Path $script:root | Out-Null
+          $script:etl=Join-Path $script:root 'ntp.etl'
+          $nativeLine=@('Logger Parameters:',"    Log file:           $script:etl",'    Max file size:      16 MB','') -join [Environment]::NewLine
+          if(-not (Own-Session $nativeLine) -or (Own-Session "Log file: $script:etl.foreign") -or (Own-Session "Log file: foreign.etl")){throw 'OWN_SESSION_CRLF_FIXTURE_FAIL'}
           $script:status=@{}
           $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
           try {
@@ -117,6 +120,9 @@ jobs:
           if(-not (Empty-FilterText "Packet Filters:`n    None") -or (Empty-FilterText "Packet Filters:`n 1 Foreign UDP 123")){throw 'EMPTY_FIXTURE_FAIL'}
           $script:root=Join-Path $env:RUNNER_TEMP 'pkt-probe'
           New-Item -ItemType Directory -Path $script:root | Out-Null
+          $script:etl=Join-Path $script:root 'ntp.etl'
+          $nativeLine=@('Logger Parameters:',"    Log file:           $script:etl",'    Max file size:      16 MB','') -join [Environment]::NewLine
+          if(-not (Own-Session $nativeLine) -or (Own-Session "Log file: $script:etl.foreign") -or (Own-Session "Log file: foreign.etl")){throw 'OWN_SESSION_CRLF_FIXTURE_FAIL'}
           $script:status=@{}
           $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
           try {
