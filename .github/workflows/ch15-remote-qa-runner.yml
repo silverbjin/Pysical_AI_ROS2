@@ -1,0 +1,38 @@
+name: Ch15 Remote QA Runner
+on:
+  pull_request:
+    paths:
+      - 'Ch15/python/remote_qa_runner.py'
+      - 'Ch15/tests/test_remote_qa_runner.py'
+      - 'Ch15/docs/CH15_REMOTE_QA_RUNNER_KO.md'
+      - '.github/workflows/ch15-remote-qa-runner.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Ch15
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native unit and boundary tests
+        run: python Ch15/tests/test_remote_qa_runner.py -v
+      - name: Native host profile (no WSL boot)
+        if: runner.os == 'Windows'
+        run: python Ch15/python/remote_qa_runner.py host-profile
+      - name: Upload host-profile evidence
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rqa-native-windows-profile
+          path: ${{ env.LOCALAPPDATA }}/SentinelX/workspace/ch15-rqa/**
+          if-no-files-found: error
