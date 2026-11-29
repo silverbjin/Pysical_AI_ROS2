@@ -79,7 +79,12 @@ def marker(p,name,record):
             f.write((json.dumps(record,sort_keys=True)+"\n").encode("ascii"))
             f.flush()
             os.fsync(f.fileno())
-        os.link(tmp,p/name)
+        if os.name=="nt":
+            # Windows rename refuses an existing destination; avoid a second
+            # link removal racing an observer opening the new marker.
+            os.rename(tmp,p/name)
+        else:
+            os.link(tmp,p/name)
         journal.flush_directory(p)
     finally:
         if tmp.exists():tmp.unlink()
