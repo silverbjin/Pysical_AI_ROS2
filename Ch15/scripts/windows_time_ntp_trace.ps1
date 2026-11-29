@@ -341,18 +341,20 @@ function Compare-RegistryState([string]$Before,[string]$After,[string]$Peer){
     $skey=$root+'\Config\Status|LastGoodSampleInfo'
     $result=@{static_equal=$false;runtime_changes=@();static_changes=@();valid=$false}
     try{
-        $aa=@(ConvertFrom-Json -InputObject $Before -ErrorAction Stop)
-        $bb=@(ConvertFrom-Json -InputObject $After -ErrorAction Stop)
+        $aa=ConvertFrom-Json -InputObject $Before -ErrorAction Stop
+        $bb=ConvertFrom-Json -InputObject $After -ErrorAction Stop
+        $aa=@($aa);$bb=@($bb)
+        $result.before_count=$aa.Count;$result.after_count=$bb.Count
         if(-not $aa.Count -or -not $bb.Count){throw 'REGISTRY_SNAPSHOT_EMPTY'}
         $am=@{};$bm=@{}
         foreach($r in $aa){
-            if(-not $r.key -or -not $r.kind -or $null -eq $r.name -or $null -eq $r.value_json){throw 'REGISTRY_ROW_INVALID'}
+            if($r.key -isnot [string] -or $r.kind -isnot [string] -or $r.name -isnot [string] -or $r.value_json -isnot [string] -or -not $r.key -or -not $r.kind){throw 'REGISTRY_ROW_INVALID'}
             $k=$r.key+'|'+$r.name
             if($am.ContainsKey($k)){throw 'REGISTRY_DUPLICATE_KEY'}
             $am[$k]=$r
         }
         foreach($r in $bb){
-            if(-not $r.key -or -not $r.kind -or $null -eq $r.name -or $null -eq $r.value_json){throw 'REGISTRY_ROW_INVALID'}
+            if($r.key -isnot [string] -or $r.kind -isnot [string] -or $r.name -isnot [string] -or $r.value_json -isnot [string] -or -not $r.key -or -not $r.kind){throw 'REGISTRY_ROW_INVALID'}
             $k=$r.key+'|'+$r.name
             if($bm.ContainsKey($k)){throw 'REGISTRY_DUPLICATE_KEY'}
             $bm[$k]=$r
