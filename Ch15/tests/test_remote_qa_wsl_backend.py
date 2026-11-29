@@ -172,7 +172,7 @@ class GuestOwnershipTests(unittest.TestCase):
         import remote_qa_guest_ownership as ownership
         self.o=ownership
         self.rid="a"*32
-        self.group={"request_id":self.rid,"instance":{"boot_id":"12345678-1234-1234-1234-123456789abc","pid1_start_ticks":10},
+        self.group={"request_id":self.rid,"instance":{"boot_id":"12345678-1234-1234-1234-123456789abc","pid1_start_ticks":"10"},
                     "device":3,"inode":20,"populated":1}
         self.docker={"engine":"fixture-engine","request_id":self.rid,"all":["b"*64],"active":[],"request":[],"legacy":[]}
 
@@ -186,7 +186,7 @@ class GuestOwnershipTests(unittest.TestCase):
         self.assertTrue(self.o.group_empty(self.group,empty))
         self.assertFalse(self.o.group_empty(self.group,self.group))
         self.assertFalse(self.o.group_empty(self.group,dict(empty,inode=21)))
-        self.assertFalse(self.o.group_empty(self.group,dict(empty,instance=dict(empty["instance"],pid1_start_ticks=11))))
+        self.assertFalse(self.o.group_empty(self.group,dict(empty,instance=dict(empty["instance"],pid1_start_ticks="11"))))
         self.assertFalse(self.o.group_empty(self.group,dict(empty,request_id="c"*32)))
         self.assertFalse(self.o.group_empty(empty,empty))
         with self.assertRaises(ValueError):self.o.group_empty(self.group,dict(empty,populated=False))
@@ -215,6 +215,31 @@ class GuestOwnershipTests(unittest.TestCase):
         # Never create a group or mutate the hosted runner.
         with self.assertRaises((OSError,ValueError)):
             self.o.observe_group("f"*32)
+
+    @unittest.skipUnless(sys.platform=="linux","native Linux directory handle boundary")
+    def test_retained_slice_observer_refuses_replaced_missing_or_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            name=self.o.group_name(self.rid)
+            self.assertEqual(name,"ch15rqa"+self.rid+".slice")
+            slice_dir=root/name
+            slice_dir.mkdir()
+            event=slice_dir/"cgroup.events"
+            event.write_text("populated 1\nfrozen 0\n")
+            with patch.object(self.o,"CGROUP_ROOT",root),patch.object(self.o,"_mount_is_unified",return_value=True):
+                armed=self.o.observe_group(self.rid)
+                event.write_text("populated 0\nfrozen 0\n")
+                self.assertTrue(self.o.group_empty(armed,self.o.observe_group(self.rid)))
+                # Retain old inode to ensure replacement cannot recycle it.
+                slice_dir.rename(root/"old")
+                slice_dir.mkdir()
+                (slice_dir/"cgroup.events").write_text("populated 0\n")
+                self.assertFalse(self.o.group_empty(armed,self.o.observe_group(self.rid)))
+                (slice_dir/"cgroup.events").unlink()
+                slice_dir.rmdir()
+                with self.assertRaises(FileNotFoundError):self.o.observe_group(self.rid)
+                slice_dir.symlink_to(root/"old",target_is_directory=True)
+                with self.assertRaises(OSError):self.o.observe_group(self.rid)
 
     def test_docker_full_id_contract_blocks_stopped_and_unowned_residuals(self):
         base=self.docker
