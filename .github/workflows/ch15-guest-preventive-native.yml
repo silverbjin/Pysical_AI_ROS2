@@ -1,0 +1,60 @@
+name: Ch15 preventive exact bundle native load and package evidence
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/test_guest_preflight_verify.py','Ch15/tests/verify_preventive_guest_native.py','Ch15/tests/verify_guest_vendor_package.py','.github/workflows/ch15-guest-preventive-native.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - run: python3 Ch15/tests/test_guest_preflight_verify.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: guest-stability-powershell
+          run-id: 46226409200
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence/ps51
+      - uses: actions/download-artifact@v4
+        with:
+          name: guest-stability-pwsh
+          run-id: 46226409200
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence/pwsh
+      - run: |
+          docker pull ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          python3 Ch15/tests/verify_preventive_guest_native.py evidence native 0816a5d116063fd0816c3de50d3a00a4fe0043cb 6f4eb849209178be00ace6e0958a80b8d5fae6ebd08d35bd56c186bfdeb89cda
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preventive-native-load
+          path: |
+            native/native-preflight-receipt.json
+            native/idle
+            native/docker
+  package-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - run: |
+          mkdir -p package-evidence
+          cd package-evidence
+          apt-get download wsl-setup systemd-timesyncd
+          cd ..
+          python3 Ch15/tests/verify_guest_vendor_package.py package-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preventive-package-evidence
+          path: package-evidence/package-receipt.json
