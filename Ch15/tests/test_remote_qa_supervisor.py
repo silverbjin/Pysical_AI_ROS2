@@ -237,8 +237,87 @@ def parent_loss_fixture(root):
         baseline_sha256=ready["baseline_sha256"],operation=q.OP,used=False)
     s.run_supervisor(pathlib.Path(root),ready,approval,b,worker_timeout_s=35,recovery_timeout_s=8)
 
+
+def owned_job_worker(root):
+    root=pathlib.Path(root)
+    until=time.monotonic()+15
+    while not (root/"job-gate").exists():
+        if time.monotonic()>=until:return
+        time.sleep(.05)
+    child=subprocess.Popen([sys.executable,"-I","-B","-c","import time;time.sleep(60)"],
+        stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    w.marker(root,"job-child.json",{"pid":child.pid})
+    try:child.wait(timeout=65)
+    finally:
+        if child.poll() is None:child.kill();child.wait(timeout=5)
+
+def owned_job_fixture(root):
+    import multiprocessing as mp
+    from remote_qa_windows_job import OwnedWindowsJob
+    root=pathlib.Path(root)
+    ctx=mp.get_context("spawn")
+    proc=ctx.Process(target=owned_job_worker,args=(str(root),))
+    with OwnedWindowsJob() as job:
+        proc.start()
+        try:
+            job.assign_waiting_process(proc.sentinel)
+            w.marker(root,"job-gate",{"assigned":True})
+            if not s.wait_until(lambda:(root/"job-child.json").exists(),15):
+                raise RuntimeError("WINDOWS_JOB_CHILD_ABSENT")
+            if not s.wait_until(lambda:job.active_processes()==2,5):
+                raise RuntimeError("WINDOWS_JOB_DESCENDANT_NOT_CONTAINED")
+            child=json.loads((root/"job-child.json").read_text())
+            w.marker(root,"job-verified.json",{"worker":proc.pid,"child":child["pid"],"active":2})
+            time.sleep(60)
+        finally:
+            job.terminate()
+            proc.join(5)
+            if proc.is_alive():proc.kill();proc.join(5)
+            proc.close()
+
+@unittest.skipUnless(os.name=="nt","Windows native Job Object required")
+class WindowsJobTests(unittest.TestCase):
+    def test_actual_job_owner_death_terminates_windows_descendants(self):
+        import ctypes
+        from ctypes import wintypes as wt
+        k=ctypes.WinDLL("kernel32",use_last_error=True)
+        k.OpenProcess.argtypes=[wt.DWORD,wt.BOOL,wt.DWORD]
+        k.OpenProcess.restype=wt.HANDLE
+        k.WaitForSingleObject.argtypes=[wt.HANDLE,wt.DWORD]
+        k.WaitForSingleObject.restype=wt.DWORD
+        k.CloseHandle.argtypes=[wt.HANDLE]
+        k.CloseHandle.restype=wt.BOOL
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            owner=subprocess.Popen([sys.executable,"-B",__file__,"--owned-job-fixture",str(root)],
+                stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+            handles=[]
+            try:
+                witness=root/"job-verified.json"
+                self.assertTrue(s.wait_until(lambda:witness.exists() or owner.poll() is not None,25))
+                if not witness.exists():self.fail(owner.communicate(timeout=5)[1])
+                data=json.loads(witness.read_text())
+                self.assertEqual(data["active"],2)
+                # Open handles BEFORE killing the job owner: no later PID reuse
+                # or process-name based decision. Fixture children only.
+                for key in ("worker","child"):
+                    handle=k.OpenProcess(0x100000,False,data[key])
+                    if not handle:raise ctypes.WinError(ctypes.get_last_error())
+                    handles.append(handle)
+                    self.assertEqual(k.WaitForSingleObject(handle,0),258)
+                owner.kill();owner.wait(timeout=10)
+                self.assertNotEqual(owner.returncode,0)
+                for handle in handles:
+                    self.assertEqual(k.WaitForSingleObject(handle,10000),0)
+            finally:
+                if owner.poll() is None:owner.kill();owner.wait(timeout=10)
+                for handle in handles:k.CloseHandle(handle)
+                owner.communicate(timeout=10)
+
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--parent-loss-fixture":
         parent_loss_fixture(sys.argv[2])
+    elif len(sys.argv)==3 and sys.argv[1]=="--owned-job-fixture":
+        owned_job_fixture(sys.argv[2])
     else:unittest.main()
 
