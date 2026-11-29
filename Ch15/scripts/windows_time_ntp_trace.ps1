@@ -498,7 +498,7 @@ function Begin-Capture {
     $script:filterName='Ch15Ntp'+[Guid]::NewGuid().ToString('N').Substring(0,8)
     $script:etl=Join-Path $script:root 'ntp.etl'
     $script:pcap=Join-Path $script:root 'ntp.pcapng'
-    Save-Json 'capture-plan.json' @{filter=$script:filterName;etl=$script:etl;protocol='UDP';port=123;packet_bytes=128;max_mb=16;mode='circular';component='all'}
+    Save-Json 'capture-plan.json' @{filter=$script:filterName;etl=$script:etl;protocol='UDP';port=123;packet_bytes=128;max_mb=64;mode='circular';component='all'}
     $script:filterAttempted=$true
     Require-Ok (Pkt 'filter-add' @('filter','add',$script:filterName,'-t','UDP','-p','123')) 'FILTER_ADD_FAILED'
     $f=Pkt 'filter-added-readback' @('filter','list')
@@ -507,7 +507,7 @@ function Begin-Capture {
     $s=Pkt 'pre-capture-status' @('status')
     if($s.exit -ne 0 -or -not (Idle-Text $s.stdout)){throw 'CAPTURE_CONCURRENT_SESSION'}
     $script:captureAttempted=$true
-    $r=Pkt 'capture-start' @('start','--capture','--comp','all','--pkt-size','128','--file-name',('"'+$script:etl+'"'),'--file-size','16','--log-mode','circular') 30
+    $r=Pkt 'capture-start' @('start','--capture','--comp','all','--pkt-size','128','--file-name',('"'+$script:etl+'"'),'--file-size','64','--log-mode','circular') 30
     Require-Ok $r 'CAPTURE_START_FAILED'
     $script:captureOwned=$true
     Confirm-Capture 'capture-started'
