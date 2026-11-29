@@ -16,6 +16,7 @@ import remote_qa_restore_adapter as restore
 import remote_qa_runner as runner
 import remote_qa_watchdog as watchdog
 import remote_qa_wsl_backend as backend
+import remote_qa_deadlines as deadlines
 
 def resolve_collector_pwsh(program_files,local_appdata,transport):
     # Same two paths as the successful installed Inventory/Preflight.
@@ -113,6 +114,8 @@ class QualificationStages:
                 raise ValueError("UNCERTAIN_PRIOR_DISPATCH")
         return r
     def dispatch(self,stage,args,timeout):
+        if type(timeout) is not int or deadlines.STAGE_TIMEOUTS.get(stage)!=timeout:
+            raise ValueError("STAGE_DEADLINE_CONTRACT")
         record=self.check(stage)
         claim={"request_id":record["request_id"],"baseline_sha256":self.digest,
             "stage":stage,"argv":args,"timeout_s":timeout}
@@ -120,8 +123,10 @@ class QualificationStages:
         output=restore.checked_transport(self.transport,args,timeout,"STAGE_"+stage.upper()+"_FAILED")
         watchdog.marker(self.path,"stage-"+stage+".done.json",dict(claim,exit=0))
         return output
-    def guest_action(self,stage,timeout=120):
-        return self.dispatch(stage,backend.guest_argv(self.wsl,self.source,self.out,stage),timeout)
+    def guest_action(self,stage):
+        if stage not in ("apply","verify","postflight","final"):
+            raise ValueError("QUALIFICATION_GUEST_STAGE")
+        return self.dispatch(stage,backend.guest_argv(self.wsl,self.source,self.out,stage),deadlines.STAGE_TIMEOUTS[stage])
     def apply(self):
         self.guest_action("apply")
         attempt=restore.read_json(self.guest/"apply-attempt.json")
@@ -132,10 +137,10 @@ class QualificationStages:
     def restart(self):
         if not (self.path/"apply-verified.json").is_file() or not (self.path/"stage-apply.done.json").is_file() or not disabled(restore.read_json(self.guest/"applied.json")):
             raise ValueError("APPLY_REQUIRED")
-        self.dispatch("terminate",backend.restart_argv(self.wsl),60)
+        self.dispatch("terminate",backend.restart_argv(self.wsl),deadlines.STAGE_TIMEOUTS["terminate"])
         self.guest_action("verify")
         inst=check_disabled_snapshot(restore.read_json(self.guest/"verify.json"),self.base)
-        self.guest_action("postflight",180)
+        self.guest_action("postflight")
         post=restore.read_json(self.guest/"guest-postflight.json")
         checks=post.get("checks",{})
         if (post.get("ok") is not True or post.get("instance")!=inst
@@ -151,17 +156,17 @@ class QualificationStages:
         inst=check_disabled_snapshot(restore.read_json(self.guest/"verify.json"),self.base)
         output=self.path/"collector"
         if output.exists():raise ValueError("COLLECTOR_ALREADY_EXISTS")
-        self.dispatch("collect",backend.collector_argv(self.pwsh,self.bundle,output),3300)
+        self.dispatch("collect",backend.collector_argv(self.pwsh,self.bundle,output),deadlines.STAGE_TIMEOUTS["collect"])
         run,archive_sha=runner.verify_collector_archive(output)
         status=restore.read_json(run/"status.json")
-        if (status.get("mode")!="qualification" or status.get("requested_seconds")!=620
+        if (status.get("mode")!="qualification" or status.get("requested_seconds")!=deadlines.PHASE_SECONDS
             or status.get("source_pin")!=backend.PIN or status.get("result")!="COLLECTION_COMPLETE_REVIEW_REQUIRED"):
             raise ValueError("COLLECTOR_STATUS")
         gate=self.path/"guest-gate.json"
         # -I would remove the pinned sibling analyzer from sys.path.
         # Ignore external Python environment and user site, retain script path.
         self.dispatch("evaluate",[sys.executable,"-E","-s","-B",str(self.bundle/"python/guest_stability_verify.py"),
-            str(run),str(gate),str(self.guest/"verify.json")],180)
+            str(run),str(gate),str(self.guest/"verify.json")],deadlines.STAGE_TIMEOUTS["evaluate"])
         result=verify_full_gate(restore.read_json(gate))
         self.guest_action("final")
         if check_disabled_snapshot(restore.read_json(self.guest/"final.json"),self.base)!=inst:
