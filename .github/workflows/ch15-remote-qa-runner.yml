@@ -8,6 +8,8 @@ on:
       - 'Ch15/python/remote_qa_watchdog.py'
       - 'Ch15/python/remote_qa_restore_adapter.py'
       - 'Ch15/python/remote_qa_supervisor.py'
+      - 'Ch15/python/remote_qa_wsl_backend.py'
+      - 'Ch15/tests/test_remote_qa_wsl_backend.py'
       - 'Ch15/tests/test_remote_qa_supervisor.py'
       - 'Ch15/tests/test_remote_qa_restore_adapter.py'
       - 'Ch15/tests/test_remote_qa_watchdog.py'
@@ -56,6 +58,8 @@ jobs:
         run: python Ch15/tests/test_remote_qa_restore_adapter.py -v
       - name: Integrated native supervisor process tests (fixture service)
         run: python Ch15/tests/test_remote_qa_supervisor.py -v
+      - name: Fixed WSL readiness and command binding (fixture)
+        run: python Ch15/tests/test_remote_qa_wsl_backend.py -v
       - name: Native host profile (no WSL boot)
         if: runner.os == 'Windows'
         id: profile
