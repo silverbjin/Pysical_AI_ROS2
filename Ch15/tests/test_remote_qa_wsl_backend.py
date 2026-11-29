@@ -1,5 +1,6 @@
 """Native fixture verification of real WSL readiness command boundary."""
 import hashlib
+import os
 import json
 import pathlib
 import ntpath
@@ -105,5 +106,22 @@ class ReadinessTests(unittest.TestCase):
         self.write("preflight-inventory.json",inv)
         self.write("guest-preflight.json",dict(pre,checks={}))
         with self.assertRaisesRegex(ValueError,"NORMAL_PREFLIGHT"):b.read_snapshot(g)
+
+
+    @unittest.skipUnless(os.name=="nt","native Windows path test")
+    def test_native_readiness_without_programfiles_pwsh(self):
+        # Reproduce owner's exact dependency boundary, using real NTFS files.
+        local=self.root/"local";program=self.root/"program";system=self.root/"windows"
+        (program/"Ch15RemoteQA").mkdir(parents=True)
+        (local/"Ch15RemoteQA/qualification-readiness").mkdir(parents=True)
+        (system/"System32").mkdir(parents=True)
+        (system/"System32/wsl.exe").write_bytes(b"fixture only")
+        self.assertFalse((program/"PowerShell/7/pwsh.exe").exists())
+        with patch.dict(os.environ,{"ProgramData":str(program),"LOCALAPPDATA":str(local),
+            "SystemRoot":str(system),"ProgramFiles":str(program)}):
+            install,root,wsl=b.fixed_paths()
+        self.assertEqual(install,program/"Ch15RemoteQA")
+        self.assertEqual(root,local/"Ch15RemoteQA/qualification-readiness")
+        self.assertEqual(wsl,str(system/"System32/wsl.exe"))
 
 if __name__=="__main__":unittest.main()
