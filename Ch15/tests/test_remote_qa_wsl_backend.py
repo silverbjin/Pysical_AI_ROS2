@@ -1,0 +1,97 @@
+"""Native fixture verification of real WSL readiness command boundary."""
+import hashlib
+import json
+import pathlib
+import ntpath
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"python"))
+import remote_qa_wsl_backend as b
+import remote_qa_runner as runner
+
+def sha(data):return hashlib.sha256(data).hexdigest()
+def good(out=""):return dict(returncode=0,stdout=out,stderr="",timed_out=False,truncated=False)
+class ReadinessTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.root=pathlib.Path(self.tmp.name)
+        self.install=self.root/"install";self.install.mkdir()
+        self.out=self.root/"readiness";self.out.mkdir()
+        self.bundle=self.install/"bundle";self.bundle.mkdir()
+        self.calls=[]
+        self.unit=b"fixture unit";self.drop=b"fixture drop"
+        self.hashes=(sha(self.unit),sha(self.drop))
+        self.patch=patch.object(b,"VENDOR",self.hashes);self.patch.start();self.addCleanup(self.patch.stop)
+        self.bundle_patch=patch.object(b,"check_bundle",return_value=self.bundle);self.bundle_patch.start();self.addCleanup(self.bundle_patch.stop)
+        self.id="a"*32
+        self.instance={"boot_id":"a","pid1_start_ticks":"10"}
+        self.links={"sysinit.target.wants/systemd-timesyncd.service":"../unit","dbus-org.freedesktop.timesync1.service":"../unit"}
+        self.state={"LoadState":"loaded","ActiveState":"active","SubState":"running","UnitFileState":"enabled","MainPID":"10"}
+        def rec(path,digest):return dict(path=path,sha256=digest,uid=0,gid=0,mode=0o644)
+        self.config=dict(fragment=runner.UNIT,sha256=self.hashes[0],fragment_record=rec(runner.UNIT,self.hashes[0]),
+            dropins=[rec(runner.DROP,self.hashes[1])],links=self.links,runtime_links={})
+        self.prov=[dict(package=p,version=v,sha256=h) for (p,v),h in zip(b.EXPECTED_PACKAGES.items(),self.hashes)]
+        self.protected={"hv_timesync_implicit":"Y","clocksource":"fixture"}
+        self.base=dict(state=self.state,config=self.config,instance=self.instance,protected=self.protected,provenance=self.prov,install_links=list(self.links))
+    def write(self,name,obj):
+        (self.out/self.id/"guest"/name).write_text(json.dumps(obj),encoding="ascii")
+    def transport(self,args,timeout):
+        self.calls.append((args,timeout))
+        if args[4:7]==["/usr/bin/wslpath","-a","-u"]:
+            drive,tail=ntpath.splitdrive(args[-1])
+            return good("/mnt/"+(drive[0].lower() if drive else "c")+"/"+tail.replace("\\","/").lstrip("/")+"\n")
+        if "/usr/bin/ps" in args:return good("1 0 0 systemd\n23 1 1000 bash\n")
+        if "/usr/bin/docker" in args:return good()
+        action=args[-2]
+        if action=="preflight":
+            self.write("guest-preflight.json",dict(ok=True,instance=self.instance,checks={"docker":{"ok":True}}))
+        elif action=="prepare":
+            g=self.out/self.id/"guest"
+            (g/"unit-file.backup").write_bytes(self.unit)
+            (g/"dropin-1.backup").write_bytes(self.drop)
+            self.write("original.json",self.base)
+            self.write("preflight-inventory.json",dict(schema="ch15.guest.inventory.v2",instance=self.instance,blockers=[],
+                checks={k:dict(ok=True,result=v) for k,v in (("config",self.config),("protected",self.protected),("vendor_provenance",self.prov),("install_contract",list(self.links)))}))
+        else:self.fail("unexpected action "+action)
+        return good()
+    def run_case(self,transport=None):return b.prepare_readonly(self.install,self.out,self.id,"W",transport or self.transport)
+    def test_real_command_binding_readiness_never_authorizes_mutation(self):
+        v=self.run_case()
+        self.assertEqual(v["decision"],"HOLD_OPERATOR_REVIEW")
+        self.assertFalse(v["mutation_authorized"])
+        self.assertFalse(v["after"]["workload_census_verified"])
+        self.assertIsNone(v["after"]["unrelated_guest_workloads"])
+        self.assertEqual(v["baseline_sha256"],sha((self.out/self.id/"guest/original.json").read_bytes()))
+        self.assertEqual([a[-2] for a,t in self.calls if "/usr/bin/python3" in a],["preflight","prepare"])
+        self.assertEqual(len(self.calls),8)
+        self.assertNotIn("--user",self.calls[4][0])
+        self.assertIn("root",self.calls[5][0])
+        with self.assertRaises(FileExistsError):self.run_case()
+    def test_active_container_refused_before_prepare(self):
+        def transport(a,t):
+            if "/usr/bin/docker" in a:return good("0123456789ab\n")
+            return self.transport(a,t)
+        with self.assertRaisesRegex(ValueError,"ACTIVE_CONTAINERS"):self.run_case(transport)
+        self.assertFalse(any("/usr/bin/python3" in a for a,t in self.calls))
+    def test_missing_or_transport_placeholder_rejected(self):
+        for val in ("Sin salida","not-a-container"):
+            with self.assertRaisesRegex(ValueError,"DOCKER_CENSUS_FORMAT"):
+                b.process_census("W",lambda a,t:good("1 0 0 systemd\n" if "/usr/bin/ps" in a else val))
+    def test_snapshot_tamper_and_protected_state_drift(self):
+        self.run_case()
+        g=self.out/self.id/"guest"
+        (g/"unit-file.backup").write_bytes(b"bad")
+        with self.assertRaisesRegex(ValueError,"BACKUP_HASH"):b.read_snapshot(g)
+        (g/"unit-file.backup").write_bytes(self.unit)
+        self.base["protected"]={"hv_timesync_implicit":"N"}
+        self.write("original.json",self.base)
+        with self.assertRaisesRegex(ValueError,"INVENTORY_DRIFT"):b.read_snapshot(g)
+    def test_fixed_qualification_plan_not_executed(self):
+        self.assertEqual(b.restart_argv("W"),["W","--terminate","Ubuntu-24.04"])
+        self.assertEqual(b.collector_argv("P",self.bundle,self.out)[-7:],["620","-OutputRoot",str(self.out),"-SourcePin",b.PIN,"-Mode","qualification"])
+        with self.assertRaisesRegex(ValueError,"GUEST_ACTION"):b.guest_argv("W","S","D","shell")
+        self.assertEqual(self.calls,[])
+
+if __name__=="__main__":unittest.main()
