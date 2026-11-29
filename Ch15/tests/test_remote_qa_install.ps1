@@ -60,6 +60,20 @@ try {
     $manifest | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $evidence 'installed-files.json') -Encoding utf8
     Export-ScheduledTask -TaskName Ch15RemoteQA | Set-Content (Join-Path $evidence 'task.xml') -Encoding utf8
     & $script
+    # Reproduce actual owner state, without silently re-enabling an operator-disabled task.
+    Disable-ScheduledTask -TaskName Ch15RemoteQA | Out-Null
+    $disabledRefused=$false
+    try { & $script } catch {
+        if($_.Exception.Message -notmatch 'RQA_TASK_DISABLED'){throw}
+        $disabledRefused=$true
+    }
+    if(-not $disabledRefused -or (Get-ScheduledTask -TaskName Ch15RemoteQA).State.ToString() -ne 'Disabled'){throw 'DISABLED_TASK_NOT_REFUSED'}
+    Write-Host 'RQA_DISABLED_TASK_REFUSAL_PASS'
+    # Only explicit operator repair can enable the existing verified task.
+    & $script -EnableExistingTask
+    $enabled=Get-ScheduledTask -TaskName Ch15RemoteQA
+    if($enabled.State.ToString() -notin @('Ready','Running') -or -not $enabled.Settings.Enabled){throw 'RQA_REPAIR_NOT_ENABLED'}
+    Write-Host 'RQA_DISABLED_TASK_REPAIR_PASS'
     $id1='11111111111111111111111111111111'
     Write-Request $id1 'host-profile'
     Start-ScheduledTask -TaskName Ch15RemoteQA
