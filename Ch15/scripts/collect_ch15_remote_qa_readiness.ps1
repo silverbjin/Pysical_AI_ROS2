@@ -3,15 +3,15 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference='Stop'
-$pin='573852e45de1b0ac4b6f4fb27d9231e6c1a76176'
+$pin='77641ad59542912a4f1af008c262d385c6506e40'
 $root=Join-Path $env:ProgramData 'Ch15RemoteQA'
 $agent=Join-Path $env:LOCALAPPDATA 'SentinelX'
 $private=Join-Path $env:LOCALAPPDATA 'Ch15RemoteQA'
 $work=Join-Path $private 'qualification-readiness'
 $python=Join-Path $agent '.venv/Scripts/python.exe'
 $specs=@(
-    @{name='remote_qa_wsl_backend.py';sha='736aa0cdf2da414c513542f4c36ebf99c57aee31e3f053c46154b52ccbe66433'}
-    @{name='remote_qa_readiness_local.py';sha='0831ff39b5f5a83cc8d4d02e6f2ec67811e04045b452572e77c653eb45354de3'}
+    @{name='remote_qa_wsl_backend.py';sha='bdb014a81d69ead9a5478584e945cb13455597048ce73ee1ed064c1b413a6571'}
+    @{name='remote_qa_readiness_local.py';sha='9097a6ba72ab781d54d839a13c18edee33c39317edd6dc7e852f106d3b883838'}
     @{name='remote_qa_recovery_journal.py';sha='bf3d0738e43d0a1ff5ceef2367f8070b65da770badfce9fe7019109d94b810d9'}
     @{name='remote_qa_watchdog.py';sha='592de393e341f87d080d26da4894ae42f45e95d6b08199ef7ded593e6dc7d879'}
     @{name='remote_qa_restore_adapter.py';sha='262f3725c743f5b3705718e413542c56b3b8202129b26e403653ddee7970e303'}
