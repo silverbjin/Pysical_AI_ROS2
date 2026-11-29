@@ -5,11 +5,13 @@ writable path. A separate watchdog can observe the journal after process loss.
 An observer must not turn a missing or malformed marker into permission to retry.
 """
 import contextlib
+import errno
 import json
 import os
 from pathlib import Path
 import re
 import stat
+import time
 import uuid
 
 SCHEMA="ch15.rqa-recovery-journal.v1"
@@ -55,7 +57,7 @@ def publish(p,record):
     finally:
         if tmp.exists():tmp.unlink()
 
-def read(p):
+def _read_unlocked(p):
     p=safe_dir(p)
     r=json.loads(plain(p/"state.json").read_text(encoding="ascii"))
     if not isinstance(r,dict) or set(r)!={"schema","request_id","baseline_sha256","runner_pin","candidate_pin","phase","restore_evidence_sha256","protected_preserved"}:
@@ -73,20 +75,38 @@ def read(p):
 
 @contextlib.contextmanager
 def locked(p):
+    # Windows replacement of an open file can fail with WinError 5/32.
+    # Readers and writers use the SAME bounded lock, not a blind retry of
+    # the state transition. An outside uncooperative reader still fails closed.
     p=safe_dir(p)
     lock=plain(p/"state.lock")
+    deadline=time.monotonic()+5
     with lock.open("r+b") as f:
-        if os.name=="nt":
-            import msvcrt
-            msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
-        else:
-            import fcntl
-            fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        while True:
+            f.seek(0)
+            try:
+                if os.name=="nt":
+                    import msvcrt
+                    msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
+                else:
+                    import fcntl
+                    fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES,errno.EAGAIN,errno.EDEADLK):raise
+                left=deadline-time.monotonic()
+                if left<=0:raise TimeoutError("JOURNAL_LOCK_TIMEOUT") from exc
+                time.sleep(min(.025,left))
         try:yield
         finally:
             f.seek(0)
             if os.name=="nt":msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
             else:fcntl.flock(f,fcntl.LOCK_UN)
+
+def read(p):
+    p=safe_dir(p)
+    with locked(p):
+        return _read_unlocked(p)
 
 def arm(root,request_id,baseline_sha256):
     root=safe_dir(root)
@@ -108,7 +128,7 @@ def arm(root,request_id,baseline_sha256):
 def advance(p,phase):
     p=safe_dir(p)
     with locked(p):
-        r=read(p)
+        r=_read_unlocked(p)
         if {"ARMED":"APPROVAL_CONSUMED","APPROVAL_CONSUMED":"MUTATION_POSSIBLE","RESTORED":"CLOSED"}.get(r["phase"])!=phase:
             raise ValueError("JOURNAL_TRANSITION")
         r["phase"]=phase
@@ -120,7 +140,7 @@ def record_restore(p,evidence_sha256,protected_preserved):
         raise ValueError("RESTORE_NOT_VERIFIED")
     p=safe_dir(p)
     with locked(p):
-        r=read(p)
+        r=_read_unlocked(p)
         if r["phase"]!="MUTATION_POSSIBLE":raise ValueError("JOURNAL_TRANSITION")
         r.update(phase="RESTORED",restore_evidence_sha256=evidence_sha256,protected_preserved=True)
         publish(p,r)
