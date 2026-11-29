@@ -44,7 +44,7 @@ def prepare(unit=SERVICE,expected_links=None):
     if expected_links is not None and set(c["links"])!=set(expected_links):raise RuntimeError("NONSTANDARD_ENABLE_LINKS")
     return {"state":s,"config":c,"instance":fingerprint()}
 def apply(original,unit=SERVICE):
-    if not active(state(unit)) or config(unit)!=original["config"]:raise RuntimeError("BASELINE_CHANGED")
+    if fingerprint()!=original["instance"] or not active(state(unit)) or config(unit)!=original["config"]:raise RuntimeError("BASELINE_CHANGED")
     cmd(["systemctl","disable","--now",unit],timeout=60)
     s=state(unit);c=config(unit)
     if not disabled(s) or c["links"] or not same_fragment(c,original["config"]):raise RuntimeError("DISABLE_NOT_VERIFIED")
@@ -97,15 +97,20 @@ def main():
         expected={"sysinit.target.wants/systemd-timesyncd.service","dbus-org.freedesktop.timesync1.service"}
         original=prepare(expected_links=expected)
         original["protected"]=protect_snapshot()
+        if original["protected"]["hv_timesync_implicit"] not in ("1","Y","y"):raise RuntimeError("HYPERV_IMPLICIT_SYNC_NOT_CONFIRMED")
         save(baseline,original);return
     original=json.loads(baseline.read_text())
     if a.action=="apply":
+        if protect_snapshot()!=original["protected"]:raise RuntimeError("PROTECTED_STATE_CHANGED_BEFORE_APPLY")
         save(d/"apply-attempt.json",{"attempted":True})
         save(d/"applied.json",apply(original));return
     if a.action=="restore":
         save(d/"restore-attempt.json",{"attempted":True})
         s=restore(original)
-        save(d/"restored.json",{"state":s,"config":config(),"protected":protect_snapshot()});return
+        protected=protect_snapshot()
+        save(d/"restored.json",{"state":s,"config":config(),"protected":protected})
+        if protected!=original["protected"]:raise RuntimeError("PROTECTED_STATE_CHANGED")
+        return
     s=state();c=config();instance=fingerprint();protected=protect_snapshot()
     ok=disabled(s) and not c["links"] and same_fragment(c,original["config"]) and protected==original["protected"] and instance!=original["instance"]
     save(d/(a.action+".json"),{"state":s,"config":c,"instance":instance,"protected":protected,"verified":ok})

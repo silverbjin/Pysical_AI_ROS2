@@ -1,0 +1,92 @@
+name: Ch15 guest stability transaction QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/scripts/wsl_guest_stability_bootstrap.ps1','Ch15/scripts/guest_timesyncd_transaction.py','Ch15/python/guest_stability_verify.py','Ch15/python/guest_stability_guard.py','Ch15/tests/test_wsl_guest_stability.ps1','Ch15/tests/test_guest_timesyncd_transaction.py','.github/workflows/ch15-guest-stability.yml']
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - run: sudo env CH15_NATIVE_ISOLATED_QA=1 python3 Ch15/tests/test_guest_timesyncd_transaction.py -v
+  windows-0:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'guest-stability.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/wsl_guest_stability_bootstrap.ps1" -OutFile $raw
+          $h=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/wsl_guest_stability_bootstrap.ps1'])).hexdigest())"
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -cne $h){throw 'RAW_HASH'}
+          Write-Host "GUEST_STABILITY_RAW_SHA256=$h"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          & Ch15/tests/test_wsl_guest_stability.ps1 -RunnerPath $raw -OutputRoot (Join-Path $env:RUNNER_TEMP 'guest-qa')
+          $denied=$false
+          try{& $raw -GuestStabilityApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          $src=Join-Path $env:RUNNER_TEMP 'guest-qa/source'
+          foreach($p in @('scripts/guest_timesyncd_transaction.py','python/guest_stability_guard.py','python/guest_stability_verify.py')){
+            $expected=python -c "import hashlib,subprocess,sys;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/'+sys.argv[1]])).hexdigest())" $p
+            if((Get-FileHash (Join-Path $src $p) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected){throw "EMBEDDED_SOURCE_DRIFT $p"}
+          }
+          python -m py_compile (Join-Path $src 'scripts/guest_timesyncd_transaction.py') (Join-Path $src 'python/guest_stability_verify.py') (Join-Path $src 'python/guest_stability_guard.py')
+          if($LASTEXITCODE -ne 0){throw 'PYTHON_COMPILE'}
+          Write-Host 'GUEST_STABILITY_QA_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest-stability-powershell
+          path: |
+            ${{ runner.temp }}/guest-qa/*.zip
+            ${{ runner.temp }}/guest-qa/*.zip.sha256
+  windows-1:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'guest-stability.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/wsl_guest_stability_bootstrap.ps1" -OutFile $raw
+          $h=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/wsl_guest_stability_bootstrap.ps1'])).hexdigest())"
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -cne $h){throw 'RAW_HASH'}
+          Write-Host "GUEST_STABILITY_RAW_SHA256=$h"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          & Ch15/tests/test_wsl_guest_stability.ps1 -RunnerPath $raw -OutputRoot (Join-Path $env:RUNNER_TEMP 'guest-qa')
+          $denied=$false
+          try{& $raw -GuestStabilityApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          $src=Join-Path $env:RUNNER_TEMP 'guest-qa/source'
+          foreach($p in @('scripts/guest_timesyncd_transaction.py','python/guest_stability_guard.py','python/guest_stability_verify.py')){
+            $expected=python -c "import hashlib,subprocess,sys;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/'+sys.argv[1]])).hexdigest())" $p
+            if((Get-FileHash (Join-Path $src $p) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected){throw "EMBEDDED_SOURCE_DRIFT $p"}
+          }
+          python -m py_compile (Join-Path $src 'scripts/guest_timesyncd_transaction.py') (Join-Path $src 'python/guest_stability_verify.py') (Join-Path $src 'python/guest_stability_guard.py')
+          if($LASTEXITCODE -ne 0){throw 'PYTHON_COMPILE'}
+          Write-Host 'GUEST_STABILITY_QA_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest-stability-pwsh
+          path: |
+            ${{ runner.temp }}/guest-qa/*.zip
+            ${{ runner.temp }}/guest-qa/*.zip.sha256
