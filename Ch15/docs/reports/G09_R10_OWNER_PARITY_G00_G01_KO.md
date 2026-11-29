@@ -14,3 +14,6 @@ Microsoft Time-Service Operational 257=start, 258=stop, 265=source/stratum chang
 
 ## 회귀 CI 1차 RED 및 수정
 Run 46208051285: Linux 11/11 테스트 PASS (job141175176633), Windows job141175176817는 Ch13의 기존 긴 증거 경로 때문에 checkout에서 Filename too long/exit128, 실제 fixture 실행 NOT_RUN. Ch13 증거 삭제나 Windows 전역 설정 변경 없이 Ch15/python 및 Ch15/tests sparse checkout으로 수정. 새 회귀 CI만 수행한다. Microsoft KB2385818은 예약 작업 성공 후 자동 정지 가능성을 설명한다(특히 Method 3 관련 주의); 현재 PC의 정확한 종료 요청 주체는 미확정. 기존 4개의 사용자 Windows archive도 독립 재해시: lifecycle24/24, poll16/16, V3 25/25, recovery39/39, 모두 sidecar 및 실행 소스 일치.
+
+## 최종 G01 회귀 검수
+Run 46208212178 SUCCESS. Linux job141175691194 and Windows job141175691362 each 11/11 targeted route/session unit tests PASS. Windows also downloaded exact historical lifecycle PIN e3f5d9ec9d0e500c87f8f71217152da596b981fa, verified raw SHA256, loaded LibraryOnly, exercised actual old Invoke-LifeExperiment preflight with sanitized Local snapshot and mocked no-write dependencies; reproduced UNSUPPORTED_ORIGINAL_LIFECYCLE_NO_CHANGE and no mutation. No Windows service change. G00 owner parity complete, G01 route/fixture complete; G02 single normal start experiment approval required, owner experiment NOT_RUN. No new archive collector or repeated prior mission/CI suites. G03 new mutating runner not yet released. G04 blocked. Main and PR208 untouched.
