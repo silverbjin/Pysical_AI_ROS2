@@ -15,7 +15,7 @@ import sys
 import time
 import uuid
 
-RUNNER_PIN = "a4d942e900fd4ad789f528f95b11f7c1cb0ccea1"
+RUNNER_PIN = "e9ca48d2a83aabe2bdd185f90f565aeeba4fc3f4"
 OPS = frozenset(("host-profile", "inventory", "preflight"))
 ID = re.compile(r"[0-9a-f]{32}\Z")
 MAX_REQUEST = 2048
