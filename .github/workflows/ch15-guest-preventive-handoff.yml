@@ -1,0 +1,30 @@
+name: Ch15 mandatory preventive handoff gate
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/evidence/g09/r10_guest_preventive_handoff_receipt.json','Ch15/python/guest_preventive_handoff_gate.py','Ch15/tests/test_guest_preventive_handoff_gate.py','.github/workflows/ch15-guest-preventive-handoff.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - run: python3 Ch15/tests/test_guest_preventive_handoff_gate.py -v
+  handoff-required:
+    runs-on: ubuntu-24.04
+    needs: regression
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - run: python3 Ch15/python/guest_preventive_handoff_gate.py --receipt Ch15/evidence/g09/r10_guest_preventive_handoff_receipt.json --output handoff-decision.json --require-handoff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preventive-handoff-decision
+          path: handoff-decision.json

@@ -1,0 +1,51 @@
+{
+  "schema": "ch15.guest-preventive-handoff.v1",
+  "candidate_pin": "0816a5d116063fd0816c3de50d3a00a4fe0043cb",
+  "candidate_sha256": "6f4eb849209178be00ace6e0958a80b8d5fae6ebd08d35bd56c186bfdeb89cda",
+  "gates": {
+    "QG01": {
+      "status": "PASS",
+      "evidence": "Actual owner 87082df5... exact 30 manifest /10 source; source and first failure independently verified."
+    },
+    "QG02": {
+      "status": "PASS",
+      "evidence": "46225706183 RED exact owner shape; 46226409153 GREEN8/8 including native isolated systemd drop-in."
+    },
+    "QG03": {
+      "status": "PASS",
+      "evidence": "46226808345 official Noble debs, extracted unit and wsl-setup drop-in, md5 and exact install metadata verified; owner file bytes unknown until inventory."
+    },
+    "QG04": {
+      "status": "PASS",
+      "evidence": "46226409200 actual isolated service restore and 16 fixture lifecycle paths per shell; no mutation on incomplete inventory, exact link/hash checks and no foreign restoration."
+    },
+    "QG05": {
+      "status": "PASS",
+      "evidence": "46226409165 real native Win32 argv 6/6 per shell, previous actual owner transport pass reused."
+    },
+    "QG06": {
+      "status": "PASS",
+      "evidence": "46226808345 actual Linux 30s idle/Docker/Jazzy data, 600 samples each, RPCs and residual empty; service state fixture, Windows/WSL2 not claimed."
+    },
+    "QG07": {
+      "status": "BLOCKED",
+      "evidence": "Actual WSL2 import failed run46225894430; signed pinned MSI installed but WSL version unconfirmed run46226541308. No actual full WSL2 lab."
+    },
+    "QG08": {
+      "status": "NOT_RUN",
+      "evidence": "Actual matching Windows10/WSL2 whole-run 600s idle/load, restart and restore not performed. No fixture substitution."
+    },
+    "QG09": {
+      "status": "PASS",
+      "evidence": "Exact 32 ZIP/80 manifest,12 embedded files in both artifacts, source SHA and independent Artifact hashes verified."
+    },
+    "QG10": {
+      "status": "HOLD",
+      "evidence": "Owner candidate deliberately refuses mutation entrypoint; no released entrypoint or actual matching lab receipt. User handoff prohibited."
+    }
+  },
+  "lab_receipt": null,
+  "release_entrypoint_verified": false,
+  "owner_environment_acceptance": false,
+  "main_merge_authorized": false
+}
