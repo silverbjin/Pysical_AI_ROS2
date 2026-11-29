@@ -333,8 +333,56 @@ function Read-Snapshot([string]$Phase){
     Save-Json ($Phase+'-snapshot.json') $snap
     return $snap
 }
+function Compare-RegistryState([string]$Before,[string]$After,[string]$Peer){
+    # Only these exact existing key/name/kind pairs may change, with validated value shape.
+    # Preserve key presence, type and all other values; unknown changes fail closed.
+    $root='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time'
+    $qkey=$root+'\Config|LastKnownGoodTime'
+    $skey=$root+'\Config\Status|LastGoodSampleInfo'
+    $result=@{static_equal=$false;runtime_changes=@();static_changes=@();valid=$false}
+    try{
+        $aa=@(ConvertFrom-Json -InputObject $Before -ErrorAction Stop)
+        $bb=@(ConvertFrom-Json -InputObject $After -ErrorAction Stop)
+        if(-not $aa.Count -or -not $bb.Count){throw 'REGISTRY_SNAPSHOT_EMPTY'}
+        $am=@{};$bm=@{}
+        foreach($r in $aa){
+            if(-not $r.key -or -not $r.kind -or $null -eq $r.name -or $null -eq $r.value_json){throw 'REGISTRY_ROW_INVALID'}
+            $k=$r.key+'|'+$r.name
+            if($am.ContainsKey($k)){throw 'REGISTRY_DUPLICATE_KEY'}
+            $am[$k]=$r
+        }
+        foreach($r in $bb){
+            if(-not $r.key -or -not $r.kind -or $null -eq $r.name -or $null -eq $r.value_json){throw 'REGISTRY_ROW_INVALID'}
+            $k=$r.key+'|'+$r.name
+            if($bm.ContainsKey($k)){throw 'REGISTRY_DUPLICATE_KEY'}
+            $bm[$k]=$r
+        }
+        foreach($k in @(@($am.Keys)+@($bm.Keys)|Sort-Object -Unique)){
+            $x=$am[$k];$y=$bm[$k]
+            if($null -eq $x -or $null -eq $y -or $x.kind -cne $y.kind -or $x.key -cne $y.key -or $x.name -cne $y.name){
+                $result.static_changes+=@{id=$k;reason='KEY_OR_KIND_CHANGE'};continue
+            }
+            if($x.value_json -ceq $y.value_json){continue}
+            $allowed=$false
+            if($k -ceq $qkey -and $x.kind -ceq 'QWord'){
+                $v1=0L;$v2=0L
+                $allowed=([long]::TryParse([string]$x.value_json,[ref]$v1) -and [long]::TryParse([string]$y.value_json,[ref]$v2) -and $v1 -gt 0 -and $v2 -gt 0)
+            }elseif($k -ceq $skey -and $x.kind -ceq 'String'){
+                $v1=ConvertFrom-Json -InputObject $x.value_json -ErrorAction Stop
+                $v2=ConvertFrom-Json -InputObject $y.value_json -ErrorAction Stop
+                $rx='^[0-9]{1,19};'+[regex]::Escape($Peer)+'$'
+                $allowed=($v1 -is [string] -and $v2 -is [string] -and $v1 -cmatch $rx -and $v2 -cmatch $rx)
+            }
+            if($allowed){$result.runtime_changes+=@{id=$k;kind=$x.kind;before=$x.value_json;after=$y.value_json}}
+            else{$result.static_changes+=@{id=$k;reason='VALUE_CHANGE_NOT_ALLOWLISTED'}}
+        }
+        $result.valid=$true;$result.static_equal=($result.static_changes.Count -eq 0)
+    }catch{$result.error=$_.Exception.Message}
+    return $result
+}
 function Same-Static($A,$B){
-    return ((Same-Config $A.state $B.state) -and (@($A.triggers) -join '|') -ceq (@($B.triggers) -join '|') -and $A.qc -ceq $B.qc -and $A.registry_json -ceq $B.registry_json -and $A.tasks_json -ceq $B.tasks_json)
+    $r=Compare-RegistryState $A.registry_json $B.registry_json $A.state.peers
+    return ($r.valid -and $r.static_equal -and (Same-Config $A.state $B.state) -and (@($A.triggers) -join '|') -ceq (@($B.triggers) -join '|') -and $A.qc -ceq $B.qc -and $A.tasks_json -ceq $B.tasks_json)
 }
 function Is-Expected($S){
     return ($S.state.state -eq 'Stopped' -and $S.state.start -eq 3 -and $S.state.peers -ceq 'time.windows.com,0x9' -and $S.state.type -eq 'NTP' -and $S.state.ntp_enabled -eq 1 -and (Trigger-Class $S.triggers) -eq 'NETWORK_ON_OFF')
@@ -388,7 +436,12 @@ function Restore-Start($Original){
         if($s.state -ne 'Stopped'){
             if($script:status.concurrent_restart_detected){throw 'EXTERNAL_RESTART_NO_AUTOMATIC_STOP'}
             $pre=Read-Snapshot 'restore-before'
+            Save-Json 'restore-registry-diff.json' (Compare-RegistryState $Original.registry_json $pre.registry_json $Original.state.peers)
             if(-not (Same-Static $Original $pre)){throw 'EXTERNAL_CONFIG_CHANGE_NO_AUTOMATIC_STOP'}
+            Check-Preflight $pre.state (Get-Management)
+            if($script:status.start_exit -ne 0 -or $script:status.pre_restore_start_events -ne 1 -or $script:status.pre_restore_stop_events -ne 0 -or $script:status.pre_restore_events_error -or -not $script:status.owned_service_pid){throw 'SERVICE_OWNERSHIP_UNCONFIRMED_NO_STOP'}
+            $owner=Observe-Service
+            if($owner.state -ne 'Running' -or $owner.pid -ne $script:status.owned_service_pid){throw 'SERVICE_PID_CHANGED_NO_STOP'}
             if($pre.state.state -ne 'Stopped'){
                 Require-Ok (Invoke-OneStop) 'RESTORE_STOP_FAILED'
                 $deadline=(Now-Qpc)+20
@@ -396,6 +449,7 @@ function Restore-Start($Original){
             }
         }
         $after=Read-Snapshot 'restore-after'
+        Save-Json 'restored-registry-diff.json' (Compare-RegistryState $Original.registry_json $after.registry_json $Original.state.peers)
         if($after.state.state -ne 'Stopped' -or -not (Same-Static $Original $after)){throw 'RESTORE_STATE_OR_CONFIG_MISMATCH'}
         $script:status.rollback='VERIFIED';Note 'ORIGINAL_STOPPED_STATE_RESTORED'
     }catch{$script:status.rollback_error=$_.Exception.Message;Note ('ROLLBACK_UNVERIFIED '+$_.Exception.Message)}
@@ -444,7 +498,7 @@ function Begin-Capture {
     $script:filterName='Ch15Ntp'+[Guid]::NewGuid().ToString('N').Substring(0,8)
     $script:etl=Join-Path $script:root 'ntp.etl'
     $script:pcap=Join-Path $script:root 'ntp.pcapng'
-    Save-Json 'capture-plan.json' @{filter=$script:filterName;etl=$script:etl;protocol='UDP';port=123;packet_bytes=128;max_mb=16;mode='circular';component='nics'}
+    Save-Json 'capture-plan.json' @{filter=$script:filterName;etl=$script:etl;protocol='UDP';port=123;packet_bytes=128;max_mb=16;mode='circular';component='all'}
     $script:filterAttempted=$true
     Require-Ok (Pkt 'filter-add' @('filter','add',$script:filterName,'-t','UDP','-p','123')) 'FILTER_ADD_FAILED'
     $f=Pkt 'filter-added-readback' @('filter','list')
@@ -453,7 +507,7 @@ function Begin-Capture {
     $s=Pkt 'pre-capture-status' @('status')
     if($s.exit -ne 0 -or -not (Idle-Text $s.stdout)){throw 'CAPTURE_CONCURRENT_SESSION'}
     $script:captureAttempted=$true
-    $r=Pkt 'capture-start' @('start','--capture','--comp','nics','--pkt-size','128','--file-name',('"'+$script:etl+'"'),'--file-size','16','--log-mode','circular') 30
+    $r=Pkt 'capture-start' @('start','--capture','--comp','all','--pkt-size','128','--file-name',('"'+$script:etl+'"'),'--file-size','16','--log-mode','circular') 30
     Require-Ok $r 'CAPTURE_START_FAILED'
     $script:captureOwned=$true
     Confirm-Capture 'capture-started'
@@ -477,7 +531,7 @@ function End-Capture {
                 Require-Ok $stop 'CAPTURE_STOP_FAILED'
                 $script:status.capture_stopped_by_runner=$true
                 $script:status.capture_loss_report=$stop.stdout
-                $script:status.capture_no_events_lost_explicit=($stop.stdout -match '(?i)\(No events lost\)')
+                $script:status.capture_no_events_lost_explicit=($stop.stdout -match '(?i)\(No events lost\)|\(\uc190\uc2e4\ub41c \uc774\ubca4\ud2b8 \uc5c6\uc74c\)')
             }
             $s=Pkt 'capture-after-stop' @('status')
             if($s.exit -ne 0 -or -not (Idle-Text $s.stdout)){throw 'CAPTURE_STOP_UNVERIFIED'}
@@ -498,14 +552,72 @@ function End-Capture {
         $script:status.capture_cleanup='VERIFIED'
     }catch{$script:status.capture_cleanup_error=$_.Exception.Message;Note ('CAPTURE_CLEANUP_UNVERIFIED '+$_.Exception.Message)}
 }
+function Read-PcapBlocks([string]$Path){
+    $size=(Get-Item -LiteralPath $Path).Length
+    if($size -gt 67108864 -or $size -lt 28){throw 'PCAP_SIZE_INVALID'}
+    $bytes=[IO.File]::ReadAllBytes($Path)
+    $at=0;$sections=0;$interfaces=0;$epb=0;$otherPackets=0;$little=$true
+    function U32([int]$p,[bool]$le){
+        if($le){return [BitConverter]::ToUInt32($bytes,$p)}
+        [byte[]]$v=$bytes[$p..($p+3)];[Array]::Reverse($v);return [BitConverter]::ToUInt32($v,0)
+    }
+    while($at -lt $bytes.Length){
+        if($bytes.Length-$at -lt 12){throw 'PCAP_BLOCK_TRUNCATED'}
+        if([BitConverter]::ToUInt32($bytes,$at) -eq 0x0a0d0d0a){
+            $bom=[BitConverter]::ToUInt32($bytes,$at+8)
+            if($bom -eq 0x1a2b3c4d){$little=$true}elseif($bom -eq 0x4d3c2b1a){$little=$false}else{throw 'PCAP_BOM_INVALID'}
+        }elseif(-not $sections){throw 'PCAP_SECTION_MISSING'}
+        $t=U32 $at $little;$n=U32 ($at+4) $little
+        if($n -lt 12 -or $n%4 -ne 0 -or $n -gt $bytes.Length-$at -or (U32 ($at+$n-4) $little) -ne $n){throw 'PCAP_BLOCK_LENGTH_INVALID'}
+        if($t -eq 0x0a0d0d0a){if($n -lt 28){throw 'PCAP_SECTION_INVALID'};$sections++;$interfaces=0}
+        elseif($t -eq 1){if($n -lt 20){throw 'PCAP_INTERFACE_INVALID'};$interfaces++}
+        elseif($t -eq 6){
+            if($n -lt 32){throw 'PCAP_EPB_INVALID'}
+            $idx=U32 ($at+8) $little;$cap=U32 ($at+20) $little;$orig=U32 ($at+24) $little
+            if($idx -ge $interfaces -or $cap -gt $orig -or [Math]::Ceiling($cap/4.0)*4+32 -gt $n){throw 'PCAP_EPB_INVALID'}
+            $epb++
+        }elseif($t -in @(2,3)){$otherPackets++}
+        $at+=[int]$n
+    }
+    return @{sections=$sections;epb=$epb;unsupported_packet_blocks=$otherPackets;bytes=$size}
+}
+function Read-PacketCounters([string]$Text){
+    $rx=0L;$tx=0L;$rows=0
+    foreach($line in ($Text -split '\r?\n')){
+        if($line -match '(?i)\bRx\s+([0-9]+)\s+[0-9]+\s*\|\s*Tx\s+([0-9]+)\s+[0-9]+'){
+            $rx += [long]$Matches[1];$tx += [long]$Matches[2];$rows++
+        }elseif($line -match '(?i)\bTx\s+([0-9]+)\s+[0-9]+\s*\|\s*Rx\s+([0-9]+)\s+[0-9]+'){
+            $tx += [long]$Matches[1];$rx += [long]$Matches[2];$rows++
+        }
+    }
+    return @{rx=$rx;tx=$tx;rows=$rows;known=($rows -gt 0)}
+}
+function Classify-PacketEvidence($Counts,$Blocks){
+    if($Blocks.epb -eq 0){
+        if($Counts.known -and ($Counts.rx+$Counts.tx) -gt 0){return 'COUNTERS_NONZERO_PCAP_EMPTY_FAIL'}
+        return 'NO_PACKET_EVIDENCE_UNCONFIRMED'
+    }
+    if($Blocks.unsupported_packet_blocks -gt 0 -or -not $Counts.known){return 'PACKET_COVERAGE_UNCONFIRMED'}
+    return 'PACKET_BLOCKS_PRESENT_OFFLINE_REVIEW_REQUIRED'
+}
 function Convert-Capture {
     if(-not $script:status.capture_started){return}
     if(-not (Test-Path -LiteralPath $script:etl)){throw 'ETL_MISSING'}
     $script:status.etl_bytes=(Get-Item -LiteralPath $script:etl).Length
     Require-Ok (Pkt 'capture-convert' @('etl2pcap',('"'+$script:etl+'"'),'--out',('"'+$script:pcap+'"')) 40) 'PCAP_CONVERT_FAILED'
     if(-not (Test-Path -LiteralPath $script:pcap)){throw 'PCAP_MISSING'}
-    $script:status.pcap_bytes=(Get-Item -LiteralPath $script:pcap).Length
-    $script:status.packet_analysis='OFFLINE_REVIEW_REQUIRED'
+    $blocks=Read-PcapBlocks $script:pcap
+    $script:status.pcap_bytes=$blocks.bytes
+    $counts=@{known=$false;rx=0;tx=0;rows=0}
+    $f=Join-Path $script:root 'capture-counters.json'
+    if(Test-Path -LiteralPath $f){
+        $c=Get-Content -Raw -LiteralPath $f|ConvertFrom-Json
+        if($c.exit -eq 0){$counts=Read-PacketCounters $c.stdout}
+    }
+    $decision=Classify-PacketEvidence $counts $blocks
+    Save-Json 'packet-evidence.json' @{counters=$counts;blocks=$blocks;decision=$decision}
+    $script:status.packet_analysis=$decision
+    if($decision -ne 'PACKET_BLOCKS_PRESENT_OFFLINE_REVIEW_REQUIRED' -and $script:status.result -eq 'NTP_TRACE_OBSERVED_REVIEW_REQUIRED'){$script:status.result='NTP_TRACE_OBSERVATION_HOLD'}
 }
 function System-Head([string]$Phase){
     $log=Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop
@@ -547,6 +659,7 @@ function Run-NtpTrace($Original,$Base,$SysBase) {
     while((Get-State).state -eq 'StartPending' -and (Now-Qpc) -lt $deadline){Wait-Qpc 1}
     if((Get-State).state -ne 'Running'){Set-Hold 'SERVICE_NOT_RUNNING_NO_RESYNC';return}
     $before=Get-TraceSample 'before-resync' $Original
+    if($before.observation.state -eq 'Running' -and $before.observation.pid -gt 0){$script:status.owned_service_pid=$before.observation.pid}
     Save-Json 'before-resync.json' $before
     if($before.observation.state -ne 'Running'){Set-Hold 'SERVICE_STOPPED_NO_RESYNC';return}
     Confirm-Capture 'before-resync'
@@ -560,6 +673,7 @@ function Run-NtpTrace($Original,$Base,$SysBase) {
     $t0=Now-Qpc;$samples=@();$seenStopped=$false;$nextCheck=0
     do{
         $o=Observe-Service
+        if($o.state -eq 'Running' -and $o.pid -ne $script:status.owned_service_pid){$script:status.concurrent_restart_detected=$true}
         if($o.state -eq 'Stopped'){$seenStopped=$true}
         elseif($seenStopped -and $o.state -eq 'Running'){$script:status.concurrent_restart_detected=$true}
         $sample=@{qpc_s=(Now-Qpc);elapsed_s=((Now-Qpc)-$t0);observation=$o}
@@ -583,6 +697,7 @@ function Run-NtpTrace($Original,$Base,$SysBase) {
     System-New 'observed' $SysBase
     $final=Read-Snapshot 'observed-final'
     $script:status.config_unchanged=Same-Static $Original $final
+    Save-Json 'observed-registry-diff.json' (Compare-RegistryState $Original.registry_json $final.registry_json $Original.state.peers)
     $script:status.result='NTP_TRACE_OBSERVED_REVIEW_REQUIRED'
     if(-not $script:status.config_unchanged -or -not $script:status.coverage_complete){$script:status.result='NTP_TRACE_OBSERVATION_HOLD'}
 }
@@ -607,7 +722,7 @@ function Run-TraceExperiment {
         Save-Json 'local-addresses.json' $local
         $base=Event-Head 'pre-start';$sys=System-Head 'pre-start'
         $pre=Read-Snapshot 'pre-start'
-        if(-not (Is-Expected $pre) -or -not (Same-Static $original $pre)){Set-Hold 'STATE_OR_CONFIG_CHANGED_NO_START';return}
+        if(-not (Is-Expected $pre) -or -not (Same-Static $original $pre) -or $original.registry_json -cne $pre.registry_json){Set-Hold 'STATE_OR_CONFIG_CHANGED_NO_START';return}
         try{Check-Preflight $pre.state (Get-Management)}catch{Set-Hold $_.Exception.Message;return}
         [IO.File]::AppendAllText((Join-Path $script:root 'manual-rollback.txt'),([Environment]::NewLine+'# Pktmon: inspect status/filter list and capture-plan.json. Only stop an exact owned ETL session; remove filters ONLY if the sole exact owned filter remains. Never stop/delete another capture.'+[Environment]::NewLine),$script:utf8)
         Run-NtpTrace $original $base $sys
@@ -615,7 +730,7 @@ function Run-TraceExperiment {
     finally{
         if($script:filterAttempted -or $script:captureAttempted){End-Capture}
         if($script:attempted){
-            try{$ev=Read-NewEvents 'before-restore' $base;if(@($ev.events|Where-Object id -eq 257).Count -gt 1){$script:status.concurrent_restart_detected=$true}}catch{$script:status.pre_restore_events_error=$_.Exception.Message}
+            try{$ev=Read-NewEvents 'before-restore' $base;$script:status.pre_restore_start_events=@($ev.events|Where-Object id -eq 257).Count;$script:status.pre_restore_stop_events=@($ev.events|Where-Object id -eq 258).Count;if($script:status.pre_restore_start_events -gt 1){$script:status.concurrent_restart_detected=$true}}catch{$script:status.pre_restore_events_error=$_.Exception.Message}
             try{Restore-Start $original}catch{$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error=$_.Exception.Message}
             try{[void](Read-NewEvents 'post-restore' $base);System-New 'post-restore' $sys}catch{$script:status.post_restore_events_error=$_.Exception.Message}
         }
