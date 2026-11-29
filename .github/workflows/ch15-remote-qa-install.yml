@@ -4,6 +4,8 @@ on:
     paths:
       - 'Ch15/python/remote_qa_broker.py'
       - 'Ch15/scripts/install_ch15_remote_qa.ps1'
+      - 'Ch15/scripts/upgrade_ch15_remote_qa_runner.ps1'
+      - 'Ch15/python/remote_qa_runner.py'
       - 'Ch15/tests/test_remote_qa_broker.py'
       - 'Ch15/tests/test_remote_qa_install.ps1'
       - 'Ch15/docs/CH15_REMOTE_QA_INSTALL_KO.md'
@@ -17,7 +19,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
