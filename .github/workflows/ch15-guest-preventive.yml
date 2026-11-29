@@ -13,4 +13,4 @@ jobs:
         with:
           sparse-checkout: Ch15
           persist-credentials: false
-      - run: python3 Ch15/tests/test_guest_owner_preventive.py -v
+      - run: sudo env CH15_NATIVE_ISOLATED_QA=1 python3 Ch15/tests/test_guest_owner_preventive.py -v
