@@ -59,8 +59,8 @@ def run_logged(cmd,log,env=None,timeout=None):
     print('CH15_LOG='+str(log),flush=True)
     with log.open('wb') as f, log.open('rb',buffering=0) as reader:
         p=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True,env=env)
-        def mirror():
-            data=reader.read(65536)
+        def mirror(limit=65536):
+            data=reader.read(limit)
             if data:
                 sys.stdout.write(decoder.decode(data))
                 sys.stdout.flush()
@@ -70,7 +70,10 @@ def run_logged(cmd,log,env=None,timeout=None):
                 had_data=mirror()
                 rc=p.poll()
                 if rc is not None:
-                    while mirror():pass
+                    # Drain only bytes present when the owned child exits.
+                    end=os.fstat(reader.fileno()).st_size
+                    while reader.tell()<end:
+                        if not mirror(min(65536,end-reader.tell())):break
                     sys.stdout.write(decoder.decode(b'',final=True))
                     sys.stdout.flush()
                     return rc
