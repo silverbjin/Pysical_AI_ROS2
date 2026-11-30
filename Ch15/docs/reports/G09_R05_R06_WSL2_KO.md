@@ -44,3 +44,28 @@ curl -fsSL "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$CH15_S
 ```
 
 증거 검토 후만 Owner MVP PASS 판단. 사용자 최종 승인 전 main merge 금지. 별도 환경 gate PASS/전체 물리 제품 인수로 표현 금지.
+
+## 2026-11-30 — MVP Owner F06 완료 및 F01 전용 실시간 실행기 인수 (최신)
+이 절은 앞의 F06/F01 반복 실행 명령을 대체한다. F06 실제 Owner PASS: run 20261130T131824Z_88902bf1818e4ab680329416d6bdd6b5, archive SHA256 2262f914f8a3307d28915364ef98d99441df426ea22523a1e2f4aefc40e165bf, 내부42/42 verified. F01 run 20261130T133214Z_5bd3cea0b2a94359a7bb267b1b47a607 SHA256 a71fe75fb462969e4088e35208f06ce66d1b397cbf9a17eed9795203b899f921, 내부10/10 verified, operator interrupt exit130; forced cleanup true/residual container0. 미션 NOT_RUN. 기존 RED 및 scope 제한 보존. F06 재실행 금지.
+### 교육용 디버깅 기록
+F06 전체 829.58s, apt index 617s, package download133s, build33.8s, mission 약2.16s. F01 79.45s에 interface 생성 중 취소. 원인: owner_runner.run_logged stdout/stderr를 raw file에만 쓰고 wait() 하여 사용자 터미널이 침묵, --rm 격리 컨테이너마다 apt/build 재수행. 로봇 미션 실패 증거 없음.
+최소 수정: 기존 raw file descriptor 유지, 별도 reader로 64KiB씩 UTF-8 incremental decode하여 stdout 표시, 15s heartbeat, 종료 시 파일 크기 snapshot까지만 drain. 기존 monotonic timeout/INT/25s/KILL 및 원본 evidence 보존. Runtime stage marker만 추가, 미션/안전/의존성/timeout 변경 없음. 캐시/Remote QA/time 계통 확장 없음.
+실제 CI 46431069896 job141890679526 success: 5/5 tests (live-before-exit 및 byte exact/stderr/nonzero, quiet heartbeat, large output, timeout reap, interrupt reap), bash syntax PASS. Book Lab 46431069829 success. ROS 전체 재시험 skipped 의도적. 초기 full-checkout CI는 별도 기록, 최신 sparse checkout exact PIN에서 GREEN. Owner F01 actual 아직 NOT_RUN.
+### Owner F01 단독 원샷
+기능 PIN 6d4fa07f8c101571ad4a2c3fc40630310a6bf623, CI 실제 bootstrap digest 40c306ac8cf2ff7e652e9b36e3f880f771e2f9276ec17a5589a5e149d403c606. WSL2 Ubuntu24.04, Docker running, no sudo. Headless mock fault, physical F01 remains BLOCKED. APT/download/build 반복 시간은 남음; 단계 및 진행 로그 확인, 실제 runner timeout 1200s 유지. F01만 실행.
+```bash
+(
+  set -Eeuo pipefail
+  export CH15_SOURCE_SHA=6d4fa07f8c101571ad4a2c3fc40630310a6bf623
+  export CH15_BOOTSTRAP_SHA256=40c306ac8cf2ff7e652e9b36e3f880f771e2f9276ec17a5589a5e149d403c606
+  export CH15_WORK_ROOT="$HOME/ch15-owner"
+  mkdir -p "$CH15_WORK_ROOT"
+  file="$(mktemp "$CH15_WORK_ROOT/bootstrap-f01.XXXXXXXX")"
+  trap 'rm -f -- "$file"' EXIT
+  curl -fsSL "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$CH15_SOURCE_SHA/Ch15/scripts/bootstrap_ch15.sh" -o "$file"
+  printf '%s  %s\n' "$CH15_BOOTSTRAP_SHA256" "$file" | sha256sum -c -
+  docker info >/dev/null
+  bash "$file" --check faults --scenario F01 --headless
+)
+```
+Submit new archive + SHA256 privately; compare actual F01 stop/fault receipt/mission terminal/cleanup. Main merge requires final user approval. SentinelX existing allowlist cannot dispatch this mission; user action only. No raw private logs committed.
