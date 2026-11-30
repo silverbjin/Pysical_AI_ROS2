@@ -798,3 +798,27 @@ jobs:
           export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/Ch16/scripts"
           python3 Ch16/scripts/g09_static_audit.py
           python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
+  g09-release-manifest:
+    if: contains(github.event.head_commit.message, 'G09-release:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+          persist-credentials: false
+      - name: Static trace, registered claim audit and candidate exact manifest
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 Ch16/scripts/g09_static_audit.py
+          python3 Ch16/scripts/g08_evidence_audit.py "$RUNNER_TEMP/g08-recheck.json"
+          python3 Ch16/scripts/g09_release_manifest.py "$RUNNER_TEMP/ch16-release"
+          cd "$RUNNER_TEMP/ch16-release"
+          sha256sum release_manifest.json SHA256SUMS > artifact_SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ch16-g09-candidate-manifest
+          path: ${{ runner.temp }}/ch16-release/
+          retention-days: 30

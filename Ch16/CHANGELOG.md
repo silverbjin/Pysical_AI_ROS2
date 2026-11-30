@@ -18,3 +18,5 @@
 G07 V1 discovery/CDR observation RED retained: [report](docs/reports/G07_V1_DISCOVERY_AND_DIGEST_RED_KO.md).
 
 - G08 portfolio and registered claims audit PASS: [receipt](evidence/g08_receipt.json).
+
+- G09 V4 Linux CI separate entrypoint integration PASS; Owner L3 and release rights HOLD. Functional PIN 20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d. [V4 receipt](evidence/g09_v4_receipt.json), [Owner guide](docs/OWNER_ACCEPTANCE_GUIDE_KO.md).

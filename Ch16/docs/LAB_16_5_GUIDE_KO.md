@@ -22,3 +22,10 @@ ros2 run ch16_visualization debug_visualizer
 OBS에서 화면 캡처 및 텍스트 소스에 profile/Run ID/실험 범위를 넣는다. 서로 다른 실행은 split scene 또는 별도 장면으로 구분한다. 원본 영상/Owner 로그 공개는 권리 확인 전 금지. 사용자 GUI 확인은 G09. 데모가 미션 성공 증거를 대신하지 않는다.
 
 OBS 권장 녹화 1080p/30fps; 이는 영상 저장 설정이며 Overlay의 발행 5Hz 제한을 변경하지 않습니다. 로컬 영상 제출 가능(공개 업로드 필수 아님).
+
+## G09 검수 후보 실제 실행 진입점
+[Owner 원샷 가이드](OWNER_ACCEPTANCE_GUIDE_KO.md)의 다운로드·PIN·SHA256 확인 후 해당 BOOT와 환경변수를 사용한다. 기능 PIN 20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d. 아래 실행은 기존 합격 검수를 반복할 필요가 없는 경우 실행하지 않는다. 사용자 로컬 실습 시 새 evidence/run을 사용한다.
+```bash
+bash "$BOOT" --check demo --gui
+```
+실제 WSLg 시각 확인과 screenshot/recording 필수. CI headless는 O06 대체 불가.

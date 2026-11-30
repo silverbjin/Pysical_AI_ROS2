@@ -8,3 +8,13 @@
 실패 시: 최초 실패 경계, 원본 receipt, SHA/Run ID를 보존하고 범위를 구분한다. 안전 제한 임의 완화/호스트 변경/전역 kill 금지.
 정리: 실행한 경우 소유 프로세스 및 독립 graph 종료 확인, 새 evidence dir 유지; 읽기 전용 분석은 실행 없음.
 제출물: 근거 경로, profile, SHA, 정상/실패/N/A, 결과 보고서, Q1,Q7,Q11 답안. 미검증 GUI/실물·권리 HOLD. 
+
+## G09 검수 후보 실제 실행 진입점
+[Owner 원샷 가이드](OWNER_ACCEPTANCE_GUIDE_KO.md)의 다운로드·PIN·SHA256 확인 후 해당 BOOT와 환경변수를 사용한다. 기능 PIN 20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d. 아래 실행은 기존 합격 검수를 반복할 필요가 없는 경우 실행하지 않는다. 사용자 로컬 실습 시 새 evidence/run을 사용한다.
+```bash
+bash "$BOOT" --check mock --headless
+# 분석만 추가 수행 시, mock의 실제 evidence dir/runs 절대경로 사용
+bash "$BOOT" --check metrics --input "/absolute/mock_evidence/runs"
+bash "$BOOT" --check report --input "/absolute/mock_evidence/runs"
+```
+V4 실제 mock의 동일 Run 분석은 자동 수행됨; 별도 metrics/report --input은 실제 Owner 추가 경로(부모 runs 폴더에 instrumented run 하나), CI standalone 미실행. 기존 G03 표준10회 CSV 및 CPU/MuJoCo 데이터는 기존 결과 분석만.

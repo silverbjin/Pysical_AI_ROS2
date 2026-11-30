@@ -7,3 +7,10 @@
 4. [CHANGELOG](../CHANGELOG.md)에서 Added/Fixed/Inherited/Known Issues를 구분하고 [실패 분석](KNOWN_ISSUES_KO.md)을 기록합니다. 새로운 릴리스 태그를 만들지 않습니다.
 
 완료 조건: 문서 링크 정상, Mermaid 렌더, typed helper 5/5, Mock와 physical 별도, 권리 및 미검증 기능 표시. 실제 환경의 사용자 실행은 G09에 연결합니다.
+
+## G09 검수 후보 실제 실행 진입점
+[Owner 원샷 가이드](OWNER_ACCEPTANCE_GUIDE_KO.md)의 다운로드·PIN·SHA256 확인 후 해당 BOOT와 환경변수를 사용한다. 기능 PIN 20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d. 아래 실행은 기존 합격 검수를 반복할 필요가 없는 경우 실행하지 않는다. 사용자 로컬 실습 시 새 evidence/run을 사용한다.
+```bash
+bash "$HOME/ch16-owner/sources/20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d/Ch16/scripts/run_lab.sh" 16.4 --guide
+```
+검수 결과와 실제 archive 경로를 제출하고 scope/한계를 기재한다.

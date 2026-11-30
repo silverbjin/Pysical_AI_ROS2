@@ -9,40 +9,8 @@
 - WSL2 Ubuntu 24.04 / Python 3.12 / ROS 2 Jazzy, CPU 기본; GPU·WSLg GUI는 Owner 별도 검수. 실제 보드/로봇 미사용.
 
 ## Installation & Usage
-개발용 명령입니다. 최종 사용자용 SHA256 고정 원샷은 G09에서 제공하며, 아직 릴리스로 인정하지 않습니다. 이미 ROS 2 Jazzy가 설치된 격리 Ubuntu에서 실행합니다. 새 로컬 작업 폴더 사용, 다른 로봇과 도메인을 공유하지 마십시오. 기존 workspace를 덮어쓰지 않습니다.
-
-```bash
-# 실제 G05 합격 소스 PIN (G06 문서는 이후 커밋에 존재)
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git ch16-dev
-cd ch16-dev
-git checkout --detach 76d4a066ddca6b94f30e6dcf7f7505b2ae627471
-# 온라인/격리 CI용 의존성: 사용자 환경 apt 설치는 별도 승인 후
-source /opt/ros/jazzy/setup.bash
-```
-
-필요 의존성은 [G05 CI 빌드 스크립트](scripts/g05_ci.sh) 및 [G02 CI 스크립트](scripts/g02_ci.sh)에 명시되어 있습니다. 스크립트 전체는 /repo·/evidence 마운트가 있는 CI 컨테이너 전용이며 호스트에서 그대로 실행하지 않습니다. 설치된 colcon, ROS 의존성, numpy/matplotlib 사용이 전제입니다. 아래는 기존 workspace를 수정하지 않는 개발용 수동 빌드입니다.
-
-```bash
-REPO="$PWD"
-WS="$(mktemp -d)"
-mkdir "$WS/upstream" "$WS/ch16"
-cd "$WS/upstream"
-colcon build --base-paths "$REPO/Ch15/ros2_ws/src" --packages-select ch15_interfaces ch15_adapters ch15_safety ch15_mission
-source install/setup.bash
-cd "$WS/ch16"
-colcon build --base-paths "$REPO/Ch16/ros2_ws/src" --packages-select ch16_validation ch16_metrics ch16_fault_injection
-source install/setup.bash
-ros2 launch ch16_validation integrated_mission_v2.launch.py --show-args
-cd "$REPO"
-# 명시적 격리 Mock 전용; 150~152 도메인에 다른 세션이 없어야 함
-export CH16_ISOLATED_DDS=1 CH16_SOURCE_SHA="$(git rev-parse HEAD)"
-export CH15_SOURCE_SHA=adce72ae049598324c49b94bbb8327b1895226c8
-python3 Ch16/python/auto_stress_test.py --count 3 --seed 42 --out "$WS/stress"
-# 실제 표준 10회 기존 자료 분석: 새 미션 반복 불필요
-python3 Ch16/python/analyze_performance.py Ch16/evidence/g03/attempts.csv "$WS/analysis"
-```
-
-호스트에서 위 조합의 최종 WSL2 검수는 NOT_RUN. CI에서 동일 패키지·실행기·분석기를 각각 검수했습니다. 사용자 배포 전 G09의 clean build 및 원샷 인수를 따릅니다. 기존 Ch15의 설명은 [LAB 15.3](../Ch15/docs/LAB_15_3_GUIDE_KO.md) 참고.
+[**G09 사용자 인수 가이드 — SHA256 고정 원샷**](docs/OWNER_ACCEPTANCE_GUIDE_KO.md). 기능 PIN `20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d`, Bootstrap SHA256 `407a4ec37729cf73616a7f12e11647370402e9a0d71184b1988dfcf0eb2619fd`. WSL2 Ubuntu24.04 / Python3.12 / Docker (Jazzy/Harmonic in container). 실제 Linux CI에서 세 자동 모드와 headless camera, 원격 다운로드, 아카이브가 성공했습니다. Owner WSLg·L3 NOT_RUN. 이 단계는 로컬 검수 후보이며 출판 릴리스가 아닙니다. 호스트 sudo/서비스/clock/network 수정 없음.
+[8절 가이드](docs/LAB_16_1_GUIDE_KO.md) · [연습문제](docs/EXERCISE_GUIDE_KO.md) · [최종 도서 범위](docs/FINAL_BOOK_RELEASE_KO.md).
 
 ## Architecture
 [Mock 시스템 Mermaid](docs/system_architecture.mmd) · [독립 물리 그래프](docs/physical_architecture.mmd) · [Mock ICD](docs/ICD_KO.md) · [물리 ICD](docs/PHYSICAL_ICD_KO.md) · [TF 관측](docs/TF_TREE_KO.md). 실습 16.4는 [문서화 가이드](docs/LAB_16_4_GUIDE_KO.md)를 사용합니다. Mock 제어 명령은 Arbiter 단독으로 /cmd_vel에 전달하며, 관측자는 명령을 발행하지 않습니다.

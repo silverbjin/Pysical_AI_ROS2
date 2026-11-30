@@ -10,3 +10,5 @@
 
 ## G06 신규 문서화 감사
 Ch16 primitive IMU SDF 및 runtime 파생 XML은 신규 작성/기존 source reference이며, 외부 native 자산 포함 없음. Generated summary/plot/Mermaid만 교육용 후보; 실제 RGB 원본, raw MCAP 및 private Owner log는 staging 제외. 신규 패키지 license TODO는 출판 전 결정 필요. 권리 상태를 기술 PASS로 대체하지 않음.
+
+G09: [최종 배포 범위](FINAL_BOOK_RELEASE_KO.md). 새 source manifest는 무결성 후보 목록이며 권리 확인을 대체하지 않는다. root LICENSE 및 신규 패키지 TODO 미확정. 실제 private archive는 CI 외부 raw 다운로드/공개하지 않았으며 sanitized ZIP만 별도 확인했다.

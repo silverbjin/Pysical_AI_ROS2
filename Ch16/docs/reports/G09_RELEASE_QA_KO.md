@@ -15,3 +15,12 @@ PIN c9bb99bb7ef7a49dc54b38f857e1c6c6083f6dee, CI46536011925/job142262719808, art
 
 ## V3/P2 RED → V4
 CI46536766644, all five entrypoint jobs failed before runtime at owner_runner.py line155 unmatched closing parenthesis in external receipt status change. Remote bootstrap checksum and exact clone succeeded; no new mission, physics, fault or GUI executed. Corrected one surplus closing parenthesis and added mandatory AST/shell syntax and CLI/archive test gate before all five runtime jobs. Existing V2 runtime evidence remains unchanged. [RED](G09_V3_SYNTAX_RED_KO.md).
+
+## V4 actual CI closure (CI Linux, not Owner)
+Functional PIN 20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d, bootstrap SHA256 407a4ec37729cf73616a7f12e11647370402e9a0d71184b1988dfcf0eb2619fd, CI46537447576 all seven non-skipped jobs PASS; Book CI46537454467 PASS. G00 protected15/15; AST/bash and CLI archive7/7; direct apt pin19/19; four upstream and four Ch16 builds. Five sanitized ZIPs downloaded, outer SHA256, CRC, exact member coverage and 76/76 individual hashes independently verified. [V4 receipt](../../evidence/g09_v4_receipt.json).
+- Bootstrap actual remote exact download/clone, tamper rejected, existing FMEA5 inherited only, CI GUI blocked and three archive receipts verified.
+- Mock actual instrumented completion 3.499549989s, four terminal UUID, 23 typed event parity, 324 CSV flush, resource18, children7, archive41 members, 1 allowed ROS latest pointer omitted and recorded. V2 exact symlink remains UNKNOWN. Archive integrity replay --evidence succeeded.
+- Physical actual Harmonic light3 (30 RGB frames) and IMU3 (600 samples), independent family audit, 12 clean children, archive121 members.
+- Faults actual relay3, inputs360/output338/drops22, original watchdog active latch at 200/500ms profiles, separate F01 ABORTED with exact UUID, guard .341847888s, block-to-zero .00009407s, pick0, children16, archive86 members. Not physical F01.
+- Demo actual camera14/14 matched header/pixels, max2.692446903Hz, no control, children3, archive28 members. Headless only. GUI user visual confirmation still required.
+- All four runtime wrappers exit0, no residual containers. Actual private archives independently checked by separate CLI inside CI, not downloaded publicly. O01~O07 NOT_RUN; no merge, tag or publication. Functional runtime fixed; final docs/manifest in report-only commit, exact file checks. Combined --check all and standalone --input paths have not been separately executed, same tested adapters used. Owner guide uses tested individual modes for required acceptance.
