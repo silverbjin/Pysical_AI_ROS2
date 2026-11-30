@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$LibraryOnly,[switch]$VerifyOnly,[switch]$Approved,[switch]$PollChangeApproved,[switch]$LifecycleApproved,[string]$SourcePin,[string]$SourceSha256,
+param([switch]$LibraryOnly,[switch]$VerifyOnly,[switch]$Approved,[switch]$PollChangeApproved,[switch]$LifecycleApproved,[switch]$OwnerRecoveryApproved,[string]$SourcePin,[string]$SourceSha256,
       [string]$OutputRoot=(Join-Path $HOME 'ch15-windows-time-evidence'))
 $ErrorActionPreference='Stop'
 $script:root=$null
@@ -713,6 +713,321 @@ function Invoke-LifeLifecycle {
     }catch{$script:status.error=$_.Exception.Message;Note ('LIFECYCLE_EXECUTION_ERROR '+$_.Exception.Message)}
     finally{Life-History 'life-after';Complete-Life $original}
 }
+
+# Owner PC supervised repair. Reuse existing native operations and archive.
+function Owner-Static($A,$B,[string]$ExpectedPeer) {
+    if($B.state.peers -cne $ExpectedPeer -or $A.state.start -ne $B.state.start -or
+       $A.state.delayed -ne $B.state.delayed -or $A.state.type -cne $B.state.type -or
+       $A.state.ntp_enabled -ne $B.state.ntp_enabled -or $A.qc -cne $B.qc -or
+       $A.tasks_json -cne $B.tasks_json -or -not (Same-Triggers $A.triggers $B.triggers)){return $false}
+    try {
+        $x=Owner-Registry $A.registry_json $A.state.peers
+        $y=Owner-Registry $B.registry_json $ExpectedPeer
+        return ($x -ceq $y)
+    }catch{return $false}
+}
+function Owner-Registry([string]$Raw,[string]$Peer) {
+    $rows=@(ConvertFrom-Json -InputObject $Raw -ErrorAction Stop)
+    $root='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time'
+    $seen=@{};$peers=0
+    foreach($r in $rows){
+        $key=$r.key+'|'+$r.name
+        if($seen.ContainsKey($key)){throw 'DUPLICATE_REGISTRY_ROW'}
+        $seen[$key]=$true
+        if($key -ceq ($root+'\Parameters|NtpServer')){
+            if($r.kind -cne 'String' -or (ConvertFrom-Json -InputObject $r.value_json) -cne $Peer){throw 'PEER_ROW_INVALID'}
+            $r.value_json='"time.windows.com,0x9"';$peers++
+        }elseif($key -ceq ($root+'\Config|LastKnownGoodTime')){
+            $v=0L
+            if($r.kind -cne 'QWord' -or -not [long]::TryParse([string]$r.value_json,[ref]$v) -or $v -lt 0){throw 'RUNTIME_QWORD_INVALID'}
+            $r.value_json='0'
+        }elseif($key -ceq ($root+'\Config\Status|LastGoodSampleInfo')){
+            $v=ConvertFrom-Json -InputObject $r.value_json
+            if($r.kind -cne 'String' -or $v -isnot [string] -or $v -cnotmatch '^[0-9]{1,19};time\.windows\.com,0x[89]
+if((([int][bool]$VerifyOnly+[int][bool]$Approved+[int][bool]$PollChangeApproved+[int][bool]$LifecycleApproved+[int][bool]$OwnerRecoveryApproved) -ne 1) -or $SourcePin -notmatch '^[0-9a-f]{40}$' -or $SourceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $SourceSha256){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
+$principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'ELEVATED_POWERSHELL_REQUIRED'}
+$mutex=New-Object Threading.Mutex($false,'Global\Ch15WindowsTimeRecovery')
+$owned=$false
+try{
+    $owned=$mutex.WaitOne(0)
+    if(-not $owned){throw 'ANOTHER_RECOVERY_RUNNING'}
+    $script:root=Join-Path $OutputRoot ([Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $script:root -Force|Out-Null
+    $script:status=@{result='WINDOWS_TIME_INCOMPLETE';source_pin=$SourcePin;source_sha256=$SourceSha256;clock_correction_attempted=$false;rollback='NOT_NEEDED';owner_environment_acceptance=$false}
+    if($OwnerRecoveryApproved){
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;owner_recovery_approved=$true}
+        Invoke-OwnerRecovery
+        return
+    }
+    if($LifecycleApproved){
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;lifecycle_approved=$true}
+        Invoke-LifeLifecycle
+        return
+    }
+    if($PollChangeApproved){
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;poll_change_approved=$true;approved=$false;verify_only=$false}
+        Invoke-PollLifecycle
+        return
+    }
+    $original=$null
+    try{
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;approved=[bool]$Approved;verify_only=[bool]$VerifyOnly}
+        $original=Get-State
+        $script:status.verify_only=[bool]$VerifyOnly
+        if($VerifyOnly){
+            Save-Json 'before-state.json' $original
+            Invoke-VerifyOnly $original
+        }else{
+            Write-Backup $original
+            Note "BACKUP_SAVED=$script:root"
+            $mgmt=Get-Management;Save-Json 'management.json' $mgmt
+            [void](Native 'wsl.exe' @('--list','--verbose') 20 'wsl-inventory')
+            Invoke-Repair $original $mgmt
+        }
+    }catch{
+        $script:status.error=$_.Exception.Message
+        Note ('RECOVERY_NOT_ACCEPTED '+$_.Exception.Message)
+    }finally{
+        if($script:status.result -ne 'WINDOWS_TIME_CANDIDATE_REVIEW_REQUIRED' -and $script:changed){
+            try{Restore-State $original;$script:status.rollback='VERIFIED'}
+            catch{$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error=$_.Exception.Message}
+        }
+        try{Save-Json 'final-state.json' (Get-State)}catch{$script:status.final_state_error=$_.Exception.Message}
+        try{[void](Native 'sc.exe' @('qtriggerinfo','W32Time') 15 'service-triggers-after')}catch{}
+        try{Save-Json 'time-events.json' @(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Time-Service'} -MaxEvents 30|Select-Object TimeCreated,Id,Message)}
+        catch{Save-Json 'time-events-error.json' @{error=$_.Exception.Message}}
+        Complete-Run
+    }
+}finally{
+    if($owned){$mutex.ReleaseMutex()}
+    $mutex.Dispose()
+}
+){throw 'RUNTIME_SAMPLE_INVALID'}
+            $r.value_json='"0;time.windows.com,0x9"'
+        }elseif($key -ceq ($root+'\TimeProviders\NtpClient|SpecialPollTimeRemaining')){
+            if($r.kind -cne 'MultiString' -or -not $r.value_json.TrimStart().StartsWith('[')){throw 'RUNTIME_POLL_KIND_INVALID'}
+            $v=@(ConvertFrom-Json -InputObject $r.value_json)
+            if($v.Count -lt 1 -or $v.Count -gt 16 -or @($v|Where-Object {$_ -isnot [string] -or ($_ -cne '' -and $_ -cnotmatch '^time\.windows\.com,[0-9a-fA-F]{1,16}
+if((([int][bool]$VerifyOnly+[int][bool]$Approved+[int][bool]$PollChangeApproved+[int][bool]$LifecycleApproved) -ne 1) -or $SourcePin -notmatch '^[0-9a-f]{40}$' -or $SourceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $SourceSha256){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
+$principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'ELEVATED_POWERSHELL_REQUIRED'}
+$mutex=New-Object Threading.Mutex($false,'Global\Ch15WindowsTimeRecovery')
+$owned=$false
+try{
+    $owned=$mutex.WaitOne(0)
+    if(-not $owned){throw 'ANOTHER_RECOVERY_RUNNING'}
+    $script:root=Join-Path $OutputRoot ([Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $script:root -Force|Out-Null
+    $script:status=@{result='WINDOWS_TIME_INCOMPLETE';source_pin=$SourcePin;source_sha256=$SourceSha256;clock_correction_attempted=$false;rollback='NOT_NEEDED';owner_environment_acceptance=$false}
+    if($LifecycleApproved){
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;lifecycle_approved=$true}
+        Invoke-LifeLifecycle
+        return
+    }
+    if($PollChangeApproved){
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;poll_change_approved=$true;approved=$false;verify_only=$false}
+        Invoke-PollLifecycle
+        return
+    }
+    $original=$null
+    try{
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;approved=[bool]$Approved;verify_only=[bool]$VerifyOnly}
+        $original=Get-State
+        $script:status.verify_only=[bool]$VerifyOnly
+        if($VerifyOnly){
+            Save-Json 'before-state.json' $original
+            Invoke-VerifyOnly $original
+        }else{
+            Write-Backup $original
+            Note "BACKUP_SAVED=$script:root"
+            $mgmt=Get-Management;Save-Json 'management.json' $mgmt
+            [void](Native 'wsl.exe' @('--list','--verbose') 20 'wsl-inventory')
+            Invoke-Repair $original $mgmt
+        }
+    }catch{
+        $script:status.error=$_.Exception.Message
+        Note ('RECOVERY_NOT_ACCEPTED '+$_.Exception.Message)
+    }finally{
+        if($script:status.result -ne 'WINDOWS_TIME_CANDIDATE_REVIEW_REQUIRED' -and $script:changed){
+            try{Restore-State $original;$script:status.rollback='VERIFIED'}
+            catch{$script:status.rollback='FAILED_OR_UNVERIFIED';$script:status.rollback_error=$_.Exception.Message}
+        }
+        try{Save-Json 'final-state.json' (Get-State)}catch{$script:status.final_state_error=$_.Exception.Message}
+        try{[void](Native 'sc.exe' @('qtriggerinfo','W32Time') 15 'service-triggers-after')}catch{}
+        try{Save-Json 'time-events.json' @(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Time-Service'} -MaxEvents 30|Select-Object TimeCreated,Id,Message)}
+        catch{Save-Json 'time-events-error.json' @{error=$_.Exception.Message}}
+        Complete-Run
+    }
+}finally{
+    if($owned){$mutex.ReleaseMutex()}
+    $mutex.Dispose()
+}
+)}).Count){throw 'RUNTIME_POLL_INVALID'}
+            $r.value_json='["time.windows.com,0"]'
+        }
+    }
+    if($peers -ne 1){throw 'PEER_ROW_MISSING'}
+    return (ConvertTo-Json -InputObject $rows -Depth 10 -Compress)
+}
+function Owner-Service {
+    $s=Get-CimInstance Win32_Service -Filter "Name='W32Time'" -OperationTimeoutSec 5
+    if(-not $s){throw 'SERVICE_IDENTITY_UNAVAILABLE'}
+    return @{state=[string]$s.State;pid=[long]$s.ProcessId}
+}
+function Owner-Live([long]$PidExpected) {
+    $s=Owner-Service
+    if($s.state -ne 'Running' -or $s.pid -le 0 -or $s.pid -ne $PidExpected){throw 'SERVICE_IDENTITY_CHANGED'}
+}
+function Owner-SafeRefs($Rows) {
+    return ((Check-Offsets $Rows -ReachableOnly) -and [Math]::Abs($Rows[0].median_s-$Rows[1].median_s) -le .2 -and $Rows[0].max_abs_s -le 30 -and $Rows[1].max_abs_s -le 30)
+}
+function Owner-Restore($Original) {
+    $script:status.rollback='FAILED_OR_UNVERIFIED'
+    try{
+        $cur=Life-Snapshot 'owner-rollback-before'
+        Check-Preflight $cur.state (Get-Management)
+        if($cur.state.peers -cnotin @($Original.state.peers,'time.windows.com,0x8') -or -not (Owner-Static $Original $cur $cur.state.peers)){throw 'FOREIGN_CONFIG_NO_OVERWRITE'}
+        if($cur.state.peers -cne $Original.state.peers){
+            if(-not $script:status.peer_attempted){throw 'PEER_OWNERSHIP_UNCONFIRMED'}
+            Owner-Live $script:status.service_pid
+            Require-Ok (Set-PollPeer $Original.state.peers 'owner-rollback-peer') 'PEER_ROLLBACK_FAILED'
+        }
+        if($Original.state.state -eq 'Stopped' -and (Get-State).state -ne 'Stopped'){
+            if(-not $script:status.started_by_runner){throw 'START_OWNERSHIP_UNCONFIRMED_NO_STOP'}
+            Owner-Live $script:status.service_pid
+            $rest=Life-Snapshot 'owner-before-stop'
+            if(-not (Owner-Static $Original $rest $Original.state.peers)){throw 'CONFIG_DRIFT_NO_STOP'}
+            Stop-Time
+        }
+        $after=Life-Snapshot 'owner-restored'
+        if($after.state.state -ne $Original.state.state -or -not (Owner-Static $Original $after $Original.state.peers)){throw 'OWNER_RESTORE_MISMATCH'}
+        $script:status.rollback='VERIFIED'
+    }catch{$script:status.rollback_error=$_.Exception.Message;Note ('ROLLBACK_UNVERIFIED '+$_.Exception.Message)}
+}
+function Owner-Run($Original,$Mgmt) {
+    Check-Preflight $Original.state $Mgmt
+    if($Original.state.peers -cnotin @('time.windows.com,0x9','time.windows.com,0x8')){throw 'UNEXPECTED_PEER_NO_CHANGE'}
+    if(-not (Owner-Static $Original $Original $Original.state.peers)){throw 'ORIGINAL_REGISTRY_UNSUPPORTED'}
+    $refs=@(Measure-Refs 'owner-before')
+    if(-not (Owner-SafeRefs $refs)){throw 'EXTERNAL_REFERENCE_UNSAFE_NO_CHANGE'}
+    $pre=Life-Snapshot 'owner-preapply'
+    Check-Preflight $pre.state (Get-Management)
+    if($pre.state.state -ne $Original.state.state -or -not (Owner-Static $Original $pre $Original.state.peers)){throw 'CONFIG_DRIFT_NO_CHANGE'}
+    Write-PollRollback
+    Add-Content -LiteralPath (Join-Path $script:root 'manual-rollback.txt') -Value ('# Original service state: '+$Original.state.state+'. Stop only if this run started the service and ownership/config are verified; no clock rewind.')
+    $script:status.start_qpc_s=Poll-Now
+    if($Original.state.state -eq 'Stopped'){
+        # Do not infer ownership from an already-running service or retry a lost reply.
+        if((Get-State).state -ne 'Stopped'){throw 'CONCURRENT_START_NO_CHANGE'}
+        $script:changed=$true;$script:status.clock_correction_attempted=$true
+        $script:status.start_attempts=1
+        $res=Native 'sc.exe' @('start','W32Time') 25 'owner-start'
+        $script:status.start_exit=$res.exit
+        if($res.exit -eq 1056){$script:changed=$false;throw 'CONCURRENT_START_NO_OWNERSHIP'}
+        Require-Ok $res 'OWNER_START_FAILED'
+        $end=(Poll-Now)+20
+        while((Get-State).state -eq 'StartPending' -and (Poll-Now) -lt $end){Poll-Wait 1}
+        $svc=Owner-Service
+        if($svc.state -ne 'Running' -or $svc.pid -le 0){throw 'OWNER_START_NOT_VERIFIED'}
+        $script:status.service_pid=$svc.pid
+        $script:status.started_by_runner=$true
+    }else{
+        $svc=Owner-Service
+        if($svc.state -ne 'Running' -or $svc.pid -le 0){throw 'OWNER_SERVICE_NOT_RUNNING'}
+        $script:status.service_pid=$svc.pid
+    }
+    $peer=$Original.state.peers
+    $running=Life-Snapshot 'owner-running'
+    if(-not (Owner-Static $Original $running $peer)){throw 'CONFIG_DRIFT_AFTER_START'}
+    Owner-Live $script:status.service_pid
+    $before=Query-Time 'owner-before-resync';$beforeQpc=Poll-Now
+    $needRepair=-not ((Check-Sync $before $running.state) -and (Check-Offsets $refs))
+    $freshRequired=$false;$changeQpc=$beforeQpc
+    if($needRepair){
+        if($peer -cne 'time.windows.com,0x9'){throw 'ADAPTIVE_PEER_ALREADY_SET_NO_REPEAT'}
+        if(-not (Has-PollFields $before)){throw 'SYNC_BASELINE_FIELDS_UNAVAILABLE'}
+        Check-Preflight (Get-State) (Get-Management)
+        Owner-Live $script:status.service_pid
+        $latest=Life-Snapshot 'owner-before-peer'
+        if(-not (Owner-Static $Original $latest $peer)){throw 'CONFIG_DRIFT_BEFORE_PEER'}
+        $script:changed=$true;$script:status.peer_attempted=$true;$script:status.clock_correction_attempted=$true
+        $changeQpc=Poll-Now
+        Require-Ok (Set-PollPeer 'time.windows.com,0x8' 'owner-apply-peer') 'OWNER_PEER_APPLY_FAILED'
+        $peer='time.windows.com,0x8';$applied=Life-Snapshot 'owner-applied'
+        if(-not (Owner-Static $Original $applied $peer)){throw 'PEER_CHANGE_NOT_ISOLATED'}
+        Owner-Live $script:status.service_pid
+        $script:status.resync_attempts=1
+        $res=Native 'w32tm.exe' @('/resync','/rediscover') 60 'owner-resync'
+        $script:status.resync_exit=$res.exit
+        Require-Ok $res 'OWNER_RESYNC_FAILED'
+        $freshRequired=$true;$ok=$false
+        foreach($i in 1..6){
+            Owner-Live $script:status.service_pid
+            $q=Query-Time "owner-settle-$i"
+            $ok=(Check-Sync $q $applied.state) -and (Test-FreshPoll $before $q $beforeQpc $changeQpc (Poll-Now))
+            if($ok){break}
+            if($i -lt 6){Poll-Wait 10}
+        }
+        if(-not $ok){throw 'NO_FRESH_SERVICE_SYNC'}
+    }
+    foreach($i in 1..2){
+        if($i -eq 2){Poll-Wait 30}
+        Owner-Live $script:status.service_pid
+        $ref=@(Measure-Refs "owner-after-$i")
+        $q=Query-Time "owner-after-$i";$snap=Life-Snapshot "owner-after-$i"
+        $fresh=if($freshRequired){Test-FreshPoll $before $q $beforeQpc $changeQpc (Poll-Now)}elseif($script:status.started_by_runner){$null -ne $q.sync.age_s -and $q.sync.age_s -le ((Poll-Now)-$script:status.start_qpc_s+2)}else{$true}
+        $ok=(Check-Offsets $ref) -and (Check-Sync $q $snap.state) -and $fresh -and (Owner-Static $Original $snap $peer)
+        Save-Json "owner-window-$i-decision.json" @{pass=$ok;fresh=$fresh;peer=$peer}
+        if(-not $ok){throw 'OWNER_POST_SYNC_GATE_FAILED'}
+        Owner-Live $script:status.service_pid
+    }
+    $script:status.retained_peer=$peer
+    $script:status.result='WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED'
+}
+function Invoke-OwnerRecovery {
+    $script:changed=$false
+    $script:status.mode='OWNER_START_AND_ADAPTIVE_POLL'
+    $script:status.start_attempts=0;$script:status.resync_attempts=0
+    $script:status.started_by_runner=$false;$script:status.peer_attempted=$false
+    $original=$null
+    try{
+        $s=Get-State;Write-Backup $s
+        $original=Life-Snapshot 'owner-original'
+        if(-not (Same-Config $s $original.state) -or $s.state -ne $original.state.state){throw 'BACKUP_STATE_CHANGED'}
+        $m=Get-Management;Save-Json 'owner-management.json' $m
+        Owner-Run $original $m
+    }catch{
+        $script:status.error=$_.Exception.Message
+        $script:status.result='WINDOWS_OWNER_SYNC_HOLD'
+        Note ('OWNER_HOLD='+$_.Exception.Message)
+    }
+    $candidate=$script:status.result -eq 'WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED'
+    if(-not $candidate -and $script:changed){Owner-Restore $original}
+    $script:status.execution_status=if($candidate -or $script:status.rollback -in @('VERIFIED','NOT_NEEDED')){'COMPLETE'}else{'INCOMPLETE'}
+    $script:status.acceptance_status=if($candidate){'CANDIDATE_REVIEW_REQUIRED'}else{'HOLD'}
+    $script:status.owner_environment_acceptance=$false
+    try{Pack}catch{
+        if($candidate -and $script:changed){Owner-Restore $original}
+        $script:status.result='WINDOWS_OWNER_SYNC_INCOMPLETE';$script:status.execution_status='INCOMPLETE';$script:status.acceptance_status='HOLD'
+        try{Save-Json 'status.json' $script:status}catch{}
+        throw 'OWNER_EVIDENCE_PACK_FAILED'
+    }
+    Write-Host "EXECUTION_STATUS=$($script:status.execution_status)"
+    Write-Host "ACCEPTANCE_STATUS=$($script:status.acceptance_status)"
+    Write-Host $script:status.result
+    Write-Host "ROLLBACK=$($script:status.rollback)"
+    Write-Host 'NEXT_ACTION=UPLOAD_EVIDENCE_FOR_REVIEW; NO_AUTOMATIC_RETRY; WSL2_GATE_HOLD'
+    if($script:status.execution_status -ne 'COMPLETE'){throw 'OWNER_RESTORE_UNVERIFIED'}
+}
+
 if($LibraryOnly){return}
 if((([int][bool]$VerifyOnly+[int][bool]$Approved+[int][bool]$PollChangeApproved+[int][bool]$LifecycleApproved) -ne 1) -or $SourcePin -notmatch '^[0-9a-f]{40}$' -or $SourceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $SourceSha256){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
 $principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
