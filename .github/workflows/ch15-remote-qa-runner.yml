@@ -13,6 +13,7 @@ on:
       - 'Ch15/python/remote_qa_wsl_backend.py'
       - 'Ch15/python/remote_qa_guest_ownership.py'
       - 'Ch15/python/remote_qa_container_contract.py'
+      - 'Ch15/tests/test_remote_qa_docker_actual.py'
       - 'Ch15/python/remote_qa_wsl_stages.py'
       - 'Ch15/python/remote_qa_deadlines.py'
       - 'Ch15/tests/test_remote_qa_wsl_stages.py'
@@ -71,6 +72,9 @@ jobs:
         run: python Ch15/tests/test_remote_qa_supervisor.py -v
       - name: Fixed WSL readiness and command binding (fixture)
         run: python Ch15/tests/test_remote_qa_wsl_backend.py -v
+      - name: Actual hosted Linux Docker metadata fixture (no pull or start)
+        if: runner.os == 'Linux'
+        run: python Ch15/tests/test_remote_qa_docker_actual.py -v
       - name: Fixed qualification stage chain (fixture transport)
         env:
           RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
