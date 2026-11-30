@@ -1,5 +1,5 @@
 # Mock ICD — Ch16 read-only observation
-기준 [Ch15 ICD](../../Ch15/docs/ICD_KO.md), [launch](../../Ch15/ros2_ws/src/ch15_mission/launch/mission.launch.py), [QoS 소스](../../Ch15/ros2_ws/src/ch15_adapters/ch15_adapters/qos_profiles.py). R=Reliable, BE=Best Effort, V=Volatile, TL=Transient Local, depth. 아래는 기존 소스 계약, G06 실제 endpoint probe에서 비교합니다.
+기준 [Ch15 ICD](../../Ch15/docs/ICD_KO.md), [launch](../../Ch15/ros2_ws/src/ch15_mission/launch/mission.launch.py), [QoS 소스](../../Ch15/ros2_ws/src/ch15_adapters/ch15_adapters/qos_profiles.py). R=Reliable, BE=Best Effort, V=Volatile, TL=Transient Local, depth. 아래 12개 토픽은 G06 실제 idle DDS probe에서 publisher 1개 및 type/reliability/durability/depth 모두 일치 확인. [실제 영수증](../evidence/g06_receipt.json).
 
 | Endpoint | Type | QoS | Publisher / 역할 |
 |---|---|---|---|

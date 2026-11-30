@@ -1,0 +1,168 @@
+{
+  "gate": "G06",
+  "status": "L0_L1_PASS_SCOPED_DOCUMENTATION_ICD",
+  "source_sha": "bbbc52b542e1bfe8799eac9f1a3afdd4e6fb2a86",
+  "run": 46451268037,
+  "job": 141962915415,
+  "book_ci": {
+    "run": 46451292520,
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 15393219311,
+    "bytes": 14133,
+    "zip_sha256": "f8de5b0f988fb2322b394e9fb53f079dfebe63eb4463033922feedafd6b298cc",
+    "crc": "PASS",
+    "verified_members": 9
+  },
+  "static": {
+    "documents": 8,
+    "relative_links": 51,
+    "code_examples": 4,
+    "mermaid_svg": 2,
+    "svg_xml_parse": 2,
+    "helper_tests": 5,
+    "upstream_build_packages": 4
+  },
+  "actual": {
+    "endpoints": [
+      {
+        "topic": "/scan",
+        "node": "ch15_mock_servers",
+        "type": "sensor_msgs/msg/LaserScan",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "depth": 1,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/ready",
+        "node": "ch15_readiness_monitor",
+        "type": "ch15_interfaces/msg/ReadyState",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 1,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/stop_request",
+        "node": "ch15_sensor_watchdog",
+        "type": "std_msgs/msg/Bool",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 10,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/cmd_vel_in",
+        "node": "ch15_mock_servers",
+        "type": "geometry_msgs/msg/TwistStamped",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 1,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/cmd_vel",
+        "node": "ch15_command_arbiter",
+        "type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 1,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/safety_state",
+        "node": "ch15_command_arbiter",
+        "type": "ch15_interfaces/msg/SafetyState",
+        "reliability": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL",
+        "depth": 10,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/mission_state",
+        "node": "ch15_mission_executor",
+        "type": "ch15_interfaces/msg/MissionStatus",
+        "reliability": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL",
+        "depth": 10,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/mission_event",
+        "node": "ch15_mission_executor",
+        "type": "ch15_interfaces/msg/MissionEvent",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 100,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/mission_block",
+        "node": "ch15_mission_executor",
+        "type": "std_msgs/msg/Bool",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 10,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/target_observation",
+        "node": "ch15_mock_servers",
+        "type": "ch15_interfaces/msg/TargetObservation",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 1,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/target_pose",
+        "node": "ch15_mission_executor",
+        "type": "geometry_msgs/msg/PoseStamped",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 1,
+        "publisher_count": 1
+      },
+      {
+        "topic": "/ch15/gait_state",
+        "node": "ch15_mock_servers",
+        "type": "std_msgs/msg/String",
+        "reliability": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL",
+        "depth": 1,
+        "publisher_count": 1
+      }
+    ],
+    "tf": {
+      "parent": "map",
+      "child": "base_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "quaternion_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "idle_samples": 4,
+    "zero_samples": 10,
+    "trigger_calls": 0,
+    "clean_children": 5,
+    "forced": 0,
+    "graph_pre_empty_samples": 10,
+    "graph_post_empty_samples": 10,
+    "container_audit": "PASS"
+  },
+  "limitations": [
+    "actual idle DDS only, no mission re-execution",
+    "static commands and launch --show-args validated; exact WSL2 release install/one-shot not run",
+    "physical ICD inherited, unknown native TF/type/QoS not fabricated",
+    "Owner GUI and rights/publication HOLD"
+  ]
+}
