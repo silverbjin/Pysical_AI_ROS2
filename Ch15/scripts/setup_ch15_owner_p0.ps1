@@ -111,7 +111,7 @@ function Get-TaskArgs($name){
 function Assert-Task($name){
  $t=$folder.GetTask($name)
  $d=$t.Definition
- if($d.Triggers.Count -ne 0 -or $d.Actions.Count -ne 1 -or $d.Principal.RunLevel -ne 1 -or $d.Principal.LogonType -ne 3 -or (Resolve-Sid $d.Principal.UserId) -ne $sid){throw 'TASK_FIXED_PRINCIPAL_OR_TRIGGER'}
+ if($d.Triggers.Count -ne 0 -or $d.Actions.Count -ne 1 -or $d.Principal.RunLevel -ne 1 -or $d.Principal.LogonType -ne 3 -or (Resolve-Sid $d.Principal.UserId) -ne $sid -or -not $d.Settings.AllowDemandStart -or $d.Settings.MultipleInstances -ne 2){throw 'TASK_FIXED_PRINCIPAL_OR_TRIGGER'}
  $a=$d.Actions.Item(1)
  if($a.Path -cne $psExe -or $a.Arguments -cne (Get-TaskArgs $name) -or $a.WorkingDirectory -cne $root){throw 'TASK_FIXED_ACTION'}
  $sd=[Security.AccessControl.RawSecurityDescriptor]::new($t.GetSecurityDescriptor(7))
@@ -124,6 +124,10 @@ function Assert-Task($name){
  $mine=@($aces|Where-Object {$_.SecurityIdentifier.Value -eq $sid})
  if($mine.Count -ne 1 -or ($mine[0].AccessMask -band 0x500D0116) -ne 0){throw 'TASK_USER_WRITE_OR_DELETE_RIGHTS'}
  if(-not (($mine[0].AccessMask -band 0x20000000) -or ($mine[0].AccessMask -band 0x20))){throw 'TASK_USER_EXECUTE_MISSING'}
+ foreach($s in @($ba,$sy)){
+  $a=@($aces|Where-Object {$_.SecurityIdentifier.Value -eq $s.Value})
+  if($a.Count -ne 1 -or -not (($a[0].AccessMask -band 0x10000000) -or (($a[0].AccessMask -band 0x1f01ff) -eq 0x1f01ff))){throw 'TASK_ADMIN_SYSTEM_FULL_CONTROL_REQUIRED'}
+ }
 }
 function Register-Fixed($name){
  $d=$scheduler.NewTask(0)
@@ -140,7 +144,7 @@ function Register-Fixed($name){
 }
 Assert-Plain $agent;Assert-Plain $cfgPath;Assert-Plain $psExe
 $agentTask=Get-AgentTask
-if($agentTask.State.ToString() -ne 'Running'){throw 'EXISTING_AGENT_TASK_NOT_RUNNING_NO_CHANGE'}
+if($Apply -and $agentTask.State.ToString() -ne 'Running'){throw 'EXISTING_AGENT_TASK_NOT_RUNNING_NO_CHANGE'}
 $scheduler=New-Object -ComObject 'Schedule.Service'
 $scheduler.Connect()
 $folder=$scheduler.GetFolder('\')
@@ -153,7 +157,7 @@ if($Rollback){
  foreach($n in $names){$folder.DeleteTask($n,0)}
  Restart-Agent
  Save-Json (Join-Path $root 'rollback-receipt.json') @{status='CONFIG_RESTORED_TASKS_REMOVED';config_sha=(Hash $cfgPath);evidence_retained=$true}
- Write-Output 'CH15_P0_ROLLBACK_COMPLETE; evidence retained; clock settings not changed'
+ Write-Output 'CH15_P0_ROLLBACK_COMPLETE; evidence retained; permission rollback only, no clock-state rollback'
  return
 }
 if(Test-Path -LiteralPath $root){throw 'P0_ROOT_ALREADY_EXISTS_NO_OVERWRITE'}
@@ -266,6 +270,8 @@ try{
  if(-not (Test-Path -LiteralPath $adminReceipt)){throw 'ADMIN_READONLY_TASK_NO_RECEIPT'}
  $smokeResult=Get-Content -LiteralPath $adminReceipt -Raw|ConvertFrom-Json
  if($smokeResult.pass -ne $true){throw 'ADMIN_READONLY_TASK_FAILED'}
+ while($folder.GetTask($names[0]).State -in @(2,4) -and $watch.Elapsed.TotalSeconds -lt 35){Start-Sleep -Milliseconds 250}
+ if($folder.GetTask($names[0]).State -in @(2,4) -or $folder.GetTask($names[0]).LastTaskResult -ne 0){throw 'ADMIN_READONLY_TASK_EXIT_NOT_VERIFIED'}
  $cfg.allowed_commands=@($cfg.allowed_commands)+$added
  $cfg.file_ops.paths=@($paths)+@([pscustomobject]@{path=$evidence;access='r'})
  $next=$utf8.GetBytes(($cfg|ConvertTo-Json -Depth 100))
