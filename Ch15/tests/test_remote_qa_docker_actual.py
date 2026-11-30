@@ -5,6 +5,8 @@ an empty fixture image and a stopped container on the ephemeral CI daemon.
 """
 import io
 import json
+import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -17,6 +19,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 import remote_qa_container_contract as c
 import remote_qa_guest_ownership as o
+import remote_qa_container_receipts as receipts
+import test_remote_qa_container_receipts as rt
 
 
 def run(args, data=None):
@@ -65,6 +69,83 @@ class ActualDockerMetadata(unittest.TestCase):
                 # from this test's successful create/import; never broad prune.
                 if cid is not None:
                     run(["container","rm",cid])
+                if image_id is not None:
+                    run(["image","rm",tag])
+
+
+def fixture_image():
+    """Locally assemble a tiny non-ROS bash/stub image; no network/pulls."""
+    binary=Path("/usr/bin/bash")
+    libs=subprocess.run(["/usr/bin/ldd",str(binary)],capture_output=True,text=True,check=True).stdout
+    paths=set(re.findall(r"(/[^\s]+)\s+\(0x[0-9a-f]+\)",libs))
+    if not paths or "not found" in libs:
+        raise RuntimeError("fixture bash libraries unavailable")
+    buf=io.BytesIO()
+    with tarfile.open(fileobj=buf,mode="w",dereference=True) as tar:
+        tar.add(binary,arcname="bin/bash",recursive=False)
+        for p in sorted(paths):
+            tar.add(p,arcname=p.lstrip("/"),recursive=False)
+        for name,data in (("usr/bin/python3",b"#!/bin/bash\nexit 0\n"),
+                          ("opt/ros/jazzy/setup.bash",b"# fixture only\n")):
+            entry=tarfile.TarInfo(name);entry.mode=0o755;entry.size=len(data)
+            tar.addfile(entry,io.BytesIO(data))
+    return buf.getvalue()
+
+
+class ActualDockerReceiptLifecycle(unittest.TestCase):
+    def test_actual_two_container_receipts_no_ros_or_pull(self):
+        tag="ch15-rqa-ci-lifecycle:"+uuid.uuid4().hex
+        image_id=None
+        created=set()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);diag=root/"diag";diag.mkdir()
+            out=root/"out";out.mkdir()
+            for role in c.ROLES:(out/role).mkdir()
+            try:
+                run(["image","import","--change","ENV PATH=/usr/bin:/bin","-",tag],fixture_image())
+                image_id=run(["image","inspect","--format","{{.Id}}",tag]).strip()
+                engine=run(["info","--format","{{.ID}}"]).strip()
+                with patch.object(c,"IMAGE",tag):
+                    f=rt.ContainerReceiptTests(methodName="test_full_two_container_exact_id_lifecycle")
+                    f.actual_engine=engine
+                    f.actual_base=o.observe_docker
+                    f.actual_image_id=image_id
+                    f.actual_diag=str(diag);f.actual_output=str(out)
+                    f.actual_uid=os.getuid();f.actual_gid=os.getgid()
+                    self.addCleanup(f.doCleanups)
+                    f.setUp()
+                    p,e,spec=f.p,f.e,f.spec
+                    rid=f.f.rid
+                    def census():return o.observe_docker(rid)
+                    def inspect(cid):return json.loads(run(["container","inspect",cid]))[0]
+                    ids={}
+                    for role in c.ROLES:
+                        receipts.claim_create(p,e,spec,role,census())
+                        raw=run(c.create_argv(spec["plans"][role])[len(o.DOCKER):])
+                        cid=c.parse_created_id(raw);created.add(cid);ids[role]=cid
+                        receipts.record_created(p,e,spec,role,raw,engine,inspect(cid),census())
+                    for role,cid in ids.items():
+                        obj=inspect(cid)
+                        receipts.claim_start(p,e,spec,role,engine,obj,census())
+                        rec=c.inspect_receipt(spec["plans"][role],cid,engine,obj)
+                        run(c.lifecycle_argv(rec,rec,"start")[len(o.DOCKER):])
+                        obj=inspect(cid)
+                        receipts.record_started(p,e,spec,role,engine,obj,census())
+                        self.assertEqual(receipts.record_exit(p,e,spec,role,engine,obj,census())["exitcode"],0)
+                    for role,cid in ids.items():
+                        obj=inspect(cid)
+                        receipts.claim_remove(p,e,spec,role,engine,obj,census())
+                        rec=receipts._created(spec,receipts.spec_hash(spec),role,
+                            receipts.host.read(p,receipts.filename(role,"created")))
+                        run(c.lifecycle_argv(rec,c.inspect_receipt(spec["plans"][role],cid,engine,obj),"remove")[len(o.DOCKER):])
+                        created.remove(cid)
+                        receipts.record_removed(p,e,spec,role,census())
+                    self.assertTrue(receipts.verify_complete(p,e,spec,census())["residual_zero"])
+                    print("RQA_ACTUAL_DOCKER_RECEIPT_CHAIN_PASS containers=2 actual_exit0=true residual_zero=true ros=false owner=false")
+            finally:
+                # Only exact IDs created by this isolated CI test.
+                for cid in created:
+                    run(["container","rm","--force",cid])
                 if image_id is not None:
                     run(["image","rm",tag])
 
