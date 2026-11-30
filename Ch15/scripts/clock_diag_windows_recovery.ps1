@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$LibraryOnly,[switch]$VerifyOnly,[switch]$Approved,[switch]$PollChangeApproved,[switch]$LifecycleApproved,[switch]$OwnerRecoveryApproved,[string]$SourcePin,[string]$SourceSha256,
+param([switch]$LibraryOnly,[switch]$VerifyOnly,[switch]$Approved,[switch]$PollChangeApproved,[switch]$LifecycleApproved,[switch]$OwnerRecoveryApproved,[switch]$ObserveAdaptivePoll,[string]$SourcePin,[string]$SourceSha256,
       [string]$OutputRoot=(Join-Path $HOME 'ch15-windows-time-evidence'))
 $ErrorActionPreference='Stop'
 $script:root=$null
@@ -825,7 +825,7 @@ function Owner-PostRefs([string]$Phase) {
 function Owner-NaturalSync($Original,[string]$Peer,$Baseline,[double]$BaselineQpc) {
     if(-not (Check-Sync $Baseline (Get-State)) -or -not (Has-PollFields $Baseline)){throw 'NATURAL_SYNC_BASELINE_INVALID'}
     $deadline=$BaselineQpc+1800
-    Note 'NATURAL_SYNC_OBSERVATION_BEGIN_MAX_1800S_NO_RESYNC'
+    Note 'NATURAL_SYNC_OBSERVATION_BEGIN_MIN_1200S_MAX_1800S_NO_RESYNC'
     $script:status.natural_sync='NOT_OBSERVED'
     for($i=1;$i -le 30;$i++){
         $remain=$deadline-(Poll-Now)
@@ -838,10 +838,11 @@ function Owner-NaturalSync($Original,[string]$Peer,$Baseline,[double]$BaselineQp
         $q=Query-Time "owner-natural-$i";$now=Poll-Now
         if($now -gt $deadline){break}
         if(-not (Check-Sync $q $s)){throw 'NATURAL_SYNC_HEALTH_LOST'}
-        if(Test-FreshPoll $Baseline $q $BaselineQpc $BaselineQpc $now){
-            $ref=@(Owner-PostRefs 'owner-natural-reference')
+        # Predeclared settling period, not a retry of a failed acceptance window.
+        # No external offset acceptance until at least 1200s and a new natural sync.
+        if(($now-$BaselineQpc) -ge 1200 -and (Test-FreshPoll $Baseline $q $BaselineQpc $BaselineQpc $now)){
             $final=Query-Time 'owner-natural-final';$snap=Life-Snapshot 'owner-natural-final'
-            if(-not ((Check-Offsets $ref) -and (Check-Sync $final $snap.state) -and
+            if(-not ((Check-Sync $final $snap.state) -and
                     (Test-FreshPoll $Baseline $final $BaselineQpc $BaselineQpc (Poll-Now)) -and
                     (Owner-Static $Original $snap $Peer))){throw 'NATURAL_SYNC_POST_GATE_FAILED'}
             Owner-Live $script:status.service_pid
@@ -894,7 +895,9 @@ function Owner-Run($Original,$Mgmt) {
     $before=Query-Time 'owner-before-resync';$beforeQpc=Poll-Now
     if(Check-Sync $before $running.state){$refs=@(Measure-Refs "owner-running-reference")}
     if(-not (Owner-SafeRefs $refs)){throw "CURRENT_REFERENCE_UNSAFE_NO_CHANGE"}
-    $needRepair=-not ((Check-Sync $before $running.state) -and (Check-Offsets $refs))
+    # Explicit owner request to observe adaptive polling after documented recurrence.
+    # This is a single peer-flag change, not a new clock correction policy.
+    $needRepair=(-not ((Check-Sync $before $running.state) -and (Check-Offsets $refs))) -or ($ObserveAdaptivePoll -and $peer -ceq 'time.windows.com,0x9')
     $freshRequired=$false;$changeQpc=$beforeQpc
     if($needRepair){
         if($peer -cne 'time.windows.com,0x9'){throw 'ADAPTIVE_PEER_ALREADY_SET_NO_REPEAT'}
@@ -923,6 +926,11 @@ function Owner-Run($Original,$Mgmt) {
         }
         if(-not $ok){throw 'NO_FRESH_SERVICE_SYNC'}
     }
+    # Fresh service sync is merely an observation baseline. Do not apply the
+    # final external accuracy gate before the planned settling period.
+    $baseline=Query-Time 'owner-natural-baseline';$baselineQpc=Poll-Now
+    if(-not (Check-Sync $baseline (Get-State))){throw 'NATURAL_SYNC_BASELINE_INVALID'}
+    Owner-NaturalSync $Original $peer $baseline $baselineQpc
     foreach($i in 1..2){
         if($i -eq 2){Poll-Wait 30}
         Owner-Live $script:status.service_pid
@@ -934,7 +942,6 @@ function Owner-Run($Original,$Mgmt) {
         if(-not $ok){throw 'OWNER_POST_SYNC_GATE_FAILED'}
         Owner-Live $script:status.service_pid
     }
-    Owner-NaturalSync $Original $peer $q (Poll-Now)
     $script:status.retained_peer=$peer
     $script:status.result='WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED'
 }
@@ -943,6 +950,7 @@ function Invoke-OwnerRecovery {
     $script:status.mode='OWNER_START_AND_ADAPTIVE_POLL'
     $script:status.start_attempts=0;$script:status.resync_attempts=0;$script:status.coverage_rechecks=0
     $script:status.natural_sync="NOT_RUN"
+    $script:status.adaptive_observation_approved=[bool]$ObserveAdaptivePoll
     $script:status.started_by_runner=$false;$script:status.peer_attempted=$false
     $original=$null
     try{
@@ -976,6 +984,7 @@ function Invoke-OwnerRecovery {
 }
 
 if($LibraryOnly){return}
+if($ObserveAdaptivePoll -and -not $OwnerRecoveryApproved){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
 if((([int][bool]$VerifyOnly+[int][bool]$Approved+[int][bool]$PollChangeApproved+[int][bool]$LifecycleApproved+[int][bool]$OwnerRecoveryApproved) -ne 1) -or $SourcePin -notmatch '^[0-9a-f]{40}$' -or $SourceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $SourceSha256){throw 'APPROVAL_OR_SOURCE_HASH_INVALID'}
 $principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'ELEVATED_POWERSHELL_REQUIRED'}
@@ -989,7 +998,7 @@ try{
     $script:status=@{result='WINDOWS_TIME_INCOMPLETE';source_pin=$SourcePin;source_sha256=$SourceSha256;clock_correction_attempted=$false;rollback='NOT_NEEDED';owner_environment_acceptance=$false}
     if($OwnerRecoveryApproved){
         Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $script:root 'executed-source.ps1')
-        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;owner_recovery_approved=$true}
+        Save-Json 'source-receipt.json' @{pin=$SourcePin;sha256=$SourceSha256;owner_recovery_approved=$true;adaptive_observation_approved=[bool]$ObserveAdaptivePoll}
         Invoke-OwnerRecovery
         return
     }
