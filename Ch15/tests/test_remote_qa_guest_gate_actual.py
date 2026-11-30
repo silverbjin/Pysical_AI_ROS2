@@ -307,7 +307,7 @@ class ActualHostController(unittest.TestCase):
                         watchdog.marker(p,"watchdog-observed.json",watchdog.binding(journal.read(p)))
                         esha=host.bind_approval(p,ready,approval,execution)
                         journal.advance(p,"MUTATION_POSSIBLE")
-                        wsl=r"C:\\Windows\\System32\\wsl.exe"
+                        wsl=r"C:\Windows\System32\wsl.exe"
                         # Actual systemd is used; the cross-OS wsl.exe boundary
                         # is represented by this trusted fixture transport.
                         def fixture_argv(plan,asha):
