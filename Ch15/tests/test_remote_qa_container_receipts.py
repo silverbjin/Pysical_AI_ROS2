@@ -101,14 +101,14 @@ class ContainerReceiptTests(unittest.TestCase):
             r.claim_create(self.p,self.e,self.spec,"plain",self.census())
         arm=self.f.arm("docker",self.f.newinst)
         with self.assertRaises(FileNotFoundError):
-            h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,docker_census=self.census())
+            h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,terminal=self.f.terminal(arm),docker_census=self.census())
         sealed=r.seal_complete(self.p,self.e,self.spec,self.census())
         with self.assertRaises(FileExistsError):
             r.seal_complete(self.p,self.e,self.spec,self.census())
         changed=self.census();changed["all"]=sorted(changed["all"]+["9"*64])
         with self.assertRaisesRegex(ValueError,"DOCKER_FRESH_RESIDUAL"):
-            h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,docker_census=changed)
-        done=h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,docker_census=self.census())
+            h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,terminal=self.f.terminal(arm),docker_census=changed)
+        done=h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,terminal=self.f.terminal(arm),docker_census=self.census())
         self.assertEqual(done["docker_receipt_sha256"],sealed)
         # Historical chain must still include every exact lifecycle receipt.
         path=self.p/r.filename("plain","removed")
