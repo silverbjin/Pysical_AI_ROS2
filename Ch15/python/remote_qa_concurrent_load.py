@@ -152,22 +152,34 @@ class ConcurrentLoad:
             if (row["container_id"]!=self.ids[role] or row["started_at"]!=started["started_at"]):
                 raise ValueError("DOCKER_OVERLAP_IDENTITY")
         engine=self.spec["baseline"]["engine"]
-        pending=set(contract.ROLES)
-        while pending:
+        # During a legitimate concurrent shutdown the active set can
+        # shrink between the two census snapshots. Do not weaken census
+        # equality or retry mutation: first observe BOTH exact exits,
+        # then require stable census and revalidate both terminal states.
+        exited={}
+        while len(exited)!=len(contract.ROLES):
             for role in contract.ROLES:
-                if role not in pending:continue
                 obj=self.inspect(role)
+                state=obj["State"]
                 started=host.read(self.p,receipts.filename(role,"started"))
-                if obj["State"]["StartedAt"]!=started["started_at"]:raise ValueError("DOCKER_RESTART_DRIFT")
-                if obj["State"]["Status"]=="exited":
-                    rec=receipts.record_exit(self.p,self.execution_sha,self.spec,role,engine,obj,self.census())
-                    if rec["exitcode"]!=0:raise ValueError("DOCKER_NONZERO_EXIT")
-                    pending.remove(role)
-                elif obj["State"]["Status"]!="running":
+                if state["StartedAt"]!=started["started_at"]:raise ValueError("DOCKER_RESTART_DRIFT")
+                if state["Status"]=="exited":
+                    if type(state["ExitCode"]) is not int or state["ExitCode"]!=0:
+                        raise ValueError("DOCKER_NONZERO_EXIT")
+                    if role in exited and state!=exited[role]["State"]:raise ValueError("DOCKER_EXIT_DRIFT")
+                    exited[role]=obj
+                elif state["Status"]!="running" or role in exited:
                     raise ValueError("DOCKER_UNEXPECTED_STATE")
-            if pending:
+            if len(exited)!=len(contract.ROLES):
                 self._check("wait")
                 time.sleep(.25)
+        current=self.census()
+        self._check_census(current)
+        if current["active"]:raise ValueError("DOCKER_EXIT_CENSUS_ACTIVE")
+        for role in contract.ROLES:
+            obj=self.inspect(role)
+            if obj["State"]!=exited[role]["State"]:raise ValueError("DOCKER_EXIT_DRIFT")
+            receipts.record_exit(self.p,self.execution_sha,self.spec,role,engine,obj,current)
         for role in contract.ROLES:
             obj=self.inspect(role)
             receipts.claim_remove(self.p,self.execution_sha,self.spec,role,engine,obj,self.census())
