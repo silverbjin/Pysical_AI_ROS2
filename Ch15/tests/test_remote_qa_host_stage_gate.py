@@ -89,9 +89,13 @@ class HostStageGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"HOST_RESTART_INSTANCE"):
             h.finish_restart(self.p,self.e,self.inst,"9"*64)
         h.finish_restart(self.p,self.e,self.newinst,"9"*64)
-        for stage in ("verify","postflight","idle","docker","final"):
+        for stage in ("verify","postflight","idle"):
             done=self.run_stage(stage,self.newinst)
             self.assertEqual(done["instance"],self.newinst)
+        with self.assertRaisesRegex(ValueError,"DOCKER_FRESH_CENSUS_REQUIRED"):
+            self.run_stage("docker",self.newinst)
+        with self.assertRaises(FileNotFoundError):
+            self.run_stage("final",self.newinst)
         self.assertEqual(j.read(self.p)["phase"],"MUTATION_POSSIBLE")
 
     def test_approval_and_command_drift_refused(self):
