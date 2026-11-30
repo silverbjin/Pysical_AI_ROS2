@@ -310,3 +310,102 @@ jobs:
           name: ch16-g04-imu-receipts
           path: ch16-g04-imu-public/
           retention-days: 30
+  g05-relay:
+    if: contains(github.event.head_commit.message, 'G05:') || contains(github.event.head_commit.message, 'G05-relay:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G05 relay
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g05-relay-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g05.relay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g05-relay-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g05_ci.sh relay
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g05.relay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage receipts only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g05_receipts.py ch16-g05-relay-evidence ch16-g05-relay-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g05-relay-receipts
+          path: ch16-g05-relay-public/
+          retention-days: 30
+  g05-f01:
+    if: contains(github.event.head_commit.message, 'G05:') || contains(github.event.head_commit.message, 'G05-f01:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G05 f01
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g05-f01-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g05.f01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g05-f01-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g05_ci.sh f01
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g05.f01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage receipts only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g05_receipts.py ch16-g05-f01-evidence ch16-g05-f01-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g05-f01-receipts
+          path: ch16-g05-f01-public/
+          retention-days: 30
+  g05-stress:
+    if: contains(github.event.head_commit.message, 'G05:') || contains(github.event.head_commit.message, 'G05-stress:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G05 stress
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g05-stress-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g05.stress=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g05-stress-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g05_ci.sh stress
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g05.stress=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage receipts only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g05_receipts.py ch16-g05-stress-evidence ch16-g05-stress-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g05-stress-receipts
+          path: ch16-g05-stress-public/
+          retention-days: 30
