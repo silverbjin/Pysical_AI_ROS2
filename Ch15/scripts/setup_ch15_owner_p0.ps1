@@ -77,11 +77,22 @@ function Restart-Agent {
 }
 function Replace-Config($bytes,$expected){
  if((Hash $cfgPath) -ne $expected){throw 'CONFIG_DRIFT_NO_OVERWRITE'}
- $tmp=Join-Path $agent ('ch15-config-'+[guid]::NewGuid().ToString('N')+'.tmp')
+ $token=[guid]::NewGuid().ToString('N')
+ $tmp=Join-Path $agent ('ch15-config-'+$token+'.tmp')
+ $swapBackup=Join-Path $agent ('ch15-config-'+$token+'.swap-backup')
+ $replaced=$false
  try{
   [IO.File]::WriteAllBytes($tmp,$bytes)
-  [IO.File]::Replace($tmp,$cfgPath,$null)
- }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}}
+  if((Hash $cfgPath) -ne $expected){throw 'CONFIG_DRIFT_NO_OVERWRITE'}
+  # Explicit backup path: Windows PowerShell 5.1 coerces null to an illegal path.
+  [IO.File]::Replace($tmp,$cfgPath,$swapBackup)
+  $replaced=$true
+ }finally{
+  if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue}
+  # Preserve a swap backup on any failed replacement. The protected original backup
+  # remains separately retained. Neither temporary path is inside remote rw scope.
+  if($replaced -and (Test-Path -LiteralPath $swapBackup)){Remove-Item -LiteralPath $swapBackup -Force -ErrorAction SilentlyContinue}
+ }
 }
 function Protect-Root {
  $acl=[Security.AccessControl.DirectorySecurity]::new()
