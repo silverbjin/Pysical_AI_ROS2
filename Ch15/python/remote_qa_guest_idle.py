@@ -72,7 +72,7 @@ def guard_sample(path,mode,live=False):
     return values
 
 
-def _collect(out,source,seconds,guard_source,guard_mode,*,phase="idle"):
+def _collect(out,source,seconds,guard_source,guard_mode,*,phase="idle",before_start=None):
     """Trusted local test seam; production main supplies fixed source and 620s."""
     out=Path(out);source=Path(source)
     if phase not in ("idle","docker-host"):raise ValueError("FIXED_HOST_PHASE")
@@ -102,6 +102,17 @@ def _collect(out,source,seconds,guard_source,guard_mode,*,phase="idle"):
                     if time.monotonic()>=limit:raise TimeoutError("IDLE_GUARD_NOT_READY")
                     time.sleep(.05)
                 last=timex_sample(binary,tlog,0)
+                if before_start is not None:
+                    if phase!="docker-host" or not callable(before_start):raise ValueError("FIXED_LOAD_BARRIER")
+                    next_t=time.monotonic()+5;next_g=time.monotonic()+2
+                    def tick():
+                        nonlocal last,next_t,next_g
+                        now=time.monotonic()
+                        if guard.poll() is not None:raise RuntimeError("IDLE_GUARD_EARLY_EXIT")
+                        if now>=next_t:last=timex_sample(binary,tlog,last);next_t=now+5
+                        if now>=next_g:guard_sample(out/"service-guard.jsonl",guard_mode,live=True);next_g=now+2
+                    before_start(tick)
+                    last=timex_sample(binary,tlog,last)
                 host=subprocess.Popen(["/usr/bin/python3","-I","-B",str(source/"clock_diag.py"),
                     "--scope","wsl_host","--duration",str(seconds),"--out",str(out/"host")],
                     stdout=hlog,stderr=subprocess.STDOUT,cwd="/",env=ENV)
