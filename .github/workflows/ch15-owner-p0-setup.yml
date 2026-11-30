@@ -1,0 +1,77 @@
+name: Ch15 owner P0 bounded setup QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/scripts/setup_ch15_owner_p0.ps1', '.github/workflows/ch15-owner-p0-setup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-fixture:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PowerShell 5.1 parser, fixed task ACL and harmless execution
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $path=Join-Path $PWD 'Ch15/scripts/setup_ch15_owner_p0.ps1'
+          $tokens=$null;$errors=$null
+          $ast=[System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
+          if($errors.Count){$errors|Format-List;throw 'SETUP_PARSER_FAIL'}
+          $plan=@(& $path)
+          if($plan[0] -notmatch 'CH15_P0_PLAN_ONLY' -or $plan.Count -ne 11){throw 'PLAN_CONTRACT_FAIL'}
+          $parts=@{}
+          foreach($name in @('header','smoke','p2')){
+            $assign=$ast.Find({param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left -is [System.Management.Automation.Language.VariableExpressionAst] -and $n.Left.VariablePath.UserPath -ceq $name},$true)
+            if($null -eq $assign){throw "MISSING_FIXED_WRAPPER $name"}
+            $literal=$assign.Right.Find({param($n) $n -is [System.Management.Automation.Language.StringConstantExpressionAst]},$true)
+            if($null -eq $literal){throw "MISSING_FIXED_LITERAL $name"}
+            $parts[$name]=$literal.Value
+          }
+          foreach($name in @('smoke','p2')){
+            $t=$null;$e=$null
+            [System.Management.Automation.Language.Parser]::ParseInput(($parts.header+[Environment]::NewLine+$parts[$name]),[ref]$t,[ref]$e)|Out-Null
+            if($e.Count){$e|Format-List;throw "FIXED_WRAPPER_PARSE_FAIL $name"}
+          }
+          $expected=(python -c "import subprocess,hashlib; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/setup_ch15_owner_p0.ps1'])).hexdigest())")
+          if($LASTEXITCODE -ne 0 -or $expected -notmatch '^[0-9a-f]{64}$'){throw 'SOURCE_HASH_FAIL'}
+          Write-Host "P0_RAW_RELEASE_SHA256=$expected"
+          # Reuse actual ACL/task helpers, but never run the installer or a clock/WSL operation.
+          foreach($name in @('Resolve-Sid','Assert-Plain','Protect-Root','Assert-ProtectedRoot','Get-TaskArgs','Register-Fixed','Assert-Task')){
+            $fn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq $name},$true)
+            if($null -eq $fn){throw "MISSING_HELPER $name"}
+            . ([scriptblock]::Create($fn.Extent.Text))
+          }
+          $id=[Security.Principal.WindowsIdentity]::GetCurrent()
+          $sid=$id.User.Value
+          $principal=[Security.Principal.WindowsPrincipal]::new($id)
+          if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'FIXTURE_ADMIN_REQUIRED'}
+          $ba=[Security.Principal.SecurityIdentifier]::new('S-1-5-32-544')
+          $sy=[Security.Principal.SecurityIdentifier]::new('S-1-5-18')
+          $uid=[guid]::NewGuid().ToString('N')
+          $root=Join-Path $env:RUNNER_TEMP ('ch15-p0-fixture-'+$uid)
+          $names=@(('Ch15P0FixtureReadOnly'+$uid),('Ch15P0FixtureOnce'+$uid))
+          $psExe=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+          $scheduler=New-Object -ComObject 'Schedule.Service'
+          $scheduler.Connect();$folder=$scheduler.GetFolder('\')
+          $created=@()
+          try{
+            New-Item -ItemType Directory -Path $root|Out-Null
+            Protect-Root;Assert-ProtectedRoot
+            # Harmless stubs only, not the actual admin smoke or recovery code.
+            [IO.File]::WriteAllText((Join-Path $root 'admin-readonly.ps1'),'exit 0')
+            [IO.File]::WriteAllText((Join-Path $root 'p2-once.ps1'),'exit 0')
+            foreach($n in $names){Register-Fixed $n;$created+=@($n);Assert-Task $n}
+            [void]$folder.GetTask($names[0]).Run($null)
+            $watch=[Diagnostics.Stopwatch]::StartNew()
+            do{Start-Sleep -Milliseconds 500;$t=$folder.GetTask($names[0])}while(($t.State -in @(2,4) -or $t.LastTaskResult -ne 0) -and $watch.Elapsed.TotalSeconds -lt 30)
+            if($t.State -in @(2,4) -or $t.LastTaskResult -ne 0){throw 'FIXTURE_EXIT_FAIL'}
+            Write-Host 'P0_NATIVE_TASK_FIXTURE_PASS; owner=false; clock_mutation=false'
+          }finally{
+            foreach($n in $created){try{$folder.DeleteTask($n,0)}catch{Write-Warning 'Fixture task cleanup failed'}}
+            if(Test-Path -LiteralPath $root){Remove-Item -LiteralPath $root -Recurse -Force}
+          }
