@@ -31,6 +31,9 @@ class ContainerReceiptTests(unittest.TestCase):
                              getattr(self,"actual_output","/mnt/c/private/request")+"/"+role,
                              getattr(self,"actual_uid",1000),getattr(self,"actual_gid",1000))
                              for role in c.ROLES}}
+        if getattr(self,"use_v2",False):
+            import remote_qa_load_spec as spec
+            self.spec=spec.build(self.f.execution["production_pin"],"c"*64,self.f.rid,1000,1000,self.base,self.spec["plans"]["plain"]["image_id"])
         self.f.execution["stage_command_sha256"]["docker"]=r.spec_hash(self.spec)
         self.f.e=g.digest(self.f.execution)
         self.e=self.f.e
