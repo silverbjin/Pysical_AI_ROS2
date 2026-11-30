@@ -66,6 +66,15 @@ class HostStageGate(unittest.TestCase):
                     unit=s.unit_name(self.rid,stage),invocation_id="b"*32,pid=42,start_ticks=123,
                     cgroup=s.group_path(self.rid,stage),group=dict(arm["anchor"],populated=1)))
 
+    def terminal(self,arm):
+        # Explicit synthetic systemd receipt; actual observation is separate.
+        b=self.birth(arm)["witness"]
+        return dict(request_id=self.rid,stage=arm["stage"],invocation_id=b["invocation_id"],exitcode=0,
+            group=arm["anchor"],properties={"Id":b["unit"],"InvocationID":b["invocation_id"],
+                "ActiveState":"active","SubState":"exited","MainPID":"0","ExecMainPID":str(b["pid"]),
+                "ExecMainCode":"1","ExecMainStatus":"0","Result":"success","Type":"exec",
+                "KillMode":"control-group","Delegate":"no","RemainAfterExit":"yes"})
+
     def begin(self,stage,inst=None):
         arm=self.arm(stage,inst)
         h.record_arm(self.p,self.e,stage,arm,arm["command_sha256"])
@@ -79,7 +88,7 @@ class HostStageGate(unittest.TestCase):
         h.record_release(self.p,self.e,stage,claim)
         consume=dict(release_sha256=g.digest(claim),birth_sha256=g.digest(birth),command_sha256=arm["command_sha256"])
         h.record_consume(self.p,self.e,stage,consume)
-        return h.finish_stage(self.p,self.e,stage,arm["anchor"],0,"9"*64)
+        return h.finish_stage(self.p,self.e,stage,arm["anchor"],0,"9"*64,terminal=self.terminal(arm))
 
     def test_full_order_and_distinct_restart_instance(self):
         self.bind()
@@ -138,15 +147,24 @@ class HostStageGate(unittest.TestCase):
         with self.assertRaises(ValueError):
             h.record_consume(self.p,self.e,"apply",dict(expected,birth_sha256="0"*64))
         with self.assertRaises(FileNotFoundError):
-            h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64)
+            h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64,terminal=self.terminal(arm))
         h.record_consume(self.p,self.e,"apply",expected)
         for group,exitcode in ((birth["witness"]["group"],0),(dict(arm["anchor"],inode=3),0),
                                (arm["anchor"],1),(arm["anchor"],False)):
             with self.assertRaises(ValueError):
                 h.finish_stage(self.p,self.e,"apply",group,exitcode,"9"*64)
-        h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64)
-        with self.assertRaises(FileExistsError):
+        with self.assertRaisesRegex(ValueError,"TERMINAL_RECEIPT_BINDING"):
             h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64)
+        terminal=self.terminal(arm)
+        with self.assertRaises(ValueError):
+            h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64,
+                           terminal=dict(terminal,invocation_id="0"*32))
+        wrong=dict(terminal["properties"],ExecMainCode="2")
+        with self.assertRaisesRegex(ValueError,"TERMINAL_NOT_NATURAL_EXIT0"):
+            h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64,terminal=dict(terminal,properties=wrong))
+        h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64,terminal=terminal)
+        with self.assertRaises(FileExistsError):
+            h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64,terminal=self.terminal(arm))
 
     def test_prior_done_marker_cannot_substitute_for_receipt_chain(self):
         self.bind()
