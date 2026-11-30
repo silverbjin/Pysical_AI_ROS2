@@ -24,6 +24,8 @@ $a=Snap 'time.windows.com,0x9' 100
 $b=Snap 'time.windows.com,0x8' 200
 # Cross-object-type comparison as on owner: parsed original PSCustomObject vs live hashtable.
 $a=ConvertFrom-Json (ConvertTo-Json $a -Depth 10)
+Must (@(Read-R05Rows $a).Count -eq 5) 'PARSED_ORIGINAL_ROW_COUNT'
+Must (@(Read-R05Rows $b).Count -eq 5) 'LIVE_ROW_COUNT'
 Must (Test-R05Static $a $b) 'SEMANTIC_MATCH_FAIL'
 $b.registry_json=$b.registry_json.Replace('"15"','"14"')
 Must (-not (Test-R05Static $a $b)) 'STATIC_DRIFT_ACCEPTED'
@@ -31,8 +33,8 @@ $b=Snap 'time.windows.com,0x8' 200;$b.triggers=@('a','c')
 Must (-not (Test-R05Static $a $b)) 'TRIGGER_DRIFT'
 $b=Snap 'time.windows.com,0x8' 200;$b.registry_json=$b.registry_json.Replace('"QWord"','"String"')
 Must (-not (Test-R05Static $a $b)) 'RUNTIME_KIND_DRIFT'
-$b=Snap 'time.windows.com,0x8' 200;$r=@(ConvertFrom-Json $b.registry_json);$b.registry_json=ConvertTo-Json -InputObject ($r+@($r[0])) -Compress -Depth 10
+$b=Snap 'time.windows.com,0x8' 200;$decoded=ConvertFrom-Json $b.registry_json;$r=@($decoded);$b.registry_json=ConvertTo-Json -InputObject ($r+@($r[0])) -Compress -Depth 10
 Must (-not (Test-R05Static $a $b)) 'DUPLICATE_ROW'
 $b=Snap 'time.windows.com,0x8' 200;$b.state.state='Stopped'
 Must (-not (Test-R05Static $a $b)) 'SERVICE_STATE'
-Write-Output 'P2_R05_READONLY_GATES_PASS; 12 checks; fixture only'
+Write-Output 'P2_R05_READONLY_GATES_PASS; 14 checks; fixture only'

@@ -24,7 +24,8 @@ function Test-R05Offsets($Rows){
 }
 function Read-R05Rows($Snap){
     $regRoot='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time'
-    $rows=@(ConvertFrom-Json -InputObject $Snap.registry_json -ErrorAction Stop)
+    $decoded=ConvertFrom-Json -InputObject $Snap.registry_json -ErrorAction Stop
+    $rows=@($decoded)
     $seen=@{};$peerCount=0;$out=@()
     if(-not $rows.Count){throw 'EMPTY_REGISTRY'}
     foreach($r in $rows){
@@ -48,7 +49,8 @@ function Read-R05Rows($Snap){
             }
             ($regRoot+'\TimeProviders\NtpClient|SpecialPollTimeRemaining'){
                 if($r.kind -cne 'MultiString' -or -not $v.TrimStart().StartsWith('[')){throw 'BAD_RUNTIME_POLL_KIND'}
-                $p=@(ConvertFrom-Json -InputObject $v -ErrorAction Stop)
+                $decodedPoll=ConvertFrom-Json -InputObject $v -ErrorAction Stop
+                $p=@($decodedPoll)
                 if($p.Count -lt 1 -or $p.Count -gt 16 -or @($p|Where-Object {$_ -isnot [string] -or ($_ -cne '' -and $_ -cnotmatch '^time\.windows\.com,[0-9a-fA-F]{1,16}$')}).Count){throw 'BAD_RUNTIME_POLL'}
                 $v='["time.windows.com,0"]'
             }
