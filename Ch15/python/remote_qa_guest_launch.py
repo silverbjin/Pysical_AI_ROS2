@@ -23,6 +23,8 @@ HEX64=re.compile(r"[0-9a-f]{64}")
 SOURCE_FILES=(
     "python/remote_qa_guest_launch.py",
     "python/remote_qa_guest_control.py",
+    "python/remote_qa_clock_anchor.py",
+    "python/clock_diag.py",
     "python/remote_qa_guest_gate.py",
     "python/remote_qa_guest_service.py",
     "python/remote_qa_guest_ownership.py",
@@ -94,6 +96,8 @@ def validate_manifest(obj,pin):
         hex_value(entry["sha256"],HEX64)
     if obj["entries"]["scripts/guest_timesyncd_transaction.py"]["sha256"]!=TRANSACTION_SHA:
         raise ValueError("LEGACY_TRANSACTION_DRIFT")
+    if obj["entries"]["python/clock_diag.py"]["sha256"]!="c6ee266b655763f20a39fce748df75ab2433d0668e7ddd281ea524164a74fc89":
+        raise ValueError("LEGACY_CLOCK_DIAG_DRIFT")
     return obj
 
 
