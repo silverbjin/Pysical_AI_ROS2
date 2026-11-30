@@ -2,7 +2,7 @@ name: Ch15 Windows time recovery QA
 on:
   push:
     branches: [feat/ch15-wsl2-clock-stability]
-    paths: ['Ch15/scripts/clock_diag_windows_recovery.ps1','Ch15/tests/test_clock_windows_recovery.ps1','.github/workflows/ch15-windows-time-recovery.yml']
+    paths: ['Ch15/scripts/clock_diag_windows_recovery.ps1','Ch15/tests/test_clock_windows_recovery.ps1','Ch15/tests/test_windows_owner_recovery.ps1','.github/workflows/ch15-windows-time-recovery.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
           if ($errors.Count) { $errors | Format-List; throw 'PARSER_FAIL' }
           # Run full tests on the downloaded raw bytes in each shell below.
           Write-Host 'Checkout bytes are not a release hash authority.'
-          git fetch --no-tags --depth=1 origin a5d0999f1e0c7db4b29409b2eb825a2379c75310
+          git fetch --no-tags --depth=1 origin 93b72ee7a6082ee8fc90eb63f843c658d77718d5
           if ($LASTEXITCODE -ne 0) { throw 'BASE_FETCH_FAILED' }
           $allowed=@('Ch15/scripts/clock_diag_windows_recovery.ps1','Ch15/tests/test_clock_windows_recovery.ps1','.github/workflows/ch15-windows-time-recovery.yml','.github/workflows/ch15-clock-stability.yml','Ch15/docs/reports/G09_R10_WINDOWS_TIME_RECOVERY_KO.md','Ch15/docs/CH15_ACCEPTANCE_LEDGER.md')
           $bad=@(git diff --name-only FETCH_HEAD HEAD | Where-Object { $_ -notin $allowed })
@@ -46,6 +46,7 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count) { throw 'RAW_PARSER_FAIL' }
           & ./Ch15/tests/test_clock_windows_recovery.ps1 -RunnerPath $raw
+          & ./Ch15/tests/test_windows_owner_recovery.ps1 -RunnerPath $raw
           $badMode=$false
           try { & $raw -Approved -PollChangeApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $expected }
           catch { if ($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID') { $badMode=$true } else { throw } }
@@ -80,6 +81,7 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count) { throw 'RAW_PARSER_FAIL' }
           & ./Ch15/tests/test_clock_windows_recovery.ps1 -RunnerPath $raw
+          & ./Ch15/tests/test_windows_owner_recovery.ps1 -RunnerPath $raw
           $badMode=$false
           try { & $raw -Approved -PollChangeApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $expected }
           catch { if ($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID') { $badMode=$true } else { throw } }
