@@ -228,3 +228,85 @@ jobs:
           name: ch16-g03-pipeline-receipts
           path: ch16-g03-pipeline-public/
           retention-days: 30
+  g04-light:
+    if: contains(github.event.head_commit.message, 'G04:') || contains(github.event.head_commit.message, 'G04-light:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual G04 light family
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g04-light-evidence
+          image=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          label="ch16.g04.light=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --shm-size=1g --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g04-light-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g04_ci.sh light
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g04.light=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sensor summaries only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g04_receipts.py ch16-g04-light-evidence ch16-g04-light-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g04-light-receipts
+          path: ch16-g04-light-public/
+          retention-days: 30
+  g04-imu:
+    if: contains(github.event.head_commit.message, 'G04:') || contains(github.event.head_commit.message, 'G04-imu:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual G04 imu family
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g04-imu-evidence
+          image=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          label="ch16.g04.imu=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --shm-size=1g --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g04-imu-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g04_ci.sh imu
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g04.imu=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sensor summaries only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g04_receipts.py ch16-g04-imu-evidence ch16-g04-imu-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g04-imu-receipts
+          path: ch16-g04-imu-public/
+          retention-days: 30
