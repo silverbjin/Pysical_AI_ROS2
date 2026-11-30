@@ -19,7 +19,7 @@ function Life-Snapshot($Phase){$s=Fixture-Snapshot;Save-Json ($Phase+'-snapshot.
 function Write-Backup($Original){Save-Json 'before-state.json' $Original;Set-Content (Join-Path $script:root 'w32time-before.reg') 'fixture'}
 function Get-Management{return @{domain=($script:case -eq 'managed');policy=$false;mdm_policy=$false;mdm_url=$false;enrollment=$false;identity=@{AzureAdJoined='NO';EnterpriseJoined='NO';DomainJoined='NO';WorkplaceJoined='NO'}}}
 function Measure-Refs($Phase){
-    $v=if($script:case -eq 'unsafe'){31.0}elseif($script:case -eq 'post-fail' -and $Phase -eq 'owner-after-2'){.4}elseif($Phase -eq 'owner-before' -and $script:case -ne 'healthy'){.3}else{.01}
+    $v=if($script:case -eq 'unsafe'){31.0}elseif($script:case -eq 'post-fail' -and $Phase -eq 'owner-after-2'){.4}elseif($Phase -eq 'owner-before' -and $script:case -notin @('healthy','adaptive-healthy')){.3}else{.01}
     $short=($script:case -in @('coverage-recovered','coverage-fail','coverage-bad-offset','coverage-native-fail') -and $Phase -eq 'owner-after-1') -or ($script:case -eq 'coverage-fail' -and $Phase -eq 'owner-after-1-coverage-recheck')
     if($script:case -eq 'coverage-bad-offset' -and $short){$v=.3}
     $n=if($short){3}else{5}
@@ -27,10 +27,11 @@ function Measure-Refs($Phase){
 }
 function Query-Time($Phase){
     $script:clock+=1
-    $healthy=$script:case -eq 'healthy' -or ($script:peer -eq 'time.windows.com,0x8' -and $script:case -notin @('no-sync','stale','rollback-fail'))
-    if($script:case -eq 'natural-error' -and $Phase -like 'owner-natural-*'){$healthy=$false}
-    $last=if($healthy){if($Phase -like 'owner-natural-*' -and $script:case -ne 'natural-stale'){'automatic'}else{'new'}}else{'old'}
-    $age=if($healthy){1}else{720}
+    $healthy=$script:case -in @('healthy','adaptive-healthy') -or ($script:peer -eq 'time.windows.com,0x8' -and $script:case -notin @('no-sync','stale','rollback-fail'))
+    $naturalPhase=($Phase -like 'owner-natural-*' -and $Phase -ne 'owner-natural-baseline')
+    if($script:case -eq 'natural-error' -and $naturalPhase){$healthy=$false}
+    $last=if($healthy){if(($naturalPhase -or $Phase -like 'owner-after-*') -and $script:case -ne 'natural-stale' -and -not ($script:case -eq 'post-stale' -and $Phase -like 'owner-after-*')){'automatic'}elseif($script:case -eq 'adaptive-healthy' -and $script:peer -eq 'time.windows.com,0x9'){'previous'}else{'new'}}else{'old'}
+    $age=if($script:case -eq 'adaptive-healthy' -and $script:peer -eq 'time.windows.com,0x9'){60}elseif($healthy){1}else{720}
     return @{source=$script:peer;source_exit=0;status_exit=0;sync=@{healthy=$healthy;leap=$(if($healthy){0}else{3});stratum=$(if($healthy){4}else{0});last_error=$(if($healthy){0}else{1});reference_id=$(if($healthy){'0x12345678'}else{'0x00000000'});last_sync_text=$last;age_s=$age}}
 }
 function Poll-Now{return $script:clock}
@@ -63,6 +64,7 @@ function Native($Exe,$ArgList,$Seconds,$Name){
 function Stop-Time{$script:svc='Stopped';$script:calls.Add('stop')}
 function Test-Owner($Case,$Initial,$Result,$Rollback,$Peer,$State,[bool]$Throws=$false){
     $script:case=$Case;$script:peer='time.windows.com,0x9';$script:svc=$Initial;$script:clock=100.
+    $script:ObserveAdaptivePoll=($Case -eq 'adaptive-healthy')
     $script:calls=New-Object 'System.Collections.Generic.List[string]'
     $script:root=Join-Path ([IO.Path]::GetTempPath()) ('ch15-owner-qa-'+[Guid]::NewGuid().ToString('N'))
     $base=$script:root
@@ -78,8 +80,10 @@ function Test-Owner($Case,$Initial,$Result,$Rollback,$Peer,$State,[bool]$Throws=
         Assert (@($script:calls|Where-Object {$_ -eq 'owner-resync'}).Count -le 1) "$Case bounded resync"
         $expectedRechecks=if($Case -in @('coverage-recovered','coverage-fail')){1}else{0}
         Assert ($script:status.coverage_rechecks -eq $expectedRechecks) "$Case coverage-only rechecks"
-        if($Result -eq 'WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED'){
+        if($Result -eq 'WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED' -or $Case -in @('post-fail','coverage-fail','coverage-bad-offset','coverage-native-fail','post-stale')){
             Assert ($script:status.natural_sync -eq 'OBSERVED_VERIFIED') "$Case autonomous sync gate"
+            $natural=Get-Content (Join-Path $base 'owner-natural-decision.json') -Raw|ConvertFrom-Json
+            Assert ($natural.elapsed_qpc_s -ge 1200 -and $natural.elapsed_qpc_s -le 1800) "$Case predeclared slew observation"
         }else{
             Assert ($script:status.natural_sync -ne 'OBSERVED_VERIFIED') "$Case no autonomous acceptance"
         }
@@ -112,4 +116,7 @@ Test-Owner 'coverage-native-fail' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED'
 Test-Owner 'natural-stale' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
 Test-Owner 'natural-error' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
 Write-Host 'OWNER_RECOVERY_LIFECYCLE_QA_PASS fixture=true owner=false'
+Test-Owner 'adaptive-healthy' 'Running' 'WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED' 'NOT_NEEDED' 'time.windows.com,0x8' 'Running'
+Test-Owner 'post-stale' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
 Write-Host 'OWNER_NATURAL_SYNC_AND_COVERAGE_RECHECK_QA_PASS fixture=true owner=false'
+Write-Host 'OWNER_PREDECLARED_SLEW_OBSERVATION_QA_PASS fixture=true owner=false'
