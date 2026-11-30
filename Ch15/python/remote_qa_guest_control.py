@@ -181,6 +181,39 @@ def terminal(plan,arm_sha):
     return witness
 
 
+def progress(plan,arm_sha):
+    """Read-only poll; only exact live birth or exact natural exit is valid.
+
+    A missing consume while the recorded MainPID is still alive is pending,
+    not permission to release again. Unknown process state fails closed.
+    """
+    _,g,s,_=_modules()
+    path,arm=_launched(plan,arm_sha,live=False)
+    b=g.read(path,"birth.json")
+    if (b.get("arm_sha256")!=arm_sha
+            or not s.verify_birth(arm["anchor"],b["witness"])):
+        raise ValueError("CONTROL_BIRTH_DRIFT")
+    release=g.read(path,"release.json")
+    if release!={"arm_sha256":arm_sha,"birth_sha256":g.digest(b),"command_sha256":arm["command_sha256"]}:
+        raise ValueError("CONTROL_RELEASE_DRIFT")
+    # Successful natural completion is possible even before the first poll.
+    try:
+        witness=terminal(plan,arm_sha)
+    except (FileNotFoundError,ValueError,RuntimeError):
+        witness=None
+    if witness is not None:
+        return {"state":"EXITED","consume":consumed(plan,arm_sha),"terminal":witness}
+    if s.observe_stage(plan["request_id"],plan["stage"])!=b["witness"]:
+        raise ValueError("CONTROL_PROGRESS_IDENTITY")
+    try:
+        receipt=consumed(plan,arm_sha)
+    except FileNotFoundError:
+        # Revalidate the one-use gate deadline while waiting for consumption.
+        g.validate_arm(arm,plan["request_id"],plan["stage"])
+        receipt=None
+    return {"state":"RUNNING" if receipt else "WAIT_CONSUME","consume":receipt,"terminal":None}
+
+
 def main():
     # Isolated interpreter cannot import sibling source before verifying it.
     # Bootstrap must use the exact protected path and verified manifest.
@@ -214,8 +247,8 @@ def main():
         result=create_anchor(rid,o.guest_instance())
     elif op=="prepare" and len(args)==2:
         result=prepare(plan,*args)
-    elif op in ("start","birth","consumed","terminal") and len(args)==1:
-        result={"start":start,"birth":birth,"consumed":consumed,"terminal":terminal}[op](plan,*args)
+    elif op in ("start","birth","consumed","terminal","progress") and len(args)==1:
+        result={"start":start,"birth":birth,"consumed":consumed,"terminal":terminal,"progress":progress}[op](plan,*args)
     elif op=="release" and len(args)==2:
         result=release(plan,*args)
     else:
