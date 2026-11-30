@@ -21,6 +21,7 @@ import remote_qa_watchdog as watchdog
 import remote_qa_qualification as qualification
 import remote_qa_guest_launch as launch
 import remote_qa_guest_control as control
+import remote_qa_fixed_controller as controller
 
 WORKER=r"""
 import pathlib,sys,time
@@ -273,6 +274,78 @@ class ActualFixedGuestControl(unittest.TestCase):
                     print("RQA_FIXED_GUEST_CONTROL_UNCERTAIN_LAUNCH_PASS retry=false release=false owner=false")
                 finally:
                     for name in (service.unit_name(rid,stage),control.anchor_name(rid),ownership.group_name(rid)):
+                        run(["/usr/bin/systemctl","stop",name],check=False)
+
+
+class ActualHostController(unittest.TestCase):
+    def test_fixed_host_orchestration_drives_real_guest_control_fixture(self):
+        rid=uuid.uuid4().hex
+        stage="apply"
+        unit=service.unit_name(rid,stage)
+        slice_name=ownership.group_name(rid)
+        with tempfile.TemporaryDirectory(prefix="ch15-rqa-host-ci-",dir="/run") as temp:
+            root=Path(temp);out=root/"out";out.mkdir(mode=0o700)
+            state=root/"state";state.mkdir(mode=0o700)
+            with patch.object(gate,"ROOT",root/"gate"),patch.object(launch,"check_request",return_value=None):
+                try:
+                    pin="a"*40;manifest="d"*64;base="b"*64
+                    ready=dict(scope=qualification.SCOPE,runner_pin=qualification.RUNNER_PIN,
+                        candidate_pin=qualification.CANDIDATE_PIN,baseline_sha256=base,
+                        inventory_sha256="c"*64,preflight_sha256="d"*64,protected_snapshot_verified=True,
+                        workload_census_verified=True,active_containers=0,unrelated_guest_workloads=0,watchdog_verified=True)
+                    approval=dict(scope=qualification.SCOPE,request_id=rid,runner_pin=qualification.RUNNER_PIN,
+                        candidate_pin=qualification.CANDIDATE_PIN,baseline_sha256=base,operation=qualification.OP,used=False)
+                    plan=launch.fixed_plan(pin,manifest,rid,stage,1000,1000)
+                    cmd=launch.command_hash(plan)
+                    execution=dict(scope="OWNER_REMOTE_QA_EXECUTION_V1",request_id=rid,baseline_sha256=base,
+                        production_pin=pin,workload_receipt_sha256="f"*64,readiness_sha256=gate.digest(ready),
+                        legacy_approval_sha256=gate.digest(approval),initial_instance=ownership.guest_instance(),
+                        stage_command_sha256={s:cmd if s==stage else "e"*64 for s in service.STAGES})
+                    p=journal.arm(state,rid,base)
+                    watchdog.prepare_lease(p)
+                    with watchdog.worker_lease(p):
+                        watchdog.marker(p,"watchdog-observed.json",watchdog.binding(journal.read(p)))
+                        esha=host.bind_approval(p,ready,approval,execution)
+                        journal.advance(p,"MUTATION_POSSIBLE")
+                        wsl=r"C:\\Windows\\System32\\wsl.exe"
+                        # Actual systemd is used; the cross-OS wsl.exe boundary
+                        # is represented by this trusted fixture transport.
+                        def fixture_argv(plan,asha):
+                            worker=WORKER.replace('"idle"','"apply"').replace("time.sleep(60)","sys.exit(0)")
+                            return ["/usr/bin/systemd-run","--quiet","--unit="+unit,"--slice="+slice_name,
+                                  "--property=Type=exec","--property=KillMode=control-group","--property=Delegate=no",
+                                  "--property=TimeoutStopSec=5s","--property=RuntimeMaxSec=80s","--remain-after-exit",
+                                  sys.executable,"-c",worker,MODULES,str(gate.ROOT),rid,asha,cmd,str(out)]
+                        calls=[]
+                        def transport(argv,timeout):
+                            op=argv[16];args=argv[17:]
+                            self.assertEqual(argv,controller.controller_argv(wsl,plan,op,args))
+                            calls.append(op)
+                            if op in controller.ONCE:
+                                self.assertTrue((p/("host-control-"+stage+"-"+op+".claim.json")).exists())
+                            if op=="anchor":
+                                result=control.create_anchor(rid,ownership.guest_instance())
+                            elif op=="release":
+                                self.assertFalse((out/"side-effect").exists())
+                                self.assertTrue((p/host.stage_file(stage,"release-claim")).exists())
+                                result=control.release(plan,*args)
+                            else:
+                                result={"prepare":control.prepare,"start":control.start,"birth":control.birth,
+                                        "progress":control.progress}[op](plan,*args)
+                            return {"returncode":0,"timed_out":False,"truncated":False,
+                                    "stdout":gate.canonical(result).decode("ascii"),"stderr":""}
+                        with patch.object(launch,"service_argv",side_effect=fixture_argv):
+                            c=controller.FixedController(p,esha,wsl,transport,lambda plan,op,record:True)
+                            c.anchor(plan)
+                            done=c.run_stage(plan)
+                        self.assertEqual(done["terminal"]["exitcode"],0)
+                        self.assertTrue((out/"side-effect").exists())
+                        self.assertEqual(done["group"]["populated"],0)
+                        self.assertEqual(calls[:5],["anchor","prepare","start","birth","release"])
+                        self.assertTrue(all(v=="progress" for v in calls[5:]))
+                        print("RQA_ACTUAL_HOST_CONTROLLER_CHAIN_PASS actual_systemd=true durable_claim=true wsl_transport=fixture owner=false")
+                finally:
+                    for name in (unit,control.anchor_name(rid),slice_name):
                         run(["/usr/bin/systemctl","stop",name],check=False)
 
 
