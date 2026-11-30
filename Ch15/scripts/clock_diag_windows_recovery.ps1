@@ -949,6 +949,8 @@ function Owner-Run($Original,$Mgmt) {
     if(-not (Owner-Static $Original $running $peer)){throw 'CONFIG_DRIFT_AFTER_START'}
     Owner-Live $script:status.service_pid
     $before=Query-Time 'owner-before-resync';$beforeQpc=Poll-Now
+    if(Check-Sync $before $running.state){$refs=@(Measure-Refs "owner-running-reference")}
+    if(-not (Owner-SafeRefs $refs)){throw "CURRENT_REFERENCE_UNSAFE_NO_CHANGE"}
     $needRepair=-not ((Check-Sync $before $running.state) -and (Check-Offsets $refs))
     $freshRequired=$false;$changeQpc=$beforeQpc
     if($needRepair){
