@@ -158,6 +158,7 @@ def seal_host_evidence(p,plan,arm_sha,terminal,windows,transferred):
         raise ValueError("IDLE_TRANSFER_RECEIPT")
     raw=_raw(phase,"guest-idle.zip")
     data=export.verify_archive(raw,rec)
+    export.verify_guest_phase(data,instance=instance)
     if any(_raw(phase,name)!=data[name] for name in export.FILES):
         raise ValueError("IDLE_EXTRACTED_BYTES_DRIFT")
     result={"scope":"RQA_HOST_IDLE_EVIDENCE_V1","request_id":rid,"instance":instance,
