@@ -1,0 +1,215 @@
+name: Ch15 G02-B NTP trace QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/scripts/windows_time_ntp_trace.ps1','.github/workflows/ch15-windows-ntp-trace.yml','Ch15/tests/test_windows_time_ntp_trace.ps1','Ch15/python/ntp_trace_analyzer.py','Ch15/tests/test_ntp_trace_analyzer.py','Ch15/tests/test_windows_ntp_encoding.ps1','Ch15/tests/test_windows_state_transition.ps1','Ch15/tests/fixtures/r10_owner_state_transition.json','Ch15/tests/ntp_ci_reference_probe.py','Ch15/python/ntp_capture_release_gate.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/scripts
+            Ch15/tests
+            Ch15/python
+          persist-credentials: false
+      - name: Native Pktmon and raw integrity probe
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'ntp-trace.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_ntp_trace.ps1" -OutFile $raw
+          $expected=python -c "import hashlib,subprocess; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_ntp_trace.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected){throw 'RAW_HASH_FAIL'}
+          Write-Host "NTP_TRACE_RAW_SHA256=$expected"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          $denied=$false
+          try{& $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          . $raw -LibraryOnly
+          if(-not (Idle-Text 'Packet Monitor is not running.') -or (Idle-Text 'Packet Monitor is running.')){throw 'IDLE_FIXTURE_FAIL'}
+          if(-not (Empty-FilterText "Packet Filters:`n    None") -or (Empty-FilterText "Packet Filters:`n 1 Foreign UDP 123")){throw 'EMPTY_FIXTURE_FAIL'}
+          $script:root=Join-Path $env:RUNNER_TEMP 'pkt-probe'
+          New-Item -ItemType Directory -Path $script:root | Out-Null
+          $script:etl=Join-Path $script:root 'ntp.etl'
+          $nativeLine=@('Logger Parameters:',"    Log file:           $script:etl",'    Max file size:      16 MB','') -join [Environment]::NewLine
+          if(-not (Own-Session $nativeLine) -or (Own-Session "Log file: $script:etl.foreign") -or (Own-Session "Log file: foreign.etl")){throw 'OWN_SESSION_CRLF_FIXTURE_FAIL'}
+          $script:status=@{}
+          $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
+          $nativeProbeExit=$null
+          try {
+            $idle=Pkt-Idle 'native'
+            Get-Content (Join-Path $script:root 'native-pkt-status.json')
+            Get-Content (Join-Path $script:root 'native-pkt-filters.json')
+            if(-not $idle){throw 'NATIVE_PKT_IDLE_UNKNOWN'}
+            Begin-Capture
+            # Real NTP exchange on an ephemeral source port. No time correction.
+            python Ch15/tests/ntp_ci_reference_probe.py (Join-Path $script:root 'ci-probe.json')
+            $nativeProbeExit=$LASTEXITCODE
+            Wait-Qpc 2
+          } finally {
+            if($script:filterAttempted -or $script:captureAttempted){End-Capture}
+            Get-ChildItem $script:root -Filter '*.json' | ForEach-Object {Write-Host $_.Name;Get-Content $_.FullName}
+          }
+          if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'NATIVE_CAPTURE_CLEANUP_FAIL'}
+          Convert-Capture
+          Write-Host 'NATIVE_CAPTURE_API_ROUNDTRIP_PASS'
+          try{$events=@(Get-WinEvent -Path $script:etl -Oldest -ErrorAction Stop|Group-Object ProviderName,Id|Select-Object Name,Count);Save-Json 'etl-event-inventory.json' @{state='OK';groups=$events}}catch{Save-Json 'etl-event-inventory.json' @{state='UNAVAILABLE';error=$_.Exception.Message}}
+          [void](Pkt 'etl-text' @('etl2txt',('"'+$script:etl+'"'),'--out',('"'+(Join-Path $script:root 'ntp.txt')+'"')) 40)
+          $nativeGateExit=1
+          if($nativeProbeExit -eq 0){
+            python Ch15/python/ntp_capture_release_gate.py $script:pcap (Join-Path $script:root 'ci-probe.json') (Join-Path $script:root 'native-gate.json')
+            $nativeGateExit=$LASTEXITCODE
+          }
+          Write-Host "NATIVE_PACKET_GATE_EXIT=$nativeGateExit"
+          python -c "import sys,pathlib,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import analyze;print('NATIVE_PCAP_PARSE='+json.dumps(analyze(pathlib.Path(sys.argv[1]).read_bytes())))" $script:pcap
+          if($LASTEXITCODE -ne 0){throw 'NATIVE_PCAP_PARSE_FAIL'}
+          # Real entrypoint: only exercise the no-mutation path on the actual CI environment.
+          $nativeState=Get-State
+          if($nativeState.state -ne 'Stopped' -or $nativeState.start -ne 3 -or $nativeState.peers -cne 'time.windows.com,0x9'){
+            $ownerOut=Join-Path $env:RUNNER_TEMP 'native-hold'
+            & $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -OutputRoot $ownerOut
+            $z=@(Get-ChildItem $ownerOut -Filter '*.zip')
+            if($z.Count -ne 1){throw 'NATIVE_HOLD_ARCHIVE_MISSING'}
+            python -c "import sys,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import verify_archive;r=verify_archive(sys.argv[1]);assert r['status']['execution_status']=='COMPLETE' and r['status']['result']=='NTP_TRACE_PREFLIGHT_HOLD' and r['status']['start_attempts']==0 and r['status']['resync_attempts']==0;print('NATIVE_ENTRYPOINT_HOLD_PASS')" $z[0].FullName
+            if($LASTEXITCODE -ne 0){throw 'NATIVE_ENTRYPOINT_VERIFY_FAIL'}
+          }else{Write-Host 'NATIVE_ENTRYPOINT_SKIPPED_POSSIBLE_OWNER_MATCH'}
+          $exe=(Get-Process -Id $PID).Path
+          $test=(Resolve-Path Ch15/tests/test_windows_time_ntp_trace.ps1).Path
+          foreach($case in @('healthy','owner-runtime','empty-pcap','unsynced','resync-nonzero','natural-stop','busy','foreign-filter','already-running','managed','filter-partial','capture-partial','start-race','capture-stop-fail','filter-drift','foreign-session-after-start','restore-fail','config-drift','external-restart','convert-fail','pack-fail')){
+            $dir=Join-Path $env:RUNNER_TEMP ('ntp-fixture-'+$case)
+            & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot $dir
+            if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
+          }
+          $encodingTest=(Resolve-Path Ch15/tests/test_windows_ntp_encoding.ps1).Path
+          & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $encodingTest -RunnerPath $raw -FixtureRoot (Join-Path $env:RUNNER_TEMP 'encoding-fixture')
+          if($LASTEXITCODE -ne 0){throw 'ENCODING_FIXTURE_FAIL'}
+          & Ch15/tests/test_windows_state_transition.ps1 -RunnerPath $raw -FixturePath Ch15/tests/fixtures/r10_owner_state_transition.json -OutDir (Join-Path $env:RUNNER_TEMP 'state-transition')
+          Write-Host 'NTP_TRACE_LIFECYCLE_QA_PASS'
+          if($nativeGateExit -ne 0){throw 'REAL_PACKET_EVIDENCE_GATE_FAIL'}
+          Write-Host 'NTP_TRACE_QA_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pktmon-probe-ps51
+          path: |
+            ${{ runner.temp }}/pkt-probe/
+            ${{ runner.temp }}/ntp-fixture-*.zip
+            ${{ runner.temp }}/ntp-fixture-*.zip.sha256
+            ${{ runner.temp }}/native-hold/*.zip
+            ${{ runner.temp }}/native-hold/*.zip.sha256
+  probe-pwsh:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/scripts
+            Ch15/tests
+            Ch15/python
+          persist-credentials: false
+      - name: Native Pktmon and raw integrity probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'ntp-trace.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_ntp_trace.ps1" -OutFile $raw
+          $expected=python -c "import hashlib,subprocess; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_ntp_trace.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected){throw 'RAW_HASH_FAIL'}
+          Write-Host "NTP_TRACE_RAW_SHA256=$expected"
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($raw,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          $denied=$false
+          try{& $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 ('0'*64)}catch{if($_.Exception.Message -match 'APPROVAL_OR_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          . $raw -LibraryOnly
+          if(-not (Idle-Text 'Packet Monitor is not running.') -or (Idle-Text 'Packet Monitor is running.')){throw 'IDLE_FIXTURE_FAIL'}
+          if(-not (Empty-FilterText "Packet Filters:`n    None") -or (Empty-FilterText "Packet Filters:`n 1 Foreign UDP 123")){throw 'EMPTY_FIXTURE_FAIL'}
+          $script:root=Join-Path $env:RUNNER_TEMP 'pkt-probe'
+          New-Item -ItemType Directory -Path $script:root | Out-Null
+          $script:etl=Join-Path $script:root 'ntp.etl'
+          $nativeLine=@('Logger Parameters:',"    Log file:           $script:etl",'    Max file size:      16 MB','') -join [Environment]::NewLine
+          if(-not (Own-Session $nativeLine) -or (Own-Session "Log file: $script:etl.foreign") -or (Own-Session "Log file: foreign.etl")){throw 'OWN_SESSION_CRLF_FIXTURE_FAIL'}
+          $script:status=@{}
+          $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
+          $nativeProbeExit=$null
+          try {
+            $idle=Pkt-Idle 'native'
+            Get-Content (Join-Path $script:root 'native-pkt-status.json')
+            Get-Content (Join-Path $script:root 'native-pkt-filters.json')
+            if(-not $idle){throw 'NATIVE_PKT_IDLE_UNKNOWN'}
+            Begin-Capture
+            # Real NTP exchange on an ephemeral source port. No time correction.
+            python Ch15/tests/ntp_ci_reference_probe.py (Join-Path $script:root 'ci-probe.json')
+            $nativeProbeExit=$LASTEXITCODE
+            Wait-Qpc 2
+          } finally {
+            if($script:filterAttempted -or $script:captureAttempted){End-Capture}
+            Get-ChildItem $script:root -Filter '*.json' | ForEach-Object {Write-Host $_.Name;Get-Content $_.FullName}
+          }
+          if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'NATIVE_CAPTURE_CLEANUP_FAIL'}
+          Convert-Capture
+          Write-Host 'NATIVE_CAPTURE_API_ROUNDTRIP_PASS'
+          try{$events=@(Get-WinEvent -Path $script:etl -Oldest -ErrorAction Stop|Group-Object ProviderName,Id|Select-Object Name,Count);Save-Json 'etl-event-inventory.json' @{state='OK';groups=$events}}catch{Save-Json 'etl-event-inventory.json' @{state='UNAVAILABLE';error=$_.Exception.Message}}
+          [void](Pkt 'etl-text' @('etl2txt',('"'+$script:etl+'"'),'--out',('"'+(Join-Path $script:root 'ntp.txt')+'"')) 40)
+          $nativeGateExit=1
+          if($nativeProbeExit -eq 0){
+            python Ch15/python/ntp_capture_release_gate.py $script:pcap (Join-Path $script:root 'ci-probe.json') (Join-Path $script:root 'native-gate.json')
+            $nativeGateExit=$LASTEXITCODE
+          }
+          Write-Host "NATIVE_PACKET_GATE_EXIT=$nativeGateExit"
+          python -c "import sys,pathlib,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import analyze;print('NATIVE_PCAP_PARSE='+json.dumps(analyze(pathlib.Path(sys.argv[1]).read_bytes())))" $script:pcap
+          if($LASTEXITCODE -ne 0){throw 'NATIVE_PCAP_PARSE_FAIL'}
+          # Real entrypoint: only exercise the no-mutation path on the actual CI environment.
+          $nativeState=Get-State
+          if($nativeState.state -ne 'Stopped' -or $nativeState.start -ne 3 -or $nativeState.peers -cne 'time.windows.com,0x9'){
+            $ownerOut=Join-Path $env:RUNNER_TEMP 'native-hold'
+            & $raw -NtpTraceApproved -SourcePin $env:GITHUB_SHA -SourceSha256 $expected -OutputRoot $ownerOut
+            $z=@(Get-ChildItem $ownerOut -Filter '*.zip')
+            if($z.Count -ne 1){throw 'NATIVE_HOLD_ARCHIVE_MISSING'}
+            python -c "import sys,json;sys.path.insert(0,'Ch15/python');from ntp_trace_analyzer import verify_archive;r=verify_archive(sys.argv[1]);assert r['status']['execution_status']=='COMPLETE' and r['status']['result']=='NTP_TRACE_PREFLIGHT_HOLD' and r['status']['start_attempts']==0 and r['status']['resync_attempts']==0;print('NATIVE_ENTRYPOINT_HOLD_PASS')" $z[0].FullName
+            if($LASTEXITCODE -ne 0){throw 'NATIVE_ENTRYPOINT_VERIFY_FAIL'}
+          }else{Write-Host 'NATIVE_ENTRYPOINT_SKIPPED_POSSIBLE_OWNER_MATCH'}
+          $exe=(Get-Process -Id $PID).Path
+          $test=(Resolve-Path Ch15/tests/test_windows_time_ntp_trace.ps1).Path
+          foreach($case in @('healthy','owner-runtime','empty-pcap','unsynced','resync-nonzero','natural-stop','busy','foreign-filter','already-running','managed','filter-partial','capture-partial','start-race','capture-stop-fail','filter-drift','foreign-session-after-start','restore-fail','config-drift','external-restart','convert-fail','pack-fail')){
+            $dir=Join-Path $env:RUNNER_TEMP ('ntp-fixture-'+$case)
+            & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $test -RunnerPath $raw -Case $case -FixtureRoot $dir
+            if($LASTEXITCODE -ne 0){throw "FIXTURE_PROCESS_FAIL $case"}
+          }
+          $encodingTest=(Resolve-Path Ch15/tests/test_windows_ntp_encoding.ps1).Path
+          & $exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $encodingTest -RunnerPath $raw -FixtureRoot (Join-Path $env:RUNNER_TEMP 'encoding-fixture')
+          if($LASTEXITCODE -ne 0){throw 'ENCODING_FIXTURE_FAIL'}
+          & Ch15/tests/test_windows_state_transition.ps1 -RunnerPath $raw -FixturePath Ch15/tests/fixtures/r10_owner_state_transition.json -OutDir (Join-Path $env:RUNNER_TEMP 'state-transition')
+          Write-Host 'NTP_TRACE_LIFECYCLE_QA_PASS'
+          if($nativeGateExit -ne 0){throw 'REAL_PACKET_EVIDENCE_GATE_FAIL'}
+          Write-Host 'NTP_TRACE_QA_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pktmon-probe-pwsh
+          path: |
+            ${{ runner.temp }}/pkt-probe/
+            ${{ runner.temp }}/ntp-fixture-*.zip
+            ${{ runner.temp }}/ntp-fixture-*.zip.sha256
+            ${{ runner.temp }}/native-hold/*.zip
+            ${{ runner.temp }}/native-hold/*.zip.sha256
+  parser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/python
+            Ch15/tests
+          persist-credentials: false
+      - run: python3 Ch15/tests/test_ntp_trace_analyzer.py -v

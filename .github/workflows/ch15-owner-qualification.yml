@@ -1,0 +1,82 @@
+name: Ch15 owner qualification preflight QA
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/scripts/windows_time_owner_qualification.ps1','Ch15/tests/test_windows_time_owner_qualification.ps1','.github/workflows/ch15-owner-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualification-0:
+    runs-on: windows-2022
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/tests
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'qualification.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_owner_qualification.ps1" -OutFile $raw
+          $blob=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_owner_qualification.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $blob){throw 'RAW_HASH_FAIL'}
+          Write-Host "QUALIFICATION_RAW_SHA256=$blob"
+          & Ch15/tests/test_windows_time_owner_qualification.ps1 -RunnerPath $raw -OutputRoot (Join-Path $env:RUNNER_TEMP 'qualification-fixtures')
+          $denied=$false
+          try{& $raw -InspectOnly -QualificationPin $env:GITHUB_SHA -QualificationSha256 ('0'*64)}catch{if($_.Exception.Message -match 'QUALIFICATION_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          $out=Join-Path $env:RUNNER_TEMP 'qualification-evidence'
+          & $raw -QualificationApproved -QualificationPin $env:GITHUB_SHA -QualificationSha256 $blob -QualificationRoot $out -PriorArchive (Join-Path $env:RUNNER_TEMP 'not-present.zip')
+          $z=@(Get-ChildItem $out -Filter '*.zip')
+          if($z.Count -ne 1){throw 'NATIVE_INSPECT_ARCHIVE_MISSING'}
+          . $raw -LibraryOnly
+          $r=Read-VerifiedZip $z[0].FullName (((Get-Content ($z[0].FullName+'.sha256') -Raw) -split '\s+')[0])
+          $s=$r['status.json']
+          if($r.executed_source_sha256 -ne $blob -or $s.execution_status -ne 'COMPLETE' -or $s.decision -ne 'PRIOR_EVIDENCE_HOLD' -or $s.production_invocations -ne 0 -or $s.owner_environment_acceptance -or $s.release_authorized){throw 'NATIVE_INSPECT_RECEIPT_FAIL'}
+          Write-Host "NATIVE_APPROVED_MISSING_PRIOR_HOLD_PASS members=$($r.members)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-powershell
+          path: |
+            ${{ runner.temp }}/qualification-evidence/*.zip
+            ${{ runner.temp }}/qualification-evidence/*.zip.sha256
+  qualification-1:
+    runs-on: windows-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/tests
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'qualification.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$env:GITHUB_SHA/Ch15/scripts/windows_time_owner_qualification.ps1" -OutFile $raw
+          $blob=python -c "import hashlib,subprocess;print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/windows_time_owner_qualification.ps1'])).hexdigest())"
+          if($LASTEXITCODE -ne 0 -or (Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne $blob){throw 'RAW_HASH_FAIL'}
+          Write-Host "QUALIFICATION_RAW_SHA256=$blob"
+          & Ch15/tests/test_windows_time_owner_qualification.ps1 -RunnerPath $raw -OutputRoot (Join-Path $env:RUNNER_TEMP 'qualification-fixtures')
+          $denied=$false
+          try{& $raw -InspectOnly -QualificationPin $env:GITHUB_SHA -QualificationSha256 ('0'*64)}catch{if($_.Exception.Message -match 'QUALIFICATION_SOURCE_HASH_INVALID'){$denied=$true}else{throw}}
+          if(-not $denied){throw 'HASH_GUARD_FAIL'}
+          $out=Join-Path $env:RUNNER_TEMP 'qualification-evidence'
+          & $raw -QualificationApproved -QualificationPin $env:GITHUB_SHA -QualificationSha256 $blob -QualificationRoot $out -PriorArchive (Join-Path $env:RUNNER_TEMP 'not-present.zip')
+          $z=@(Get-ChildItem $out -Filter '*.zip')
+          if($z.Count -ne 1){throw 'NATIVE_INSPECT_ARCHIVE_MISSING'}
+          . $raw -LibraryOnly
+          $r=Read-VerifiedZip $z[0].FullName (((Get-Content ($z[0].FullName+'.sha256') -Raw) -split '\s+')[0])
+          $s=$r['status.json']
+          if($r.executed_source_sha256 -ne $blob -or $s.execution_status -ne 'COMPLETE' -or $s.decision -ne 'PRIOR_EVIDENCE_HOLD' -or $s.production_invocations -ne 0 -or $s.owner_environment_acceptance -or $s.release_authorized){throw 'NATIVE_INSPECT_RECEIPT_FAIL'}
+          Write-Host "NATIVE_APPROVED_MISSING_PRIOR_HOLD_PASS members=$($r.members)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-pwsh
+          path: |
+            ${{ runner.temp }}/qualification-evidence/*.zip
+            ${{ runner.temp }}/qualification-evidence/*.zip.sha256

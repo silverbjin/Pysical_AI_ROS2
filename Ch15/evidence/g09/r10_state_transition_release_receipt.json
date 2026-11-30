@@ -1,0 +1,50 @@
+{
+  "schema": "ch15.state-transition-release.v1",
+  "candidate_pin": "96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7",
+  "candidate_sha256": "cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb",
+  "gates": {
+    "RG01": {
+      "status": "PASS",
+      "evidence": "Owner external SHA and exact 102 manifest members; previous CI 38/1466 reverified."
+    },
+    "RG02": {
+      "status": "PASS",
+      "evidence": "46215630562 legacy rollback RED witness; 46215989807 real nonzero counters and empty PCAP, both artifacts verified."
+    },
+    "RG03": {
+      "status": "PASS",
+      "evidence": "46216320135 both shell 53-row/2-runtime-diff fixtures; 46216816213 both isolated SCM + real temporary registry restore verified. Actual W32Time owner restore NOT_RUN."
+    },
+    "RG04": {
+      "status": "PASS",
+      "evidence": "46216320135 seven negative cases per shell; 46216816213 actual isolated peer registry drift blocked."
+    },
+    "RG05": {
+      "status": "PASS",
+      "evidence": "46217033126 strict matched NTPv3 reference-client capture, 6/8 EPB, ETL event consistency and capacity/loss checks PASS; not live W32Time."
+    },
+    "RG06": {
+      "status": "PASS",
+      "evidence": "46216320135 21 lifecycle cases per shell, actual ZIP/hash, isolated native normal and negative paths 46216816213. Abrupt kill/power failure unverified; service/resync in production lifecycle fixtures simulated."
+    },
+    "RG07": {
+      "status": "HOLD",
+      "evidence": "Actual matching Windows Client peer-only full entrypoint executed and restored, source PIN 461d7798... owner archive ade6a3... 183/183; original start/stop candidate entrypoint is distinct and not rerun."
+    },
+    "RG08": {
+      "status": "HOLD",
+      "evidence": "Actual matched Windows10 ko-KR/PS7.7.0/Pktmon profile and peer-only full transaction verified. Original candidate start/stop path not equivalent; capture retention not fully established."
+    },
+    "RG09": {
+      "status": "PASS",
+      "evidence": "42 lifecycle ZIP/1790 members, 2 isolated ZIP/44 normalized exact members, 2 strict native ZIP/62 members; actual raw source hash verified. PS5.1 nested separators normalized with exact set/hash/no collision in independent audit."
+    },
+    "RG10": {
+      "status": "HOLD",
+      "evidence": "Peer experiment COMPLETE, rollback/capture cleanup verified, one actual UDP123 pair, internal healthy candidate, external accuracy ~298ms FAIL; conservative retention HOLD. WSL2 idle/load and F06/F01 not complete."
+    }
+  },
+  "owner_environment_acceptance": false,
+  "release_authorized": false,
+  "main_merge_authorized": false
+}

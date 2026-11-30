@@ -1,0 +1,131 @@
+name: Ch15 strict native NTPv3 packet witness
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/ntp_ci_v3_reference_probe.py','Ch15/python/state_transition_release_verify.py','.github/workflows/ch15-ntpv3-witness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-v3-0:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/tests
+            Ch15/python
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'ntp-trace.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7/Ch15/scripts/windows_time_ntp_trace.ps1 -OutFile $raw
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb'){throw 'RAW_SHA_FAIL'}
+          . $raw -LibraryOnly
+          $script:root=Join-Path $env:RUNNER_TEMP 'v3-capture'
+          New-Item -ItemType Directory -Path $script:root|Out-Null
+          Copy-Item $raw (Join-Path $script:root 'executed-source.ps1')
+          Save-Json 'source-receipt.json' @{pin='96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7';sha256='cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb';scope='CI_REFERENCE_ONLY'}
+          $script:status=@{result='INCOMPLETE';actual_w32time_mutation=$false;owner_environment_acceptance=$false}
+          $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
+          try{
+            try{
+              if(-not (Pkt-Idle 'native')){throw 'PKTMON_BUSY'}
+              Begin-Capture
+              python Ch15/tests/ntp_ci_v3_reference_probe.py (Join-Path $script:root 'ci-probe.json')
+              if($LASTEXITCODE -ne 0){throw 'NTPV3_SOCKET_FAIL'}
+              Wait-Qpc 2
+            }finally{if($script:filterAttempted -or $script:captureAttempted){End-Capture}}
+            if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'CAPTURE_CLEANUP_FAIL'}
+            Convert-Capture
+            Require-Ok (Pkt 'etl-text' @('etl2txt',('"'+$script:etl+'"'),'--out',('"'+(Join-Path $script:root 'ntp.txt')+'"')) 40) 'ETL_TEXT_FAIL'
+            python Ch15/python/state_transition_release_verify.py --native-dir $script:root --version 3 --output (Join-Path $script:root 'native-v3-gate.json')
+            if($LASTEXITCODE -ne 0){throw 'STRICT_NTPV3_WITNESS_FAIL'}
+            $script:status.result='STRICT_NTPV3_WITNESS_PASS'
+          }finally{Pack}
+          if($script:status.result -ne 'STRICT_NTPV3_WITNESS_PASS'){throw 'NATIVE_V3_INCOMPLETE'}
+          Write-Host 'STRICT_NTPV3_WITNESS_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-v3-powershell
+          path: |
+            ${{ runner.temp }}/v3-capture.zip
+            ${{ runner.temp }}/v3-capture.zip.sha256
+  native-v3-1:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15/tests
+            Ch15/python
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $raw=Join-Path $env:RUNNER_TEMP 'ntp-trace.ps1'
+          Invoke-WebRequest -UseBasicParsing -Uri https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7/Ch15/scripts/windows_time_ntp_trace.ps1 -OutFile $raw
+          if((Get-FileHash $raw -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb'){throw 'RAW_SHA_FAIL'}
+          . $raw -LibraryOnly
+          $script:root=Join-Path $env:RUNNER_TEMP 'v3-capture'
+          New-Item -ItemType Directory -Path $script:root|Out-Null
+          Copy-Item $raw (Join-Path $script:root 'executed-source.ps1')
+          Save-Json 'source-receipt.json' @{pin='96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7';sha256='cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb';scope='CI_REFERENCE_ONLY'}
+          $script:status=@{result='INCOMPLETE';actual_w32time_mutation=$false;owner_environment_acceptance=$false}
+          $script:filterAttempted=$false;$script:captureAttempted=$false;$script:captureOwned=$false;$script:filterSnapshot=$null
+          try{
+            try{
+              if(-not (Pkt-Idle 'native')){throw 'PKTMON_BUSY'}
+              Begin-Capture
+              python Ch15/tests/ntp_ci_v3_reference_probe.py (Join-Path $script:root 'ci-probe.json')
+              if($LASTEXITCODE -ne 0){throw 'NTPV3_SOCKET_FAIL'}
+              Wait-Qpc 2
+            }finally{if($script:filterAttempted -or $script:captureAttempted){End-Capture}}
+            if($script:status.capture_cleanup -ne 'VERIFIED'){throw 'CAPTURE_CLEANUP_FAIL'}
+            Convert-Capture
+            Require-Ok (Pkt 'etl-text' @('etl2txt',('"'+$script:etl+'"'),'--out',('"'+(Join-Path $script:root 'ntp.txt')+'"')) 40) 'ETL_TEXT_FAIL'
+            python Ch15/python/state_transition_release_verify.py --native-dir $script:root --version 3 --output (Join-Path $script:root 'native-v3-gate.json')
+            if($LASTEXITCODE -ne 0){throw 'STRICT_NTPV3_WITNESS_FAIL'}
+            $script:status.result='STRICT_NTPV3_WITNESS_PASS'
+          }finally{Pack}
+          if($script:status.result -ne 'STRICT_NTPV3_WITNESS_PASS'){throw 'NATIVE_V3_INCOMPLETE'}
+          Write-Host 'STRICT_NTPV3_WITNESS_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-v3-pwsh
+          path: |
+            ${{ runner.temp }}/v3-capture.zip
+            ${{ runner.temp }}/v3-capture.zip.sha256
+  reused-lifecycle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15/python
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pktmon-probe-ps51
+          run-id: 46216320135
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ps51
+      - uses: actions/download-artifact@v4
+        with:
+          name: pktmon-probe-pwsh
+          run-id: 46216320135
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pwsh
+      - run: |
+          python3 Ch15/python/state_transition_release_verify.py --lifecycle-dir ps51 --pin 96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7 --sha256 cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb --output ps51-lifecycle.json
+          python3 Ch15/python/state_transition_release_verify.py --lifecycle-dir pwsh --pin 96186f9f4cc33f9ac5be77abdf9c931bf0a59fd7 --sha256 cdf36d0d4cf230ad87e37cbb2040360b53d354221f9e5d4a54a0ad530de1c8cb --output pwsh-lifecycle.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reused-lifecycle-gates
+          path: '*-lifecycle.json'

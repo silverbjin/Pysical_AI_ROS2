@@ -1,0 +1,16 @@
+name: Ch15 preventive guest owner regression
+on:
+  push:
+    branches: [feat/ch15-wsl2-clock-stability]
+    paths: ['Ch15/tests/test_guest_owner_preventive.py','Ch15/tests/fixtures/owner_environment/**','Ch15/scripts/guest_timesyncd_transaction.py','.github/workflows/ch15-guest-preventive.yml']
+permissions:
+  contents: read
+jobs:
+  owner-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Ch15
+          persist-credentials: false
+      - run: sudo env CH15_NATIVE_ISOLATED_QA=1 python3 Ch15/tests/test_guest_owner_preventive.py -v
