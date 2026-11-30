@@ -115,7 +115,11 @@ class ActualIdleExport(unittest.TestCase):
             for name in e.FILES:self.assertEqual((phase/name).read_bytes(),(guest/name).read_bytes())
             raw=(phase/"guest-idle.zip").read_bytes()
             self.assertEqual(e.sha(raw),rec["archive_sha256"])
-            self.assertEqual(len(e.verify_archive(raw,rec,fixture=True)),len(e.FILES))
+            verified=e.verify_archive(raw,rec,fixture=True)
+            self.assertEqual(len(verified),len(e.FILES))
+            summary=json.loads(verified["guest-phase.json"])
+            forged=dict(verified,**{"guest-phase.json":g.canonical(dict(summary,host_duration_ns=620_000_000_000))})
+            with self.assertRaisesRegex(ValueError,"EXPORT_RAW_WINDOW"):e.verify_guest_phase(forged,fixture=True)
             with self.assertRaises(ValueError):t.transfer(phase,plan,arm,terminal,call,fixture=True)
             with self.assertRaises(ValueError):e.chunk(dest,plan,arm,tsha,rec["archive_sha256"],1,fixture=True)
             # Root must not follow a normal-user symlink or hardlink.
