@@ -18,13 +18,15 @@ import remote_qa_recovery_journal as journal
 import remote_qa_watchdog as watchdog
 import remote_qa_restore_adapter as restore
 import remote_qa_guest_docker as docker
+import remote_qa_load_barrier as barrier
+import remote_qa_load_anchors as anchors
 
 
 def rpc_argv(wsl,plan,arm_sha,op,role):
     control.validate_wsl(wsl)
     if plan["stage"]!="docker":raise ValueError("DOCKER_RPC_STAGE")
     launch.command_hash(plan);host.hexfield(arm_sha,64)
-    if op not in docker.MUTATIONS+docker.READS:raise ValueError("DOCKER_RPC_OP")
+    if op not in docker.MUTATIONS+docker.READS+docker.CONTROL:raise ValueError("DOCKER_RPC_OP")
     needs_role=op in docker.MUTATIONS+("inspect","anchor")
     if (needs_role and role not in c.ROLES) or (not needs_role and role is not None):
         raise ValueError("DOCKER_RPC_ROLE")
@@ -136,6 +138,36 @@ class FixedDockerTransport:
                 self.pending_created[role]=cid
             return raw
         raise ValueError("DOCKER_RPC_NOT_FIXED")
+
+    def sampling_ready(self):
+        obj=self._call("sampler-ready",None,30)
+        if (not isinstance(obj,dict) or set(obj)!={"ready","rows"}
+                or type(obj["ready"]) is not bool
+                or (obj["ready"] and (not isinstance(obj["rows"],dict) or set(obj["rows"])!=set(barrier.ROLES)))
+                or (not obj["ready"] and obj["rows"] is not None)):
+            raise ValueError("DOCKER_RPC_SAMPLER_READY")
+        return obj
+
+    def release_sampling(self,capture):
+        """Only after durable before-anchors and both exact IDs are running."""
+        if not isinstance(capture,anchors.LoadAnchors) or capture.task.transport is not self:
+            raise ValueError("DOCKER_RPC_ANCHOR_CAPTURE")
+        p=self.controller.p
+        inst,created,started=capture._identity()
+        before=capture._validate_phase(host.read(p,anchors._name("before")),"before",inst,created,started)
+        if host.read(p,anchors._name("before")+".claim")!={k:before[k] for k in ("phase","spec_sha256","instance")}:
+            raise ValueError("DOCKER_RPC_BEFORE_ANCHOR_CLAIM")
+        if not self.sampling_ready()["ready"]:raise ValueError("DOCKER_RPC_SAMPLER_NOT_READY")
+        claim={"spec_sha256":self.sha,"arm_sha256":self.arm_sha,"before_sha256":g.digest(before)}
+        with journal.locked(p):
+            watchdog.marker(p,"host-docker-sampling-release.claim.json",claim)
+        rec=barrier.validate_release(self._call("release-sampling",None,30),self.spec["request_id"],inst["boot_id"])
+        if (rec["spec_sha256"]!=self.sha or any(row["qpc_after_ns"]>rec["issued_ns"]
+                    for role in c.ROLES for row in before["rows"][role])):
+            raise ValueError("DOCKER_RPC_RELEASE_BINDING")
+        with journal.locked(p):
+            watchdog.marker(p,"host-docker-sampling-release.json",{"claim_sha256":g.digest(claim),"release":rec})
+        return rec
 
     def observe(self,created,started):
         role=created["plan"]["role"]
