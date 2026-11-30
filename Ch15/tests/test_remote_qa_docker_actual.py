@@ -143,7 +143,7 @@ class ActualDockerReceiptLifecycle(unittest.TestCase):
                     self.assertTrue(receipts.verify_complete(p,e,spec,census())["residual_zero"])
                     sealed=receipts.seal_complete(p,e,spec,census())
                     arm=f.f.arm("docker",f.f.newinst)
-                    done=receipts.host.finish_stage(p,e,"docker",arm["anchor"],0,"9"*64,docker_census=census())
+                    done=receipts.host.finish_stage(p,e,"docker",arm["anchor"],0,"9"*64,terminal=f.f.terminal(arm),docker_census=census())
                     self.assertEqual(done["docker_receipt_sha256"],sealed)
                     self.assertEqual(f.f.run_stage("final",f.f.newinst)["exit"],0)
                     print("RQA_ACTUAL_DOCKER_RECEIPT_CHAIN_PASS containers=2 actual_exit0=true residual_zero=true ros=false owner=false")
