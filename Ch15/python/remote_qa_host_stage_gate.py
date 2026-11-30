@@ -164,6 +164,11 @@ def _prior(p,r,e,stage):
             if terminal["group"]!=done["group"]:
                 raise ValueError("HOST_TERMINAL_GROUP_DRIFT")
             expected_done["terminal"]=terminal
+            if s=="idle" and (_fixed_idle(p) or "idle_evidence_sha256" in done):
+                import remote_qa_idle_transfer as transfer
+                idle_sha=transfer.validate_host_evidence(p,e,arm,terminal)
+                if done["evidence_sha256"]!=idle_sha:raise ValueError("HOST_IDLE_EVIDENCE_DRIFT")
+                expected_done["idle_evidence_sha256"]=idle_sha
             if s=="docker":
                 import remote_qa_container_receipts as containers
                 expected_done["docker_receipt_sha256"]=containers.verify_sealed_locked(p,e,arm)
@@ -298,6 +303,13 @@ def record_consume(p,execution_sha,stage,receipt):
     return gate.digest(receipt)
 
 
+def _fixed_idle(p):
+    # Legacy native receipt fixtures do not use the fixed controller.
+    # Any fixed-controller idle attempt or host evidence marker requires
+    # the full raw evidence seal; actual production must use this path.
+    return any(os.path.lexists(p/name) for name in ("host-control-idle-prepare.claim.json","host-idle-evidence.json"))
+
+
 def finish_stage(p,execution_sha,stage,observed,exitcode,evidence_sha,*,terminal=None,docker_census=None):
     """A successful stage needs exact consumption AND fresh empty group.
 
@@ -321,6 +333,11 @@ def finish_stage(p,execution_sha,stage,observed,exitcode,evidence_sha,*,terminal
         done={"stage":stage,"exit":0,"instance":arm["anchor"]["instance"],
               "consume_sha256":gate.digest(expected),"group":observed,"evidence_sha256":evidence_sha,
               "terminal":terminal}
+        if stage=="idle" and _fixed_idle(p):
+            import remote_qa_idle_transfer as transfer
+            idle_sha=transfer.validate_host_evidence(p,e,arm,terminal)
+            if evidence_sha!=idle_sha:raise ValueError("HOST_IDLE_EVIDENCE_DRIFT")
+            done["idle_evidence_sha256"]=idle_sha
         if stage=="docker":
             if docker_census is None:
                 raise ValueError("DOCKER_FRESH_CENSUS_REQUIRED")
