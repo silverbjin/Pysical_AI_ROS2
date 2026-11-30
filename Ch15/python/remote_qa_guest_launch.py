@@ -30,6 +30,7 @@ SOURCE_FILES=(
     "python/remote_qa_load_spec.py",
     "python/remote_qa_container_contract.py",
     "python/remote_qa_container_anchor.py",
+    "python/remote_qa_guest_docker.py",
     "python/remote_qa_phase_export.py",
     "python/guest_stability_guard.py",
     "python/clock_timex_read.c",
