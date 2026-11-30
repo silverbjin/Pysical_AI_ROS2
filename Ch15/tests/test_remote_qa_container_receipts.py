@@ -99,6 +99,24 @@ class ContainerReceiptTests(unittest.TestCase):
         self.assertFalse(result["owner_environment_acceptance"])
         with self.assertRaises(FileExistsError):
             r.claim_create(self.p,self.e,self.spec,"plain",self.census())
+        arm=self.f.arm("docker",self.f.newinst)
+        with self.assertRaises(FileNotFoundError):
+            h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,docker_census=self.census())
+        sealed=r.seal_complete(self.p,self.e,self.spec,self.census())
+        with self.assertRaises(FileExistsError):
+            r.seal_complete(self.p,self.e,self.spec,self.census())
+        changed=self.census();changed["all"]=sorted(changed["all"]+["9"*64])
+        with self.assertRaisesRegex(ValueError,"DOCKER_FRESH_RESIDUAL"):
+            h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,docker_census=changed)
+        done=h.finish_stage(self.p,self.e,"docker",arm["anchor"],0,"9"*64,docker_census=self.census())
+        self.assertEqual(done["docker_receipt_sha256"],sealed)
+        # Historical chain must still include every exact lifecycle receipt.
+        path=self.p/r.filename("plain","removed")
+        raw=path.read_bytes();path.unlink()
+        with self.assertRaises(ValueError):
+            self.f.run_stage("final",self.f.newinst)
+        path.write_bytes(raw)
+        self.assertEqual(self.f.run_stage("final",self.f.newinst)["exit"],0)
 
     def test_uncertain_create_does_not_authorize_name_discovery_or_other_create(self):
         r.claim_create(self.p,self.e,self.spec,"plain",self.census())
