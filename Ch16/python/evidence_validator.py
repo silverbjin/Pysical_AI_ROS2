@@ -12,7 +12,7 @@ def require(ok, reason):
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
-def validate_g01(run, case):
+def validate_g01(run, case, expected_children=None):
     o = read(run/'observer.json')
     rows, calls, admission = o['rows'], o['calls'], o['admission']
     e, s = rows['events'], rows['statuses']
@@ -21,8 +21,8 @@ def validate_g01(run, case):
     for name in ('graph_pre.json','graph_post.json'):
         g = read(run/name)
         require(len(g)==10 and not any(g), 'graph residual: '+name)
-    require(process['exit_code']==0 and not process['timeout'] and not process['forced'], 'launch process failed')
-    require(len(exits)==(2 if case=='blocked' else 5) and all(x['exit_code']==0 for x in exits)
+    require(process['exit_code']==0 and not process['timeout'] and not process['forced'] and not process['interrupted'], 'launch process failed')
+    require(len(exits)==(expected_children if expected_children is not None else (2 if case=='blocked' else 5)) and all(x['exit_code']==0 for x in exits)
             and len({x['pid'] for x in exits})==len(exits), 'child process exit')
     raw = [json.loads(line) for line in (run/'executor/mission-events.jsonl').read_text().splitlines()]
     typed = [{k:v for k,v in row.items() if k!='record_ns'} for row in e]
