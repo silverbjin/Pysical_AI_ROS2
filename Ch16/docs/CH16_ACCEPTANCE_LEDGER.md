@@ -8,7 +8,7 @@
 | G03 | L0_L1_PASS_ACTUAL_KPI_REPLAY_INHERITED_L2_DATA | [report](reports/G03_KPI_ANALYSIS_REPORT_KO.md), [CI 46442521824](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46442521824), [pipeline 46443563319](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46443563319) |
 | G04 | L0_L2_PASS_ACTUAL_ISOLATED_SENSORS | [report](reports/G04_PHYSICAL_STRESS_REPORT_KO.md), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46444770420) |
 | G05 | L0_L1_PASS_SCOPED_FAULT_AND_STRESS | [report](reports/G05_FAULT_STRESS_REPORT_KO.md) |
-| G06 | NOT_RUN | — |
+| G06 | V1_CI_PENDING | [report](reports/G06_DOCUMENTATION_REPORT_KO.md) |
 | G07 | NOT_RUN | — |
 | G08 | NOT_RUN | — |
 | G09 | NOT_RUN | — |

@@ -1,0 +1,32 @@
+flowchart TD
+    subgraph MOCK["Isolated Mock — existing Ch15"]
+        Source["MockServers"]
+        Watchdog["SensorWatchdog"]
+        Ready["ReadinessMonitor"]
+        Exec["MissionExecutor"]
+        Arbiter["CommandArbiter"]
+        Source -->|"/scan"| Watchdog
+        Source -->|"/scan and static TF"| Ready
+        Watchdog -->|"/ch15/stop_request"| Ready
+        Watchdog -->|"/ch15/stop_request"| Arbiter
+        Ready -->|"/ch15/ready"| Exec
+        Ready -->|"/ch15/ready"| Arbiter
+        Ready -->|"/ch15/ready"| Source
+        Exec -->|"NavigateToPose / PickObject / PlaceObject"| Source
+        Source -->|"Action feedback and exact terminal"| Exec
+        Source -->|"/ch15/target_observation"| Exec
+        Source -->|"/ch15/cmd_vel_in"| Arbiter
+        Exec -->|"/ch15/mission_block"| Arbiter
+        Arbiter -->|"/cmd_vel"| Source
+        Arbiter -->|"/ch15/safety_state"| Exec
+        Arbiter -->|"/ch15/safety_state"| Source
+    end
+    subgraph OBS["Ch16 read-only evidence"]
+        Observer["Observer and logger"]
+        Audit["Independent validator"]
+        Exec -->|"MissionStatus / MissionEvent"| Observer
+        Arbiter -->|"SafetyState / Twist"| Observer
+        Ready -->|"ReadyState"| Observer
+        Source -->|"Action status"| Observer
+        Observer -->|"CSV / typed witnesses"| Audit
+    end

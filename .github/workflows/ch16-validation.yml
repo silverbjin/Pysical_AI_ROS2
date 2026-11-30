@@ -409,3 +409,57 @@ jobs:
           name: ch16-g05-stress-receipts
           path: ch16-g05-stress-public/
           retention-days: 30
+  g06-docs:
+    if: contains(github.event.head_commit.message, 'G06:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Static links and commands
+        run: python3 Ch16/scripts/g06_doc_audit.py
+      - name: Render actual Mermaid sources
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g06-public
+          export PUPPETEER_SKIP_DOWNLOAD=true
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/ch16-mermaid" @mermaid-js/mermaid-cli@11.4.2
+          chrome="$(command -v google-chrome || command -v chromium)"
+          python3 -c 'import json,sys;json.dump(dict(executablePath=sys.argv[1],args=["--no-sandbox"]),open(sys.argv[2],"w"))' "$chrome" "$RUNNER_TEMP/ch16-mermaid-puppeteer.json"
+          for f in system_architecture physical_architecture; do
+            "$RUNNER_TEMP/ch16-mermaid/node_modules/.bin/mmdc" -p "$RUNNER_TEMP/ch16-mermaid-puppeteer.json" -i "Ch16/docs/$f.mmd" -o "ch16-g06-public/$f.svg"
+            test -s "ch16-g06-public/$f.svg"
+          done
+      - name: Typed helper and idle graph
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g06-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g06=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g06-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g06_ci.sh
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g06=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage safe graph and SVG evidence
+        if: always()
+        run: |
+          mkdir -p ch16-g06-public
+          for f in result endpoints tf idle process_result graph_pre graph_post; do
+            p="ch16-g06-evidence/runs/icd/$f.json"
+            if test -f "$p"; then cp "$p" ch16-g06-public/; fi
+          done
+          cd ch16-g06-public
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g06-doc-receipts
+          path: ch16-g06-public/
+          retention-days: 30
