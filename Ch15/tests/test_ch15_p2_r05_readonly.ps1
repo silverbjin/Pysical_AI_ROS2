@@ -9,6 +9,15 @@ Must (-not (Test-R05Offsets (Rows @(0.02,0.03,0.04,0.201)))) 'MAX'
 Must (-not (Test-R05Offsets (Rows @(0.02,0.03,0.04,[double]::NaN)))) 'NAN'
 $bad=Rows @(0.02,0.03,0.04,0.05);$bad[1].host=$bad[0].host
 Must (-not (Test-R05Offsets $bad)) 'DUPLICATE_REF'
+# R05 acceptance is independent of external offset/coverage; prior metric remains diagnostic.
+foreach($refs in @((Rows @(0.25,0.35,0.45,0.55)),(Rows @(0.12,0.13)),@())){
+    $decision=New-R05WindowDecision 'fixture' $refs $true $true
+    Must ($decision.pass -eq $true -and $decision.external_accuracy_role -ceq 'DIAGNOSTIC_ONLY' -and $decision.external_accuracy_historical_pass -eq $false) 'REFERENCE_DIAGNOSTIC_BLOCKED_ACCEPTANCE'
+}
+$d=New-R05WindowDecision 'fixture' (Rows @(0.01,0.02,0.03,0.04)) $false $true
+Must (-not $d.pass -and -not $d.sync_pass) 'SYNC_HEALTH_GATE_LOST'
+$d=New-R05WindowDecision 'fixture' (Rows @(0.01,0.02,0.03,0.04)) $true $false
+Must (-not $d.pass -and -not $d.fresh_poll_pass) 'FRESH_POLL_GATE_LOST'
 function Snap($peer,$tick){
     $root='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time'
     $rows=@(
@@ -66,4 +75,4 @@ try{
         if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Recurse -Force}
     }
 }
-Write-Output 'P2_R05_READONLY_GATES_PASS; 23 checks; fixture only'
+Write-Output 'P2_R05_READONLY_GATES_PASS; 28 checks; external accuracy diagnostic only; fixture only'
