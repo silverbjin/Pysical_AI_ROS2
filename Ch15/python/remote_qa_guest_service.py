@@ -166,3 +166,22 @@ def observe_completion(birth):
     return {"request_id":birth["request_id"],"stage":birth["stage"],
             "invocation_id":birth["invocation_id"],"exitcode":0,
             "properties":first,"group":group}
+
+
+def validate_completion(birth,witness):
+    """Pure receipt validation on either native host; not a live observation."""
+    keys={"request_id","stage","invocation_id","exitcode","properties","group"}
+    if (not isinstance(witness,dict) or set(witness)!=keys
+            or witness["request_id"]!=birth["request_id"]
+            or witness["stage"]!=birth["stage"]
+            or witness["invocation_id"]!=birth["invocation_id"]
+            or type(witness["exitcode"]) is not int or witness["exitcode"]!=0):
+        raise ValueError("TERMINAL_RECEIPT_BINDING")
+    props=witness["properties"]
+    if (not isinstance(props,dict) or set(props)!=set(TERMINAL_PROPERTIES)
+            or any(not isinstance(v,str) or "\n" in v or "\r" in v for v in props.values())):
+        raise ValueError("TERMINAL_RECEIPT_PROPERTIES")
+    parse_completion("\n".join(k+"="+props[k] for k in TERMINAL_PROPERTIES),birth)
+    if not ownership.group_empty(birth["group"],witness["group"]):
+        raise ValueError("TERMINAL_GROUP_NOT_EMPTY")
+    return witness
