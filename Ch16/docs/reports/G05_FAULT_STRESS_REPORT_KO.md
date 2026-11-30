@@ -6,3 +6,6 @@
 - Separate CI jobs for relay, F01, stress; not accepted until real logs and artifact independent audit. Scope no physical F01.
 
 V1 actual CI46446762525: F01 and stress passed, relay 2/3 then output payload/order mismatch. Downloaded three ZIPs and checked 50/50 manifest hashes, CRC. See [RED report](G05_V1_RELAY_RED_KO.md), [receipt](../../evidence/g05_v1_receipt.json). V2 only relay S04 actual 100ms/0,200ms/.05,500ms/.10; original Watchdog trace and independent observer history100 (production relay and safety BE/V/1 unchanged). No assumption of root cause. Strict output equality retained; missing/extra/order evidence emitted before assertion. Active-window latch and source age observed; source-stop drain separated. No F01/stress rerun.
+
+## §7.1 adapter closure V3 candidate (new implementation only)
+V1 3/3 scoped smoke retained. Source audit: V1 nested subprocess.run adapter had unproven outer signal propagation and scenario seed was not reflected in original G01 manifest. V3 single-runner directly owns launch_test, keeps G01 source and validator unchanged, explicit env agreement, scenario bytes/plan hash/seed and manifest, atomic independent cleanup marker. Actual new adapter 3 smoke + interrupt exit130 (no success marker, clean graph) required. Bounded timeout fixture from V1 retained. No F01 or relay repeated. Candidate pending actual CI.

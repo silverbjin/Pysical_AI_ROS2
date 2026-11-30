@@ -1,5 +1,5 @@
 """Code 16-7: deterministic planned slots, single owned adapter per attempt."""
-import argparse,csv,hashlib,json,os,random,subprocess,sys
+import argparse,csv,hashlib,json,os,random,subprocess,sys,signal
 from pathlib import Path
 from uuid import uuid4
 
@@ -27,14 +27,30 @@ def main():
         for i,r in enumerate(rows):
             scenario=dict(r,source_sha=os.environ['CH16_SOURCE_SHA'],evidence_dir=str(a.out/'runs'/r['run_id']))
             f=a.out/f"scenario-{i}.json";f.write_text(json.dumps(scenario,indent=2))
-            proc=subprocess.run(['bash',str(ROOT/'Ch16/scripts/run_experiment.sh'),str(f)],check=False)
+            e=dict(os.environ,CH16_SINGLE_RUNNER=str(ROOT/'Ch16/scripts/run_experiment.sh'),
+                   CH16_RUN_ID=r['run_id'],CH16_EVIDENCE_DIR=scenario['evidence_dir'])
+            proc=subprocess.Popen(['bash',e['CH16_SINGLE_RUNNER'],str(f)],env=e,start_new_session=True)
+            try:exit_code=proc.wait(timeout=330)
+            except (KeyboardInterrupt,subprocess.TimeoutExpired) as exc:
+                canceled=isinstance(exc,KeyboardInterrupt)
+                proc.send_signal(signal.SIGINT)
+                try:proc.wait(timeout=40)
+                except subprocess.TimeoutExpired:
+                    proc.send_signal(signal.SIGTERM)
+                    try:proc.wait(timeout=10)
+                    except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=5)
+                attempts[i].update(started='',result='UNKNOWN',verdict='INCONCLUSIVE',reason='batch interrupted or deadline; see adapter result')
+                return 130 if canceled and proc.returncode==130 else 1
             d=Path(scenario['evidence_dir'])
             try:
                 result=json.loads((d/'result.json').read_text())
                 closure=json.loads((d/'cleanup.ok').read_text())
                 assert result['verdict']=='PASS' and result['source_sha']==scenario['source_sha'] and result['run_id']==r['run_id']
                 assert result['started']==1 and result['outcome']=='COMPLETED' and closure['run_id']==r['run_id'] and closure['forced']==0
-                if proc.returncode:raise ValueError('adapter exit')
+                manifest=json.loads((d/'run_manifest.json').read_text())
+                assert manifest['seed']==scenario['seed'] and manifest['plan_sha256']==h and manifest['scenario_sha256']==hashlib.sha256(f.read_bytes()).hexdigest()
+                assert manifest['run_id']==r['run_id'] and manifest['actual_source_sha']==scenario['source_sha']
+                if exit_code:raise ValueError('adapter exit')
             except (OSError,ValueError,KeyError,AssertionError):
                 attempts[i].update(started='',result='UNKNOWN',verdict='INCONCLUSIVE',reason='missing valid independent receipt')
                 return 1

@@ -24,6 +24,9 @@ case "${1:?relay or f01 or stress}" in
   python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/s04_500 142 '{"delay_ms":500,"drop_probability":0.1,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
   ;;
  f01) python3 /repo/Ch16/scripts/g05_f01.py /evidence/runs/F01;;
- stress) python3 /repo/Ch16/python/auto_stress_test.py --count 3 --seed 42 --out /evidence/stress;;
+ stress)
+  python3 /repo/Ch16/python/auto_stress_test.py --count 3 --seed 42 --out /evidence/stress
+  python3 /repo/Ch16/tests/g05_adapter_interrupt_probe.py /evidence/interrupt
+  ;;
  *) exit 2;;
 esac

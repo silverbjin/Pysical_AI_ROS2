@@ -35,30 +35,87 @@ def env(domain):
     for k in ('ROS_STATIC_PEERS','ROS_DISCOVERY_SERVER','CYCLONEDDS_URI','FASTDDS_DEFAULT_PROFILES_FILE'):
         os.environ.pop(k,None)
 
+def sha256(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def utc():
+    from datetime import datetime,timezone
+    return datetime.now(timezone.utc).isoformat()
+
+def verify(f,s):
+    d=Path(s['evidence_dir'])
+    assert f.is_absolute() and d.is_absolute() and d.name==s['run_id'] and len(d.name)==32 and all(c in '0123456789abcdef' for c in d.name)
+    assert s['source_sha']==os.environ['CH16_SOURCE_SHA'] and len(s['source_sha'])==40 and all(c in '0123456789abcdef' for c in s['source_sha'])
+    assert s['profile']=='MOCK_NORMAL' and s['config']=={'case':'normal'} and s['scenario_id']=='normal'
+    assert type(s['seed']) is int and 0<=s['seed']<2**31
+    assert len(s['plan_sha256'])==64 and all(c in '0123456789abcdef' for c in s['plan_sha256'])
+    lock=json.loads((ROOT/'Ch16/dependencies/upstream.lock.json').read_text())
+    source=lock['baseline_commit']
+    expected={'CH16_RUN_ID':s['run_id'],'CH16_EVIDENCE_DIR':str(d),
+              'CH15_SOURCE_SHA':source,'CH16_SINGLE_RUNNER':str(ROOT/'Ch16/scripts/run_experiment.sh')}
+    for key,val in expected.items():
+        if key in os.environ:assert os.environ[key]==val, key+' mismatch'
+    env(s['domain'])
+    os.environ.update(expected,CH16_G01_CASE='normal',ROS_LOG_DIR=str(d/'ros-logs'))
+    return d,lock
+
+def execute(f,s,d,lock):
+    d.mkdir(parents=True,exist_ok=False)
+    (d/'scenario.json').write_bytes(f.read_bytes())
+    started=utc();start_ns=time.monotonic_ns();stage='preflight'
+    m=dict(schema_version=1,run_id=d.name,actual_source_sha=s['source_sha'],requested_source_sha=s['source_sha'],
+           observed_source_sha=lock['baseline_commit'],upstream_pins=lock['pins'][1]['sha'],
+           profile=s['profile'],scenario_id=s['scenario_id'],seed=s['seed'],evidence_kind='ACTUAL_DDS',
+           ros_domain_id=s['domain'],clock_domain='observer monotonic',
+           scenario_sha256=sha256(d/'scenario.json'),plan_sha256=s['plan_sha256'],
+           expected_outcome='COMPLETED',config=s['config'],start_utc=started)
+    process=None;result=None;rc=1
+    try:
+        pre=graph();write(d/'graph_pre.json',pre)
+        if any(pre):
+            rc=2;raise ValueError('nonempty DDS domain')
+        stage='launch_testing'
+        test=ROOT/'Ch16/ros2_ws/src/ch16_validation/test/test_integration_mission.py'
+        process=owned(['launch_test',str(test)],d/'launch.log',265)
+        write(d/'process_result.json',process)
+        stage='graph_cleanup'
+        post=graph();write(d/'graph_post.json',post)
+        if any(post) or process['forced']:raise ValueError('owned cleanup failed')
+        if process['interrupted']:
+            rc=130;raise KeyboardInterrupt
+        if process['timeout'] or process['exit_code']!=0:raise ValueError('launch deadline/exit failure')
+        stage='independent_validation'
+        from importlib.util import spec_from_file_location,module_from_spec
+        spec=spec_from_file_location('validator',ROOT/'Ch16/python/evidence_validator.py');v=module_from_spec(spec);spec.loader.exec_module(v)
+        metrics=v.validate_g01(d,'normal');assert metrics['children']==5
+        result=dict(verdict='PASS',source_sha=s['source_sha'],run_id=d.name,scenario_id='normal',**metrics)
+        write(d/'scenario_receipt.json',dict(s,scenario_sha256=m['scenario_sha256']))
+        # Only the independent assessor creates the completion marker, exactly once.
+        write(d/'cleanup.tmp',dict(run_id=d.name,child_count=5,graph_samples=10,forced=0,independent=True))
+        os.link(d/'cleanup.tmp',d/'cleanup.ok');(d/'cleanup.tmp').unlink()
+        rc=0
+    except KeyboardInterrupt:
+        clean=(process is not None and process['interrupted'] and not process['forced'] and
+               (d/'graph_post.json').is_file() and not any(json.loads((d/'graph_post.json').read_text())))
+        rc=130 if clean else 1
+        result=dict(verdict='CANCELED' if clean else 'INCONCLUSIVE',source_sha=s['source_sha'],run_id=d.name,
+                    scenario_id='normal',stage=stage,reason='interrupt; no success receipt',clean_graph=bool(clean))
+    except Exception as exc:
+        result=dict(verdict='BLOCKED' if rc==2 else 'FAIL',source_sha=s['source_sha'],run_id=d.name,
+                    scenario_id='normal',stage=stage,reason=str(exc)[:300])
+    finally:
+        m.update(end_utc=utc(),elapsed_monotonic_ns=time.monotonic_ns()-start_ns)
+        write(d/'run_manifest.json',m)
+        if result is not None:write(d/'result.json',result)
+    if rc and (d/'launch.log').exists() and os.environ.get('CI')=='true':
+        print((d/'launch.log').read_text(errors='replace')[-10000:],flush=True)
+    return rc
+
 def main():
     if len(sys.argv)!=2:return 2
     try:
-        f=Path(sys.argv[1]);s=json.loads(f.read_text());d=Path(s['evidence_dir'])
-        assert f.is_absolute() and d.is_absolute() and d.name==s['run_id'] and len(d.name)==32 and all(c in '0123456789abcdef' for c in d.name)
-        assert s['source_sha']==os.environ['CH16_SOURCE_SHA'] and s['profile']=='MOCK_NORMAL' and s['config']=={'case':'normal'}
-        assert type(s['seed']) is int and 0<=s['seed']<2**31 and len(s['plan_sha256'])==64
-        env(s['domain'])
+        f=Path(sys.argv[1]);s=json.loads(f.read_text());d,lock=verify(f,s)
+        if d.exists():return 2
     except (OSError,ValueError,KeyError,AssertionError):return 2
-    # G01 owns its children. Do not create its evidence directory ahead of it.
-    d.parent.mkdir(parents=True,exist_ok=True)
-    if d.exists():return 2
-    rc=subprocess.run([sys.executable,str(ROOT/'Ch16/scripts/experiment_runner.py'),'--case','normal',
-                       '--domain',str(s['domain']),'--run-dir',str(d)],check=False)
-    if rc.returncode:return rc.returncode
-    r=json.loads((d/'result.json').read_text());c=json.loads((d/'cleanup.ok').read_text())
-    assert r['verdict']=='PASS' and r['run_id']==d.name and r['source_sha']==s['source_sha'] and c['run_id']==d.name
-    # Replace only the new run's original G01 marker after validating the independent evidence again.
-    from importlib.util import spec_from_file_location,module_from_spec
-    spec=spec_from_file_location('validator',ROOT/'Ch16/python/evidence_validator.py');v=module_from_spec(spec);spec.loader.exec_module(v)
-    m=v.validate_g01(d,'normal');assert m['children']==5
-    (d/'cleanup.ok').unlink()
-    write(d/'scenario_receipt.json',dict(s,scenario_sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
-    write(d/'cleanup.tmp',dict(run_id=d.name,child_count=5,graph_samples=10,forced=0,independent=True))
-    os.link(d/'cleanup.tmp',d/'cleanup.ok');(d/'cleanup.tmp').unlink()
-    return 0
+    try:return execute(f,s,d,lock)
+    except FileExistsError:return 2
 if __name__=='__main__':sys.exit(main())
