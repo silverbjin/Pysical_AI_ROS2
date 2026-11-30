@@ -37,4 +37,33 @@ $b=Snap 'time.windows.com,0x8' 200;$decoded=ConvertFrom-Json $b.registry_json;$r
 Must (-not (Test-R05Static $a $b)) 'DUPLICATE_ROW'
 $b=Snap 'time.windows.com,0x8' 200;$b.state.state='Stopped'
 Must (-not (Test-R05Static $a $b)) 'SERVICE_STATE'
-Write-Output 'P2_R05_READONLY_GATES_PASS; 14 checks; fixture only'
+$expected=@('Guard-current','Worker-current','Guard-prior','Worker-prior')
+$census=@(foreach($n in $expected){@{name=$n;state='Ready';last_result=0}})
+Must (Test-R05TaskCensus $census $expected 'current') 'CENSUS_VALID'
+$census[3].name='Worker-foreign'
+Must (-not (Test-R05TaskCensus $census $expected 'current')) 'CENSUS_REPLACED_TASK'
+$census[3].name='Worker-prior';$census[3].last_result=1
+Must (Test-R05TaskCensus $census $expected 'current') 'HISTORICAL_FAILURE_PRESERVE'
+$census[1].last_result=1
+Must (-not (Test-R05TaskCensus $census $expected 'current')) 'CURRENT_WORKER_FAILURE'
+$census[1].last_result=0;$census[0].state='Running'
+Must (-not (Test-R05TaskCensus $census $expected 'current')) 'TASK_RUNNING'
+$dir=Join-Path ([IO.Path]::GetTempPath()) ('ch15-r05-archive-'+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir|Out-Null
+try{
+    [IO.File]::WriteAllText((Join-Path $dir 'terminal.json'),'{"owner_acceptance":false}')
+    [IO.File]::WriteAllText((Join-Path $dir 'raw.json'),'{"fixture":true}')
+    $a=Write-R05Archive $dir
+    Must ($a.members -eq 3 -and $a.owner_acceptance -eq $false) 'ARCHIVE_MEMBER_COUNT'
+    Must ((Get-FileHash -LiteralPath ($dir+'.zip') -Algorithm SHA256).Hash.ToLowerInvariant() -ceq $a.sha256) 'ARCHIVE_HASH'
+    $receipt=Get-Content -LiteralPath ($dir+'.archive.json') -Raw|ConvertFrom-Json
+    Must ($receipt.sha256 -ceq $a.sha256 -and $receipt.status -ceq 'R05_ARCHIVE_COMPLETE_REVIEW_REQUIRED') 'ARCHIVE_RECEIPT'
+    $rejected=$false
+    try{Write-R05Archive $dir}catch{if($_.Exception.Message -eq 'ARCHIVE_ALREADY_EXISTS'){$rejected=$true}else{throw}}
+    Must $rejected 'ARCHIVE_OVERWRITE'
+}finally{
+    foreach($p in @($dir,($dir+'.zip'),($dir+'.zip.tmp'),($dir+'.archive.json'),($dir+'.archive.json.tmp'))){
+        if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Recurse -Force}
+    }
+}
+Write-Output 'P2_R05_READONLY_GATES_PASS; 23 checks; fixture only'

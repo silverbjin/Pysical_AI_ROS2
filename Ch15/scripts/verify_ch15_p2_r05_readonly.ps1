@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Collect,[switch]$LibraryOnly)
+param([switch]$Collect,[switch]$LibraryOnly,[string]$ExpectedSha)
 $ErrorActionPreference='Stop'
 function Test-R05Offsets($Rows){
     if(@($Rows).Count -ne 2){return $false}
@@ -80,6 +80,54 @@ function Test-R05Static($A,$B){
         return $true
     }catch{return $false}
 }
+function Test-R05TaskCensus($Rows,$Expected,$CompletedToken){
+    if(@($Rows).Count -ne @($Expected).Count){return $false}
+    foreach($n in $Expected){
+        $hit=@($Rows|Where-Object {$_.name -ceq $n})
+        if($hit.Count -ne 1 -or $hit[0].state -cne 'Ready'){return $false}
+        if($n.EndsWith($CompletedToken,[StringComparison]::Ordinal) -and $hit[0].last_result -ne 0){return $false}
+    }
+    return $true
+}
+function Write-R05Archive([string]$Directory){
+    # Flat evidence only, with exact names and hashes; archive receipt is the last output.
+    $manifest=Join-Path $Directory 'manifest.sha256'
+    $zip=$Directory+'.zip';$temp=$zip+'.tmp'
+    $receipt=$Directory+'.archive.json'
+    foreach($p in @($manifest,$zip,$temp,$receipt,($receipt+'.tmp'))){
+        if(Test-Path -LiteralPath $p){throw 'ARCHIVE_ALREADY_EXISTS'}
+    }
+    $items=@(Get-ChildItem -LiteralPath $Directory -Force|Sort-Object Name)
+    if(-not $items.Count){throw 'EMPTY_EVIDENCE'}
+    $rows=@()
+    foreach($f in $items){
+        if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Name -cnotmatch '^[A-Za-z0-9._-]+$'){throw 'UNSUPPORTED_EVIDENCE_MEMBER'}
+        $rows+=((Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$f.Name)
+    }
+    [IO.File]::WriteAllLines($manifest,[string[]]$rows,(New-Object Text.UTF8Encoding($false)))
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::CreateFromDirectory($Directory,$temp,[IO.Compression.CompressionLevel]::Optimal,$false)
+    $z=[IO.Compression.ZipFile]::OpenRead($temp)
+    try{
+        $expected=@($items.Name)+@('manifest.sha256')
+        $names=@($z.Entries|ForEach-Object {$_.FullName})
+        if($names.Count -ne $expected.Count -or @(Compare-Object $expected $names -CaseSensitive).Count){throw 'ARCHIVE_MEMBER_SET_MISMATCH'}
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try{
+            foreach($n in $expected){
+                $entry=$z.GetEntry($n);$stream=$entry.Open()
+                try{$actual=([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','').ToLowerInvariant()}
+                finally{$stream.Dispose()}
+                if($actual -cne (Get-FileHash -LiteralPath (Join-Path $Directory $n) -Algorithm SHA256).Hash.ToLowerInvariant()){throw 'ARCHIVE_MEMBER_HASH_MISMATCH'}
+            }
+        }finally{$sha.Dispose()}
+    }finally{$z.Dispose()}
+    [IO.File]::Move($temp,$zip)
+    $data=@{status='R05_ARCHIVE_COMPLETE_REVIEW_REQUIRED';archive=[IO.Path]::GetFileName($zip);sha256=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant();manifest_sha256=(Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant();bytes=(Get-Item -LiteralPath $zip).Length;members=$expected.Count;clock_mutation=$false;owner_acceptance=$false}
+    [IO.File]::WriteAllText(($receipt+'.tmp'),($data|ConvertTo-Json -Depth 5),(New-Object Text.UTF8Encoding($false)))
+    [IO.File]::Move(($receipt+'.tmp'),$receipt)
+    return $data
+}
 if($LibraryOnly){return}
 if(-not $Collect){Write-Output 'P2_R05_PLAN_ONLY; read-only final evidence; no time/service/task/WSL changes';return}
 $id=[Security.Principal.WindowsIdentity]::GetCurrent()
@@ -97,6 +145,7 @@ function Assert-R05Plain($p){
 }
 function Read-R05Json($p){Assert-R05Plain $p;Get-Content -LiteralPath $p -Raw|ConvertFrom-Json}
 foreach($p in @($base,$ev,$release)){Assert-R05Plain $p}
+if($ExpectedSha -cnotmatch '^[a-f0-9]{64}$' -or (Hash-R05 $PSCommandPath) -cne $ExpectedSha){throw 'COLLECTOR_SOURCE_HASH_MISMATCH'}
 $libSha='9b03a09dafb8873b1d2ab8802037120de330625d7a2ed3e768c42fec2172f82f'
 if((Hash-R05 $release) -cne $libSha){throw 'INSTALLED_SOURCE_HASH_MISMATCH'}
 $origRoot=Join-Path $ev 'p2\c338aa16109c4b02adfa9b0c607a729a'
@@ -136,18 +185,22 @@ $watch=[Diagnostics.Stopwatch]::StartNew()
 function Assert-R05Idle {
     $p2=Get-ScheduledTask -TaskPath '\' -TaskName 'Ch15OwnerP2AdaptiveOnce'
     if($p2.State.ToString() -ne 'Ready'){throw 'P2_NOT_IDLE'}
+    $completedToken='p2-r03-owner-21e5a2f60245408289e8f3d8d3048cd3'
+    $tokens=@($completedToken,'p2-r03-owner-ba876d103bc64e979d635c487a76190b')
+    $expected=@(foreach($token in $tokens){foreach($role in @('Guard','Worker')){'Ch15P2R03'+$role+'-'+$token}})
     $tasks=@(Get-ScheduledTask -TaskPath '\'|Where-Object {$_.TaskName -match '^Ch15P2R03(Guard|Worker)-p2-r03-owner-[a-f0-9]{32}$'})
-    if($tasks.Count -lt 4 -or @($tasks|Where-Object {$_.State.ToString() -ne 'Ready'}).Count){throw 'R03_TASK_NOT_IDLE'}
+    $census=@($tasks|ForEach-Object {
+        $info=Get-ScheduledTaskInfo -InputObject $_
+        @{name=$_.TaskName;state=$_.State.ToString();last_result=$info.LastTaskResult;last_run=$info.LastRunTime.ToString('o')}
+    })
+    Save-Json ('task-census-'+[guid]::NewGuid().ToString('N')+'.json') $census
+    if(-not (Test-R05TaskCensus $census $expected $completedToken)){throw 'R03_TASK_CENSUS_HOLD'}
     $ws=Native 'wsl.exe' @('--list','--verbose') 20 ('wsl-census-'+[guid]::NewGuid().ToString('N'))
     Require-Ok $ws 'WSL_CENSUS_FAIL'
     $s=$ws.stdout.Replace([string][char]0,'')
     if($s -match '(?i)\bRunning\b' -or $s -notmatch 'Ubuntu-24\.04\s+Stopped\s+2'){throw 'WSL_NOT_PROVEN_STOPPED'}
     $robot=@(Get-Process -Name @('gz','gazebo','gzserver','gzclient','rviz2','ros2','com.docker.backend') -ErrorAction SilentlyContinue)
     if($robot.Count){throw 'NATIVE_WORKLOAD_ACTIVE'}
-    Save-Json ('task-census-'+[guid]::NewGuid().ToString('N')+'.json') @($tasks|ForEach-Object {
-        $i=Get-ScheduledTaskInfo -InputObject $_
-        @{name=$_.TaskName;state=$_.State.ToString();last_result=$i.LastTaskResult;last_run=$i.LastRunTime.ToString('o')}
-    })
 }
 function Get-R05Snapshot($label){
     Assert-R05Idle
@@ -161,6 +214,13 @@ try{
     $owned=$mutex.WaitOne(0)
     if(-not $owned){throw 'RECOVERY_ALREADY_RUNNING'}
     Save-Json 'source-receipt.json' @{collector_sha256=(Hash-R05 $PSCommandPath);library_sha256=$libSha;clock_mutation=$false;owner_acceptance=$false}
+    Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $run 'executed-collector.ps1')
+    foreach($n in @('owner-original-snapshot.json','owner-applied-snapshot.json','source-receipt.json')){
+        Copy-Item -LiteralPath (Join-Path $origRoot $n) -Destination (Join-Path $run ('baseline-'+$n))
+    }
+    foreach($n in @('guard-result.json','dispatch-terminal.json','install.json')){
+        Copy-Item -LiteralPath (Join-Path $fixtureRoot $n) -Destination (Join-Path $run ('r03-'+$n))
+    }
     $s=Get-R05Snapshot 'before'
     $service=Owner-Service
     if($service.pid -le 0 -or $service.state -cne 'Running'){throw 'SERVICE_IDENTITY'}
@@ -199,8 +259,11 @@ try{
     Assert-R05Original
     Save-Json 'terminal.tmp' @{status='P2_R05_READONLY_CANDIDATE_REVIEW_REQUIRED';windows=$windows;natural_sync_observed=$true;service_pid=$service.pid;elapsed_qpc_s=$watch.Elapsed.TotalSeconds;clock_mutation=$false;owner_acceptance=$false}
     [IO.File]::Move((Join-Path $run 'terminal.tmp'),(Join-Path $run 'terminal.json'))
-    Write-Output 'P2_R05_READONLY_CANDIDATE_REVIEW_REQUIRED'
+    $phase='archive'
+    $archive=Write-R05Archive $run
+    Write-Output ('P2_R05_READONLY_CANDIDATE_REVIEW_REQUIRED; ARCHIVE_SHA256='+$archive.sha256)
 }catch{
+    # A terminal candidate without final archive receipt is not acceptable.
     Save-Json 'hold.json' @{status='P2_R05_HOLD';phase=$phase;reason=$_.Exception.Message;elapsed_qpc_s=$watch.Elapsed.TotalSeconds;clock_mutation=$false;owner_acceptance=$false}
     throw
 }finally{
