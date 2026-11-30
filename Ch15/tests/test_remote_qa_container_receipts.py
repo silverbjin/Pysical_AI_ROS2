@@ -17,6 +17,7 @@ class ContainerReceiptTests(unittest.TestCase):
         self.f=ht.HostStageGate(methodName="test_full_order_and_distinct_restart_instance")
         self.f.setUp()
         self.addCleanup(self.f.doCleanups)
+        if hasattr(self,"actual_instance"):self.f.newinst=self.actual_instance
         self.p=self.f.p
         self.engine=getattr(self,"actual_engine","fixture-engine")
         self.ids={"plain":"1"*64,"ros":"2"*64}
