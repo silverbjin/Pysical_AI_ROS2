@@ -14,6 +14,7 @@ import remote_qa_container_contract as c
 import remote_qa_container_anchor as anchor
 import remote_qa_container_receipts as receipts
 import remote_qa_host_stage_gate as host
+import remote_qa_recovery_journal as journal
 import remote_qa_restore_adapter as restore
 import remote_qa_guest_docker as docker
 
@@ -41,17 +42,18 @@ class FixedDockerTransport:
         if plan["stage"]!="docker":raise ValueError("DOCKER_RPC_STAGE")
         self.spec=plan["load_spec"];self.deadline=deadline
 
-    def _history(self):
+    def _history(self,include_instance=False):
         t=self.controller
-        with host.journal.locked(t.p):
-            r=host.journal._read_unlocked(t.p)
+        with journal.locked(t.p):
+            r=journal._read_unlocked(t.p)
             e=host._bound(t.p,r,t.execution_sha)
             arm,_,expected=host._consumed(t.p,r,e,"docker")
             if g.digest(arm)!=self.arm_sha or arm["command_sha256"]!=self.sha:
                 raise ValueError("DOCKER_RPC_ARM")
             if host.read(t.p,host.stage_file("docker","consume"))!=expected:
                 raise ValueError("DOCKER_RPC_CONSUME")
-            return receipts._history(t.p,self.spec,self.sha)
+            hist=receipts._history(t.p,self.spec,self.sha)
+            return (hist,arm["anchor"]["instance"]) if include_instance else hist
 
     def _call(self,op,role,timeout):
         t=self.controller
@@ -104,10 +106,10 @@ class FixedDockerTransport:
 
     def observe(self,created,started):
         role=created["plan"]["role"]
-        hist=self._history()
+        hist,instance=self._history(include_instance=True)
         if (role not in hist or hist[role].get("created",{}).get("receipt")!=created
                 or hist[role].get("started")!=started):
             raise ValueError("DOCKER_RPC_ANCHOR_HISTORY")
         rec=self._call("anchor",role,30)
         # Local RPC receipt must also match the exact host-owned container.
-        return anchor.validate_receipt(rec,created,started,rec["instance"])
+        return anchor.validate_receipt(rec,created,started,instance)
