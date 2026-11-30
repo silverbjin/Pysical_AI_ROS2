@@ -13,10 +13,12 @@
 | historical native basic | /ch13/reuse/odometry, /ch13/reuse/joint_states, /ch13/reuse/scan | source-specific native types | receipt MCAP counts; no generic alias |
 | historical native basic | /tf, /tf_static, /clock | ROS native | receipt presence only |
 
-G04 observer used best effort, volatile depth50 for independent evidence; do not infer offered QoS from requested subscription. G07 actual camera endpoints will record offered QoS. Historical native receipt lists 15 topics, raw MCAP independent read=false; exact type/frame/QoS of every native endpoint not present in this receipt (UNKNOWN, not fabricated). No native full manipulation or physical F01 claim, no native rerun. Ch14 perception isolated only.
+G04 observer used best effort, volatile depth50 for independent evidence; do not infer offered QoS from requested subscription. G07 actual camera endpoints recorded offered QoS. Historical native receipt lists 15 topics, raw MCAP independent read=false; exact type/frame/QoS of every native endpoint not present in this receipt (UNKNOWN, not fabricated). No native full manipulation or physical F01 claim, no native rerun. Ch14 perception isolated only.
 
 GZ_CUBE historical TF runner publishes map→camera_optical static transform; GZ_LIGHT uses engine pose projection and CameraInfo, does not imply a ROS TF tree with odom/base_link. IMU rig is stationary, not EKF-connected. [TF boundary](TF_TREE_KO.md).
 
-G07 신규 출력 `/camera/debug_overlay` sensor_msgs/msg/Image BE/V/1, 원본 header 유지. `/camera/image_raw`는 읽기 전용이며 실제 bridge offered QoS는 G07 receipt에서 별도 기록. 상태 없는 실제 GZ_CUBE는 UNKNOWN. [16.5 guide](LAB_16_5_GUIDE_KO.md).
+G07 신규 출력 `/camera/debug_overlay` sensor_msgs/msg/Image BE/V/1, 원본 header 유지. `/camera/image_raw`는 읽기 전용이며 실제 bridge offered QoS는 [G07 receipt](../evidence/g07_v2_receipt.json)에서 별도 기록. 상태 없는 실제 GZ_CUBE는 UNKNOWN. [16.5 guide](LAB_16_5_GUIDE_KO.md).
 
 G07 V1 실측 raw bridge offered RELIABLE/VOLATILE, remote depth=0 (UNKNOWN); BE/V/1은 Ch16 image subscription 및 overlay publisher 설정입니다. 실제 offered raw QoS를 BE로 단정하지 않습니다. 호환되는 BE 구독을 사용하며 bridge source는 변경하지 않습니다.
+
+V2 actual: raw bridge R/V, overlay BE/V, remote depth0 UNKNOWN both; source overlay configured depth1. Actual camera 14/14 observed UNKNOWN, header/pixel match. No physical status publisher.

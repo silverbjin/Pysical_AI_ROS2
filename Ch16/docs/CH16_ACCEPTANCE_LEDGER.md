@@ -9,7 +9,7 @@
 | G04 | L0_L2_PASS_ACTUAL_ISOLATED_SENSORS | [report](reports/G04_PHYSICAL_STRESS_REPORT_KO.md), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46444770420) |
 | G05 | L0_L1_PASS_SCOPED_FAULT_AND_STRESS | [report](reports/G05_FAULT_STRESS_REPORT_KO.md) |
 | G06 | L0_L1_PASS_SCOPED_DOCUMENTATION_ICD | [report](reports/G06_DOCUMENTATION_REPORT_KO.md), [receipt](../evidence/g06_receipt.json), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46451268037) |
-| G07 | V1_RED / V2_CI_PENDING | [report](reports/G07_VISUALIZATION_REPORT_KO.md) |
+| G07 | L0_L1_L2_PASS_SCOPED_PASSIVE_OVERLAY | [report](reports/G07_VISUALIZATION_REPORT_KO.md), [receipt](../evidence/g07_v2_receipt.json), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46532719036) |
 | G08 | NOT_RUN | — |
 | G09 | NOT_RUN | — |
 
