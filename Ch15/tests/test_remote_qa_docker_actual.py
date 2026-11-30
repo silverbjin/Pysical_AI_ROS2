@@ -141,7 +141,13 @@ class ActualDockerReceiptLifecycle(unittest.TestCase):
                         created.remove(cid)
                         receipts.record_removed(p,e,spec,role,census())
                     self.assertTrue(receipts.verify_complete(p,e,spec,census())["residual_zero"])
+                    sealed=receipts.seal_complete(p,e,spec,census())
+                    arm=f.f.arm("docker",f.f.newinst)
+                    done=receipts.host.finish_stage(p,e,"docker",arm["anchor"],0,"9"*64,docker_census=census())
+                    self.assertEqual(done["docker_receipt_sha256"],sealed)
+                    self.assertEqual(f.f.run_stage("final",f.f.newinst)["exit"],0)
                     print("RQA_ACTUAL_DOCKER_RECEIPT_CHAIN_PASS containers=2 actual_exit0=true residual_zero=true ros=false owner=false")
+                    print("RQA_ACTUAL_DOCKER_STAGE_CLOSURE_PASS fresh_census=true sealed=true final_fixture=true owner=false")
             finally:
                 # Only exact IDs created by this isolated CI test.
                 for cid in created:
