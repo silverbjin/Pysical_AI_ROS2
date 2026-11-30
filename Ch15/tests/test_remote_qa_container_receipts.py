@@ -18,14 +18,17 @@ class ContainerReceiptTests(unittest.TestCase):
         self.f.setUp()
         self.addCleanup(self.f.doCleanups)
         self.p=self.f.p
-        self.engine="fixture-engine"
+        self.engine=getattr(self,"actual_engine","fixture-engine")
         self.ids={"plain":"1"*64,"ros":"2"*64}
-        self.base={"engine":self.engine,"request_id":self.f.rid,"all":["3"*64],
-                   "active":[],"request":[],"legacy":[]}
+        self.base=(self.actual_base(self.f.rid) if hasattr(self,"actual_base") else
+                   {"engine":self.engine,"request_id":self.f.rid,"all":["3"*64],
+                    "active":[],"request":[],"legacy":[]})
         self.spec={"scope":"RQA_OWNED_DOCKER_STAGE_V1","request_id":self.f.rid,
                    "source_pin":self.f.execution["production_pin"],"duration_s":620,"baseline":self.base,
-                   "plans":{role:c.plan(self.f.rid,role,self.engine,"sha256:"+"4"*64,
-                             "/mnt/c/protected/bundle/python","/mnt/c/private/request/"+role,1000,1000)
+                   "plans":{role:c.plan(self.f.rid,role,self.engine,getattr(self,"actual_image_id","sha256:"+"4"*64),
+                             getattr(self,"actual_diag","/mnt/c/protected/bundle/python"),
+                             getattr(self,"actual_output","/mnt/c/private/request")+"/"+role,
+                             getattr(self,"actual_uid",1000),getattr(self,"actual_gid",1000))
                              for role in c.ROLES}}
         self.f.execution["stage_command_sha256"]["docker"]=r.spec_hash(self.spec)
         self.f.e=g.digest(self.f.execution)
