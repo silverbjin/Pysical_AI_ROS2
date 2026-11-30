@@ -25,6 +25,7 @@ def main():
     sys.path.insert(0,str(root/"python"))
     import remote_qa_guest_launch as launch
     import remote_qa_guest_idle as sampler
+    import remote_qa_load_barrier as barrier
     if sys.platform!="linux" or os.getuid()==0 or os.getgid()==0 or 0 in os.getgroups():
         raise ValueError("NORMAL_LOAD_USER_REQUIRED")
     if os.environ.get("WSL_DISTRO_NAME")!="Ubuntu-24.04" or "microsoft-standard-wsl2" not in os.uname().release.lower():
@@ -38,8 +39,11 @@ def main():
             or stat.S_IMODE(s.st_mode)!=0o700):
         raise ValueError("LOAD_HOST_OUTPUT_PERMISSIONS")
     for p in (root,*root.rglob("*"),out):launch.native_root_device(p)
+    shared=launch.protected_dir(out.parent/"load-barrier")
+    launch.native_root_device(shared)
     result=sampler._collect(out,root/"python",sampler.PHASE_SECONDS,
-                            root/"python/guest_stability_guard.py","qualification",phase="docker-host")
+                            root/"python/guest_stability_guard.py","qualification",phase="docker-host",
+                            before_start=lambda tick:barrier.wait(shared,out,rid,"host",tick))
     if result["qualification_duration_candidate"] is not True:
         raise ValueError("LOAD_HOST_DURATION_INCOMPLETE")
 
