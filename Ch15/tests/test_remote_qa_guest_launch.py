@@ -59,10 +59,13 @@ class FixedLaunchPlan(unittest.TestCase):
 @unittest.skipUnless(sys.platform=="linux" and os.geteuid()==0,"actual root-owned CI storage required")
 class ActualProtectedSource(unittest.TestCase):
     def test_actual_pinned_source_mode_and_byte_boundary(self):
+        for p in (Path("/"),Path("/opt"),Path("/var"),Path("/var/lib")):
+            s=p.stat();print("RQA_CI_ANCESTOR",p,s.st_uid,s.st_gid,oct(s.st_mode&0o777))
         pin=git("rev-parse","HEAD").decode().strip()
         raw,files=build_manifest(pin)
         sha=launch.hash_bytes(raw)
-        with tempfile.TemporaryDirectory(prefix="ch15-rqa-ci-",dir="/opt") as tmp:
+        with tempfile.TemporaryDirectory(prefix="ch15-rqa-ci-",dir="/var/lib") as tmp:
+            Path(tmp).chmod(0o755)
             root=Path(tmp)/pin;root.mkdir()
             for name,data in files.items():
                 p=root/name;p.parent.mkdir(exist_ok=True);p.write_bytes(data);p.chmod(0o644)
@@ -89,9 +92,10 @@ class ActualProtectedSource(unittest.TestCase):
                 (root/"python").chmod(0o755)
                 self.assertEqual(launch.verify_bundle(pin,sha),root)
                 # Native actual filesystem protection against non-root uid.
-                probe=subprocess.run(["/usr/bin/setpriv","--reuid=65534","--regid=65534","--clear-groups",
-                    "--no-new-privs","--","/usr/bin/test","-w",str(source)])
-                self.assertEqual(probe.returncode,1)
+                probe=["/usr/bin/setpriv","--reuid=65534","--regid=65534","--clear-groups",
+                       "--no-new-privs","--","/usr/bin/test"]
+                self.assertEqual(subprocess.run(probe+["-r",str(source)]).returncode,0)
+                self.assertEqual(subprocess.run(probe+["-w",str(source)]).returncode,1)
         print("RQA_PRODUCTION_MANIFEST="+raw.decode().strip())
         print("RQA_PRODUCTION_MANIFEST_SHA256="+sha)
         print("RQA_ACTUAL_PROTECTED_SOURCE_PASS native_root=true bytes=verified owner=false")
@@ -99,7 +103,7 @@ class ActualProtectedSource(unittest.TestCase):
         import pwd
         user=pwd.getpwnam("nobody")
         rid="c"*32
-        with tempfile.TemporaryDirectory(prefix="ch15-rqa-state-ci-",dir="/opt") as tmp:
+        with tempfile.TemporaryDirectory(prefix="ch15-rqa-state-ci-",dir="/var/lib") as tmp:
             state=Path(tmp);state.chmod(0o755)
             req=state/rid;req.mkdir(mode=0o755)
             guest=req/"guest";guest.mkdir(mode=0o700)
