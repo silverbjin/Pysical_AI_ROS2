@@ -7,6 +7,23 @@ permissions:
   contents: read
   packages: read
 jobs:
+  owner-progress:
+    if: github.repository == 'silverbjin/Pysical_AI_ROS2' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          lfs: false
+      - name: Targeted live progress regression
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          bash -n Ch15/scripts/owner_runtime.sh
+          python3 -m unittest discover -s Ch15/tests -p test_release_contract.py -k OwnerProgress -v
+          echo "CH15_BOOTSTRAP_SHA256=$(sha256sum Ch15/scripts/bootstrap_ch15.sh | cut -d' ' -f1)"
   owner-path:
     if: github.repository == 'silverbjin/Pysical_AI_ROS2' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.title, '[RUN G09]')
     runs-on: ubuntu-24.04
