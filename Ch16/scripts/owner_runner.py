@@ -50,8 +50,17 @@ def preflight(ci):
                 docker_server=ver,image=IMAGE,python=platform.python_version(),rights='LOCAL_VALIDATION_ONLY_PUBLICATION_HOLD')
 def archive_result(d):
     archive=d.parent/(d.name+'.tar.gz')
-    receipt=pack(d,archive)
-    write(d.parent/(d.name+'.archive_receipt.json'),receipt)
+    result=json.loads((d/'owner_result.json').read_text())
+    final=d.parent/(d.name+'.archive_receipt.json')
+    try:
+        receipt=pack(d,archive)
+    except Exception as exc:
+        write(final,dict(verdict='FAIL',stage='ARCHIVE',runtime_verdict=result['verdict'],
+                         run_id=d.name,source_sha=result['source_sha'],reason=str(exc)[:500],archive_verified=False))
+        raise
+    write(final,dict(verdict=result['verdict'],stage='ARCHIVE',runtime_verdict=result['verdict'],
+        run_id=d.name,source_sha=result['source_sha'],archive_verified=True,integrity=receipt,
+        owner_acceptance='USER_REVIEW_REQUIRED'))
     print('CH16_EVIDENCE_DIR='+str(d),flush=True)
     print('CH16_ARCHIVE='+str(archive),flush=True)
     print('CH16_ARCHIVE_SHA256='+str(archive)+'.sha256',flush=True)
@@ -142,7 +151,8 @@ def run(a):
     verdict='PASS' if rc==0 and valid and not forced and not residual else ('CANCELED' if rc==130 and not residual and not forced else 'FAIL')
     write(d/'owner_result.json',dict(verdict=verdict,check=a.check,run_id=rid,source_sha=pin,scope=info['environment'],
               exit_code=rc,forced=forced,residual_containers=len(residual),reason=reason,
-              owner_acceptance='USER_REVIEW_REQUIRED' if not ci else 'CI_NOT_OWNER',owner_gui=runtime_data.get('owner_gui','NOT_RUN')))
+              owner_acceptance='USER_REVIEW_REQUIRED' if not ci else 'CI_NOT_OWNER',owner_gui=runtime_data.get('owner_gui','NOT_RUN'),
+              final_status='REQUIRES_EXTERNAL_ARCHIVE_RECEIPT')))
     archive_result(d)
     print('CH16_OWNER_RESULT='+verdict,flush=True)
     return 0 if verdict=='PASS' else (130 if verdict=='CANCELED' else 1)
