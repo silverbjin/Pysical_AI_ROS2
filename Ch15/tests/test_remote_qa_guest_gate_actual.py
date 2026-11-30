@@ -175,10 +175,16 @@ class ActualHostGuestChain(unittest.TestCase):
                                    "--property=SubState","--property=Result","--property=ExecMainStatus",unit])
                             return set(q.stdout.splitlines())=={"ActiveState=active","SubState=exited","Result=success","ExecMainStatus=0"}
                         wait_until(exited)
-                        evidence=run(["/usr/bin/systemctl","show","--property=ActiveState",
-                                      "--property=SubState","--property=Result","--property=ExecMainStatus",unit]).stdout
-                        done=host.finish_stage(p,esha,stage,ownership.observe_group(rid),0,
-                                               hashlib.sha256(evidence.encode()).hexdigest())
+                        evidence=service.observe_completion(birth["witness"])
+                        self.assertEqual(evidence["invocation_id"],birth["witness"]["invocation_id"])
+                        self.assertEqual(evidence["exitcode"],0)
+                        self.assertEqual(evidence["group"]["populated"],0)
+                        with self.assertRaises(ValueError):
+                            service.observe_completion(dict(birth["witness"],invocation_id="f"*32))
+                        with self.assertRaises(ValueError):
+                            service.observe_completion(dict(birth["witness"],pid=birth["witness"]["pid"]+1))
+                        done=host.finish_stage(p,esha,stage,evidence["group"],evidence["exitcode"],gate.digest(evidence))
+                        print("RQA_ACTUAL_SYSTEMD_TERMINAL_PASS invocation=true natural_exit0=true empty=true owner=false")
                         self.assertEqual(done["instance"],arm["anchor"]["instance"])
                         self.assertTrue((out/"side-effect").exists())
                         self.assertEqual(journal.read(p)["phase"],"MUTATION_POSSIBLE")
