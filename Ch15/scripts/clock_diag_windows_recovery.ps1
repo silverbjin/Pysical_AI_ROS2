@@ -723,10 +723,11 @@ function Owner-Static($A,$B,[string]$ExpectedPeer) {
         $x=Owner-Registry $A.registry_json $A.state.peers
         $y=Owner-Registry $B.registry_json $ExpectedPeer
         return ($x -ceq $y)
-    }catch{return $false}
+    }catch{Note ("OWNER_REGISTRY_COMPARE_REJECT="+$_.Exception.Message);return $false}
 }
 function Owner-Registry([string]$Raw,[string]$Peer) {
-    $rows=@(ConvertFrom-Json -InputObject $Raw -ErrorAction Stop)
+    $rows=ConvertFrom-Json -InputObject $Raw -ErrorAction Stop
+    $rows=@($rows)
     $root='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time'
     $seen=@{};$peers=0
     foreach($r in $rows){
@@ -746,7 +747,8 @@ function Owner-Registry([string]$Raw,[string]$Peer) {
             $r.value_json='"0;time.windows.com,0x9"'
         }elseif($key -ceq ($root+'\TimeProviders\NtpClient|SpecialPollTimeRemaining')){
             if($r.kind -cne 'MultiString' -or -not $r.value_json.TrimStart().StartsWith('[')){throw 'RUNTIME_POLL_KIND_INVALID'}
-            $v=@(ConvertFrom-Json -InputObject $r.value_json)
+            $v=ConvertFrom-Json -InputObject $r.value_json
+            $v=@($v)
             if($v.Count -lt 1 -or $v.Count -gt 16 -or @($v|Where-Object {$_ -isnot [string] -or ($_ -cne '' -and $_ -cnotmatch '^time\.windows\.com,[0-9a-fA-F]{1,16}$')}).Count){throw 'RUNTIME_POLL_INVALID'}
             $r.value_json='["time.windows.com,0"]'
         }
