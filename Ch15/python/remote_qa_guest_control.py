@@ -3,7 +3,7 @@
 No remote Broker operation or install entrypoint is provided. The host
 coordinator must durably authorize each operation, verify the protected
 manifest before executing this module, and independently supervise recovery.
-Only four transaction stages are supported; idle/docker remain blocked.
+Fixed transaction and idle evidence stages; Docker remains blocked.
 """
 import os
 from pathlib import Path
@@ -221,6 +221,29 @@ def progress(plan,arm_sha):
     return {"state":"RUNNING" if receipt else "WAIT_CONSUME","consume":receipt,"terminal":None}
 
 
+def seal_idle(plan,arm_sha):
+    l,g,_,_=_modules()
+    import remote_qa_phase_export as export
+    export.check_plan(plan)
+    witness=terminal(plan,arm_sha)
+    request=l.protected_dir(l.STATE/plan["request_id"])
+    for p in (request,request/"idle"):
+        l.native_root_device(p)
+    return export._seal(request/"idle",request/"idle-export",plan,arm_sha,g.digest(witness))
+
+
+def idle_chunk(plan,arm_sha,terminal_sha,archive_sha,offset):
+    l,g,_,_=_modules()
+    import remote_qa_phase_export as export
+    export.check_plan(plan)
+    if g.digest(terminal(plan,arm_sha))!=terminal_sha:
+        raise ValueError("EXPORT_TERMINAL_DRIFT")
+    request=l.protected_dir(l.STATE/plan["request_id"])
+    dest=g.safe_dir(request/"idle-export")
+    l.native_root_device(dest)
+    return export.chunk(dest,plan,arm_sha,terminal_sha,archive_sha,offset)
+
+
 def main():
     # Isolated interpreter cannot import sibling source before verifying it.
     # Bootstrap must use the exact protected path and verified manifest.
@@ -258,6 +281,10 @@ def main():
         result={"start":start,"birth":birth,"consumed":consumed,"terminal":terminal,"progress":progress}[op](plan,*args)
     elif op=="release" and len(args)==2:
         result=release(plan,*args)
+    elif op=="seal-idle" and len(args)==1:
+        result=seal_idle(plan,*args)
+    elif op=="idle-chunk" and len(args)==4 and re.fullmatch(r"0|[1-9][0-9]{0,7}",args[3]):
+        result=idle_chunk(plan,*args[:3],int(args[3]))
     else:
         raise ValueError("FIXED_CONTROL_OPERATION")
     sys.stdout.buffer.write(g.canonical(result))
