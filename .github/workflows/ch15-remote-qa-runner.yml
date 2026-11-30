@@ -20,6 +20,9 @@ on:
       - 'Ch15/python/remote_qa_windows_capture.py'
       - 'Ch15/python/remote_qa_clock_anchor.py'
       - 'Ch15/python/remote_qa_guest_idle.py'
+      - 'Ch15/python/remote_qa_phase_export.py'
+      - 'Ch15/python/remote_qa_idle_transfer.py'
+      - 'Ch15/tests/test_remote_qa_idle_transfer.py'
       - 'Ch15/tests/test_remote_qa_guest_idle.py'
       - 'Ch15/tests/test_remote_qa_windows_capture.py'
       - 'Ch15/tests/test_remote_qa_fixed_controller.py'
@@ -113,6 +116,11 @@ jobs:
       - name: Actual hosted Linux idle clock and read-only timex (short guard fixture)
         if: runner.os == 'Linux'
         run: python Ch15/tests/test_remote_qa_guest_idle.py -v
+      - name: Native fixed idle transfer contract
+        run: python Ch15/tests/test_remote_qa_idle_transfer.py -v
+      - name: Actual hosted Linux root-sealed idle evidence transfer (fixture)
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_idle_transfer.py -v
       - name: Durable exact-ID Docker receipt chain (fixture)
         run: python Ch15/tests/test_remote_qa_container_receipts.py -v
       - name: Fixed qualification stage chain (fixture transport)
