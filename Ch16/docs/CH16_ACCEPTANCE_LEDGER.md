@@ -5,7 +5,7 @@
 | G00 | L0_PASS_SCOPED_SOURCE_AUDIT | [audit](reports/G00_BASELINE_AUDIT_KO.md), [lock](../dependencies/upstream.lock.json), [CI 46436321390](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46436321390) |
 | G01 | L0_L1_PASS_ACTUAL_DDS_SCOPED | [report](reports/G01_COLD_START_REPORT_KO.md), [RED](reports/G01_V1_TEST_DISCOVERY_RED_KO.md), [CI 46438090500](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46438090500) |
 | G02 | L0_L1_PASS_ACTUAL_METRICS_SCOPED | [report](reports/G02_METRIC_LOGGER_REPORT_KO.md), [RED](reports/G02_V1_LOGGER_SHUTDOWN_RED_KO.md), [CI 46440592271](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46440592271) |
-| G03 | V1_STANDARD_REPLAY_PASS / PIPELINE_IMPORT_PENDING | [report](reports/G03_KPI_ANALYSIS_REPORT_KO.md) |
+| G03 | L0_L1_PASS_ACTUAL_KPI_REPLAY_INHERITED_L2_DATA | [report](reports/G03_KPI_ANALYSIS_REPORT_KO.md), [CI 46442521824](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46442521824), [pipeline 46443563319](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46443563319) |
 | G04 | NOT_RUN | — |
 | G05 | NOT_RUN | — |
 | G06 | NOT_RUN | — |
