@@ -15,6 +15,7 @@ import remote_qa_container_anchor as anchor
 import remote_qa_container_receipts as receipts
 import remote_qa_host_stage_gate as host
 import remote_qa_recovery_journal as journal
+import remote_qa_watchdog as watchdog
 import remote_qa_restore_adapter as restore
 import remote_qa_guest_docker as docker
 
@@ -71,8 +72,23 @@ class FixedDockerTransport:
             raise ValueError("DOCKER_RPC_RECEIPT")
         return obj["result"]
 
+    def _validate_preflight(self,rec):
+        if (not isinstance(rec,dict) or set(rec)!={"spec_sha256","census","image_id","image_ref","inspect_sha256"}
+                or rec["spec_sha256"]!=self.sha or rec["image_id"]!=self.spec["plans"]["plain"]["image_id"]
+                or rec["image_ref"]!=self.spec["image_ref"]
+                or not o.docker_residual_free(self.spec["baseline"],rec["census"])):
+            raise ValueError("DOCKER_RPC_PREFLIGHT_RECEIPT")
+        host.hexfield(rec["inspect_sha256"],64)
+        return rec
+
     def preflight(self):
-        return self._call("preflight",None,30)
+        p=self.controller.p
+        with journal.locked(p):
+            watchdog.marker(p,"host-docker-rpc-preflight.claim.json",{"spec_sha256":self.sha,"arm_sha256":self.arm_sha})
+        rec=self._validate_preflight(self._call("preflight",None,30))
+        with journal.locked(p):
+            watchdog.marker(p,"host-docker-rpc-preflight.json",rec)
+        return rec
 
     def __call__(self,argv,timeout):
         hist=self._history()
@@ -86,6 +102,10 @@ class FixedDockerTransport:
             row=hist[role]
             if argv==c.create_argv(self.spec["plans"][role]):
                 if set(row)!={"create-claim"}:raise ValueError("DOCKER_RPC_CREATE_CLAIM")
+                p=self.controller.p
+                if host.read(p,"host-docker-rpc-preflight.claim.json")!={"spec_sha256":self.sha,"arm_sha256":self.arm_sha}:
+                    raise ValueError("DOCKER_RPC_PREFLIGHT_CLAIM")
+                self._validate_preflight(host.read(p,"host-docker-rpc-preflight.json"))
                 op="create"
             elif "created" in row:
                 cid=row["created"]["receipt"]["container_id"]
