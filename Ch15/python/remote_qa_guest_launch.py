@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
+import time
 
 INSTALL=Path("/opt/ch15-rqa")
 STATE=Path("/var/lib/ch15-rqa/requests")
@@ -165,3 +167,94 @@ def service_argv(plan,arm_sha):
             str(root/"python/remote_qa_guest_launch.py"),
             plan["source_pin"],plan["manifest_sha256"],rid,stage,
             str(plan["uid"]),str(plan["gid"]),arm_sha]
+
+
+def check_platform():
+    """Guest Linux checks; exact distro selection is a separate host proof."""
+    if sys.platform!="linux" or os.geteuid()!=0 or os.getegid()!=0:
+        raise ValueError("ROOT_WSL_REQUIRED")
+    if "microsoft-standard-wsl2" not in os.uname().release.lower():
+        raise ValueError("WSL2_REQUIRED")
+    if Path("/proc/1/comm").read_text().strip()!="systemd":
+        raise ValueError("SYSTEMD_REQUIRED")
+    release=dict(x.split("=",1) for x in Path("/etc/os-release").read_text().splitlines() if "=" in x)
+    if release.get("ID")!="ubuntu" or release.get("VERSION_ID","").strip('"')!="24.04":
+        raise ValueError("UBUNTU_24_04_REQUIRED")
+
+
+def check_request(plan,arm):
+    """Root-only transaction storage, distinct non-root postflight output."""
+    import pwd
+    import grp
+    uid,gid=plan["uid"],plan["gid"]
+    user=pwd.getpwuid(uid)
+    if user.pw_gid!=gid or 0 in os.getgrouplist(user.pw_name,gid) or grp.getgrgid(gid).gr_gid!=gid:
+        raise ValueError("NORMAL_USER_DRIFT")
+    request=protected_dir(STATE/plan["request_id"])
+    # Parent may be traversed by the approved non-root user; never writable.
+    guest=protected_dir(request/"guest")
+    if stat.S_IMODE(guest.stat().st_mode)!=0o700:
+        raise ValueError("PRIVATE_BASELINE_PERMISSIONS")
+    for p in guest.iterdir():
+        protected_bytes(p)
+    if hash_bytes(protected_bytes(guest/"original.json"))!=arm["baseline_sha256"]:
+        raise ValueError("BASELINE_HASH_DRIFT")
+    stage=plan["stage"]
+    markers={"apply":("apply-attempt.json","applied.json"),
+             "verify":("verify.json",),"final":("final.json",)}
+    if any(os.path.lexists(guest/name) for name in markers.get(stage,())):
+        raise ValueError("STAGE_ALREADY_ATTEMPTED")
+    if stage=="postflight":
+        out=request/"postflight"
+        s=out.lstat()
+        if (not stat.S_ISDIR(s.st_mode) or s.st_uid!=uid or s.st_gid!=gid
+                or stat.S_IMODE(s.st_mode)!=0o700 or any(out.iterdir())):
+            raise ValueError("POSTFLIGHT_DIRECTORY_UNSAFE")
+
+
+def exec_after_gate(plan,arm_sha):
+    """Wait inside the assigned MainPID; only fixed transaction argv can exec.
+
+    This is a candidate local root entrypoint, not a deployed/released
+    coordinator. The independent host must bind and persist release first.
+    """
+    check_platform()
+    sha=command_hash(plan)
+    hex_value(arm_sha,HEX64)
+    root=verify_bundle(plan["source_pin"],plan["manifest_sha256"])
+    if Path(__file__).resolve()!=root/"python/remote_qa_guest_launch.py":
+        raise ValueError("LAUNCHER_PATH_DRIFT")
+    # Python -I -B is required by the fixed launch argv. Never import from
+    # the working directory, user site, or an unverified mounted host path.
+    if not sys.flags.isolated or not sys.dont_write_bytecode:
+        raise ValueError("ISOLATED_PYTHON_REQUIRED")
+    sys.path.insert(0,str(root/"python"))
+    import remote_qa_guest_gate as gate
+    rid,stage=plan["request_id"],plan["stage"]
+    path=gate.open_gate(rid,stage)
+    arm=gate.current_arm(path,rid,stage,arm_sha)
+    if arm["source_pin"]!=plan["source_pin"] or arm["command_sha256"]!=sha:
+        raise ValueError("LAUNCH_ARM_DRIFT")
+    check_request(plan,arm)
+    while not os.path.lexists(path/"release.json"):
+        gate.validate_arm(arm,rid,stage)
+        time.sleep(.05)
+    verify_bundle(plan["source_pin"],plan["manifest_sha256"])
+    check_request(plan,arm)
+    gate.consume(rid,stage,arm_sha,sha)
+    # No shell and no inherited Python, Docker, PATH or WSL environment.
+    os.chdir("/")
+    os.execve(plan["argv"][0],plan["argv"],plan["env"])
+
+
+def main():
+    if len(sys.argv)!=8:
+        raise ValueError("FIXED_LAUNCH_ARGUMENTS")
+    pin,manifest_sha,rid,stage,uid,gid,arm_sha=sys.argv[1:]
+    if not all(re.fullmatch(r"[1-9][0-9]{0,9}",v) for v in (uid,gid)):
+        raise ValueError("NORMAL_USER_ID")
+    exec_after_gate(fixed_plan(pin,manifest_sha,rid,stage,int(uid),int(gid)),arm_sha)
+
+
+if __name__=="__main__":
+    main()
