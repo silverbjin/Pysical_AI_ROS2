@@ -104,7 +104,7 @@ function Measure-Refs([string]$Phase) {
             if($v.Count%2){$med=$sorted[$mid]}else{$med=($sorted[$mid-1]+$sorted[$mid])/2}
             $max=($v|ForEach-Object{[Math]::Abs($_)}|Measure-Object -Maximum).Maximum
         }
-        $rows+=@{host=$server;count=$v.Count;values_s=$v;median_s=$med;max_abs_s=$max;reachable=($r.exit -eq 0 -and $v.Count -ge 4)}
+        $rows+=@{host=$server;count=$v.Count;values_s=$v;median_s=$med;max_abs_s=$max;native_exit=$r.exit;reachable=($r.exit -eq 0 -and $v.Count -ge 4)}
     }
     Save-Json ($Phase+'-offsets.json') $rows
     return $rows
@@ -791,6 +791,70 @@ function Owner-Restore($Original) {
         $script:status.rollback='VERIFIED'
     }catch{$script:status.rollback_error=$_.Exception.Message;Note ('ROLLBACK_UNVERIFIED '+$_.Exception.Message)}
 }
+# One extra read-only reference window is allowed solely for insufficient
+# valid response count. Never retry an observed out-of-limit offset or a
+# failed native probe; preserve both attempts under distinct evidence names.
+function Owner-PostRefs([string]$Phase) {
+    $rows=@(Measure-Refs $Phase)
+    if(Check-Offsets $rows){return $rows}
+    $eligible=($rows.Count -eq 2)
+    $short=$false
+    $hosts=@('time.windows.com','time.cloudflare.com')
+    for($i=0;$eligible -and $i -lt 2;$i++){
+        $x=$rows[$i]
+        if($x.host -cne $hosts[$i] -or $null -eq $x.native_exit -or $x.native_exit -ne 0 -or
+           $x.count -lt 1 -or $x.count -gt 5 -or @($x.values_s).Count -ne $x.count -or
+           $null -eq $x.median_s -or $null -eq $x.max_abs_s -or
+           [double]::IsNaN([double]$x.median_s) -or [double]::IsNaN([double]$x.max_abs_s) -or
+           [Math]::Abs([double]$x.median_s) -gt .1 -or [double]$x.max_abs_s -gt .2 -or [double]$x.max_abs_s -lt 0){$eligible=$false;break}
+        foreach($v in $x.values_s){
+            if($null -eq $v -or [double]::IsNaN([double]$v) -or [Math]::Abs([double]$v) -gt .2){$eligible=$false;break}
+        }
+        if($x.count -lt 4){$short=$true}
+        elseif(-not $x.reachable){$eligible=$false}
+    }
+    if(-not $eligible -or -not $short){return $rows}
+    $script:status.coverage_rechecks++
+    Note ("REFERENCE_COVERAGE_ONLY_RECHECK="+$Phase)
+    Poll-Wait 15
+    return @(Measure-Refs ($Phase+'-coverage-recheck'))
+}
+
+# Prove a new autonomous service synchronization, not just the manual
+# resync receipt. QPC bounded observation, no additional mutation.
+function Owner-NaturalSync($Original,[string]$Peer,$Baseline,[double]$BaselineQpc) {
+    if(-not (Check-Sync $Baseline (Get-State)) -or -not (Has-PollFields $Baseline)){throw 'NATURAL_SYNC_BASELINE_INVALID'}
+    $deadline=$BaselineQpc+1800
+    Note 'NATURAL_SYNC_OBSERVATION_BEGIN_MAX_1800S_NO_RESYNC'
+    $script:status.natural_sync='NOT_OBSERVED'
+    for($i=1;$i -le 30;$i++){
+        $remain=$deadline-(Poll-Now)
+        if($remain -le 0){break}
+        Poll-Wait ([int][Math]::Min(60,[Math]::Floor($remain)))
+        Owner-Live $script:status.service_pid
+        $s=Get-State
+        if($s.peers -cne $Peer -or $s.state -ne 'Running' -or $s.start -ne $Original.state.start -or
+           $s.delayed -ne $Original.state.delayed -or $s.type -cne $Original.state.type -or $s.ntp_enabled -ne $Original.state.ntp_enabled){throw 'NATURAL_SYNC_CONFIG_DRIFT'}
+        $q=Query-Time "owner-natural-$i";$now=Poll-Now
+        if($now -gt $deadline){break}
+        if(-not (Check-Sync $q $s)){throw 'NATURAL_SYNC_HEALTH_LOST'}
+        if(Test-FreshPoll $Baseline $q $BaselineQpc $BaselineQpc $now){
+            $ref=@(Owner-PostRefs 'owner-natural-reference')
+            $final=Query-Time 'owner-natural-final';$snap=Life-Snapshot 'owner-natural-final'
+            if(-not ((Check-Offsets $ref) -and (Check-Sync $final $snap.state) -and
+                    (Test-FreshPoll $Baseline $final $BaselineQpc $BaselineQpc (Poll-Now)) -and
+                    (Owner-Static $Original $snap $Peer))){throw 'NATURAL_SYNC_POST_GATE_FAILED'}
+            Owner-Live $script:status.service_pid
+            $script:status.natural_sync='OBSERVED_VERIFIED'
+            Save-Json 'owner-natural-decision.json' @{pass=$true;elapsed_qpc_s=$now-$BaselineQpc;peer=$Peer;manual_resync_count=$script:status.resync_attempts;before=$Baseline.sync;after=$q.sync;final=$final.sync}
+            Note 'NATURAL_SYNC_OBSERVED_VERIFIED'
+            return
+        }
+        Note ("NATURAL_SYNC_WAIT elapsed_qpc_s="+[int]($now-$BaselineQpc))
+    }
+    throw 'NATURAL_SYNC_NOT_OBSERVED_WITHIN_1800S'
+}
+
 function Owner-Run($Original,$Mgmt) {
     Check-Preflight $Original.state $Mgmt
     if($Original.state.peers -cnotin @('time.windows.com,0x9','time.windows.com,0x8')){throw 'UNEXPECTED_PEER_NO_CHANGE'}
@@ -862,7 +926,7 @@ function Owner-Run($Original,$Mgmt) {
     foreach($i in 1..2){
         if($i -eq 2){Poll-Wait 30}
         Owner-Live $script:status.service_pid
-        $ref=@(Measure-Refs "owner-after-$i")
+        $ref=@(Owner-PostRefs "owner-after-$i")
         $q=Query-Time "owner-after-$i";$snap=Life-Snapshot "owner-after-$i"
         $fresh=if($freshRequired){Test-FreshPoll $before $q $beforeQpc $changeQpc (Poll-Now)}elseif($script:status.started_by_runner){$null -ne $q.sync.age_s -and $q.sync.age_s -le ((Poll-Now)-$script:status.start_qpc_s+2)}else{$true}
         $ok=(Check-Offsets $ref) -and (Check-Sync $q $snap.state) -and $fresh -and (Owner-Static $Original $snap $peer)
@@ -870,13 +934,15 @@ function Owner-Run($Original,$Mgmt) {
         if(-not $ok){throw 'OWNER_POST_SYNC_GATE_FAILED'}
         Owner-Live $script:status.service_pid
     }
+    Owner-NaturalSync $Original $peer $q (Poll-Now)
     $script:status.retained_peer=$peer
     $script:status.result='WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED'
 }
 function Invoke-OwnerRecovery {
     $script:changed=$false
     $script:status.mode='OWNER_START_AND_ADAPTIVE_POLL'
-    $script:status.start_attempts=0;$script:status.resync_attempts=0
+    $script:status.start_attempts=0;$script:status.resync_attempts=0;$script:status.coverage_rechecks=0
+    $script:status.natural_sync="NOT_RUN"
     $script:status.started_by_runner=$false;$script:status.peer_attempted=$false
     $original=$null
     try{
