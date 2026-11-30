@@ -34,8 +34,11 @@ class FixedLaunchPlan(unittest.TestCase):
         for stage in launch.TRANSACTION_STAGES:
             p=launch.fixed_plan("a"*40,"b"*64,"c"*32,stage,1000,1000)
             self.assertEqual(len(launch.command_hash(p)),64)
+            self.assertTrue(all("\\\\" not in arg for arg in p["argv"]))
+            self.assertEqual(p["argv"][-1],"/var/lib/ch15-rqa/requests/"+"c"*32+("/postflight" if stage=="postflight" else "/guest"))
             argv=launch.service_argv(p,"d"*64)
             self.assertIn("--property=KillMode=control-group",argv)
+            self.assertIn("/opt/ch15-rqa/"+"a"*40+"/python/remote_qa_guest_launch.py",argv)
             self.assertIn("--property=Delegate=no",argv)
             self.assertEqual(argv[-7:],["a"*40,"b"*64,"c"*32,stage,"1000","1000","d"*64])
             self.assertEqual(p["env"]["WSL_DISTRO_NAME"],"Ubuntu-24.04")
