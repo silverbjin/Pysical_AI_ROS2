@@ -26,6 +26,7 @@ SOURCE_FILES=(
     "python/remote_qa_clock_anchor.py",
     "python/clock_diag.py",
     "python/remote_qa_guest_idle.py",
+    "python/remote_qa_phase_export.py",
     "python/guest_stability_guard.py",
     "python/clock_timex_read.c",
     "python/remote_qa_guest_gate.py",
