@@ -16,6 +16,8 @@ on:
       - 'Ch15/python/remote_qa_guest_gate.py'
       - 'Ch15/python/remote_qa_guest_launch.py'
       - 'Ch15/python/remote_qa_guest_control.py'
+      - 'Ch15/python/remote_qa_fixed_controller.py'
+      - 'Ch15/tests/test_remote_qa_fixed_controller.py'
       - 'Ch15/tests/test_remote_qa_guest_launch.py'
       - 'Ch15/python/remote_qa_host_stage_gate.py'
       - 'Ch15/python/remote_qa_container_receipts.py'
@@ -99,6 +101,8 @@ jobs:
         run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_guest_launch.py -v
       - name: Host durable execution approval and guest stage receipt chain
         run: python Ch15/tests/test_remote_qa_host_stage_gate.py -v
+      - name: Fixed host controller orchestration (native transport fixture)
+        run: python Ch15/tests/test_remote_qa_fixed_controller.py -v
       - name: Durable exact-ID Docker receipt chain (fixture)
         run: python Ch15/tests/test_remote_qa_container_receipts.py -v
       - name: Fixed qualification stage chain (fixture transport)
