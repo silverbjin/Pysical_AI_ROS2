@@ -16,3 +16,8 @@ New fixed one-time local admin audit candidate imports exact existing source in 
 
 ## CI RED → 수정
 - 첫 push workflow 46379546357은 jobs 0 / failure: workflow 삽입 중 문자열 치환 과정에서 정규식의 달러 기호 뒤 작은따옴표가 치환 메타문자로 처리되어 YAML step이 손상됨. 실제 감사 스크립트 테스트는 미실행. 원본 workflow에서 삽입 문자열을 리터럴 callback으로 재구성하고 기존 scope guard와 native tests 보존. 새 CI 결과는 아직 미확정. 실제 Owner에는 미배포.
+
+## CI GREEN 및 사용자 1회 읽기 전용 감사 인계
+- 검증 기능 PIN 6eac5fb142afb7efb613abe22664e3237f1f5a70. PR Windows recovery 46379680678 / job141715512282 PASS, push 46379671095 PASS, P0 46379680711 PASS, Book 46379680925 PASS. 신규 parser/Plan/decision fixture 실제 step success. 기존 두 PowerShell raw/mocked tests 및 좁은 scope guard PASS. 신규 감사 Collect의 실제 Windows full execution이나 장시간/독립 원복 fixture PASS는 아님.
+- 신규 audit_ch15_owner_p2_r01.ps1 SHA256 99990e83c84093ddd3092105fdbdce75099917f363a743f3976e1ab987cab12e. Git raw ASCII bytes 독립 계산과 CI git object SHA256 일치. 기본 Plan only, -Collect는 사용자 PC의 기존 동일 관리자 계정으로 한 번 실행. 시간/서비스/예약 작업/권한 및 marker 변경 없음. 기존 evidence root의 신규 p2-r01-audit-* 디렉터리만 생성. 실제 감사 script는 관리자 조회 권한 부족 때문에 원격 직접 실행 불가. 기존 SentinelX 31개 허용 명령 유지. 원본 종료 증거 누락이면 원인 UNKNOWN 유지. Read-only 결과와 현재 구성의 비교 후보를 근거로 R02 독립 검토. 이 결과 없이 P2 재실행, 원복 명령, 새로운 권한 등록 금지.
+- 두 외부 NTP 구간 수치 PASS는 실제 원격 성과이나 P2 최종 판정은 INCOMPLETE. P3 HOLD, P4 F06 FAIL, P5 F01 NOT_RUN, P6 HOLD. main 미병합. 보고서 포함 HEAD와 검증 기능 PIN 구분.
