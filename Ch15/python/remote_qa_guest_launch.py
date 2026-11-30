@@ -169,6 +169,26 @@ def service_argv(plan,arm_sha):
             str(plan["uid"]),str(plan["gid"]),arm_sha]
 
 
+def native_root_device(path):
+    # WSL production must not execute privileged source from DrvFs/9p.
+    # Require the native root ext4 device, not a foreign nested mount.
+    root=Path("/")
+    matches=[]
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        left,sep,right=line.partition(" - ")
+        fields=left.split()
+        if sep and len(fields)>=6:
+            mount=fields[4]
+            if mount=="/" or str(path)==mount or str(path).startswith(mount+"/"):
+                matches.append((len(mount),mount,fields[2],right.split()[0]))
+    if not matches:
+        raise ValueError("NATIVE_MOUNT_UNKNOWN")
+    selected=max(matches)
+    root_mount=[v for v in matches if v[1]=="/"]
+    if len(root_mount)!=1 or selected[2:]!=root_mount[0][2:] or selected[3]!="ext4" or path.stat().st_dev!=root.stat().st_dev:
+        raise ValueError("NATIVE_EXT4_REQUIRED")
+
+
 def check_platform():
     """Guest Linux checks; exact distro selection is a separate host proof."""
     if sys.platform!="linux" or os.geteuid()!=0 or os.getegid()!=0:
@@ -207,6 +227,7 @@ def check_request(plan,arm):
     if stage=="postflight":
         out=request/"postflight"
         s=out.lstat()
+        native_root_device(out)
         if (not stat.S_ISDIR(s.st_mode) or s.st_uid!=uid or s.st_gid!=gid
                 or stat.S_IMODE(s.st_mode)!=0o700 or any(out.iterdir())):
             raise ValueError("POSTFLIGHT_DIRECTORY_UNSAFE")
@@ -222,6 +243,8 @@ def exec_after_gate(plan,arm_sha):
     sha=command_hash(plan)
     hex_value(arm_sha,HEX64)
     root=verify_bundle(plan["source_pin"],plan["manifest_sha256"])
+    for p in (root,*root.rglob("*"),STATE/plan["request_id"],STATE/plan["request_id"]/"guest"):
+        native_root_device(p)
     if Path(__file__).resolve()!=root/"python/remote_qa_guest_launch.py":
         raise ValueError("LAUNCHER_PATH_DRIFT")
     # Python -I -B is required by the fixed launch argv. Never import from
@@ -240,6 +263,8 @@ def exec_after_gate(plan,arm_sha):
         gate.validate_arm(arm,rid,stage)
         time.sleep(.05)
     verify_bundle(plan["source_pin"],plan["manifest_sha256"])
+    for p in (root,*root.rglob("*"),STATE/plan["request_id"],STATE/plan["request_id"]/"guest"):
+        native_root_device(p)
     check_request(plan,arm)
     gate.consume(rid,stage,arm_sha,sha)
     # No shell and no inherited Python, Docker, PATH or WSL environment.
