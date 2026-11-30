@@ -17,6 +17,7 @@ import remote_qa_recovery_journal as journal
 import remote_qa_watchdog as watchdog
 
 KINDS=("create-claim","created","start-claim","started","exited","remove-claim","removed")
+COMPLETE="host-docker-complete.json"
 
 
 def filename(role,kind):
@@ -173,6 +174,8 @@ def _guard(p,execution_sha,spec,role,kind,fn):
     with journal.locked(p):
         r=journal._read_unlocked(p)
         sha=_bound(p,r,execution_sha,spec)
+        if os.path.lexists(p/COMPLETE):
+            raise ValueError("DOCKER_LIFECYCLE_SEALED")
         hist=_history(p,spec,sha)
         if kind in hist[role]:
             raise FileExistsError("DOCKER_EXCLUSIVE_RECORD")
@@ -277,15 +280,51 @@ def record_removed(p,execution_sha,spec,role,current):
     return _guard(p,execution_sha,spec,role,"removed",build)
 
 
+def _complete(p,spec,sha,current):
+    hist=_history(p,spec,sha)
+    if not all("removed" in v and v["exited"]["exitcode"]==0 for v in hist.values()):
+        raise ValueError("DOCKER_LIFECYCLE_INCOMPLETE")
+    if not ownership.docker_residual_free(spec["baseline"],current):
+        raise ValueError("DOCKER_RESIDUAL")
+    return {"spec_sha256":sha,"records_sha256":gate.digest(hist),
+            "census_sha256":gate.digest(current),"exit0":True,
+            "residual_zero":True,"owner_environment_acceptance":False}
+
+
 def verify_complete(p,execution_sha,spec,current):
     p=journal.safe_dir(p)
     with journal.locked(p):
         sha=_bound(p,journal._read_unlocked(p),execution_sha,spec)
-        hist=_history(p,spec,sha)
-        if not all("removed" in v and v["exited"]["exitcode"]==0 for v in hist.values()):
-            raise ValueError("DOCKER_LIFECYCLE_INCOMPLETE")
-        if not ownership.docker_residual_free(spec["baseline"],current):
-            raise ValueError("DOCKER_RESIDUAL")
-        return {"spec_sha256":sha,"records_sha256":gate.digest(hist),
-                "census_sha256":gate.digest(current),"exit0":True,
-                "residual_zero":True,"owner_environment_acceptance":False}
+        return _complete(p,spec,sha,current)
+
+
+def seal_complete(p,execution_sha,spec,current):
+    """Exclusive durable completion witness; still requires fresh final census."""
+    p=journal.safe_dir(p)
+    with journal.locked(p):
+        sha=_bound(p,journal._read_unlocked(p),execution_sha,spec)
+        receipt=_complete(p,spec,sha,current)
+        sealed={"spec":spec,"census":current,"receipt":receipt}
+        watchdog.marker(p,COMPLETE,sealed)
+        return gate.digest(sealed)
+
+
+def verify_sealed_locked(p,e,arm,fresh=None):
+    """Called with host journal lock held; no nested journal or prior recursion.
+
+    Historical revalidation uses the stored full census; live stage completion
+    must also supply a newly observed full census from the same daemon.
+    """
+    sealed=host.read(p,COMPLETE)
+    if not isinstance(sealed,dict) or set(sealed)!={"spec","census","receipt"}:
+        raise ValueError("DOCKER_COMPLETE_SCHEMA")
+    spec=sealed["spec"]
+    sha=spec_hash(spec)
+    if (spec["request_id"]!=e["request_id"] or spec["source_pin"]!=e["production_pin"]
+            or sha!=e["stage_command_sha256"]["docker"] or arm["command_sha256"]!=sha):
+        raise ValueError("DOCKER_COMPLETE_BINDING")
+    if sealed["receipt"]!=_complete(p,spec,sha,sealed["census"]):
+        raise ValueError("DOCKER_COMPLETE_DRIFT")
+    if fresh is not None and not ownership.docker_residual_free(sealed["census"],fresh):
+        raise ValueError("DOCKER_FRESH_RESIDUAL")
+    return gate.digest(sealed)
