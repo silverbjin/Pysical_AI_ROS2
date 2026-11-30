@@ -197,3 +197,34 @@ jobs:
           name: ch16-g03-replay-receipts
           path: ch16-g03-replay-public/
           retention-days: 30
+  g03-pipeline:
+    if: contains(github.event.head_commit.message, 'G03-pipeline:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Exact inherited Ch14 pipeline archive reanalysis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g03-pipeline-public
+          curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15089655249/zip" -o "$RUNNER_TEMP/ch14-g05.zip"
+          python3 Ch16/python/g03_pipeline_import.py "$RUNNER_TEMP/ch14-g05.zip" ch16-g03-pipeline-public/pipeline_analysis.json
+          cd ch16-g03-pipeline-public
+          sha256sum pipeline_analysis.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ch16-g03-pipeline-receipts
+          path: ch16-g03-pipeline-public/
+          retention-days: 30
