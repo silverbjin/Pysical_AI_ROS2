@@ -85,7 +85,7 @@ class OwnerProgress(unittest.TestCase):
                 def write(self,text):
                     if 'cancel-marker' in text:raise KeyboardInterrupt
                     return super().write(text)
-            code="import os,sys,time,pathlib; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); print('cancel-marker',flush=True); time.sleep(30)"
+            code="import os,sys,time,pathlib,signal; signal.signal(signal.SIGINT,lambda *_:sys.exit(130)); pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); print('cancel-marker',flush=True); time.sleep(30)"
             with contextlib.redirect_stdout(InterruptSink()),self.assertRaises(KeyboardInterrupt):
                 run_logged([sys.executable,'-c',code,str(pid)],log,timeout=5)
             self.assertEqual(log.read_bytes(),b'cancel-marker\n')
