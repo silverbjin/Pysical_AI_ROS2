@@ -9,6 +9,9 @@ import remote_qa_container_anchor as a
 import remote_qa_container_contract as c
 import remote_qa_guest_ownership as o
 import test_remote_qa_container_receipts as rt
+import test_remote_qa_concurrent_load as concurrent
+import remote_qa_load_anchors as bound
+import remote_qa_host_stage_gate as host
 
 
 class AnchorTests(unittest.TestCase):
@@ -72,6 +75,58 @@ class AnchorTests(unittest.TestCase):
         self.assertTrue(a.common_window(one,one)["coverage_candidate"])
         slow=[{"phase":r["phase"],"receipt":dict(r["receipt"],qpc_after_ns=r["receipt"]["qpc_before_ns"]+600_000_000)} for r in rows]
         with self.assertRaisesRegex(ValueError,"CONTAINER_ANCHOR_RTT"):a.select(slow,self.created,self.started,self.inst)
+
+
+class DurableAnchorTests(unittest.TestCase):
+    def setUp(self):
+        self.f=concurrent.ConcurrentLoadTests("test_both_running_and_natural_exit_before_cleanup")
+        self.f.setUp();self.addCleanup(self.f.doCleanups)
+        self.task=self.f.task
+        self.task.start_both()
+        self.tick=1_000_000_000
+        self.fail=False
+        self.anchor=bound.LoadAnchors(self.task,self.observe)
+
+    def observe(self,created,started):
+        p=created["plan"]
+        if self.fail:raise RuntimeError("fixture lost read")
+        self.tick+=100_000_000
+        t=self.tick
+        return {"scope":"RQA_GUEST_CONTAINER_ANCHOR_V1","request_id":p["request_id"],
+                "role":p["role"],"engine":p["engine"],"container_id":created["container_id"],
+                "started_at":started["started_at"],"instance":self.f.f.f.newinst,
+                "qpc_before_ns":t,"qpc_after_ns":t+10_000_000,
+                "guest":{"scope":"container_idle","sim_time":None,"monotonic_ns":t+100,
+                         "reads":{k:{"m0":t+1,"m1":t+2,"value_ns":t+1}
+                                  for k in ("realtime","monotonic_raw","boottime")}},"error":None}
+
+    def test_full_synthetic_common_window_seals(self):
+        with self.assertRaises(FileNotFoundError):self.anchor.capture("after")
+        self.anchor.capture("before")
+        with self.assertRaises(FileExistsError):self.anchor.capture("before")
+        self.tick+=610_000_000_000
+        self.anchor.capture("after")
+        result=self.anchor.seal()
+        self.assertTrue(result["common"]["coverage_candidate"])
+        self.assertFalse(result["owner_environment_acceptance"])
+        self.assertEqual(host.read(self.task.p,bound.SEAL),result)
+        with self.assertRaises(FileExistsError):self.anchor.seal()
+
+    def test_short_window_and_uncertain_read_fail_closed(self):
+        self.anchor.capture("before")
+        self.fail=True
+        with self.assertRaisesRegex(RuntimeError,"fixture lost read"):self.anchor.capture("after")
+        self.assertFalse((self.task.p/bound.SEAL).exists())
+        self.fail=False
+        with self.assertRaises(FileExistsError):self.anchor.capture("after")
+        with self.assertRaises(FileNotFoundError):self.anchor.seal()
+
+    def test_two_independent_spans_without_common_600s_rejected(self):
+        self.anchor.capture("before")
+        self.tick+=10_000_000_000
+        self.anchor.capture("after")
+        with self.assertRaisesRegex(ValueError,"ANCHOR_COMMON_WINDOW_SHORT"):self.anchor.seal()
+        self.assertFalse((self.task.p/bound.SEAL).exists())
 
 
 if __name__=="__main__":
