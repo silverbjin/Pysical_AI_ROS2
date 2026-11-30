@@ -157,6 +157,8 @@ def lifecycle_argv(created, current, action):
     cid = checked_receipt(created, current)
     if action == "start" and current["status"] == "created":
         return [*ownership.DOCKER, "container", "start", "--attach", cid]
+    if action == "start-detached" and current["status"] == "created":
+        return [*ownership.DOCKER, "container", "start", cid]
     if action == "stop" and current["status"] == "running":
         return [*ownership.DOCKER, "container", "stop", "--time", "10", cid]
     if action == "remove" and current["status"] in ("created", "exited"):
