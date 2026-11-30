@@ -2,7 +2,7 @@
 기준 adce72ae049598324c49b94bbb8327b1895226c8 · 사용자 최종 승인 전 main 병합 금지.
 | Gate | 상태 | 증거 |
 |---|---|---|
-| G00 | SOURCE_AUDIT_DONE / L0_CI_PENDING | [audit](reports/G00_BASELINE_AUDIT_KO.md), [lock](../dependencies/upstream.lock.json) |
+| G00 | L0_PASS_SCOPED_SOURCE_AUDIT | [audit](reports/G00_BASELINE_AUDIT_KO.md), [lock](../dependencies/upstream.lock.json), [CI 46436321390](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46436321390) |
 | G01 | NOT_RUN | — |
 | G02 | NOT_RUN | — |
 | G03 | NOT_RUN | — |
