@@ -97,6 +97,9 @@ class LoadAnchors:
                 if a<previous:raise ValueError("ANCHOR_PHASE_ORDER")
                 previous=b;valid+=int(b-a<=anchor.MAX_RTT_NS)
             if not valid:raise ValueError("ANCHOR_PHASE_RTT")
+        ordered=[obj["rows"][role][i] for i in range(5) for role in contract.ROLES]
+        if any(a["qpc_after_ns"]>b["qpc_before_ns"] for a,b in zip(ordered,ordered[1:])):
+            raise ValueError("ANCHOR_INTERLEAVE_ORDER")
         return obj
 
     def seal(self):
