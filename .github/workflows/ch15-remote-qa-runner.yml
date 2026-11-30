@@ -15,6 +15,8 @@ on:
       - 'Ch15/python/remote_qa_guest_service.py'
       - 'Ch15/python/remote_qa_guest_gate.py'
       - 'Ch15/python/remote_qa_host_stage_gate.py'
+      - 'Ch15/python/remote_qa_container_receipts.py'
+      - 'Ch15/tests/test_remote_qa_container_receipts.py'
       - 'Ch15/tests/test_remote_qa_host_stage_gate.py'
       - 'Ch15/tests/test_remote_qa_guest_gate_actual.py'
       - 'Ch15/python/remote_qa_container_contract.py'
@@ -89,6 +91,8 @@ jobs:
         run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_guest_gate_actual.py -v
       - name: Host durable execution approval and guest stage receipt chain
         run: python Ch15/tests/test_remote_qa_host_stage_gate.py -v
+      - name: Durable exact-ID Docker receipt chain (fixture)
+        run: python Ch15/tests/test_remote_qa_container_receipts.py -v
       - name: Fixed qualification stage chain (fixture transport)
         env:
           RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
