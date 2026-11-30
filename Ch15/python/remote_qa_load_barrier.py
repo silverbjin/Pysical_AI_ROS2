@@ -5,6 +5,7 @@ containers. Ready files are normal-user coordination hints, not authority
 or clock evidence. The protected controller alone may publish one release.
 Raw samples and independent anchor analysis remain the acceptance proof.
 """
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -74,7 +75,13 @@ def _write(directory,name,obj,mode):
     try:
         with os.fdopen(fd,"wb") as f:
             f.write(raw);f.flush();os.fchmod(f.fileno(),mode);os.fsync(f.fileno())
-        os.link(tmp,directory/name,follow_symlinks=False)
+        # Atomic no-replace publication without a transient two-link file.
+        # Native Linux only; unsupported renameat2 fails closed.
+        rename=ctypes.CDLL(None,use_errno=True).renameat2
+        rename.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+        rename.restype=ctypes.c_int
+        if rename(-100,os.fsencode(tmp),-100,os.fsencode(directory/name),1)!=0:
+            err=ctypes.get_errno();raise OSError(err,os.strerror(err),str(directory/name))
         d=os.open(directory,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:os.fsync(d)
         finally:os.close(d)
