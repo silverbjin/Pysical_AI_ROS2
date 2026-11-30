@@ -30,7 +30,8 @@ ONCE=set(OPS)-{"progress"}
 def controller_argv(wsl,plan,op,args):
     launch.command_hash(plan)
     if (not isinstance(wsl,str) or not ntpath.isabs(wsl)
-            or not re.fullmatch(r"[A-Za-z]:\\\\[^\r\n]+",wsl)
+            or not re.fullmatch(r"[A-Za-z]:",ntpath.splitdrive(wsl)[0])
+            or any(ord(ch)<32 for ch in wsl)
             or ntpath.normpath(wsl)!=wsl
             or ntpath.basename(wsl).lower()!="wsl.exe"
             or ntpath.basename(ntpath.dirname(wsl)).lower()!="system32"):
