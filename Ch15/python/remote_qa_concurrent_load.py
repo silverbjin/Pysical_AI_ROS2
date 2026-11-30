@@ -80,7 +80,8 @@ class ConcurrentLoad:
             hist=receipts._history(self.p,self.spec,self.sha)
             receipts._census(self.spec,hist,current)
 
-    def start_both(self):
+    def create_both(self):
+        """Create both exact IDs without starting either sampling window."""
         if self.ids:raise ValueError("DOCKER_LOAD_ALREADY_ATTEMPTED")
         engine=self.spec["baseline"]["engine"]
         # Create both, persist each exact ID before either can start.
@@ -91,6 +92,12 @@ class ConcurrentLoad:
             cid=contract.parse_created_id(raw)
             self.ids[role]=cid
             receipts.record_created(self.p,self.execution_sha,self.spec,role,raw,engine,self.inspect(role),self.census())
+        return dict(self.ids)
+
+    def start_created(self):
+        """Start only both IDs created in this same live coordinator."""
+        if set(self.ids)!=set(contract.ROLES):raise ValueError("DOCKER_BOTH_CREATED_REQUIRED")
+        engine=self.spec["baseline"]["engine"]
         for role in contract.ROLES:
             obj=self.inspect(role)
             receipts.claim_start(self.p,self.execution_sha,self.spec,role,engine,obj,self.census())
@@ -103,6 +110,11 @@ class ConcurrentLoad:
                 raise ValueError("DOCKER_START_ID_DRIFT")
             receipts.record_started(self.p,self.execution_sha,self.spec,role,engine,self.inspect(role),self.census())
         return self.observe_overlap()
+
+    def start_both(self):
+        # Compatibility with earlier isolated lifecycle fixtures.
+        self.create_both()
+        return self.start_created()
 
     def observe_overlap(self):
         """Both real containers simultaneously active; not duration evidence."""
