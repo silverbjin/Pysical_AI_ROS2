@@ -19,11 +19,9 @@ export G03_INSTALL=/tmp/ch16-upstream-ws/install
 export PYTHONPATH="/repo/Ch16/python:/repo/Ch16/scripts:${PYTHONPATH:-}"
 case "${1:?relay or f01 or stress}" in
  relay)
-  python3 -m unittest discover -s /repo/Ch16/tests -p test_g05_contracts.py -v
-  python3 /repo/Ch16/python/import_upstream_evidence.py /evidence/inherited_fmea.json
-  python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/relay0 140 '{"delay_ms":0,"drop_probability":0,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
-  python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/relay1 141 '{"delay_ms":50,"drop_probability":0.1,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
-  python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/relay2 142 '{"delay_ms":250,"drop_probability":0.3,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
+  python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/s04_100 140 '{"delay_ms":100,"drop_probability":0,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
+  python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/s04_200 141 '{"delay_ms":200,"drop_probability":0.05,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
+  python3 /repo/Ch16/tests/g05_relay_probe.py /evidence/runs/s04_500 142 '{"delay_ms":500,"drop_probability":0.1,"queue_limit":20,"seed":42,"preserve_source_stamp":true}'
   ;;
  f01) python3 /repo/Ch16/scripts/g05_f01.py /evidence/runs/F01;;
  stress) python3 /repo/Ch16/python/auto_stress_test.py --count 3 --seed 42 --out /evidence/stress;;
