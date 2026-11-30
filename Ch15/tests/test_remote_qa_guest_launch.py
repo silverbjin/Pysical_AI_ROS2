@@ -49,11 +49,19 @@ class FixedLaunchPlan(unittest.TestCase):
             else:
                 self.assertEqual(p["argv"][:3],["/usr/bin/python3","-I","-B"])
                 self.assertTrue(p["argv"][-1].endswith("/guest"))
+    def test_idle_fixed_nonroot_launch(self):
+        p=launch.fixed_plan("a"*40,"b"*64,"c"*32,"idle",1000,1000)
+        self.assertEqual(p["scope"],"RQA_FIXED_GUEST_IDLE_V1")
+        self.assertEqual(p["timeout_s"],800)
+        self.assertEqual(p["argv"][:5],["/usr/bin/setpriv","--reuid=1000","--regid=1000","--init-groups","--no-new-privs"])
+        self.assertEqual(p["argv"][-4:],["/opt/ch15-rqa/"+"a"*40+"/python/remote_qa_guest_idle.py","a"*40,"b"*64,"c"*32])
+        self.assertEqual(len(launch.command_hash(p)),64)
+
     def test_drift_unsafe_inputs_and_old_collector_refused(self):
         p=launch.fixed_plan("a"*40,"b"*64,"c"*32,"apply",1000,1000)
         for change in ({"argv":["/bin/sh"]},{"timeout_s":9999},{"env":{"PATH":"/tmp"}},
                        {"request_id":"../bad"},{"uid":0},{"gid":True},{"stage":"docker"},
-                       {"stage":"idle"},{"source_pin":"main"},{"manifest_sha256":"x"*64}):
+                       {"source_pin":"main"},{"manifest_sha256":"x"*64}):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 launch.command_hash(dict(p,**change))
         with self.assertRaises(ValueError):launch.service_argv(p,"bad")
