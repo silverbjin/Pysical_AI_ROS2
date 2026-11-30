@@ -42,6 +42,7 @@ class FixedDockerTransport:
         self.sha=launch.command_hash(plan);self.arm_sha=host.hexfield(arm_sha,64)
         if plan["stage"]!="docker":raise ValueError("DOCKER_RPC_STAGE")
         self.spec=plan["load_spec"];self.deadline=deadline
+        self.pending_created={}
 
     def _history(self,include_instance=False):
         t=self.controller
@@ -101,12 +102,19 @@ class FixedDockerTransport:
         for role in c.ROLES:
             row=hist[role]
             if argv==c.create_argv(self.spec["plans"][role]):
-                if set(row)!={"create-claim"}:raise ValueError("DOCKER_RPC_CREATE_CLAIM")
+                if set(row)!={"create-claim"} or role in self.pending_created:raise ValueError("DOCKER_RPC_CREATE_CLAIM")
                 p=self.controller.p
                 if host.read(p,"host-docker-rpc-preflight.claim.json")!={"spec_sha256":self.sha,"arm_sha256":self.arm_sha}:
                     raise ValueError("DOCKER_RPC_PREFLIGHT_CLAIM")
                 self._validate_preflight(host.read(p,"host-docker-rpc-preflight.json"))
                 op="create"
+            elif set(row)=={"create-claim"} and role in self.pending_created:
+                # The Host must independently inspect the returned full ID
+                # BEFORE publishing its created receipt. Only this exact
+                # successful RPC response can bridge that read-only gap.
+                cid=self.pending_created[role]
+                if argv!=docker.read_argv(self.spec["request_id"],"inspect",cid):continue
+                op="inspect"
             elif "created" in row:
                 cid=row["created"]["receipt"]["container_id"]
                 if argv==docker.read_argv(self.spec["request_id"],"inspect",cid):
@@ -121,6 +129,11 @@ class FixedDockerTransport:
             else:continue
             raw=self._call(op,role,timeout)
             if not isinstance(raw,str):raise ValueError("DOCKER_RPC_RAW")
+            if op=="create":
+                cid=c.parse_created_id(raw)
+                if cid in self.spec["baseline"]["all"] or cid in self.pending_created.values():
+                    raise ValueError("DOCKER_RPC_CREATE_ID_REUSED")
+                self.pending_created[role]=cid
             return raw
         raise ValueError("DOCKER_RPC_NOT_FIXED")
 
