@@ -70,6 +70,7 @@ class FixedLaunchPlan(unittest.TestCase):
         self.assertEqual(p["argv"][-4:],["/opt/ch15-rqa/"+pin+"/python/remote_qa_guest_load_host.py",pin,manifest,rid])
         self.assertEqual(p["argv"][:5],["/usr/bin/setpriv","--reuid=1000","--regid=1000","--init-groups","--no-new-privs"])
         self.assertEqual(s["plans"]["ros"]["output"],"/var/lib/ch15-rqa/requests/"+rid+"/docker/ros")
+        self.assertEqual(s["plans"]["ros"]["barrier"],"/var/lib/ch15-rqa/requests/"+rid+"/load-barrier")
         import copy
         for name,value in (("manifest_sha256","e"*64),("uid",0),("duration_s",621),("image_ref","ros:latest")):
             broken=dict(s,**{name:value})
@@ -149,6 +150,7 @@ class ActualProtectedSource(unittest.TestCase):
             raw=b"fixture baseline";(guest/"original.json").write_bytes(raw)
             path=guest/spec.SPEC_FILE;path.write_bytes(spec.canonical(s));path.chmod(0o600)
             docker=req/"docker";docker.mkdir(mode=0o755)
+            shared=req/"load-barrier";shared.mkdir(mode=0o755)
             outputs=[req/"docker-host",docker/"plain",docker/"ros"]
             for out in outputs:out.mkdir(mode=0o700);os.chown(out,user.pw_uid,user.pw_gid)
             with patch.object(launch,"STATE",state),patch.object(launch,"native_root_device",return_value=None):
