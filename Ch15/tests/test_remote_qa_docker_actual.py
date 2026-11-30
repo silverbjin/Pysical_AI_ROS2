@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 import uuid
 from unittest.mock import patch
@@ -20,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 import remote_qa_container_contract as c
 import remote_qa_guest_ownership as o
 import remote_qa_container_receipts as receipts
+import remote_qa_concurrent_load as load
 import test_remote_qa_container_receipts as rt
 
 
@@ -73,19 +75,22 @@ class ActualDockerMetadata(unittest.TestCase):
                     run(["image","rm",tag])
 
 
-def fixture_image():
+def fixture_image(concurrent=False):
     """Locally assemble a tiny non-ROS bash/stub image; no network/pulls."""
     binary=Path("/usr/bin/bash")
-    libs=subprocess.run(["/usr/bin/ldd",str(binary)],capture_output=True,text=True,check=True).stdout
+    binaries=[binary]+([Path("/usr/bin/sleep")] if concurrent else [])
+    libs="\n".join(subprocess.run(["/usr/bin/ldd",str(p)],capture_output=True,text=True,check=True).stdout for p in binaries)
     paths=set(re.findall(r"(/[^\s]+)\s+\(0x[0-9a-f]+\)",libs))
     if not paths or "not found" in libs:
         raise RuntimeError("fixture bash libraries unavailable")
     buf=io.BytesIO()
     with tarfile.open(fileobj=buf,mode="w",dereference=True) as tar:
         tar.add(binary,arcname="bin/bash",recursive=False)
+        if concurrent:tar.add("/usr/bin/sleep",arcname="usr/bin/sleep",recursive=False)
         for p in sorted(paths):
             tar.add(p,arcname=p.lstrip("/"),recursive=False)
-        for name,data in (("usr/bin/python3",b"#!/bin/bash\nexit 0\n"),
+        stub=(b"#!/bin/bash\nfor ((i=0;i<600;i++)); do [[ -f /out/release ]] && exit 0; /usr/bin/sleep .1; done\nexit 1\n" if concurrent else b"#!/bin/bash\nexit 0\n")
+        for name,data in (("usr/bin/python3",stub),
                           ("opt/ros/jazzy/setup.bash",b"# fixture only\n")):
             entry=tarfile.TarInfo(name);entry.mode=0o755;entry.size=len(data)
             tar.addfile(entry,io.BytesIO(data))
@@ -154,6 +159,53 @@ class ActualDockerReceiptLifecycle(unittest.TestCase):
                     run(["container","rm","--force",cid])
                 if image_id is not None:
                     run(["image","rm",tag])
+
+
+class ActualConcurrentLoad(unittest.TestCase):
+    def test_actual_two_active_containers_with_durable_claims(self):
+        tag="ch15-rqa-ci-concurrent:"+uuid.uuid4().hex
+        created=set()
+        image_id=None
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);diag=root/"diag";diag.mkdir()
+            out=root/"out";out.mkdir()
+            for role in c.ROLES:(out/role).mkdir()
+            try:
+                run(["image","import","--change","ENV PATH=/usr/bin:/bin","-",tag],fixture_image(concurrent=True))
+                image_id=run(["image","inspect","--format","{{.Id}}",tag]).strip()
+                engine=run(["info","--format","{{.ID}}"]).strip()
+                with patch.object(c,"IMAGE",tag):
+                    f=rt.ContainerReceiptTests(methodName="test_full_two_container_exact_id_lifecycle")
+                    f.actual_engine=engine;f.actual_base=o.observe_docker
+                    f.actual_image_id=image_id;f.actual_diag=str(diag);f.actual_output=str(out)
+                    f.actual_uid=os.getuid();f.actual_gid=os.getgid()
+                    self.addCleanup(f.doCleanups);f.setUp()
+                    def transport(argv,timeout):
+                        args=argv[len(o.DOCKER):]
+                        if args[:2]==["container","create"]:
+                            role=args[-2]
+                            self.assertTrue((f.p/receipts.filename(role,"create-claim")).is_file())
+                        if args[:2] in (["container","start"],["container","rm"]):
+                            role=next(role for role,cid in task.ids.items() if cid==args[-1])
+                            kind="start-claim" if args[1]=="start" else "remove-claim"
+                            self.assertTrue((f.p/receipts.filename(role,kind)).is_file())
+                        raw=run(args)
+                        if args[:2]==["container","create"]:created.add(c.parse_created_id(raw))
+                        if args[:2]==["container","rm"]:created.remove(args[-1])
+                        return raw
+                    task=load.ConcurrentLoad(f.p,f.e,f.spec,transport,lambda op,r:True,time.monotonic()+120)
+                    witness=task.start_both()
+                    self.assertEqual(set(task.ids.values()),set(o.observe_docker(f.f.rid)["active"]))
+                    self.assertEqual(set(witness["roles"]),set(c.ROLES))
+                    self.assertFalse(witness["owner_environment_acceptance"])
+                    for role in c.ROLES:(out/role/"release").touch()
+                    result=task.finish()
+                    self.assertEqual(result["census"],f.base)
+                    self.assertFalse(created)
+                    print("RQA_ACTUAL_CONCURRENT_LOAD_PASS concurrent=2 exit0=true residual_zero=true ros=false owner=false")
+            finally:
+                for cid in created:run(["container","rm","--force",cid])
+                if image_id is not None:run(["image","rm",tag])
 
 
 if __name__=="__main__":
