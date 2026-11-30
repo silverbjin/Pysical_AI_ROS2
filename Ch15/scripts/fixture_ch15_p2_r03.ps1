@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidateSet('Plan','InstallOwner','InstallCi','Guard','Worker')][string]$Mode='Plan',[string]$ExpectedSha)
+param([ValidateSet('Plan','InstallOwner','InstallCi','Dispatch','Guard','Worker')][string]$Mode='Plan',[string]$ExpectedSha)
 $ErrorActionPreference='Stop'
 if($Mode -eq 'Plan'){Write-Output 'P2_R03_PLAN_ONLY; fake files only; two fixed scheduler tasks; no time/service/WSL changes';return}
 $id=[Security.Principal.WindowsIdentity]::GetCurrent()
@@ -39,6 +39,17 @@ function Assert-Root($p){
         $r=@($rules|Where-Object {$_.IdentityReference.Value -eq $s.Value})
         $want=if($s.Value -eq $sid){[Security.AccessControl.FileSystemRights]::ReadAndExecute -bor [Security.AccessControl.FileSystemRights]::Synchronize}else{[Security.AccessControl.FileSystemRights]::FullControl}
         if($r.Count -ne 1 -or $r[0].AccessControlType.ToString() -ne 'Allow' -or $r[0].FileSystemRights -ne $want){throw 'ROOT_ACL_RIGHTS'}
+    }
+}
+function Assert-EvidenceParent($p){
+    Assert-Plain $p
+    $acl=Get-Acl -LiteralPath $p
+    $rules=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+    if((Resolve-Sid $acl.Owner) -notin @($ba.Value,$sy.Value) -or $rules.Count -ne 3){throw 'EVIDENCE_PARENT_ACL'}
+    foreach($s in @($ba,$sy,$id.User)){
+        $r=@($rules|Where-Object {$_.IdentityReference.Value -eq $s.Value})
+        $want=if($s.Value -eq $sid){[Security.AccessControl.FileSystemRights]::ReadAndExecute -bor [Security.AccessControl.FileSystemRights]::Synchronize}else{[Security.AccessControl.FileSystemRights]::FullControl}
+        if($r.Count -ne 1 -or $r[0].AccessControlType.ToString() -ne 'Allow' -or $r[0].FileSystemRights -ne $want){throw 'EVIDENCE_PARENT_RIGHTS'}
     }
 }
 function Save($p,$obj){
@@ -98,6 +109,14 @@ function Assert-Role($name,$role){
     if($sd.Owner.Value -ne $ba.Value -or $sd.DiscretionaryAcl.Count -ne 3 -or -not ($sd.ControlFlags -band [Security.AccessControl.ControlFlags]::DiscretionaryAclProtected)){throw 'TASK_DACL'}
     $mine=@($sd.DiscretionaryAcl|Where-Object {$_.SecurityIdentifier.Value -eq $sid})
     if($mine.Count -ne 1 -or ($mine[0].AccessMask -band 0x500D0116) -ne 0){throw 'TASK_DACL_WRITE'}
+    foreach($ace in $sd.DiscretionaryAcl){
+        if($ace.AceType.ToString() -ne 'AccessAllowed' -or $ace.SecurityIdentifier.Value -notin @($ba.Value,$sy.Value,$sid)){throw 'TASK_DACL_UNEXPECTED'}
+    }
+    if(-not (($mine[0].AccessMask -band 0x20000000) -or ($mine[0].AccessMask -band 0x20))){throw 'TASK_EXECUTE_MISSING'}
+    foreach($s in @($ba,$sy)){
+        $a=@($sd.DiscretionaryAcl|Where-Object {$_.SecurityIdentifier.Value -eq $s.Value})
+        if($a.Count -ne 1 -or -not (($a[0].AccessMask -band 0x10000000) -or (($a[0].AccessMask -band 0x1f01ff) -eq 0x1f01ff))){throw 'TASK_ADMIN_SYSTEM_FULL_CONTROL_REQUIRED'}
+    }
     return $t
 }
 function Wait-Ready($name,$role,[int]$seconds){
@@ -113,7 +132,7 @@ if($Mode -in @('InstallOwner','InstallCi')){
     if($ExpectedSha -cnotmatch '^[0-9a-f]{64}$' -or (Hash $PSCommandPath) -cne $ExpectedSha){throw 'SOURCE_HASH_REQUIRED'}
     if($Mode -eq 'InstallOwner'){
         $ownerRoot=Join-Path $env:ProgramData 'Ch15OwnerP0';Assert-Root $ownerRoot
-        $base=Join-Path $ownerRoot 'evidence';Assert-Plain $base
+        $base=Join-Path $ownerRoot 'evidence';Assert-EvidenceParent $base
         $p2=Get-ScheduledTask -TaskPath '\' -TaskName 'Ch15OwnerP2AdaptiveOnce'
         if($p2.State.ToString() -ne 'Ready'){throw 'P2_NOT_IDLE'}
         $kind='owner';$duration=2100
@@ -132,12 +151,21 @@ if($Mode -in @('InstallOwner','InstallCi')){
     try{
         Register-Role $workerName 'Worker';$created+=@($workerName)
         Register-Role $guardName 'Guard';$created+=@($guardName)
-        [void](Assert-Role $workerName 'Worker');$g=Assert-Role $guardName 'Guard'
-        [void]$g.Run($null)
-        Save (Join-Path $root 'dispatch.json') @{requested=$true;qpc=(Get-Qpc);dispatcher_pid=$PID}
+        [void](Assert-Role $workerName 'Worker');[void](Assert-Role $guardName 'Guard')
+        # This short-lived, separate caller exits after the fixed scheduler request.
+        # The guard is launched by the scheduler, not as a child owned by that caller.
+        & $psExe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $fixed -Mode Dispatch -ExpectedSha $ExpectedSha
+        if($LASTEXITCODE -ne 0){throw 'DISPATCHER_EXIT_NONZERO'}
+        $dispatchExit=Get-Qpc
+        $dispatch=Read-J (Join-Path $root 'dispatch.json')
+        if(-not $dispatch.requested -or $dispatch.dispatcher_pid -eq $PID -or $dispatch.qpc -gt $dispatchExit){throw 'DISPATCH_RECEIPT_INVALID'}
+        Save (Join-Path $root 'dispatch-exit.json') @{exit=0;qpc=$dispatchExit;dispatcher_pid=$dispatch.dispatcher_pid;observer_pid=$PID}
         Write-Output ('P2_R03_FIXTURE_DISPATCHED; kind='+$kind+'; long_duration_s='+$duration)
-        # A separate scheduled guard, not this process, owns rollback and worker observations.
+        # Simulate an observation gap without touching either task or disconnecting the PC.
         $q=Get-Qpc
+        Start-Sleep -Seconds 10
+        $observerResume=Get-Qpc
+        Save (Join-Path $root 'observer-resume.json') @{qpc=$observerResume;gap_s=($observerResume-$q)/[double][Diagnostics.Stopwatch]::Frequency}
         do{
             Start-Sleep -Seconds 2
             $g=Assert-Role $guardName 'Guard'
@@ -145,8 +173,15 @@ if($Mode -in @('InstallOwner','InstallCi')){
         }while((Elapsed $q) -lt ($duration+240))
         if($g.State -ne 3 -or -not (Test-Path -LiteralPath (Join-Path $root 'guard-result.json'))){throw 'GUARD_TERMINAL_UNVERIFIED'}
         $r=Read-J (Join-Path $root 'guard-result.json')
-        Save (Join-Path $root 'dispatch-terminal.json') @{guard_last_result=$g.LastTaskResult;guard_state=$g.State;receipt=$r.status;elapsed_qpc_s=(Elapsed $q);clock_mutation=$false}
-        if($g.LastTaskResult -ne 0 -or $r.status -ne 'P2_R03_FAKE_FIXTURE_PASS'){throw 'GUARD_FAIL'}
+        $gs=Read-J (Join-Path $root 'guard-start.json')
+        $later=@(Get-ChildItem -LiteralPath (Join-Path $root 'case-long') -Filter 'heartbeat-*.json'|ForEach-Object {Read-J $_.FullName}|Where-Object {$_.qpc -gt $observerResume})
+        $independent=($gs.pid -ne $dispatch.dispatcher_pid -and $gs.pid -ne $PID -and $later.Count -gt 0)
+        Save (Join-Path $root 'dispatch-terminal.json') @{guard_last_result=$g.LastTaskResult;guard_state=$g.State;receipt=$r.status;elapsed_qpc_s=(Elapsed $q);dispatcher_exit_verified=$true;guard_pid=$gs.pid;post_observer_gap_heartbeats=$later.Count;independent=$independent;clock_mutation=$false}
+        if($g.LastTaskResult -ne 0 -or $r.status -ne 'P2_R03_FAKE_FIXTURE_PASS' -or -not $independent){throw 'GUARD_FAIL'}
+        if($kind -eq 'ci'){
+            foreach($row in $r.cases){Write-Output ('R03_CASE '+$row.case+' pass='+$row.pass+' worker_exit='+$row.worker_exit+' restore='+$row.restore+' heartbeat='+$row.heartbeat_count+' qpc_s='+$row.elapsed_qpc_s)}
+            Write-Output ('R03_INDEPENDENT_DISPATCH_EXIT_AND_OBSERVER_GAP_PASS; post_gap_heartbeats='+$later.Count)
+        }
         Write-Output ('P2_R03_FAKE_FIXTURE_PASS; kind='+$kind+'; clock_mutation=false')
     }finally{
         # Only CI cleanup, and only exact fixture tasks, never a live task.
@@ -161,6 +196,14 @@ Assert-Root $root;Set-Names
 if($PSCommandPath -cne $fixed -or $ExpectedSha -cnotmatch '^[0-9a-f]{64}$' -or (Hash $fixed) -cne $ExpectedSha){throw 'FIXED_SOURCE_DRIFT'}
 $install=Read-J (Join-Path $root 'install.json')
 if($install.sha256 -cne $ExpectedSha -or $install.kind -notin @('owner','ci') -or ($install.kind -eq 'owner' -and $install.duration_s -ne 2100) -or ($install.kind -eq 'ci' -and $install.duration_s -ne 12)){throw 'FIXTURE_INSTALL_DRIFT'}
+if($Mode -eq 'Dispatch'){
+    [void](Assert-Role $workerName 'Worker')
+    $g=Assert-Role $guardName 'Guard'
+    if($g.State -ne 3 -or (Test-Path -LiteralPath (Join-Path $root 'dispatch.json')) -or (Test-Path -LiteralPath (Join-Path $root 'guard-start.json'))){throw 'ALREADY_DISPATCHED'}
+    [void]$g.Run($null)
+    Save (Join-Path $root 'dispatch.json') @{requested=$true;qpc=(Get-Qpc);dispatcher_pid=$PID}
+    exit 0
+}
 if($Mode -eq 'Worker'){
     [void](Assert-Role $workerName 'Worker')
     $request=Read-J (Join-Path $root 'request.json')

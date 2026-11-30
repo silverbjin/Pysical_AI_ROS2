@@ -57,7 +57,17 @@ jobs:
           $raw=(python -c "import subprocess,hashlib; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/fixture_ch15_p2_r03.ps1'])).hexdigest())")
           Write-Host "P2_R03_RAW_SHA256=$raw"
           $checkout=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
-          & $p -Mode InstallCi -ExpectedSha $checkout
+          try { & $p -Mode InstallCi -ExpectedSha $checkout }
+          catch {
+            $d=Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Directory -Filter 'p2-r03-ci-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if($d){
+              foreach($n in @('guard-error.json','dispatch-terminal.json')){
+                $f=Join-Path $d.FullName $n
+                if(Test-Path -LiteralPath $f){Get-Content -LiteralPath $f -Raw}
+              }
+            }
+            throw
+          }
       - name: Raw download byte integrity and fail-closed handoff (powershell)
         shell: powershell
         run: |
