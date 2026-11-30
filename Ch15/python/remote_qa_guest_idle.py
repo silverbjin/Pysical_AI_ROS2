@@ -72,9 +72,10 @@ def guard_sample(path,mode,live=False):
     return values
 
 
-def _collect(out,source,seconds,guard_source,guard_mode):
+def _collect(out,source,seconds,guard_source,guard_mode,*,phase="idle"):
     """Trusted local test seam; production main supplies fixed source and 620s."""
     out=Path(out);source=Path(source)
+    if phase not in ("idle","docker-host"):raise ValueError("FIXED_HOST_PHASE")
     if type(seconds) is not int or not 2<=seconds<=PHASE_SECONDS:
         raise ValueError("IDLE_DURATION")
     if not out.is_dir() or out.is_symlink() or any(out.iterdir()):
@@ -127,7 +128,7 @@ def _collect(out,source,seconds,guard_source,guard_mode):
                 if (guard_rows[0]["monotonic_ns"]>first or guard_rows[-1]["monotonic_ns"]<end
                         or timex[0]["monotonic_ns"]>first or timex[-1]["monotonic_ns"]<end):
                     raise ValueError("IDLE_GUARD_TIMEX_WINDOW")
-                rec={"scope":"RQA_IDLE_PHASE_EVIDENCE_ONLY","requested_seconds":seconds,
+                rec={"scope":"RQA_IDLE_PHASE_EVIDENCE_ONLY" if phase=="idle" else "RQA_LOAD_HOST_PHASE_EVIDENCE_ONLY","requested_seconds":seconds,
                      "guard_mode":guard_mode,"host_samples":len(samples),
                      "guard_samples":len(guard_rows),"timex_samples":len(timex),
                      "host_duration_ns":end-first,"owner_environment_acceptance":False}
