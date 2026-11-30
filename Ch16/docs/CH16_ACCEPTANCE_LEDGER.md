@@ -1,0 +1,16 @@
+# Ch16 Acceptance Ledger
+기준 adce72ae049598324c49b94bbb8327b1895226c8 · 사용자 최종 승인 전 main 병합 금지.
+| Gate | 상태 | 증거 |
+|---|---|---|
+| G00 | SOURCE_AUDIT_DONE / L0_CI_PENDING | [audit](reports/G00_BASELINE_AUDIT_KO.md), [lock](../dependencies/upstream.lock.json) |
+| G01 | NOT_RUN | — |
+| G02 | NOT_RUN | — |
+| G03 | NOT_RUN | — |
+| G04 | NOT_RUN | — |
+| G05 | NOT_RUN | — |
+| G06 | NOT_RUN | — |
+| G07 | NOT_RUN | — |
+| G08 | NOT_RUN | — |
+| G09 | NOT_RUN | — |
+
+Ch14 OWNER_L3_SCOPED_PASS 4/4 및 Ch15 OWNER_MVP_SCOPED_PASS 9/9: 역사적 INHERITED_PASS 범위로만 유지. 새 Ch16 PASS 아님. GUI/native positive NOT_RUN, physical full/F01 BLOCKED, rights/publication HOLD. O01~O07 NOT_RUN. RELEASE_HOLD.

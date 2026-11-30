@@ -1,0 +1,28 @@
+name: Ch16 validation engineering
+on:
+  push:
+    branches: [feat/ch16-validation-engineering]
+    paths: ['Ch16/**', '.github/workflows/ch16-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ch16-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  g00-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch historical immutable pins if needed
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pin in 6c458e345236b124c9aa60f65788f35cfed74e62 6d4fa07f8c101571ad4a2c3fc40630310a6bf623 0b044f528ffd99b23d563f32eddf27833dea7566 70ed8b509809b09db26f57e4f9a7aea9f83d095c; do
+            git cat-file -e "$pin^{commit}" || git fetch --no-tags origin "$pin"
+          done
+      - name: Read-only baseline and tamper negatives
+        run: python3 Ch16/scripts/g00_baseline_audit.py
