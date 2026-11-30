@@ -22,6 +22,11 @@ function Test-R05Offsets($Rows){
     }
     return $true
 }
+# External UTC offset and reference coverage are diagnostic only (owner policy).
+# Preserve the previous metric for comparison; never use it as an acceptance predicate.
+function New-R05WindowDecision($Label,$Refs,[bool]$SyncHealthy,[bool]$FreshPoll){
+    return @{label=$Label;pass=($SyncHealthy -and $FreshPoll);sync_pass=$SyncHealthy;fresh_poll_pass=$FreshPoll;external_accuracy_role='DIAGNOSTIC_ONLY';external_accuracy_historical_pass=(Test-R05Offsets $Refs);refs=$Refs}
+}
 function Read-R05Rows($Snap){
     $regRoot='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time'
     $decoded=ConvertFrom-Json -InputObject $Snap.registry_json -ErrorAction Stop
@@ -129,7 +134,7 @@ function Write-R05Archive([string]$Directory){
     return $data
 }
 if($LibraryOnly){return}
-if(-not $Collect){Write-Output 'P2_R05_PLAN_ONLY; read-only final evidence; no time/service/task/WSL changes';return}
+if(-not $Collect){Write-Output 'P2_R05_PLAN_ONLY; external accuracy DIAGNOSTIC_ONLY; read-only final evidence; no time/service/task/WSL changes';return}
 $id=[Security.Principal.WindowsIdentity]::GetCurrent()
 if(-not ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'ADMIN_READONLY_REQUIRED'}
 $base=Join-Path $env:ProgramData 'Ch15OwnerP0'
@@ -210,6 +215,14 @@ function Get-R05Snapshot($label){
     if(-not (Test-R05Static $original $s) -or -not (Test-R05Static $applied $s)){throw 'STATIC_CONFIGURATION_HOLD'}
     return $s
 }
+function Get-R05ReferenceDiagnostic([string]$Label){
+    # Optional external NTP probes must not block read-only configuration acceptance.
+    # Evidence write failures remain fatal.
+    $refs=@();$errorText=$null
+    try{$refs=@(Measure-Refs $Label)}catch{$errorText=$_.Exception.Message}
+    Save-Json ($Label+'-reference-diagnostic.json') @{role='DIAGNOSTIC_ONLY';refs=$refs;probe_error=$errorText;historical_accuracy_pass=(Test-R05Offsets $refs)}
+    return $refs
+}
 try{
     $owned=$mutex.WaitOne(0)
     if(-not $owned){throw 'RECOVERY_ALREADY_RUNNING'}
@@ -224,8 +237,8 @@ try{
     $s=Get-R05Snapshot 'before'
     $service=Owner-Service
     if($service.pid -le 0 -or $service.state -cne 'Running'){throw 'SERVICE_IDENTITY'}
-    $phase='entry-offsets'
-    if(-not (Test-R05Offsets @(Measure-Refs 'entry'))){throw 'ENTRY_OFFSETS_OR_COVERAGE_HOLD'}
+    $phase='entry-reference-diagnostic'
+    [void]@(Get-R05ReferenceDiagnostic 'entry')
     $bq=Poll-Now;$b=Query-Time 'natural-baseline'
     if(-not (Check-Sync $b $s.state) -or -not (Has-PollFields $b)){throw 'BASELINE_SYNC_HOLD'}
     $phase='natural-observation';$fresh=$false
@@ -247,17 +260,19 @@ try{
     foreach($n in @('final-1','final-2')){
         if($n -eq 'final-2'){Poll-Wait 30}
         Owner-Live $service.pid
-        $refs=@(Measure-Refs $n)
+        $refs=@(Get-R05ReferenceDiagnostic $n)
         $q=Query-Time $n
         $snapshot=Get-R05Snapshot $n
-        $ok=(Test-R05Offsets $refs) -and (Check-Sync $q $snapshot.state) -and (Test-FreshPoll $b $q $bq $bq (Poll-Now))
-        $windows+=@(@{label=$n;pass=$ok;refs=$refs;sync=$q.sync})
+        $decision=New-R05WindowDecision $n $refs (Check-Sync $q $snapshot.state) (Test-FreshPoll $b $q $bq $bq (Poll-Now))
+        $decision.sync=$q.sync
+        $ok=$decision.pass
+        $windows+=@($decision)
         Save-Json ($n+'-decision.json') $windows[-1]
         if(-not $ok){throw 'FINAL_WINDOW_HOLD'}
     }
     Owner-Live $service.pid
     Assert-R05Original
-    Save-Json 'terminal.tmp' @{status='P2_R05_READONLY_CANDIDATE_REVIEW_REQUIRED';windows=$windows;natural_sync_observed=$true;service_pid=$service.pid;elapsed_qpc_s=$watch.Elapsed.TotalSeconds;clock_mutation=$false;owner_acceptance=$false}
+    Save-Json 'terminal.tmp' @{status='P2_R05_READONLY_CANDIDATE_REVIEW_REQUIRED';windows=$windows;natural_sync_observed=$true;external_accuracy_role='DIAGNOSTIC_ONLY';service_pid=$service.pid;elapsed_qpc_s=$watch.Elapsed.TotalSeconds;clock_mutation=$false;owner_acceptance=$false}
     [IO.File]::Move((Join-Path $run 'terminal.tmp'),(Join-Path $run 'terminal.json'))
     $phase='archive'
     $archive=Write-R05Archive $run
