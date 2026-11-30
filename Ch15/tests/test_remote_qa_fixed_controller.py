@@ -3,6 +3,9 @@
 No real WSL launch, service mutation, or remote Broker dispatch.
 """
 import json
+import os
+import time
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import unittest
@@ -13,6 +16,8 @@ import remote_qa_guest_launch as l
 import remote_qa_guest_gate as g
 import remote_qa_host_stage_gate as h
 import remote_qa_recovery_journal as j
+import remote_qa_windows_capture as capture
+from test_remote_qa_windows_capture import fixture_anchor
 from test_remote_qa_host_stage_gate import HostStageGate as StageFixture
 
 WSL=r"C:\Windows\System32\wsl.exe"
@@ -30,7 +35,7 @@ class FixedControllerTest(unittest.TestCase):
         self.addCleanup(f.doCleanups)
         self.f=f
         self.plans={stage:l.fixed_plan(f.execution["production_pin"],"d"*64,f.rid,stage,1000,1000)
-                    for stage in l.TRANSACTION_STAGES}
+                    for stage in l.LAUNCH_STAGES}
         for stage,plan in self.plans.items():
             f.execution["stage_command_sha256"][stage]=l.command_hash(plan)
         f.e=g.digest(f.execution)
@@ -47,6 +52,10 @@ class FixedControllerTest(unittest.TestCase):
 
     def transport(self,argv,timeout):
         self.assertTrue(1<=timeout<=30)
+        if argv[9].endswith("/remote_qa_clock_anchor.py"):
+            self.assertEqual(argv,capture.anchor_argv(WSL,self.f.execution["production_pin"],"d"*64,self.f.rid))
+            obj=fixture_anchor();obj["instance"]=self.f.newinst
+            return response(obj)
         self.assertEqual(argv[:10],[WSL,"--distribution","Ubuntu-24.04","--user","root","--exec",
                                     "/usr/bin/python3","-I","-B",
                                     "/opt/ch15-rqa/"+self.f.execution["production_pin"]+"/python/remote_qa_guest_control.py"])
@@ -104,6 +113,27 @@ class FixedControllerTest(unittest.TestCase):
         # Final is blocked until the separate 620s collectors complete.
         with self.assertRaises(FileNotFoundError):self.c.run_stage(self.plans["final"])
         self.assertEqual(j.read(self.f.p)["phase"],"MUTATION_POSSIBLE")
+
+    def test_fixed_idle_short_capture_blocks_done_and_low_level_bypass(self):
+        self.c.anchor(self.plans["apply"])
+        self.c.run_stage(self.plans["apply"])
+        h.claim_restart(self.f.p,self.f.e)
+        h.finish_restart(self.f.p,self.f.e,self.f.newinst,"9"*64)
+        self.c.anchor(self.plans["verify"])
+        for stage in ("verify","postflight"):self.c.run_stage(self.plans[stage])
+        with self.assertRaisesRegex(ValueError,"IDLE_CAPTURE_PATH_REQUIRED"):
+            self.c.run_stage(self.plans["idle"])
+        read=capture.windows_utc_reader() if os.name=="nt" else time.time_ns
+        with patch.object(capture,"windows_utc_reader",return_value=read):
+            with self.assertRaisesRegex(ValueError,"IDLE_WINDOWS_COVERAGE"):
+                self.c.run_idle(self.plans["idle"])
+        self.assertFalse((self.f.p/h.stage_file("idle","done")).exists())
+        self.assertNotIn(("idle","seal-idle"),self.calls)
+        self.assertTrue((self.f.p/"collector/idle/windows-capture.json").exists())
+        arm=self.f.arm("idle",self.f.newinst)
+        with self.assertRaises(FileNotFoundError):
+            h.finish_stage(self.f.p,self.f.e,"idle",arm["anchor"],0,"9"*64,terminal=self.f.terminal(arm))
+        with self.assertRaises(ValueError):self.c.run_idle(self.plans["idle"])
 
     def test_lost_release_response_never_retries(self):
         self.c.anchor(self.plans["apply"])
