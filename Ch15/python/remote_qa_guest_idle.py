@@ -57,8 +57,16 @@ def timex_sample(binary,f,previous):
     return obj["monotonic_ns"]
 
 
-def guard_sample(path,mode):
-    values=rows(path)
+def guard_sample(path,mode,live=False):
+    if live:
+        data=path.read_bytes()
+        if len(data)>32*1024*1024:raise ValueError("IDLE_EVIDENCE_FORMAT")
+        # Writer is still live: ignore only its not-yet-complete last line.
+        complete=data if data.endswith(b"\n") else data[:data.rfind(b"\n")+1]
+        values=[json.loads(v) for v in complete.splitlines()]
+        if not values:return []
+    else:
+        values=rows(path)
     if not values or any(x.get("ok") is not True or x.get("mode")!=mode for x in values):
         raise ValueError("IDLE_GUARD_FAILED")
     return values
@@ -89,7 +97,7 @@ def _collect(out,source,seconds,guard_source,guard_mode):
                 while True:
                     if guard.poll() is not None:raise RuntimeError("IDLE_GUARD_EARLY_EXIT")
                     if (out/"service-guard.jsonl").exists() and (out/"service-guard.jsonl").stat().st_size:
-                        guard_sample(out/"service-guard.jsonl",guard_mode);break
+                        if guard_sample(out/"service-guard.jsonl",guard_mode,live=True):break
                     if time.monotonic()>=limit:raise TimeoutError("IDLE_GUARD_NOT_READY")
                     time.sleep(.05)
                 last=timex_sample(binary,tlog,0)
@@ -104,7 +112,7 @@ def _collect(out,source,seconds,guard_source,guard_mode):
                     if now>=next_timex:
                         last=timex_sample(binary,tlog,last);next_timex+=5
                     if now>=next_guard:
-                        guard_sample(out/"service-guard.jsonl",guard_mode);next_guard+=2
+                        guard_sample(out/"service-guard.jsonl",guard_mode,live=True);next_guard+=2
                     time.sleep(.1)
                 if host.returncode!=0:raise RuntimeError("IDLE_HOST_EXIT")
                 last=timex_sample(binary,tlog,last)
