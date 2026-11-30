@@ -129,15 +129,40 @@ def _execution_plan(e):
         hexfield(h,64)
 
 
-def _prior(p,stage):
+def _prior(p,r,e,stage):
+    """Revalidate all completed receipts rather than trust a done marker."""
     index=ORDER.index(stage)
     previous=None
     for s in ORDER[:index]:
-        previous=read(p,stage_file(s,"done"))
-        if (not isinstance(previous,dict) or previous.get("stage")!=s
-                or type(previous.get("exit")) is not int or previous["exit"]!=0):
+        done=read(p,stage_file(s,"done"))
+        if not isinstance(done,dict):
             raise ValueError("HOST_PRIOR_STAGE")
-        _instance(previous["instance"])
+        if s=="terminate":
+            claim=read(p,stage_file(s,"claim"))
+            expected=_restart_claim(previous)
+            if claim!=expected or _instance(done["instance"])==previous["instance"]:
+                raise ValueError("HOST_RESTART_HISTORY")
+            expected_done={"stage":s,"exit":0,"instance":done["instance"],
+                           "claim_sha256":gate.digest(claim),"evidence_sha256":hexfield(done["evidence_sha256"],64)}
+        else:
+            arm=read(p,stage_file(s,"arm"))
+            _validate_arm(r,e,s,arm,e["stage_command_sha256"][s],previous)
+            birth=_birth(p,s,arm,read(p,stage_file(s,"birth")))
+            claim=_release_expected(arm,birth)
+            if read(p,stage_file(s,"release-claim"))!=claim or read(p,stage_file(s,"release"))!=claim:
+                raise ValueError("HOST_RELEASE_HISTORY")
+            consume={"release_sha256":gate.digest(claim),"birth_sha256":gate.digest(birth),
+                     "command_sha256":arm["command_sha256"]}
+            if read(p,stage_file(s,"consume"))!=consume:
+                raise ValueError("HOST_CONSUME_HISTORY")
+            if not ownership.group_empty(birth["witness"]["group"],done["group"]):
+                raise ValueError("HOST_QUIESCENCE_HISTORY")
+            expected_done={"stage":s,"exit":0,"instance":arm["anchor"]["instance"],
+                           "consume_sha256":gate.digest(consume),"group":done["group"],
+                           "evidence_sha256":hexfield(done["evidence_sha256"],64)}
+        if done!=expected_done or type(done["exit"]) is not int:
+            raise ValueError("HOST_PRIOR_STAGE")
+        previous=done
     for s in ORDER[index+1:]:
         if any(os.path.lexists(p/stage_file(s,k)) for k in
                ("arm","birth","release-claim","release","consume","done","claim")):
@@ -145,7 +170,7 @@ def _prior(p,stage):
     return previous
 
 
-def _check_arm(p,r,e,stage,arm,command_sha):
+def _validate_arm(r,e,stage,arm,command_sha,prior):
     keys={"scope","request_id","stage","source_pin","baseline_sha256","approval_sha256",
           "command_sha256","anchor","expires_ns"}
     if (not isinstance(arm,dict) or set(arm)!=keys or arm["scope"]!="RQA_GUEST_STAGE_GATE_V1"
@@ -161,12 +186,15 @@ def _check_arm(p,r,e,stage,arm,command_sha):
             or not ownership.group_empty(dict(anchor,populated=1),anchor)):
         raise ValueError("HOST_ANCHOR")
     instance=_instance(anchor["instance"])
-    prior=_prior(p,stage)
     if (prior["instance"] if prior is not None else e["initial_instance"])!=instance:
         raise ValueError("HOST_INSTANCE_DRIFT")
     # Guest monotonic deadline is not comparable to Windows monotonic.
     # The actual guest gate checks expiry on every read/consume.
     return arm
+
+
+def _check_arm(p,r,e,stage,arm,command_sha):
+    return _validate_arm(r,e,stage,arm,command_sha,_prior(p,r,e,stage))
 
 
 def record_arm(p,execution_sha,stage,arm,command_sha):
@@ -286,14 +314,18 @@ def finish_stage(p,execution_sha,stage,observed,exitcode,evidence_sha):
     return done
 
 
+def _restart_claim(prev):
+    return {"stage":"terminate","target":"Ubuntu-24.04",
+            "apply_done_sha256":gate.digest(prev),"old_instance":prev["instance"]}
+
+
 def claim_restart(p,execution_sha):
     """Only exact Ubuntu-24.04 target, after apply has completed."""
     p=journal.safe_dir(p)
     with journal.locked(p):
-        r=journal._read_unlocked(p);_bound(p,r,execution_sha)
-        prev=_prior(p,"terminate")
-        claim={"stage":"terminate","target":"Ubuntu-24.04",
-               "apply_done_sha256":gate.digest(prev),"old_instance":prev["instance"]}
+        r=journal._read_unlocked(p);e=_bound(p,r,execution_sha)
+        prev=_prior(p,r,e,"terminate")
+        claim=_restart_claim(prev)
         watchdog.marker(p,stage_file("terminate","claim"),claim)
     return claim
 
@@ -301,11 +333,10 @@ def claim_restart(p,execution_sha):
 def finish_restart(p,execution_sha,instance,evidence_sha):
     p=journal.safe_dir(p)
     with journal.locked(p):
-        r=journal._read_unlocked(p);_bound(p,r,execution_sha)
-        prev=_prior(p,"terminate")
+        r=journal._read_unlocked(p);e=_bound(p,r,execution_sha)
+        prev=_prior(p,r,e,"terminate")
         claim=read(p,stage_file("terminate","claim"))
-        if claim!={"stage":"terminate","target":"Ubuntu-24.04",
-                  "apply_done_sha256":gate.digest(prev),"old_instance":prev["instance"]}:
+        if claim!=_restart_claim(prev):
             raise ValueError("HOST_RESTART_CLAIM")
         if _instance(instance)==prev["instance"]:
             raise ValueError("HOST_RESTART_INSTANCE")
