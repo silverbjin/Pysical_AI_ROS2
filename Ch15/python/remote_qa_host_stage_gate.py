@@ -160,6 +160,10 @@ def _prior(p,r,e,stage):
             expected_done={"stage":s,"exit":0,"instance":arm["anchor"]["instance"],
                            "consume_sha256":gate.digest(consume),"group":done["group"],
                            "evidence_sha256":hexfield(done["evidence_sha256"],64)}
+            terminal=service.validate_completion(birth["witness"],done["terminal"])
+            if terminal["group"]!=done["group"]:
+                raise ValueError("HOST_TERMINAL_GROUP_DRIFT")
+            expected_done["terminal"]=terminal
             if s=="docker":
                 import remote_qa_container_receipts as containers
                 expected_done["docker_receipt_sha256"]=containers.verify_sealed_locked(p,e,arm)
@@ -294,7 +298,7 @@ def record_consume(p,execution_sha,stage,receipt):
     return gate.digest(receipt)
 
 
-def finish_stage(p,execution_sha,stage,observed,exitcode,evidence_sha,*,docker_census=None):
+def finish_stage(p,execution_sha,stage,observed,exitcode,evidence_sha,*,terminal=None,docker_census=None):
     """A successful stage needs exact consumption AND fresh empty group.
 
     This is not a recovery quiescence proof: caller must seal dispatch and
@@ -310,9 +314,13 @@ def finish_stage(p,execution_sha,stage,observed,exitcode,evidence_sha,*,docker_c
             raise ValueError("HOST_STAGE_EXIT")
         if not ownership.group_empty(birth["witness"]["group"],observed):
             raise ValueError("HOST_STAGE_NOT_QUIESCENT")
+        terminal=service.validate_completion(birth["witness"],terminal)
+        if terminal["group"]!=observed:
+            raise ValueError("HOST_TERMINAL_GROUP_DRIFT")
         hexfield(evidence_sha,64)
         done={"stage":stage,"exit":0,"instance":arm["anchor"]["instance"],
-              "consume_sha256":gate.digest(expected),"group":observed,"evidence_sha256":evidence_sha}
+              "consume_sha256":gate.digest(expected),"group":observed,"evidence_sha256":evidence_sha,
+              "terminal":terminal}
         if stage=="docker":
             if docker_census is None:
                 raise ValueError("DOCKER_FRESH_CENSUS_REQUIRED")
