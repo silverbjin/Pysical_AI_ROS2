@@ -1,0 +1,167 @@
+"""Candidate immutable guest launcher boundary; not an installed service.
+
+The protected bootstrap must independently pin the manifest digest and install
+this module and all dependencies in root-owned native Linux storage. No
+download, install, sudo, arbitrary argv, or remote Broker operation here.
+Collector stages remain blocked until their new request-owned implementation.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+
+INSTALL=Path("/opt/ch15-rqa")
+STATE=Path("/var/lib/ch15-rqa/requests")
+MANIFEST="production-manifest.json"
+HEX40=re.compile(r"[0-9a-f]{40}")
+HEX32=re.compile(r"[0-9a-f]{32}")
+HEX64=re.compile(r"[0-9a-f]{64}")
+SOURCE_FILES=(
+    "python/remote_qa_guest_launch.py",
+    "python/remote_qa_guest_gate.py",
+    "python/remote_qa_guest_service.py",
+    "python/remote_qa_guest_ownership.py",
+    "scripts/guest_timesyncd_transaction.py",
+)
+TRANSACTION_SHA="b61f58567766d79eccd14eae70d86dbb7815f8a69dcc58ffc8f81ae004c7edbc"
+TRANSACTION_STAGES=("apply","verify","postflight","final")
+TIMEOUTS={"apply":120,"verify":120,"postflight":180,"final":120}
+
+
+def hash_bytes(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def canonical(obj):
+    return (json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False)+"\n").encode("ascii")
+
+
+def unique_pairs(pairs):
+    result={}
+    for k,v in pairs:
+        if k in result:
+            raise ValueError("MANIFEST_DUPLICATE_KEY")
+        result[k]=v
+    return result
+
+
+def hex_value(v,pattern):
+    if not isinstance(v,str) or not pattern.fullmatch(v):
+        raise ValueError("LAUNCH_IDENTITY")
+    return v
+
+
+def protected_dir(path):
+    path=Path(path)
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError("SOURCE_PATH")
+    for p in reversed((path,*path.parents)):
+        s=p.lstat()
+        if not stat.S_ISDIR(s.st_mode) or s.st_uid!=0 or s.st_gid!=0 or s.st_mode&0o022:
+            raise ValueError("SOURCE_DIRECTORY_UNPROTECTED")
+    return path
+
+
+def protected_bytes(path,limit=1048576):
+    protected_dir(path.parent)
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as f:
+        s=os.fstat(f.fileno())
+        if (not stat.S_ISREG(s.st_mode) or s.st_uid!=0 or s.st_gid!=0
+                or s.st_mode&0o022 or s.st_nlink!=1 or s.st_size>limit):
+            raise ValueError("SOURCE_FILE_UNPROTECTED")
+        data=f.read(limit+1)
+        if len(data)!=s.st_size or len(data)>limit:
+            raise ValueError("SOURCE_FILE_SIZE")
+        return data
+
+
+def validate_manifest(obj,pin):
+    hex_value(pin,HEX40)
+    if (not isinstance(obj,dict) or set(obj)!={"schema","source_pin","entries"}
+            or obj["schema"]!="ch15.rqa-production-guest.v1" or obj["source_pin"]!=pin
+            or not isinstance(obj["entries"],dict) or set(obj["entries"])!=set(SOURCE_FILES)):
+        raise ValueError("PRODUCTION_MANIFEST_SCHEMA")
+    for name,entry in obj["entries"].items():
+        if (not isinstance(entry,dict) or set(entry)!={"sha256","bytes"}
+                or type(entry["bytes"]) is not int or not 0<entry["bytes"]<=1048576):
+            raise ValueError("PRODUCTION_MANIFEST_ENTRY")
+        hex_value(entry["sha256"],HEX64)
+    if obj["entries"]["scripts/guest_timesyncd_transaction.py"]["sha256"]!=TRANSACTION_SHA:
+        raise ValueError("LEGACY_TRANSACTION_DRIFT")
+    return obj
+
+
+def verify_bundle(pin,manifest_sha):
+    """Verify exact pinned bytes and protected native path; no code import."""
+    hex_value(manifest_sha,HEX64)
+    root=protected_dir(INSTALL/hex_value(pin,HEX40))
+    raw=protected_bytes(root/MANIFEST)
+    if hash_bytes(raw)!=manifest_sha:
+        raise ValueError("PRODUCTION_MANIFEST_HASH")
+    obj=validate_manifest(json.loads(raw.decode("ascii"),object_pairs_hook=unique_pairs),pin)
+    if raw!=canonical(obj):
+        raise ValueError("PRODUCTION_MANIFEST_CANONICAL")
+    files=set()
+    dirs=set()
+    for p in root.rglob("*"):
+        rel=p.relative_to(root).as_posix()
+        if stat.S_ISDIR(p.lstat().st_mode):
+            protected_dir(p);dirs.add(rel)
+        else:
+            data=protected_bytes(p)
+            files.add(rel)
+            if rel!=MANIFEST:
+                entry=obj["entries"].get(rel)
+                if entry!={"sha256":hash_bytes(data),"bytes":len(data)}:
+                    raise ValueError("PRODUCTION_SOURCE_HASH")
+    if files!=set(SOURCE_FILES)|{MANIFEST} or dirs!={"python","scripts"}:
+        raise ValueError("PRODUCTION_SOURCE_SET")
+    return root
+
+
+def fixed_plan(pin,manifest_sha,rid,stage,uid,gid):
+    """Hashable immutable argv and environment for the four transaction stages."""
+    hex_value(pin,HEX40);hex_value(manifest_sha,HEX64);hex_value(rid,HEX32)
+    if stage not in TRANSACTION_STAGES:
+        raise ValueError("COLLECTOR_NOT_RELEASED")
+    if any(type(v) is not int or not 1<=v<=2147483647 for v in (uid,gid)):
+        raise ValueError("NORMAL_USER_ID")
+    root=INSTALL/pin
+    request=STATE/rid
+    out=request/("postflight" if stage=="postflight" else "guest")
+    argv=["/usr/bin/python3","-I","-B",str(root/"scripts/guest_timesyncd_transaction.py"),stage,str(out)]
+    if stage=="postflight":
+        argv=["/usr/bin/setpriv","--reuid="+str(uid),"--regid="+str(gid),"--init-groups",
+              "--no-new-privs","--",*argv]
+    return {"scope":"RQA_FIXED_GUEST_TRANSACTION_V1","request_id":rid,"stage":stage,
+            "source_pin":pin,"manifest_sha256":manifest_sha,"uid":uid,"gid":gid,
+            "argv":argv,"timeout_s":TIMEOUTS[stage],
+            "env":{"PATH":"/usr/sbin:/usr/bin:/sbin:/bin","LC_ALL":"C",
+                   "WSL_DISTRO_NAME":"Ubuntu-24.04","HOME":"/nonexistent"}}
+
+
+def command_hash(plan):
+    if not isinstance(plan,dict):
+        raise ValueError("FIXED_PLAN")
+    expected=fixed_plan(plan["source_pin"],plan["manifest_sha256"],plan["request_id"],
+                        plan["stage"],plan["uid"],plan["gid"])
+    if canonical(plan)!=canonical(expected):
+        raise ValueError("FIXED_PLAN_DRIFT")
+    return hash_bytes(canonical(expected))
+
+
+def service_argv(plan,arm_sha):
+    """Only the fixed launcher path, not the transaction itself, is started."""
+    command_hash(plan);hex_value(arm_sha,HEX64)
+    rid=plan["request_id"];stage=plan["stage"];root=INSTALL/plan["source_pin"]
+    return ["/usr/bin/systemd-run","--quiet","--unit=ch15rqa"+rid+"-"+stage+".service",
+            "--slice=ch15rqa"+rid+".slice","--property=Type=exec",
+            "--property=KillMode=control-group","--property=Delegate=no",
+            "--property=TimeoutStopSec=5s","--property=RuntimeMaxSec="+str(plan["timeout_s"]+120)+"s",
+            "--remain-after-exit","/usr/bin/python3","-I","-B",
+            str(root/"python/remote_qa_guest_launch.py"),
+            plan["source_pin"],plan["manifest_sha256"],rid,stage,
+            str(plan["uid"]),str(plan["gid"]),arm_sha]
