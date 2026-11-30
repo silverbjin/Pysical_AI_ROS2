@@ -92,3 +92,22 @@ jobs:
           name: ch16-g02-receipts
           path: ch16-g02-public/
           retention-days: 30
+  g02-negative-fixtures:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G02-L0:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Bounded queue and typed mismatch negatives
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          export PYTHONPATH="$PWD/Ch16/ros2_ws/src/ch16_metrics:$PWD/Ch16/python"
+          python3 -m unittest discover -s Ch16/tests -p test_g02_negative_contract.py -v
+          echo G02_OVERFLOW_AND_PARITY_NEGATIVES_PASS
