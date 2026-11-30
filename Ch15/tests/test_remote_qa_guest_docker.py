@@ -64,7 +64,7 @@ class GuestJournal(unittest.TestCase):
             elif "--filter" not in args:ids+=self.f.base["all"]
             return "".join(x+"\n" for x in sorted(ids))
         if op==["container","create"]:
-            role=args[-2];self.ops.append(("create",role))
+            role=args[-3];self.ops.append(("create",role))
             self.assertTrue((self.path/self.task._name(role,"create-claim")).exists())
             self.state[role]="created"
             if self.fail=="create":raise RuntimeError("fixture lost response")
@@ -72,8 +72,6 @@ class GuestJournal(unittest.TestCase):
         role=next(r for r,cid in self.f.ids.items() if cid==args[-1])
         if op==["container","inspect"]:
             obj=self.f.inspect(role,self.state[role])
-            for mount in obj["Mounts"]:
-                mount["Source"]=self.spec["plans"][role]["diag" if mount["Destination"]=="/diag" else "output"]
             return json.dumps([obj])
         if op==["container","start"]:
             self.ops.append(("start",role));self.assertTrue((self.path/self.task._name(role,"start-claim")).exists())
@@ -131,7 +129,10 @@ class GuestJournal(unittest.TestCase):
         with self.assertRaises(ValueError):transport(c.create_argv(self.spec["plans"]["plain"]),30)
         with self.assertRaises(ValueError):transport([*o.DOCKER,"container","rm","--force",f.ids["plain"]],30)
         task=load.ConcurrentLoad(f.p,f.e,self.spec,transport,lambda *args:True,time.monotonic()+120)
-        task.start_both()
+        ids=task.create_both()
+        self.assertEqual(self.state,{"plain":"created","ros":"created"})
+        self.assertEqual(set(ids),set(c.ROLES))
+        task.start_created()
         for role in c.ROLES:self.state[role]="exited"
         result=task.finish()
         self.assertEqual(result["census"],self.spec["baseline"])
