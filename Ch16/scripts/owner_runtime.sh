@@ -21,17 +21,24 @@ apt-get install -y --no-install-recommends python3-colcon-common-extensions pyth
  ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap ros-jazzy-py-trees ros-jazzy-nav2-msgs ros-jazzy-tf2-ros ros-jazzy-tf2-ros-py \
  ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-launch-testing ros-jazzy-launch-testing-ros ros-jazzy-ros2launch ros-jazzy-cv-bridge ros-jazzy-ros-gz-bridge
 dpkg-query -W -f='${Package}\t${Version}\n' | sort > /evidence/dependencies.tsv
-source /opt/ros/jazzy/setup.bash
+# ROS generated setup scripts reference optional variables. Keep errexit/pipefail
+# active; disable nounset only while sourcing, restore immediately.
+source_ros() {
+  set +u
+  source "$1"
+  set -u
+}
+source_ros /opt/ros/jazzy/setup.bash
 python3 -c 'import sys; assert sys.version_info[:2]==(3,12)'
 gz sim --versions > /evidence/gazebo-version.txt
 mkdir -p /tmp/ch16-upstream /tmp/ch16-ws /evidence/runs
 echo CH16_STAGE=BUILD
 cd /tmp/ch16-upstream
 colcon build --base-paths /repo/Ch15/ros2_ws/src --packages-select ch15_interfaces ch15_adapters ch15_safety ch15_mission --event-handlers console_direct+
-source install/setup.bash
+source_ros install/setup.bash
 cd /tmp/ch16-ws
 colcon build --base-paths /repo/Ch16/ros2_ws/src --packages-select ch16_validation ch16_metrics ch16_fault_injection ch16_visualization --event-handlers console_direct+
-source install/setup.bash
+source_ros install/setup.bash
 export PYTHONPATH="/repo/Ch16/python:/repo/Ch16/scripts:/repo/Ch15/ros2_ws/src/ch15_simulation:${PYTHONPATH:-}"
 python3 - <<'PY'
 import json

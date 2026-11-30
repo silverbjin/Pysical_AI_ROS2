@@ -11,6 +11,6 @@
 | G06 | L0_L1_PASS_SCOPED_DOCUMENTATION_ICD | [report](reports/G06_DOCUMENTATION_REPORT_KO.md), [receipt](../evidence/g06_receipt.json), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46451268037) |
 | G07 | L0_L1_L2_PASS_SCOPED_PASSIVE_OVERLAY | [report](reports/G07_VISUALIZATION_REPORT_KO.md), [receipt](../evidence/g07_v2_receipt.json), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46532719036) |
 | G08 | L0_PASS_SCOPED_PORTFOLIO_EVIDENCE | [report](reports/G08_PORTFOLIO_REPORT_KO.md), [receipt](../evidence/g08_receipt.json) |
-| G09 | P1_CI_PENDING_OWNER_NOT_RUN | [report](reports/G09_RELEASE_QA_KO.md) |
+| G09 | P1_V1_RED / P1_V2_CI_PENDING_OWNER_NOT_RUN | [report](reports/G09_RELEASE_QA_KO.md) |
 
 Ch14 OWNER_L3_SCOPED_PASS 4/4 및 Ch15 OWNER_MVP_SCOPED_PASS 9/9: 역사적 INHERITED_PASS 범위로만 유지. 새 Ch16 PASS 아님. GUI/native positive NOT_RUN, physical full/F01 BLOCKED, rights/publication HOLD. O01~O07 NOT_RUN. RELEASE_HOLD.
