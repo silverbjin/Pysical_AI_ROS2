@@ -62,13 +62,13 @@ class ContainerReceiptTests(unittest.TestCase):
         finished="2026-11-30T00:10:20.123Z" if status=="exited" else "0001-01-01T00:00:00Z"
         return {"Id":self.ids[role],"Name":"/"+c.name(p),"Image":p["image_id"],
                 "Config":{"Image":c.IMAGE,"Labels":c.labels(p),"User":"1000:1000",
-                          "Entrypoint":["bash"],"Cmd":["-c",c.COMMAND,"_",role,"620"],
+                          "Entrypoint":["bash"],"Cmd":c.command(p),
                           "Env":[k+"="+v for k,v in c.ENV.items()]},
                 "HostConfig":{"NetworkMode":"none","ReadonlyRootfs":True,"Privileged":False,
                               "AutoRemove":False,"Tmpfs":{"/tmp":""},"CapAdd":None,"Devices":[],
                               "DeviceRequests":None,"PidMode":"","IpcMode":"private","RestartPolicy":{"Name":"no"}},
                 "Mounts":[{"Type":"bind","Source":p["diag"],"Destination":"/diag","RW":False},
-                          {"Type":"bind","Source":p["output"],"Destination":"/out","RW":True}],
+                          {"Type":"bind","Source":p["output"],"Destination":"/out","RW":True}]+([{"Type":"bind","Source":p["barrier"],"Destination":"/barrier","RW":False}] if "barrier" in p else []),
                 "State":{"Status":status,"Running":status=="running","Paused":False,"Restarting":False,
                          "Dead":False,"StartedAt":started,"FinishedAt":finished,"ExitCode":exitcode}}
 
