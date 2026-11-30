@@ -1,0 +1,202 @@
+name: Ch15 Remote QA Runner
+on:
+  pull_request:
+    paths:
+      - 'Ch15/python/remote_qa_runner.py'
+      - 'Ch15/python/remote_qa_qualification.py'
+      - 'Ch15/python/remote_qa_recovery_journal.py'
+      - 'Ch15/python/remote_qa_recovery_startup.py'
+      - 'Ch15/python/remote_qa_watchdog.py'
+      - 'Ch15/python/remote_qa_restore_adapter.py'
+      - 'Ch15/python/remote_qa_supervisor.py'
+      - 'Ch15/python/remote_qa_windows_job.py'
+      - 'Ch15/python/remote_qa_wsl_backend.py'
+      - 'Ch15/python/remote_qa_guest_ownership.py'
+      - 'Ch15/python/remote_qa_guest_service.py'
+      - 'Ch15/python/remote_qa_guest_gate.py'
+      - 'Ch15/python/remote_qa_guest_launch.py'
+      - 'Ch15/python/remote_qa_guest_control.py'
+      - 'Ch15/python/remote_qa_fixed_controller.py'
+      - 'Ch15/python/remote_qa_windows_capture.py'
+      - 'Ch15/python/remote_qa_clock_anchor.py'
+      - 'Ch15/python/remote_qa_guest_idle.py'
+      - 'Ch15/python/remote_qa_guest_load_host.py'
+      - 'Ch15/python/remote_qa_load_spec.py'
+      - 'Ch15/python/remote_qa_load_barrier.py'
+      - 'Ch15/python/remote_qa_container_sample.py'
+      - 'Ch15/tests/test_remote_qa_load_barrier.py'
+      - 'Ch15/python/remote_qa_guest_docker.py'
+      - 'Ch15/python/remote_qa_fixed_docker_transport.py'
+      - 'Ch15/tests/test_remote_qa_guest_docker.py'
+      - 'Ch15/python/remote_qa_phase_export.py'
+      - 'Ch15/python/remote_qa_idle_transfer.py'
+      - 'Ch15/tests/test_remote_qa_idle_transfer.py'
+      - 'Ch15/tests/test_remote_qa_guest_idle.py'
+      - 'Ch15/tests/test_remote_qa_windows_capture.py'
+      - 'Ch15/tests/test_remote_qa_fixed_controller.py'
+      - 'Ch15/tests/test_remote_qa_guest_launch.py'
+      - 'Ch15/python/remote_qa_host_stage_gate.py'
+      - 'Ch15/python/remote_qa_container_receipts.py'
+      - 'Ch15/python/remote_qa_concurrent_load.py'
+      - 'Ch15/python/remote_qa_container_anchor.py'
+      - 'Ch15/python/remote_qa_load_anchors.py'
+      - 'Ch15/tests/test_remote_qa_container_anchor.py'
+      - 'Ch15/tests/test_remote_qa_concurrent_load.py'
+      - 'Ch15/tests/test_remote_qa_container_receipts.py'
+      - 'Ch15/tests/test_remote_qa_host_stage_gate.py'
+      - 'Ch15/tests/test_remote_qa_guest_gate_actual.py'
+      - 'Ch15/python/remote_qa_container_contract.py'
+      - 'Ch15/tests/test_remote_qa_docker_actual.py'
+      - 'Ch15/tests/test_remote_qa_systemd_actual.py'
+      - 'Ch15/python/remote_qa_wsl_stages.py'
+      - 'Ch15/python/remote_qa_deadlines.py'
+      - 'Ch15/tests/test_remote_qa_wsl_stages.py'
+      - 'Ch15/python/remote_qa_readiness_local.py'
+      - 'Ch15/scripts/collect_ch15_remote_qa_readiness.ps1'
+      - 'Ch15/tests/test_remote_qa_wsl_backend.py'
+      - 'Ch15/tests/test_remote_qa_supervisor.py'
+      - 'Ch15/tests/scheduled_recovery_fixture.py'
+      - 'Ch15/tests/test_remote_qa_scheduled_recovery.ps1'
+      - 'Ch15/tests/test_remote_qa_restore_adapter.py'
+      - 'Ch15/tests/test_remote_qa_watchdog.py'
+      - 'Ch15/tests/test_remote_qa_recovery_journal.py'
+      - 'Ch15/tests/test_remote_qa_qualification.py'
+      - 'Ch15/python/remote_qa_bundle_manifest.json'
+      - 'Ch15/tests/test_remote_qa_runner.py'
+      - 'Ch15/docs/CH15_REMOTE_QA_RUNNER_KO.md'
+      - '.github/workflows/ch15-remote-qa-runner.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Ch15
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Checkout immutable collector source
+        uses: actions/checkout@v4
+        with:
+          ref: 0816a5d116063fd0816c3de50d3a00a4fe0043cb
+          path: rqa-candidate-source
+          persist-credentials: false
+          sparse-checkout: Ch15
+      - name: Native unit and boundary tests
+        env:
+          RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
+        run: python Ch15/tests/test_remote_qa_runner.py -v
+      - name: Qualification protocol failure injection (no mutation)
+        run: python Ch15/tests/test_remote_qa_qualification.py -v
+      - name: Native worker kill and recovery journal
+        run: python Ch15/tests/test_remote_qa_recovery_journal.py -v
+      - name: Independent native watchdog and fixture restoration
+        run: python Ch15/tests/test_remote_qa_watchdog.py -v
+      - name: Fixed restore-only transport contract (fixture)
+        run: python Ch15/tests/test_remote_qa_restore_adapter.py -v
+      - name: Integrated native supervisor process tests (fixture service)
+        run: python Ch15/tests/test_remote_qa_supervisor.py -v
+      - name: Fixed WSL readiness and command binding (fixture)
+        run: python Ch15/tests/test_remote_qa_wsl_backend.py -v
+      - name: Actual hosted Linux Docker lifecycle and container clock fixtures (no pull)
+        if: runner.os == 'Linux'
+        run: python Ch15/tests/test_remote_qa_docker_actual.py -v
+      - name: Actual hosted Linux systemd containment fixture (transient units only)
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_systemd_actual.py -v
+      - name: Actual hosted Linux root stage gate (fixture only)
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_guest_gate_actual.py -v
+      - name: Immutable fixed guest launcher plan (native)
+        run: python Ch15/tests/test_remote_qa_guest_launch.py -v
+      - name: Actual root-owned immutable source boundary (hosted Linux)
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_guest_launch.py -v
+      - name: Host durable execution approval and guest stage receipt chain
+        run: python Ch15/tests/test_remote_qa_host_stage_gate.py -v
+      - name: Fixed host controller orchestration (native transport fixture)
+        run: python Ch15/tests/test_remote_qa_fixed_controller.py -v
+      - name: Native precise Windows UTC and Linux read-only clock anchor capture
+        run: python Ch15/tests/test_remote_qa_windows_capture.py -v
+      - name: Actual hosted Linux idle clock and read-only timex (short guard fixture)
+        if: runner.os == 'Linux'
+        run: python Ch15/tests/test_remote_qa_guest_idle.py -v
+      - name: Native fixed idle transfer contract
+        run: python Ch15/tests/test_remote_qa_idle_transfer.py -v
+      - name: Actual hosted Linux root-sealed idle evidence transfer (fixture)
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_idle_transfer.py -v
+      - name: Native exact-ID container clock anchor and overlap regression
+        run: python Ch15/tests/test_remote_qa_container_anchor.py -v
+      - name: Fixed Docker RPC native contract
+        run: python Ch15/tests/test_remote_qa_guest_docker.py -v
+      - name: Actual root-owned Docker operation journal (fixture daemon)
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_guest_docker.py -v
+      - name: Fixed load sampling barrier native contract
+        run: python Ch15/tests/test_remote_qa_load_barrier.py -v
+      - name: Actual Linux root release and three nonroot waiting samplers
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_load_barrier.py -v
+      - name: Native concurrent Docker lifecycle and no-retry regression
+        run: python Ch15/tests/test_remote_qa_concurrent_load.py -v
+      - name: Durable exact-ID Docker receipt chain (fixture)
+        run: python Ch15/tests/test_remote_qa_container_receipts.py -v
+      - name: Fixed qualification stage chain (fixture transport)
+        env:
+          RQA_CANDIDATE_GIT: ${{ github.workspace }}/rqa-candidate-source
+        run: python Ch15/tests/test_remote_qa_wsl_stages.py -v
+      - name: Verify local readiness launcher syntax and immutable module downloads
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=(Resolve-Path 'Ch15/scripts/collect_ch15_remote_qa_readiness.ps1').Path
+          $tokens=$null; $errors=$null
+          $ast=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+          if($errors.Count){throw ($errors|Out-String)}
+          $src=Get-Content -LiteralPath $file -Raw
+          $pin=[regex]::Match($src,"(?m)^\x24pin='([0-9a-f]{40})'").Groups[1].Value
+          if($pin.Length -ne 40){throw 'RQA_READINESS_PIN'}
+          $spec=[regex]::Matches($src,"@\{name='([a-z_]+\.py)';sha='([0-9a-f]{64})'\}")
+          if($spec.Count -ne 5){throw 'RQA_READINESS_SPEC_COUNT'}
+          $stage=Join-Path $env:RUNNER_TEMP ('rqa-readiness-syntax-'+[guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          try{
+            foreach($s in $spec){
+              $name=$s.Groups[1].Value;$hash=$s.Groups[2].Value
+              $dst=Join-Path $stage $name
+              Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$pin/Ch15/python/$name" -OutFile $dst
+              if((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash){throw 'RQA_READINESS_MODULE_HASH'}
+              python -m py_compile $dst
+              if($LASTEXITCODE -ne 0){throw 'RQA_READINESS_PYTHON_SYNTAX'}
+            }
+            Write-Host 'RQA_READINESS_LAUNCHER_SOURCE_PASS modules=5 syntax=true live_wsl=false'
+          }finally{Remove-Item -LiteralPath $stage -Recurse -Force}
+      - name: Independent Windows scheduled recovery fixture
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./Ch15/tests/test_remote_qa_scheduled_recovery.ps1
+      - name: Native host profile (no WSL boot)
+        if: runner.os == 'Windows'
+        id: profile
+        shell: pwsh
+        run: |
+          python Ch15/python/remote_qa_runner.py host-profile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "path=$(Join-Path $env:LOCALAPPDATA 'SentinelX/workspace/ch15-rqa')" >> $env:GITHUB_OUTPUT
+      - name: Upload host-profile evidence
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rqa-native-windows-profile
+          path: ${{ steps.profile.outputs.path }}/**
+          if-no-files-found: error

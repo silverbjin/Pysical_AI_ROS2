@@ -1,0 +1,20 @@
+# G09 RQA Cycle 50 — fixed idle phase end-to-end orchestration and raw evidence gate
+
+## 판정
+RQA_FIXED_IDLE_CAPTURE_INTEGRATION_NATIVE_PASS. Linux/Windows native integration and hosted short clock/timex/root-export regression PASS. Real 620s WSL phase NOT_RUN; fixed idle path is candidate only, actual deployment/recovery/collector Docker pending. No owner mutation or main merge.
+
+## 변경 및 검증
+- FixedController.run_idle owns the exact private request collector/idle path, independent WindowsPhaseCapture and fixed Guest clock anchor transport. Capture starts before Guest stage dispatch, monitors guard/thread during fixed controller calls, finishes only after natural terminal; requires ≥600s valid Windows/anchor coverage. Then fixed root seal/chunks are independently reconstructed, exact 9 members and hashes checked. Direct run_stage("idle") refused. All bounded by one 800s deadline.
+- seal_host_evidence revalidates stored Windows capture, actual raw SHA, monotonic rows, 50ms cadence coverage (max gap 250ms), bracket ≤5ms, five before/after anchors, RTT ≤500ms and ≥600s elapsed lower bound. Recomputes actual guest duration from raw rows, exact qualification guard state/boot instance, modes0 timex and continuity; checks extracted bytes against sealed archive. Summary alone cannot assert duration.
+- Exclusive host-idle-evidence.json binds arm, terminal, request, instance, fixed command hash, Windows and Guest receipts. After fixed-controller idle attempt, host.finish_stage and prior-chain require this seal and matching evidence SHA. Legacy low-level native receipt fixtures remain distinguishable and are not production authority.
+- Native integration tests: short actual Windows/fixture Guest capture blocked before export, direct low-level done bypass denied, repeated idle attempt denied; synthetic 610s Windows raw coverage parser test and hash tamper; actual hosted 3s Guest fixture forged 620s summary rejected. Full rate/step analysis and restored-state stability still independent acceptance gates.
+- No real user service or time configuration change. SentinelX online, read-only wsl.exe --list --verbose confirms target Ubuntu-24.04 and other distros stopped; agent allowlist unchanged. No boot or unauthorized write.
+
+## CI
+- raw evidence 03bf443ead4a9e1f6c800c2f0d9288ebd9a2b051, fixed integration 80fbcfe8cb25a6809e3db33a9a821bca858075f7, host stage gate 877e7b325d49556374b40ab3af597169404148f5, negative test 528016444c8ab0aabdd6bd7f88efd874ceed82df, synthetic raw test df8d86a946af2b890d29ab1ce13fe7d9e3d733dd. Initial Runner46334959541 Linux/Windows PASS.
+- Independent Guest raw coverage 9998a1cbd678ff4d6c16a8b08bd093fcc2c1d1b0, terminal instance binding 0bbbd2f482b490f9b02835fe5368b411af63376e, forged summary regression. Final functional PIN d9616a915df506032baf16d46c6b5b215f9b139f, Runner46335099624 Linux141573504673 / Windows141573504848 PASS.
+- FixedControllerTest 5/5 each, TransferContract 3/3 each, hosted actual clock/timex and root archive revalidation PASS. Book46335099679 document-preflight PASS. Installer46334959557 both PASS, final46335099631 Linux PASS/Windows follow-up. Cycle48/49 installer both PASS.
+- Artifact15338679971 Windows host-profile only 1305 bytes, API digest sha256:423374dc34807c1f0e57f112c71223d27b7a2fa442b0168230ce91a96b73b54e, independent profile ZIP hash not verified. Actual fixture raw archive verified within test, not owner archive.
+
+## Exact next action
+Cycle51 request-owned Docker load phase, fixed exact-ID concurrent start/inspect/anchor/exit/remove with durable host journal, actual 620s host/Windows/ROS collector and sealed evidence. Reuse Cycle35/40/42 contracts, no generic name/label cleanup or old collector run. Then protected immutable deployment manifest, native baseline and restore adapter migration, independent Windows recovery task, production guard/workload scope, actual Owner and isolated lab QG07~10, F06/F01. Main HOLD. Avoid duplicate writes with scheduled automation and preserve all previous evidence.
