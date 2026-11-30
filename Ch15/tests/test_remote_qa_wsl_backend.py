@@ -276,4 +276,74 @@ class GuestOwnershipTests(unittest.TestCase):
         with patch.object(self.o,"_docker_read",side_effect=drifting),self.assertRaisesRegex(ValueError,"DOCKER_CENSUS_DRIFT"):
             self.o.observe_docker(self.rid)
 
+
+
+class OwnedContainerTests(unittest.TestCase):
+    def setUp(self):
+        import remote_qa_container_contract as c
+        self.c=c
+        self.cid="c"*64
+        self.p=c.plan("a"*32,"plain","fixture-engine","sha256:"+"b"*64,
+                      "/mnt/c/protected/bundle/python","/mnt/c/private/request/out",1000,1000)
+        self.obj={"Id":self.cid,"Name":"/"+c.name(self.p),"Image":self.p["image_id"],
+                  "Config":{"Image":c.IMAGE,"Labels":c.labels(self.p),"User":"1000:1000",
+                            "Entrypoint":["bash"],"Cmd":["-c",c.COMMAND,"_","plain","620"],
+                            "Env":[k+"="+v for k,v in c.ENV.items()]},
+                  "HostConfig":{"NetworkMode":"none","ReadonlyRootfs":True,"Privileged":False,
+                                "AutoRemove":False,"Tmpfs":{"/tmp":""},"CapAdd":None,"Devices":[],
+                                "DeviceRequests":None,"PidMode":"","IpcMode":"private","RestartPolicy":{"Name":"no"}},
+                  "Mounts":[{"Type":"bind","Source":self.p["diag"],"Destination":"/diag","RW":False},
+                            {"Type":"bind","Source":self.p["output"],"Destination":"/out","RW":True}],
+                  "State":{"Status":"created","Running":False,"Paused":False,"Restarting":False,"Dead":False}}
+    def receipt(self,obj=None,engine=None,cid=None):
+        return self.c.inspect_receipt(self.p,cid or self.cid,engine or self.p["engine"],obj or self.obj)
+    def test_create_then_inspect_then_exact_id_lifecycle(self):
+        a=self.c.create_argv(self.p)
+        self.assertEqual(a[:5],["/usr/bin/docker","--host","unix:///var/run/docker.sock","container","create"])
+        self.assertIn("never",a)
+        self.assertIn("ch15.rqa.request="+"a"*32,a)
+        self.assertNotIn("--rm",a)
+        self.assertNotIn("--privileged",a)
+        self.assertEqual(a[-5:],["-c",self.c.COMMAND,"_","plain","620"])
+        self.assertEqual(self.c.parse_created_id(self.cid+"\n"),self.cid)
+        receipt=self.receipt()
+        self.assertEqual(self.c.lifecycle_argv(receipt,receipt,"start")[-3:],["start","--attach",self.cid])
+        self.obj["State"].update(Status="running",Running=True)
+        running=self.receipt()
+        self.assertEqual(self.c.lifecycle_argv(receipt,running,"stop")[-4:],["stop","--time","10",self.cid])
+        with self.assertRaisesRegex(ValueError,"CONTAINER_ACTION_STATE"):
+            self.c.lifecycle_argv(receipt,running,"remove")
+        self.obj["State"].update(Status="exited",Running=False)
+        self.assertEqual(self.c.lifecycle_argv(receipt,self.receipt(),"remove")[-2:],["rm",self.cid])
+        with self.assertRaises(ValueError):self.c.lifecycle_argv(receipt,self.receipt(),"start")
+    def test_drift_never_yields_receipt(self):
+        import copy
+        mutations=[("Image","sha256:"+"e"*64),("Name","/different"),
+                   ("Id","d"*64)]
+        for key,val in mutations:
+            obj=copy.deepcopy(self.obj);obj[key]=val
+            with self.subTest(key=key),self.assertRaises(ValueError):self.receipt(obj)
+        for key,val in (("NetworkMode","host"),("ReadonlyRootfs",False),("Privileged",True),
+                        ("AutoRemove",True),("CapAdd",["SYS_ADMIN"]),("PidMode","host")):
+            obj=copy.deepcopy(self.obj);obj["HostConfig"][key]=val
+            with self.subTest(key=key),self.assertRaises(ValueError):self.receipt(obj)
+        for key,val in (("User","0:0"),("Labels",{"ch15.clock.diagnostic":"1"}),
+                        ("Entrypoint",["sh"]),("Cmd",["unexpected"])):
+            obj=copy.deepcopy(self.obj);obj["Config"][key]=val
+            with self.subTest(key=key),self.assertRaises(ValueError):self.receipt(obj)
+        for key,val in (("RW",True),("Source","/other"),("Destination","/out")):
+            obj=copy.deepcopy(self.obj);obj["Mounts"][0][key]=val
+            with self.subTest(key=key),self.assertRaises(ValueError):self.receipt(obj)
+        with self.assertRaises(ValueError):self.receipt(engine="different-engine")
+        with self.assertRaises(ValueError):self.receipt(cid="c"*12)
+        with self.assertRaises(ValueError):self.c.lifecycle_argv(self.receipt(),dict(self.receipt(),container_id="d"*64),"remove")
+    def test_input_rejects_injection_and_uncertain_create(self):
+        for raw in ("", "c"*12, self.cid+"\n"+self.cid,"name="+self.cid):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):self.c.parse_created_id(raw)
+        for path in ("/", "/a/../b", "/a,b", "/a//b", "relative","/a:b","/a\n"):
+            with self.subTest(path=path),self.assertRaises(ValueError):self.c.safe_path(path)
+        for change in ({"role":"shell"},{"uid":0},{"gid":False},{"diag":self.p["output"]},
+                       {"output":self.p["diag"]+"/sub"},{"image_id":"latest"}):
+            with self.subTest(change=change),self.assertRaises(ValueError):self.c.create_argv(dict(self.p,**change))
+
 if __name__=="__main__":unittest.main()
