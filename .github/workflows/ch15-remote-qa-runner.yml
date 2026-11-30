@@ -22,6 +22,9 @@ on:
       - 'Ch15/python/remote_qa_guest_idle.py'
       - 'Ch15/python/remote_qa_guest_load_host.py'
       - 'Ch15/python/remote_qa_load_spec.py'
+      - 'Ch15/python/remote_qa_load_barrier.py'
+      - 'Ch15/python/remote_qa_container_sample.py'
+      - 'Ch15/tests/test_remote_qa_load_barrier.py'
       - 'Ch15/python/remote_qa_guest_docker.py'
       - 'Ch15/python/remote_qa_fixed_docker_transport.py'
       - 'Ch15/tests/test_remote_qa_guest_docker.py'
@@ -138,6 +141,11 @@ jobs:
       - name: Actual root-owned Docker operation journal (fixture daemon)
         if: runner.os == 'Linux'
         run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_guest_docker.py -v
+      - name: Fixed load sampling barrier native contract
+        run: python Ch15/tests/test_remote_qa_load_barrier.py -v
+      - name: Actual Linux root release and three nonroot waiting samplers
+        if: runner.os == 'Linux'
+        run: sudo --non-interactive /usr/bin/python3 Ch15/tests/test_remote_qa_load_barrier.py -v
       - name: Native concurrent Docker lifecycle and no-retry regression
         run: python Ch15/tests/test_remote_qa_concurrent_load.py -v
       - name: Durable exact-ID Docker receipt chain (fixture)
