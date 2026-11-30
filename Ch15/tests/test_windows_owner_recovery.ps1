@@ -20,12 +20,16 @@ function Write-Backup($Original){Save-Json 'before-state.json' $Original;Set-Con
 function Get-Management{return @{domain=($script:case -eq 'managed');policy=$false;mdm_policy=$false;mdm_url=$false;enrollment=$false;identity=@{AzureAdJoined='NO';EnterpriseJoined='NO';DomainJoined='NO';WorkplaceJoined='NO'}}}
 function Measure-Refs($Phase){
     $v=if($script:case -eq 'unsafe'){31.0}elseif($script:case -eq 'post-fail' -and $Phase -eq 'owner-after-2'){.4}elseif($Phase -eq 'owner-before' -and $script:case -ne 'healthy'){.3}else{.01}
-    return @(@{reachable=$true;count=5;median_s=$v;max_abs_s=$v},@{reachable=$true;count=5;median_s=$v;max_abs_s=$v})
+    $short=($script:case -in @('coverage-recovered','coverage-fail','coverage-bad-offset','coverage-native-fail') -and $Phase -eq 'owner-after-1') -or ($script:case -eq 'coverage-fail' -and $Phase -eq 'owner-after-1-coverage-recheck')
+    if($script:case -eq 'coverage-bad-offset' -and $short){$v=.3}
+    $n=if($short){3}else{5}
+    return @(@{host='time.windows.com';native_exit=$(if($script:case -eq 'coverage-native-fail' -and $short){1}else{0});reachable=(-not $short);count=$n;median_s=$v;max_abs_s=$v;values_s=@(1..$n|ForEach-Object {$v})},@{host='time.cloudflare.com';native_exit=0;reachable=$true;count=5;median_s=$v;max_abs_s=$v;values_s=@(1..5|ForEach-Object {$v})})
 }
 function Query-Time($Phase){
     $script:clock+=1
     $healthy=$script:case -eq 'healthy' -or ($script:peer -eq 'time.windows.com,0x8' -and $script:case -notin @('no-sync','stale','rollback-fail'))
-    $last=if($healthy){'new'}else{'old'}
+    if($script:case -eq 'natural-error' -and $Phase -like 'owner-natural-*'){$healthy=$false}
+    $last=if($healthy){if($Phase -like 'owner-natural-*' -and $script:case -ne 'natural-stale'){'automatic'}else{'new'}}else{'old'}
     $age=if($healthy){1}else{720}
     return @{source=$script:peer;source_exit=0;status_exit=0;sync=@{healthy=$healthy;leap=$(if($healthy){0}else{3});stratum=$(if($healthy){4}else{0});last_error=$(if($healthy){0}else{1});reference_id=$(if($healthy){'0x12345678'}else{'0x00000000'});last_sync_text=$last;age_s=$age}}
 }
@@ -72,6 +76,13 @@ function Test-Owner($Case,$Initial,$Result,$Rollback,$Peer,$State,[bool]$Throws=
         Assert ($script:peer -eq $Peer -and $script:svc -eq $State) "$Case final service and peer"
         Assert (@($script:calls|Where-Object {$_ -eq 'owner-start'}).Count -le 1) "$Case bounded start"
         Assert (@($script:calls|Where-Object {$_ -eq 'owner-resync'}).Count -le 1) "$Case bounded resync"
+        $expectedRechecks=if($Case -in @('coverage-recovered','coverage-fail')){1}else{0}
+        Assert ($script:status.coverage_rechecks -eq $expectedRechecks) "$Case coverage-only rechecks"
+        if($Result -eq 'WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED'){
+            Assert ($script:status.natural_sync -eq 'OBSERVED_VERIFIED') "$Case autonomous sync gate"
+        }else{
+            Assert ($script:status.natural_sync -ne 'OBSERVED_VERIFIED') "$Case no autonomous acceptance"
+        }
         $zip=$base+'.zip';$sha=((Get-Content ($zip+'.sha256') -Raw)-split '\s+')[0]
         Assert ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -eq $sha) "$Case archive SHA"
         $dest=$base+'-unpack';Expand-Archive $zip -DestinationPath $dest
@@ -94,4 +105,11 @@ Test-Owner 'partial' 'Stopped' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.window
 Test-Owner 'concurrent' 'Stopped' 'WINDOWS_OWNER_SYNC_HOLD' 'NOT_NEEDED' 'time.windows.com,0x9' 'Running'
 Test-Owner 'rollback-fail' 'Stopped' 'WINDOWS_OWNER_SYNC_HOLD' 'FAILED_OR_UNVERIFIED' 'time.windows.com,0x8' 'Running' $true
 Test-Owner 'foreign' 'Stopped' 'WINDOWS_OWNER_SYNC_HOLD' 'FAILED_OR_UNVERIFIED' 'time.windows.com,0x8' 'Running' $true
+Test-Owner 'coverage-recovered' 'Running' 'WINDOWS_OWNER_SYNC_CANDIDATE_REVIEW_REQUIRED' 'NOT_NEEDED' 'time.windows.com,0x8' 'Running'
+Test-Owner 'coverage-fail' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
+Test-Owner 'coverage-bad-offset' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
+Test-Owner 'coverage-native-fail' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
+Test-Owner 'natural-stale' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
+Test-Owner 'natural-error' 'Running' 'WINDOWS_OWNER_SYNC_HOLD' 'VERIFIED' 'time.windows.com,0x9' 'Running'
 Write-Host 'OWNER_RECOVERY_LIFECYCLE_QA_PASS fixture=true owner=false'
+Write-Host 'OWNER_NATURAL_SYNC_AND_COVERAGE_RECHECK_QA_PASS fixture=true owner=false'
