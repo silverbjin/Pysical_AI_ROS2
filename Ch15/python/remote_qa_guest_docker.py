@@ -9,15 +9,18 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import remote_qa_container_contract as c
 import remote_qa_container_anchor as anchor
 import remote_qa_guest_gate as g
 import remote_qa_guest_ownership as o
 import remote_qa_load_spec as spec
+import remote_qa_load_barrier as barrier
 
 MUTATIONS=("create","start","remove")
-READS=("engine","all","active","request","legacy","inspect","anchor","preflight")
+READS=("engine","all","active","request","legacy","inspect","anchor","preflight","sampler-ready")
+CONTROL=("release-sampling",)
 
 
 def read_argv(rid,op,cid=None):
@@ -152,7 +155,54 @@ class GuestDocker:
         g.publish(self.path,"docker-preflight.json",result)
         return result
 
+    def _barrier_paths(self):
+        import remote_qa_guest_launch as launch
+        req=launch.protected_dir(launch.STATE/self.rid)
+        shared=launch.protected_dir(req/"load-barrier")
+        parent=launch.protected_dir(req/"docker")
+        for p in (req,shared,parent,req/"docker-host",parent/"plain",parent/"ros"):
+            launch.native_root_device(p)
+        if str(shared)!=self.spec["plans"]["plain"]["barrier"] or str(shared)!=self.spec["plans"]["ros"]["barrier"]:
+            raise ValueError("GUEST_DOCKER_BARRIER_PATH")
+        return shared,{"host":req/"docker-host","plain":parent/"plain","ros":parent/"ros"}
+
+    def _running_pair(self):
+        hist=self._stable()
+        if not all(v["started"] is not None and v["removed"] is None for v in hist.values()):
+            raise ValueError("GUEST_DOCKER_BARRIER_RUNNING_PAIR")
+        current=self.census();self._check_census(hist,current)
+        ids={v["created"]["receipt"]["container_id"] for v in hist.values()}
+        if set(current["active"])!=ids:raise ValueError("GUEST_DOCKER_BARRIER_RUNNING_PAIR")
+        for role,v in hist.items():
+            _,obj,receipt=self._inspect(role,v["created"]["receipt"]["container_id"])
+            if receipt["status"]!="running" or obj["State"]["StartedAt"]!=v["started"]["witness"]["started_at"]:
+                raise ValueError("GUEST_DOCKER_BARRIER_IDENTITY")
+        return hist
+
+    def sampling_ready(self):
+        if self.guard("sampler-ready") is not True:raise ValueError("GUEST_DOCKER_GUARD")
+        self._running_pair()
+        shared,outputs=self._barrier_paths()
+        if any(shared.iterdir()):raise ValueError("GUEST_DOCKER_BARRIER_ATTEMPTED")
+        try:rows=barrier.ready_hints(outputs,self.rid,self.spec["uid"],self.spec["gid"])
+        except FileNotFoundError:return {"ready":False,"rows":None}
+        return {"ready":True,"rows":rows}
+
+    def release_sampling(self):
+        if self.guard("release-sampling") is not True:raise ValueError("GUEST_DOCKER_GUARD")
+        self._running_pair()
+        shared,outputs=self._barrier_paths()
+        if any(shared.iterdir()):raise ValueError("GUEST_DOCKER_BARRIER_ATTEMPTED")
+        claim={"spec_sha256":self.sha,"request_id":self.rid,"operation":"release-sampling"}
+        g.publish(self.path,"docker-sampling-release.claim.json",claim)
+        result=barrier.publish_release(shared,outputs,self.rid,self.sha,self.spec["uid"],self.spec["gid"],
+                                       lambda:self.guard("release-sampling"))
+        g.publish(self.path,"docker-sampling-release.json",{"claim_sha256":g.digest(claim),"release":result})
+        return result
+
     def operation(self,op,role=None):
+        if op=="sampler-ready" and role is None:return self.sampling_ready()
+        if op=="release-sampling" and role is None:return self.release_sampling()
         if op=="preflight" and role is None:return self.preflight()
         if op in ("engine","all","active","request","legacy") and role is None:
             return self._run(read_argv(self.rid,op),"census")
