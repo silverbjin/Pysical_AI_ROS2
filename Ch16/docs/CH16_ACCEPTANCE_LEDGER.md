@@ -6,7 +6,7 @@
 | G01 | L0_L1_PASS_ACTUAL_DDS_SCOPED | [report](reports/G01_COLD_START_REPORT_KO.md), [RED](reports/G01_V1_TEST_DISCOVERY_RED_KO.md), [CI 46438090500](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46438090500) |
 | G02 | L0_L1_PASS_ACTUAL_METRICS_SCOPED | [report](reports/G02_METRIC_LOGGER_REPORT_KO.md), [RED](reports/G02_V1_LOGGER_SHUTDOWN_RED_KO.md), [CI 46440592271](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46440592271) |
 | G03 | L0_L1_PASS_ACTUAL_KPI_REPLAY_INHERITED_L2_DATA | [report](reports/G03_KPI_ANALYSIS_REPORT_KO.md), [CI 46442521824](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46442521824), [pipeline 46443563319](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46443563319) |
-| G04 | V1_CI_PENDING | [report](reports/G04_PHYSICAL_STRESS_REPORT_KO.md) |
+| G04 | L0_L2_PASS_ACTUAL_ISOLATED_SENSORS | [report](reports/G04_PHYSICAL_STRESS_REPORT_KO.md), [CI](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46444770420) |
 | G05 | NOT_RUN | — |
 | G06 | NOT_RUN | — |
 | G07 | NOT_RUN | — |
