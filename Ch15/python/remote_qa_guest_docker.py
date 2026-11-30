@@ -110,15 +110,17 @@ class GuestDocker:
             raise ValueError("GUEST_DOCKER_CENSUS_DRIFT")
         return b
 
-    def _check_census(self,hist,current,extra=(),omit=()):
+    def _check_census(self,hist,current,extra=(),omit=(),starting=()):
         owned={v["created"]["receipt"]["container_id"] for v in hist.values()
                if v["created"] is not None and v["removed"] is None}
         owned=(owned|set(extra))-set(omit)
         base=self.spec["baseline"]
+        may_run={v["created"]["receipt"]["container_id"] for v in hist.values()
+                 if v["started"] is not None and v["removed"] is None}|set(starting)
         if (current["engine"]!=base["engine"] or current["request_id"]!=self.rid
                 or set(current["all"])!=set(base["all"])|owned
                 or set(current["request"])!=owned or set(current["legacy"])!=owned
-                or not set(current["active"]).issubset(owned)):
+                or not set(current["active"]).issubset(owned & may_run)):
             raise ValueError("GUEST_DOCKER_UNEXPECTED_CENSUS")
 
     def _inspect(self,role,cid):
@@ -128,6 +130,15 @@ class GuestDocker:
         receipt=c.inspect_receipt(self.spec["plans"][role],cid,self.spec["baseline"]["engine"],obj[0])
         return raw,obj[0],receipt
 
+    def _image(self):
+        raw=self._run([*o.DOCKER,"image","inspect",self.spec["image_ref"]],"preflight")
+        rows=json.loads(raw,object_pairs_hook=g.unique_pairs)
+        if (not isinstance(rows,list) or len(rows)!=1 or not isinstance(rows[0],dict)
+                or rows[0].get("Id")!=self.spec["plans"]["plain"]["image_id"]
+                or self.spec["image_ref"] not in (rows[0].get("RepoDigests") or [])):
+            raise ValueError("GUEST_DOCKER_PINNED_IMAGE_DRIFT")
+        return rows[0]
+
     def preflight(self):
         hist=self._stable()
         if any(v["created"] is not None for v in hist.values()):
@@ -135,14 +146,9 @@ class GuestDocker:
         current=self.census()
         if not o.docker_residual_free(self.spec["baseline"],current):
             raise ValueError("GUEST_DOCKER_PREFLIGHT_CENSUS")
-        raw=self._run([*o.DOCKER,"image","inspect",self.spec["image_ref"]],"preflight")
-        rows=json.loads(raw,object_pairs_hook=g.unique_pairs)
-        if (not isinstance(rows,list) or len(rows)!=1
-                or rows[0].get("Id")!=self.spec["plans"]["plain"]["image_id"]
-                or self.spec["image_ref"] not in (rows[0].get("RepoDigests") or [])):
-            raise ValueError("GUEST_DOCKER_PINNED_IMAGE_DRIFT")
-        result={"spec_sha256":self.sha,"census":current,"image_id":rows[0]["Id"],
-                "image_ref":self.spec["image_ref"],"inspect_sha256":g.digest(rows[0])}
+        image=self._image()
+        result={"spec_sha256":self.sha,"census":current,"image_id":image["Id"],
+                "image_ref":self.spec["image_ref"],"inspect_sha256":g.digest(image)}
         g.publish(self.path,"docker-preflight.json",result)
         return result
 
@@ -161,6 +167,7 @@ class GuestDocker:
             if row["created"] is not None or any(v["start-claim"] is not None for v in hist.values()):
                 raise ValueError("GUEST_DOCKER_CREATE_ORDER")
             self._check_census(hist,self.census())
+            self._image()
             argv=c.create_argv(self.spec["plans"][role])
             claim={"spec_sha256":self.sha,"role":role,"argv_sha256":g.digest(argv)}
             self._publish(role,"create-claim",claim)
@@ -207,7 +214,7 @@ class GuestDocker:
         if op=="start":
             _,obj,fresh=self._inspect(role,cid)
             if fresh["status"]!="running" or cid not in current["active"]:raise ValueError("GUEST_DOCKER_START_UNVERIFIED")
-            self._check_census(hist,current)
+            self._check_census(hist,current,starting=(cid,))
             witness={"start_sha256":g.digest(claim),"container_id":cid,
                      "started_at":obj["State"]["StartedAt"],"inspect_sha256":g.digest(obj)}
             anchor.validate_started(created,witness)
