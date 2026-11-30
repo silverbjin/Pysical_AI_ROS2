@@ -28,6 +28,9 @@ def filename(role,kind):
 
 def spec_hash(spec):
     """This exact canonical spec is the approved docker-stage command hash."""
+    if isinstance(spec,dict) and spec.get("scope")=="RQA_OWNED_DOCKER_STAGE_V2":
+        import remote_qa_load_spec as load_spec
+        return load_spec.spec_hash(spec)
     keys={"scope","request_id","source_pin","duration_s","baseline","plans"}
     if (not isinstance(spec,dict) or set(spec)!=keys or spec["scope"]!="RQA_OWNED_DOCKER_STAGE_V1"
             or type(spec["duration_s"]) is not int or spec["duration_s"]!=620):
