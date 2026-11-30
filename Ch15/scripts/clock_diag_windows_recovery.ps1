@@ -937,8 +937,9 @@ function Owner-Run($Original,$Mgmt) {
         $ref=@(Owner-PostRefs "owner-after-$i")
         $q=Query-Time "owner-after-$i";$snap=Life-Snapshot "owner-after-$i"
         $fresh=if($freshRequired){Test-FreshPoll $before $q $beforeQpc $changeQpc (Poll-Now)}elseif($script:status.started_by_runner){$null -ne $q.sync.age_s -and $q.sync.age_s -le ((Poll-Now)-$script:status.start_qpc_s+2)}else{$true}
-        $ok=(Check-Offsets $ref) -and (Check-Sync $q $snap.state) -and $fresh -and (Owner-Static $Original $snap $peer)
-        Save-Json "owner-window-$i-decision.json" @{pass=$ok;fresh=$fresh;peer=$peer}
+        $naturalFresh=Test-FreshPoll $baseline $q $baselineQpc $baselineQpc (Poll-Now)
+        $ok=(Check-Offsets $ref) -and (Check-Sync $q $snap.state) -and $fresh -and $naturalFresh -and (Owner-Static $Original $snap $peer)
+        Save-Json "owner-window-$i-decision.json" @{pass=$ok;fresh=$fresh;natural_fresh=$naturalFresh;peer=$peer}
         if(-not $ok){throw 'OWNER_POST_SYNC_GATE_FAILED'}
         Owner-Live $script:status.service_pid
     }
