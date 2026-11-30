@@ -22,6 +22,7 @@ HEX32=re.compile(r"[0-9a-f]{32}")
 HEX64=re.compile(r"[0-9a-f]{64}")
 SOURCE_FILES=(
     "python/remote_qa_guest_launch.py",
+    "python/remote_qa_guest_control.py",
     "python/remote_qa_guest_gate.py",
     "python/remote_qa_guest_service.py",
     "python/remote_qa_guest_ownership.py",
