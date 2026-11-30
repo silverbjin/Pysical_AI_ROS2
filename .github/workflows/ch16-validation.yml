@@ -111,3 +111,89 @@ jobs:
           export PYTHONPATH="$PWD/Ch16/ros2_ws/src/ch16_metrics:$PWD/Ch16/python"
           python3 -m unittest discover -s Ch16/tests -p test_g02_negative_contract.py -v
           echo G02_OVERFLOW_AND_PARITY_NEGATIVES_PASS
+  g03-standard:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G03:') || contains(github.event.head_commit.message, 'G03-standard:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Exact historical artifact inputs (no upstream rerun)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ch16-g03-inputs"
+          for row in "15388251875:g01" "15177811443:joint"; do
+            id="${row%:*}"; name="${row#*:}"
+            curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/ch16-g03-inputs/$name.zip"
+          done
+          cd "$RUNNER_TEMP/ch16-g03-inputs"
+          printf '%s  %s\n' dd84dfd43638141f19567a0c37796a024e18153e4dd1b2fa469f9f2564cb48bb g01.zip 44f3c9e89b281a0bfc8f70abc1aa0bc838e800abbbd92e6da0452feedafb87ad joint.zip | sha256sum -c -
+      - name: Actual G03 standard
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g03-standard-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g03.standard=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g03-standard-evidence:/evidence" -v "$RUNNER_TEMP/ch16-g03-inputs:/inputs:ro" "$image" bash /repo/Ch16/scripts/g03_ci.sh standard
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g03.standard=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sanitized G03 receipts
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g03_receipts.py ch16-g03-standard-evidence ch16-g03-standard-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g03-standard-receipts
+          path: ch16-g03-standard-public/
+          retention-days: 30
+  g03-replay:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G03:') || contains(github.event.head_commit.message, 'G03-replay:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G03 replay
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g03-replay-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g03.replay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g03-replay-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g03_ci.sh replay
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g03.replay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sanitized G03 receipts
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g03_receipts.py ch16-g03-replay-evidence ch16-g03-replay-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g03-replay-receipts
+          path: ch16-g03-replay-public/
+          retention-days: 30
