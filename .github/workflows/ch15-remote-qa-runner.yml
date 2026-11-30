@@ -17,6 +17,9 @@ on:
       - 'Ch15/python/remote_qa_guest_launch.py'
       - 'Ch15/python/remote_qa_guest_control.py'
       - 'Ch15/python/remote_qa_fixed_controller.py'
+      - 'Ch15/python/remote_qa_windows_capture.py'
+      - 'Ch15/python/remote_qa_clock_anchor.py'
+      - 'Ch15/tests/test_remote_qa_windows_capture.py'
       - 'Ch15/tests/test_remote_qa_fixed_controller.py'
       - 'Ch15/tests/test_remote_qa_guest_launch.py'
       - 'Ch15/python/remote_qa_host_stage_gate.py'
@@ -103,6 +106,8 @@ jobs:
         run: python Ch15/tests/test_remote_qa_host_stage_gate.py -v
       - name: Fixed host controller orchestration (native transport fixture)
         run: python Ch15/tests/test_remote_qa_fixed_controller.py -v
+      - name: Native precise Windows UTC and Linux read-only clock anchor capture
+        run: python Ch15/tests/test_remote_qa_windows_capture.py -v
       - name: Durable exact-ID Docker receipt chain (fixture)
         run: python Ch15/tests/test_remote_qa_container_receipts.py -v
       - name: Fixed qualification stage chain (fixture transport)
