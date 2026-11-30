@@ -1,5 +1,7 @@
 """Native host/guest receipt binding tests; no real service writes."""
 import json
+import multiprocessing as mp
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -13,6 +15,12 @@ import remote_qa_guest_ownership as o
 import remote_qa_recovery_journal as j
 import remote_qa_watchdog as w
 import remote_qa_qualification as q
+
+
+def claim_then_die(p,execution_sha):
+    h.claim_release(Path(p),execution_sha,"apply")
+    # Deliberately bypass finally; no real guest release is dispatched.
+    os._exit(17)
 
 
 class HostStageGate(unittest.TestCase):
@@ -143,13 +151,34 @@ class HostStageGate(unittest.TestCase):
         raw=done.read_bytes()
         data=json.loads(raw)
         data["consume_sha256"]="0"*64
-        done.write_text(json.dumps(data,sort_keys=True)+"\n",encoding="ascii")
+        done.write_bytes((json.dumps(data,sort_keys=True)+"\n").encode("ascii"))
         with self.assertRaises(ValueError):
             h.claim_restart(self.p,self.e)
         done.write_bytes(raw)
         (self.p/h.stage_file("apply","consume")).unlink()
         with self.assertRaises(FileNotFoundError):
             h.claim_restart(self.p,self.e)
+
+    def test_native_process_loss_after_release_claim_never_replays(self):
+        self.bind()
+        self.begin("apply")
+        proc=mp.get_context("spawn").Process(target=claim_then_die,args=(str(self.p),self.e))
+        proc.start()
+        try:
+            proc.join(15)
+            self.assertFalse(proc.is_alive())
+            self.assertEqual(proc.exitcode,17)
+            self.assertTrue((self.p/h.stage_file("apply","release-claim")).exists())
+            self.assertFalse((self.p/h.stage_file("apply","release")).exists())
+            with self.assertRaises(FileExistsError):
+                h.claim_release(self.p,self.e,"apply")
+            with self.assertRaises(FileNotFoundError):
+                h.claim_restart(self.p,self.e)
+        finally:
+            if proc.is_alive():
+                proc.kill()
+                proc.join(5)
+            proc.close()
 
     def test_recovery_seals_new_dispatch(self):
         self.bind()
