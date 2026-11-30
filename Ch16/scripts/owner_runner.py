@@ -14,14 +14,15 @@ def parse(argv):
     p=argparse.ArgumentParser()
     g=p.add_mutually_exclusive_group(required=True);g.add_argument('--check',choices=CHECKS);g.add_argument('--evidence',type=Path)
     g=p.add_mutually_exclusive_group();g.add_argument('--gui',action='store_true');g.add_argument('--headless',action='store_true')
-    p.add_argument('--input',type=Path);p.add_argument('--scenario',choices=['F01','relay','matrix'])
+    p.add_argument('--reuse-evidence',action='store_true');p.add_argument('--input',type=Path);p.add_argument('--scenario',choices=['F01','relay','matrix'])
     p.add_argument('--runs',type=int,choices=[3,10,50,100]);p.add_argument('--seed',type=int);p.add_argument('--extended',action='store_true')
     a=p.parse_args(argv)
     if a.evidence:
-        if a.input or a.scenario or a.runs or a.seed is not None or a.extended or a.gui or a.headless:p.error('archive verify only')
+        if a.reuse_evidence or a.input or a.scenario or a.runs or a.seed is not None or a.extended or a.gui or a.headless:p.error('archive verify only')
         return a
     if (a.check in ('metrics','report'))!=bool(a.input):p.error('metrics/report require --input only')
     if a.input and (not a.input.is_absolute() or not a.input.is_dir() or a.input.is_symlink()):p.error('absolute input directory required')
+    if a.reuse_evidence and (a.check!='faults' or a.scenario or a.gui):p.error('reuse only faults, no scenario/GUI')
     if a.scenario and a.check!='faults':p.error('scenario only for faults')
     if (a.runs is not None or a.seed is not None or a.extended) and a.check!='stress':p.error('stress flags only')
     a.runs=a.runs or 3;a.seed=42 if a.seed is None else a.seed
@@ -42,11 +43,37 @@ def preflight(ci):
     for k,v in lock['protected_trees'].items():require(git('rev-parse','HEAD:'+k)==v,'protected tree drift '+k)
     osinfo=platform.freedesktop_os_release()
     require(platform.system()=='Linux' and osinfo.get('ID')=='ubuntu' and osinfo.get('VERSION_ID')=='24.04' and sys.version_info[:2]==(3,12),'Ubuntu24.04/Python3.12 required')
-    require(ci or 'microsoft' in platform.release().lower(),'WSL2 required for Owner')
+    require(ci or 'wsl2' in platform.release().lower(),'WSL2 required for Owner')
     ver=subprocess.check_output(['docker','version','--format','{{.Server.Version}}'],text=True,timeout=20).strip()
     require(bool(ver),'Docker unavailable')
     return dict(verdict='PASS',source_sha=pin,bootstrap_sha256=sha,protected_trees=15,environment='CI_LINUX' if ci else 'OWNER_WSL2',
                 docker_server=ver,image=IMAGE,python=platform.python_version(),rights='LOCAL_VALIDATION_ONLY_PUBLICATION_HOLD')
+def archive_result(d):
+    archive=d.parent/(d.name+'.tar.gz')
+    receipt=pack(d,archive)
+    write(d.parent/(d.name+'.archive_receipt.json'),receipt)
+    print('CH16_EVIDENCE_DIR='+str(d),flush=True)
+    print('CH16_ARCHIVE='+str(archive),flush=True)
+    print('CH16_ARCHIVE_SHA256='+str(archive)+'.sha256',flush=True)
+    print('CH16_ARCHIVE_VERIFIED',json.dumps(receipt),flush=True)
+def gui_mount(ci):
+    require(not ci,'WSLg GUI cannot be accepted on CI')
+    display=os.environ.get('DISPLAY','')
+    match=re.fullmatch(r':(\d+)(?:\.\d+)?',display)
+    require(match is not None,'local WSLg DISPLAY required')
+    sockets=Path('/mnt/wslg/.X11-unix')
+    require(sockets.is_dir() and (sockets/('X'+match.group(1))).is_socket(),'WSLg X11 socket missing')
+    args=['--mount',f'type=bind,src={sockets},dst=/tmp/.X11-unix,readonly',
+          '-e','DISPLAY='+display,'-e','QT_X11_NO_MITSHM=1','-e','CH16_G07_GUI=1']
+    return args
+def inherit_faults(d):
+    subprocess.run([sys.executable,str(ROOT/'Ch16/python/import_upstream_evidence.py'),str(d/'inherited_fmea.json')],check=True)
+    sources={}
+    for name in ('g05_v1_receipt.json','g05_v2_relay_receipt.json'):
+        p=ROOT/'Ch16/evidence'/name
+        raw=p.read_bytes()
+        sources[name]=dict(sha256=hashlib.sha256(raw).hexdigest(),receipt=json.loads(raw))
+    write(d/'inherited_g05.json',dict(verdict='INHERITED_PASS',sources=sources,scope='prior accepted CI; no new O05'))
 def run(a):
     ci=os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('CI')=='true'
     info=preflight(ci);pin=info['source_sha']
@@ -58,13 +85,19 @@ def run(a):
     print('CH16_PREFLIGHT_PASS',rid,flush=True)
     if a.check=='preflight':
         write(d/'owner_result.json',dict(verdict='PASS',check=a.check,run_id=rid,source_sha=pin,scope=info['environment']))
-        print('CH16_EVIDENCE_DIR='+str(d),flush=True);return 0
+        archive_result(d);return 0
+    if a.reuse_evidence:
+        inherit_faults(d)
+        write(d/'owner_result.json',dict(verdict='INHERITED_PASS',check=a.check,run_id=rid,source_sha=pin,scope='prior receipts only; new O05 NOT_RUN'))
+        archive_result(d);print('CH16_OWNER_RESULT=INHERITED_PASS',flush=True);return 0
+    gui_args=[]
     if a.gui:
-        # Do not silently convert a requested WSLg GUI to headless.
-        write(d/'owner_result.json',dict(verdict='BLOCKED',check=a.check,run_id=rid,source_sha=pin,reason='GUI adapter pending G09 phase 2'))
-        print('CH16_GUI_ADAPTER_PENDING',flush=True);return 2
-    if a.input:
-        files(a.input) # reject symlinks/special entries before read-only mount
+        try:gui_args=gui_mount(ci)
+        except ValueError as exc:
+            write(d/'owner_result.json',dict(verdict='BLOCKED',check=a.check,run_id=rid,source_sha=pin,reason=str(exc)))
+            archive_result(d);print('CH16_GUI_BLOCKED',str(exc),flush=True);return 2
+    input_hashes=files(a.input) if a.input else None
+    if input_hashes is not None:write(d/'input_hashes.json',input_hashes)
     for p in (ROOT,d,a.input):
         if p:require(',' not in str(p) and '\n' not in str(p),'unsafe mount path')
     name='ch16-'+rid;label='ch16.owner.run='+rid
@@ -73,6 +106,7 @@ def run(a):
           '-e','CH16_SOURCE_SHA='+pin,'-e','CH16_BOOTSTRAP_VERIFIED_SHA256='+info['bootstrap_sha256'],
           '-e','CH16_UID='+str(os.getuid()),'-e','CH16_GID='+str(os.getgid())]
     if a.input:args+=['--mount',f'type=bind,src={a.input},dst=/input,readonly']
+    args+=gui_args
     args += [IMAGE,'bash','/repo/Ch16/scripts/owner_runtime.sh',a.check,a.scenario,str(a.runs),str(a.seed)]
     rc=1;forced=False;reason=None
     with (d/'container.log').open('xb') as log:
@@ -100,14 +134,16 @@ def run(a):
         if worker.is_alive():rc=1;reason='log relay did not finish'
     residual=subprocess.check_output(['docker','ps','-aq','--filter','label='+label],text=True,timeout=15).splitlines()
     runtime=d/'runtime_result.json'
-    valid=runtime.is_file() and json.loads(runtime.read_text()).get('verdict')=='PASS'
+    runtime_data=json.loads(runtime.read_text()) if runtime.is_file() else {}
+    valid=runtime_data.get('verdict')=='PASS' and runtime_data.get('source_sha')==pin and runtime_data.get('check')==a.check
+    if a.input and input_hashes!=files(a.input):valid=False;reason='input changed'
+    if a.gui and runtime_data.get('owner_gui')!='DISPLAYED_USER_CONFIRMATION_REQUIRED':valid=False;reason='GUI receipt absent'
+    if not valid and reason is None:reason='missing or invalid runtime result'
     verdict='PASS' if rc==0 and valid and not forced and not residual else ('CANCELED' if rc==130 and not residual and not forced else 'FAIL')
     write(d/'owner_result.json',dict(verdict=verdict,check=a.check,run_id=rid,source_sha=pin,scope=info['environment'],
-              exit_code=rc,forced=forced,residual_containers=len(residual),reason=reason))
-    archive=d.parent/(rid+'.tar.gz')
-    receipt=pack(d,archive)
-    print('CH16_EVIDENCE_DIR='+str(d),flush=True);print('CH16_ARCHIVE='+str(archive),flush=True)
-    print('CH16_ARCHIVE_SHA256='+str(archive)+'.sha256',flush=True);print('CH16_ARCHIVE_VERIFIED',json.dumps(receipt),flush=True)
+              exit_code=rc,forced=forced,residual_containers=len(residual),reason=reason,
+              owner_acceptance='USER_REVIEW_REQUIRED' if not ci else 'CI_NOT_OWNER',owner_gui=runtime_data.get('owner_gui','NOT_RUN')))
+    archive_result(d)
     print('CH16_OWNER_RESULT='+verdict,flush=True)
     return 0 if verdict=='PASS' else (130 if verdict=='CANCELED' else 1)
 def main():

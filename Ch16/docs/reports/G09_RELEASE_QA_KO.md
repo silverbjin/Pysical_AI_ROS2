@@ -3,3 +3,9 @@
 
 ## P1 V1 RED → V2 candidate
 Source 13f0af34e3d0e48c84454f4f4ed367927c2b2dc0, CI46535465509/job142260737915, artifact15432854241 ZIP14920 bytes SHA256 74477237f0f3f5a245d5ead12a7b820762020ef303c767571802e62c3fba20ff; independently verified CRC and 3/3 manifest hashes. CLI/archives 4/4 and trace13/8/12 PASS, preflight PASS, dependency install completed (1449 dpkg entries), first failure sourcing /opt/ros/jazzy/setup.bash with nounset: AMENT_TRACE_SETUP_FILES unbound. Build/mock NOT_RUN. Container exit1, forced=false, residual0, private archive verified inside CI 4/4; raw archive not independently downloaded. V2 changes only nounset scope around all three ROS setup source calls; errexit and pipefail remain active. No ROS/safety/timeout changes. See [RED](G09_P1_V1_ROS_SETUP_RED_KO.md).
+
+## P2 candidate (prepared independently; ref not advanced until P1 actual result)
+- Named CPU APT dependencies pinned 19 from actual P1 V1 resolved dpkg inventory (artifact15432854241, SHA verified), full installed inventory recorded; transitive not claimed frozen, missing exact version blocks. Existing pinned Harmonic image unchanged.
+- Set G03_INSTALL to actual common upstream overlay path for F01 native adapter. Existing safety/mission code unchanged.
+- Actual WSLg local X11 socket read-only mount, no xhost/host network or system mutation. GUI requested cannot fallback to headless. Independent actual camera and matched-header RAW/OVERLAY panel, ≥10 displayed pairs, private rendered panel not OS screenshot, actual user visual confirmation required. CI GUI negative and panel unit only; owner GUI NOT_RUN.
+- Exact pinned remote bootstrap download/sha/clone, tamper reject, separate inherited receipt import (not O05), archive preflight/blocked and source drift. Actual P2 physical/faults/headless demo wrapper jobs targeted. P1 mock result still separate; no merge.

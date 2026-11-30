@@ -17,9 +17,14 @@ finish() {
 trap finish EXIT
 echo CH16_STAGE=DEPENDENCIES
 apt-get update -qq
-apt-get install -y --no-install-recommends python3-colcon-common-extensions python3-pytest python3-psutil python3-numpy python3-matplotlib python3-opencv python3-yaml \
- ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap ros-jazzy-py-trees ros-jazzy-nav2-msgs ros-jazzy-tf2-ros ros-jazzy-tf2-ros-py \
- ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-launch-testing ros-jazzy-launch-testing-ros ros-jazzy-ros2launch ros-jazzy-cv-bridge ros-jazzy-ros-gz-bridge
+mapfile -t pinned < /repo/Ch16/dependencies/owner_cpu_apt.lock
+[[ ${#pinned[@]} == 19 ]]
+apt-get install -y --no-install-recommends "${pinned[@]}"
+for pair in "${pinned[@]}"; do
+  [[ "$pair" =~ ^[a-z0-9.+-]+=[a-zA-Z0-9.:+~_-]+$ ]]
+  [[ "$(dpkg-query -W -f='${Version}' "${pair%%=*}")" == "${pair#*=}" ]]
+done
+echo CH16_CPU_APT_DIRECT_LOCK_PASS=19/19
 dpkg-query -W -f='${Package}\t${Version}\n' | sort > /evidence/dependencies.tsv
 # ROS generated setup scripts reference optional variables. Keep errexit/pipefail
 # active; disable nounset only while sourcing, restore immediately.
@@ -36,6 +41,7 @@ echo CH16_STAGE=BUILD
 cd /tmp/ch16-upstream
 colcon build --base-paths /repo/Ch15/ros2_ws/src --packages-select ch15_interfaces ch15_adapters ch15_safety ch15_mission --event-handlers console_direct+
 source_ros install/setup.bash
+export G03_INSTALL=/tmp/ch16-upstream/install
 cd /tmp/ch16-ws
 colcon build --base-paths /repo/Ch16/ros2_ws/src --packages-select ch16_validation ch16_metrics ch16_fault_injection ch16_visualization --event-handlers console_direct+
 source_ros install/setup.bash
@@ -51,9 +57,10 @@ PY
 echo CH16_STAGE=UNIT
 # Previous L1 launch tests are inherited, not rerun just to count tests.
 python3 -m pytest -q /repo/Ch16/ros2_ws/src/ch16_metrics/test/test_csv_sink.py -p no:cacheprovider
-for name in test_g02_negative_contract test_g03_kpi test_g04_worlds test_g05_contracts test_g06_status_doc test_g07_overlay; do
+for name in test_g02_negative_contract test_g03_kpi test_g04_worlds test_g05_contracts test_g06_status_doc test_g07_overlay test_g09_viewer; do
   python3 -m unittest discover -s /repo/Ch16/tests -p "$name.py" -v
 done
 ros2 launch ch16_validation integrated_mission_v2.launch.py --show-args
 echo CH16_STAGE=RUN
+python3 -c 'import cv2; print("OPENCV_VERSION="+cv2.__version__)'
 python3 /repo/Ch16/scripts/owner_dispatch.py "$mode" "$scenario" "$runs" "$seed"

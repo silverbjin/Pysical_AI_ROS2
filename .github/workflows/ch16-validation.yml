@@ -619,3 +619,164 @@ jobs:
           name: ch16-g09-entrypoint-receipts
           path: ch16-g09-public/
           retention-days: 30
+  g09-physical:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-physical:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual owner wrapper physical (Linux CI, not Owner)
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09-physical"
+          bash Ch16/scripts/verify_ch16.sh --check physical --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09-physical/runs" ch16-g09-physical-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-physical-receipts
+          path: ch16-g09-physical-public/
+          retention-days: 30
+  g09-faults:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-faults:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual owner wrapper faults (Linux CI, not Owner)
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09-faults"
+          bash Ch16/scripts/verify_ch16.sh --check faults --scenario matrix --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09-faults/runs" ch16-g09-faults-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-faults-receipts
+          path: ch16-g09-faults-public/
+          retention-days: 30
+  g09-demo:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-demo:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual owner wrapper demo (Linux CI, not Owner)
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09-demo"
+          bash Ch16/scripts/verify_ch16.sh --check demo --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09-demo/runs" ch16-g09-demo-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-demo-receipts
+          path: ch16-g09-demo-public/
+          retention-days: 30
+  g09-bootstrap:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-bootstrap:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual immutable download and source clone
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$HOME/ch16-bootstrap-${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          file="$RUNNER_TEMP/bootstrap_ch16.sh"
+          curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 15 --max-time 90 -o "$file" "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$CH16_SOURCE_SHA/Ch16/scripts/bootstrap_ch16.sh"
+          printf '%s  %s\n' "$CH16_BOOTSTRAP_SHA256" "$file" | sha256sum -c -
+          bash "$file" --check preflight
+          bash "$file" --check faults --reuse-evidence
+          cp "$file" "$file.bad"
+          echo '# tamper' >> "$file.bad"
+          rc=0; bash "$file.bad" --check preflight || rc=$?
+          test "$rc" = 2
+          rc=0; bash "$file" --check demo --gui || rc=$?
+          test "$rc" = 2
+          export PYTHONPATH="$PWD/Ch16/scripts"
+          python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
+          for archive in "$CH16_WORK_ROOT"/runs/*.tar.gz; do
+            bash "$file" --evidence "$archive"
+          done
+      - name: Stage sanitized bootstrap receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$HOME/ch16-bootstrap-${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}/runs" ch16-g09-bootstrap-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-bootstrap-receipts
+          path: ch16-g09-bootstrap-public/
+          retention-days: 30

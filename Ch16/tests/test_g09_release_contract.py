@@ -1,7 +1,7 @@
 import json,hashlib,sys,tempfile,unittest,tarfile,io
 from pathlib import Path
 from owner_archive import pack,verify,digest
-from owner_runner import parse
+from owner_runner import parse,gui_mount
 class Contract(unittest.TestCase):
     def test_cli(self):
         for check in ('preflight','build','mock','physical','faults','stress','demo','all'):
@@ -10,6 +10,11 @@ class Contract(unittest.TestCase):
         for args in (['--check','unknown'],['--check','demo','--gui','--headless'],['--check','stress','--runs','50'],['--check','metrics'],['--check','mock','--seed','1'],['--check','faults','--scenario','bad']):
             with self.assertRaises(SystemExit) as c:parse(args)
             self.assertEqual(c.exception.code,2)
+    def test_gui_ci_block_and_reuse(self):
+        self.assertTrue(parse(['--check','faults','--reuse-evidence']).reuse_evidence)
+        with self.assertRaises(ValueError):gui_mount(True)
+        for args in (['--check','mock','--reuse-evidence'],['--check','faults','--reuse-evidence','--scenario','F01']):
+            with self.assertRaises(SystemExit):parse(args)
     def test_roundtrip_and_tamper(self):
         with tempfile.TemporaryDirectory() as t:
             d=Path(t);root=d/'run';root.mkdir();(root/'result.json').write_text('{"verdict":"PASS"}')

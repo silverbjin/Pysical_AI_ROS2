@@ -34,18 +34,28 @@ def main():
     os.environ.update(ROS_DOMAIN_ID=str(domain),ROS_AUTOMATIC_DISCOVERY_RANGE='LOCALHOST',GZ_IP='127.0.0.1',
         GZ_PARTITION='ch16_g07_'+uuid4().hex,ROS_LOG_DIR=str(d/'ros-logs'))
     for k in ('ROS_LOCALHOST_ONLY','ROS_STATIC_PEERS','ROS_DISCOVERY_SERVER','RMW_IMPLEMENTATION','CYCLONEDDS_URI','FASTRTPS_DEFAULT_PROFILES_FILE','FASTDDS_DEFAULT_PROFILES_FILE'):os.environ.pop(k,None)
+    gui=os.environ.get('CH16_G07_GUI')=='1'
+    require(not gui or (mode=='camera' and os.environ.get('DISPLAY')),'GUI requires actual camera and display')
     if mode=='camera':
-        os.environ.update(QT_QPA_PLATFORM='offscreen',EGL_PLATFORM='surfaceless',LIBGL_ALWAYS_SOFTWARE='1')
-        os.environ.pop('DISPLAY',None)
+        if gui:
+            os.environ.update(QT_QPA_PLATFORM='xcb',QT_X11_NO_MITSHM='1')
+        else:
+            os.environ.update(QT_QPA_PLATFORM='offscreen',EGL_PLATFORM='surfaceless',LIBGL_ALWAYS_SOFTWARE='1')
+            os.environ.pop('DISPLAY',None)
     manifest=dict(run_id=d.name,profile='GZ_CUBE_OVERLAY' if mode=='camera' else 'SYNTHETIC_DDS_FIXTURE',
         domain=domain,source_sha=os.environ['CH16_SOURCE_SHA'],status_source='ABSENT' if mode=='camera' else 'EXPLICIT_SYNTHETIC_FIXTURE',
-        full_mission_success=False)
+        full_mission_success=False,gui_requested=gui)
     write(d/'run_manifest.json',manifest)
     children=[];exits=[];err=None;inputs={};outputs={};endpoint={};trace=None;n=None
     source=ROOT/'Ch15/ros2_ws/src/ch15_simulation/worlds/fetch_carry.sdf'
     source_hash=sha(source.read_bytes()) if mode=='camera' else None
     def spawn(name,args):
-        log=(d/(name+'.log')).open('xb');p=subprocess.Popen(args,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+        log=(d/(name+'.log')).open('xb')
+        child_env=os.environ.copy()
+        if gui and name=='gazebo':
+            child_env.update(QT_QPA_PLATFORM='offscreen',EGL_PLATFORM='surfaceless',LIBGL_ALWAYS_SOFTWARE='1')
+            child_env.pop('DISPLAY',None)
+        p=subprocess.Popen(args,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=child_env)
         ident=Path(f'/proc/{p.pid}/stat').read_text().rsplit(')',1)[1].split()[19]
         children.append((name,p,log,ident))
         return p
@@ -134,6 +144,29 @@ def main():
         if mode=='camera':
             require(not endpoint['/ch15/mission_state'] and len(endpoint['/clock'])==1,'camera must be independent')
             spin_until(lambda:len(outputs)>=14,60)
+            if gui:
+                from g09_viewer import panel
+                cv2.namedWindow('Ch16 actual camera - Q to close',cv2.WINDOW_NORMAL)
+                displayed=set();last_panel=None
+                print('CH16_WSLG_VIEWER_READY run_id='+d.name+' screenshot or record actual window; Q to close',flush=True)
+                deadline=time.monotonic()+30
+                while time.monotonic()<deadline:
+                    require(all(p.poll() is None for _,p,_,_ in children),'child exit in viewer')
+                    rclpy.spin_once(n,timeout_sec=.02)
+                    common=set(inputs)&set(outputs)
+                    fresh=common-displayed
+                    if fresh:
+                        h=max(fresh)
+                        last_panel=panel(inputs[h]['bgr'],outputs[h]['bgr'],d.name,h)
+                        cv2.imshow('Ch16 actual camera - Q to close',last_panel)
+                        displayed.add(h)
+                    k=cv2.waitKey(1)&255
+                    if k in (ord('q'),27) and len(displayed)>=10:break
+                require(len(displayed)>=10 and last_panel is not None,'viewer needs >=10 matched displayed pairs')
+                require(cv2.imwrite(str(d/'viewer_render.png'),last_panel),'private rendered frame write failed')
+                write(d/'gui_receipt.json',dict(run_id=d.name,displayed_pairs=len(displayed),headers=[list(x) for x in sorted(displayed)],
+                    snapshot_kind='rendered panel, not OS screenshot',visual_confirmation='REQUIRED',display='WSLg requested'))
+
         else:
             # Separate synthetic high-rate DDS test: wrong retained identity, valid fresh, then stale.
             require(len(endpoint['/ch15/mission_state'])==1 and not endpoint['/clock'],'fixture isolation')
@@ -158,6 +191,9 @@ def main():
         require(ep('/camera/debug_overlay')==endpoint['/camera/debug_overlay'] and ep('/camera/image_raw')==endpoint['/camera/image_raw'],'publisher drift')
     except BaseException as exc:err=repr(exc)[:500]
     finally:
+        if gui:
+            try:cv2.destroyAllWindows()
+            except Exception as exc:err=err or repr(exc)[:500]
         for name,p,log,ident in reversed(children):
             forced=False;server_stop=None
             if name=='gazebo' and p.poll() is None:

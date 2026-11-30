@@ -60,9 +60,14 @@ def main():
         candidates=[inp] if (inp/'run_manifest.json').is_file() else [p for p in inp.iterdir() if p.is_dir() and (p/'run_manifest.json').is_file()]
         assert len(candidates)==1,'exactly one instrumented run required'
         r['metrics']=metrics(candidates[0],E/'analysis')
+    gui='NOT_RUN'
     if mode=='demo':
-        py('tests/g07_overlay_probe.py','camera',E/'runs'/'camera',162)
-        r['demo']=dict(scope='headless actual camera; GUI NOT_RUN')
+        camera=E/'runs'/uuid4().hex
+        py('tests/g07_overlay_probe.py','camera',camera,162)
+        if os.environ.get('CH16_G07_GUI')=='1':
+            v=read(camera/'gui_receipt.json');assert v['displayed_pairs']>=10 and v['visual_confirmation']=='REQUIRED'
+            gui='DISPLAYED_USER_CONFIRMATION_REQUIRED'
+        r['demo']=dict(scope='actual isolated camera; no physical mission',run_id=camera.name,gui=gui)
     write(E/'runtime_result.json',dict(verdict='PASS',source_sha=os.environ['CH16_SOURCE_SHA'],check=mode,results=r,
-                                      owner_gui='NOT_RUN',full_mission_success=False))
+                                      owner_gui=gui,full_mission_success=False))
 if __name__=='__main__':main()
