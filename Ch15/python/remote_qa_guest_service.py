@@ -112,3 +112,57 @@ def verify_birth(anchor,witness):
         return False
     return (anchor.get("populated")==0 and group.get("request_id")==rid
             and ownership.group_empty(group,anchor))
+
+
+TERMINAL_PROPERTIES=("Id","InvocationID","ActiveState","SubState","MainPID",
+                     "ExecMainPID","ExecMainCode","ExecMainStatus","Result",
+                     "Type","KillMode","Delegate","RemainAfterExit")
+
+
+def parse_completion(raw,birth):
+    """Require natural successful exit of the exact observed invocation."""
+    rid,stage=birth["request_id"],birth["stage"]
+    if not verify_birth(dict(birth["group"],populated=0),birth):
+        raise ValueError("TERMINAL_BIRTH")
+    props={}
+    for line in raw.splitlines():
+        k,sep,v=line.partition("=")
+        if not sep or k not in TERMINAL_PROPERTIES or k in props:
+            raise ValueError("TERMINAL_PROPERTIES")
+        props[k]=v
+    if set(props)!=set(TERMINAL_PROPERTIES):
+        raise ValueError("TERMINAL_PROPERTIES")
+    expected={"Id":unit_name(rid,stage),"InvocationID":birth["invocation_id"],
+              "ActiveState":"active","SubState":"exited","MainPID":"0",
+              "ExecMainPID":str(birth["pid"]),"ExecMainCode":"1","ExecMainStatus":"0",
+              "Result":"success","Type":"exec","KillMode":"control-group","Delegate":"no",
+              "RemainAfterExit":"yes"}
+    if props!=expected:
+        raise ValueError("TERMINAL_NOT_NATURAL_EXIT0")
+    return props
+
+
+def _read_completion(birth):
+    if sys.platform!="linux":
+        raise ValueError("LINUX_REQUIRED")
+    args=["/usr/bin/systemctl","show","--no-pager",
+          *("--property="+p for p in TERMINAL_PROPERTIES),"--",
+          unit_name(birth["request_id"],birth["stage"])]
+    out=subprocess.run(args,capture_output=True,timeout=15,check=False,
+                       env={"PATH":"/usr/bin:/bin","LC_ALL":"C"})
+    if out.returncode!=0 or out.stderr.strip() or len(out.stdout)>8192:
+        raise RuntimeError("TERMINAL_QUERY_FAILED")
+    return parse_completion(out.stdout.decode("ascii"),birth)
+
+
+def observe_completion(birth):
+    """Read-only witness. A stop/kill/timeout is not natural stage success."""
+    first=_read_completion(birth)
+    group=ownership.observe_group(birth["request_id"])
+    if not ownership.group_empty(birth["group"],group):
+        raise ValueError("TERMINAL_GROUP_NOT_EMPTY")
+    if _read_completion(birth)!=first or ownership.observe_group(birth["request_id"])!=group:
+        raise ValueError("TERMINAL_DRIFT")
+    return {"request_id":birth["request_id"],"stage":birth["stage"],
+            "invocation_id":birth["invocation_id"],"exitcode":0,
+            "properties":first,"group":group}
