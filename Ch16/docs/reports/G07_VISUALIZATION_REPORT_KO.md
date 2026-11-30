@@ -1,0 +1,6 @@
+# G07 V1 — passive overlay CI candidate
+상태 V1_CI_PENDING. 원고 16-12와 §5.3/§8 계약. 신규 4번째 패키지 ch16_visualization.
+- Explicit expected identity and epoch; unmatched TL state UNKNOWN. Default unknown, source receive monotonic 1s freshness, LAST RX not synchronized. Top 40 rows only, copy, original typed message header and source payload before/after hash, BE/V/1 image input/output, R/TL/10 status. No fake detection boxes. Monotonic emission gap ≥200ms.
+- Actual Harmonic cube camera original SDF, native gz type, one-way bridge, no status publisher, independent typed DDS pixel/header/hash comparison (≥10 observed), single camera/overlay/clock publisher, no control, clean owned processes. Source unchanged. Raw images withheld.
+- Separate DDS synthetic fixture, high-rate source, wrong identity then correct one then stale; independent pixel and label reconstruction and timing, no camera/physical mission claim. Unit test boundary/copy/invalid shape.
+- Actual offered raw bridge QoS measured separately from requested BE/V/1. Source/overlay offered depth can be unknown by RMW and is recorded, not inferred. CI headless only, Owner GUI NOT_RUN. RViz/rqt/OBS guide and split scene run identity supplied. No previous G04 lighting matrix rerun. CI pending.
