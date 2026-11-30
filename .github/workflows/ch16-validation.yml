@@ -26,3 +26,35 @@ jobs:
           done
       - name: Read-only baseline and tamper negatives
         run: python3 Ch16/scripts/g00_baseline_audit.py
+  g01-cold-start:
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual isolated DDS launch-testing
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g01-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g01-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g01_ci.sh
+      - name: Independent owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage summary and hashes only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g01_receipts.py ch16-g01-evidence ch16-g01-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g01-receipts
+          path: ch16-g01-public/
+          retention-days: 30

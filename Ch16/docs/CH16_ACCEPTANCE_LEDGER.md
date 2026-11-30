@@ -3,7 +3,7 @@
 | Gate | 상태 | 증거 |
 |---|---|---|
 | G00 | L0_PASS_SCOPED_SOURCE_AUDIT | [audit](reports/G00_BASELINE_AUDIT_KO.md), [lock](../dependencies/upstream.lock.json), [CI 46436321390](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/46436321390) |
-| G01 | NOT_RUN | — |
+| G01 | IMPLEMENTED_CANDIDATE / CI_PENDING | [V1](reports/G01_COLD_START_REPORT_KO.md) |
 | G02 | NOT_RUN | — |
 | G03 | NOT_RUN | — |
 | G04 | NOT_RUN | — |
