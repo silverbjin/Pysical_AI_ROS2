@@ -29,7 +29,7 @@ jobs:
           Write-Host 'Checkout bytes are not a release hash authority.'
           git fetch --no-tags --depth=1 origin f1bcf54dccff877e96d881654b022c3151312ed4
           if ($LASTEXITCODE -ne 0) { throw 'BASE_FETCH_FAILED' }
-          $allowed=@('Ch15/scripts/clock_diag_windows_recovery.ps1','Ch15/tests/test_clock_windows_recovery.ps1','Ch15/tests/test_windows_owner_recovery.ps1','.github/workflows/ch15-windows-time-recovery.yml','.github/workflows/ch15-clock-stability.yml','Ch15/docs/reports/G09_R10_WINDOWS_TIME_RECOVERY_KO.md','Ch15/docs/CH15_ACCEPTANCE_LEDGER.md','.github/workflows/ch15-owner-p0-setup.yml','Ch15/scripts/setup_ch15_owner_p0.ps1','Ch15/docs/CH15_G09_OWNER_REMOTE_DEBUG_HANDOVER_20261130_KO.md','Ch15/docs/reports/G09_OWNER_WINDOWS_SLEW_OBSERVATION_KO.md','Ch15/docs/reports/G09_P0_OWNER_DIRECT_EXECUTION_20261130_KO.md','Ch15/docs/reports/G09_P1_STEADY_SHORT_WINDOW_REVIEW_20261130_KO.md','Ch15/docs/reports/G09_P0_BOUNDED_SETUP_AND_WRITER_REVIEW_20261130_KO.md','Ch15/scripts/audit_ch15_owner_p2_r01.ps1','Ch15/tests/test_ch15_owner_p2_r01_audit.ps1','Ch15/docs/reports/G09_P2_R01_READONLY_AUDIT_EDU_KO.md','Ch15/python/p2_r02_snapshot_verify.py','Ch15/tests/test_p2_r02_snapshot_verify.py','Ch15/scripts/fixture_ch15_p2_r03.ps1','Ch15/docs/reports/G09_P2_R02_R03_CONFIG_AND_EXECUTION_EDU_KO.md')
+          $allowed=@('Ch15/scripts/clock_diag_windows_recovery.ps1','Ch15/tests/test_clock_windows_recovery.ps1','Ch15/tests/test_windows_owner_recovery.ps1','.github/workflows/ch15-windows-time-recovery.yml','.github/workflows/ch15-clock-stability.yml','Ch15/docs/reports/G09_R10_WINDOWS_TIME_RECOVERY_KO.md','Ch15/docs/CH15_ACCEPTANCE_LEDGER.md','.github/workflows/ch15-owner-p0-setup.yml','Ch15/scripts/setup_ch15_owner_p0.ps1','Ch15/docs/CH15_G09_OWNER_REMOTE_DEBUG_HANDOVER_20261130_KO.md','Ch15/docs/reports/G09_OWNER_WINDOWS_SLEW_OBSERVATION_KO.md','Ch15/docs/reports/G09_P0_OWNER_DIRECT_EXECUTION_20261130_KO.md','Ch15/docs/reports/G09_P1_STEADY_SHORT_WINDOW_REVIEW_20261130_KO.md','Ch15/docs/reports/G09_P0_BOUNDED_SETUP_AND_WRITER_REVIEW_20261130_KO.md','Ch15/scripts/audit_ch15_owner_p2_r01.ps1','Ch15/tests/test_ch15_owner_p2_r01_audit.ps1','Ch15/docs/reports/G09_P2_R01_READONLY_AUDIT_EDU_KO.md','Ch15/python/p2_r02_snapshot_verify.py','Ch15/tests/test_p2_r02_snapshot_verify.py','Ch15/scripts/fixture_ch15_p2_r03.ps1','Ch15/docs/reports/G09_P2_R02_R03_CONFIG_AND_EXECUTION_EDU_KO.md','Ch15/scripts/verify_ch15_p2_r05_readonly.ps1','Ch15/tests/test_ch15_p2_r05_readonly.ps1')
           $bad=@(git diff --name-only FETCH_HEAD HEAD | Where-Object { $_ -notin $allowed })
           if ($LASTEXITCODE -ne 0 -or $bad.Count) { throw "SCOPE_FAIL $bad" }
       - name: P2-R01 read-only audit parser and decision fixtures
@@ -45,6 +45,18 @@ jobs:
         run: |
           python Ch15/tests/test_p2_r02_snapshot_verify.py
           if($LASTEXITCODE -ne 0){throw 'R02_FIXTURE_FAIL'}
+      - name: P2-R05 readonly final gate fixtures
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $p=Join-Path $PWD 'Ch15/scripts/verify_ch15_p2_r05_readonly.ps1'
+          $t=$null;$e=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($p,[ref]$t,[ref]$e)|Out-Null
+          if($e.Count){$e|Format-List;throw 'R05_PARSER_FAIL'}
+          & $p
+          & ./Ch15/tests/test_ch15_p2_r05_readonly.ps1
+          $raw=(python -c "import subprocess,hashlib; print(hashlib.sha256(subprocess.check_output(['git','show','HEAD:Ch15/scripts/verify_ch15_p2_r05_readonly.ps1'])).hexdigest())")
+          Write-Host "P2_R05_RAW_SHA256=$raw"
       - name: P2-R03 native isolated scheduler fixture
         shell: powershell
         run: |
