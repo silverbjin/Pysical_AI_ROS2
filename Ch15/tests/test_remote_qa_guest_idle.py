@@ -50,6 +50,18 @@ class ActualIdle(unittest.TestCase):
             self.assertFalse(any(p.name.startswith(".timex-") for p in out.iterdir()))
             print("RQA_ACTUAL_IDLE_CLOCK_TIMEX_PASS samples="+str(len(samples))+" modes0=true guard=fixture short_not_qualified=true owner=false")
 
+    def test_load_host_reuses_real_clock_and_timex_with_distinct_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);out=root/"docker-host";out.mkdir()
+            guard=root/"guard_fixture.py";guard.write_text(GUARD)
+            rec=idle._collect(out,SOURCE,3,guard,"fixture",phase="docker-host")
+            self.assertEqual(rec["scope"],"RQA_LOAD_HOST_PHASE_EVIDENCE_ONLY")
+            self.assertFalse(rec["qualification_duration_candidate"])
+            self.assertFalse(rec["owner_environment_acceptance"])
+            self.assertGreaterEqual(rec["host_samples"],30)
+            self.assertTrue(all(x["modes"]==0 for x in idle.rows(out/"timex-samples.jsonl")))
+            print("RQA_ACTUAL_LOAD_HOST_SAMPLER_PASS actual_clock=true modes0=true guard=fixture short_not_qualified=true owner=false")
+
     def test_guard_failure_blocks_completion(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);out=root/"idle";out.mkdir()
