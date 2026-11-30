@@ -1,7 +1,9 @@
 import unittest
 import numpy as np
 from ch15_interfaces.msg import MissionStatus
-from ch16_visualization.debug_visualizer import Freshness,render
+from ch16_visualization.debug_visualizer import Freshness,render,image_digest
+from cv_bridge import CvBridge
+import copy
 class Overlay(unittest.TestCase):
     def test_identity(self):
         m=MissionStatus(mission_id='fixture',epoch=7,profile='mock',source='MOCK',state='IDLE')
@@ -23,6 +25,18 @@ class Overlay(unittest.TestCase):
         self.assertTrue(np.array_equal(x,before));self.assertTrue(np.array_equal(x[40:],y[40:]))
         self.assertFalse(np.array_equal(x[:40],y[:40]))
         self.assertFalse(np.shares_memory(x,y))
+    def test_typed_payload_digest(self):
+        cv=CvBridge()
+        m=cv.cv2_to_imgmsg(np.full((60,240,3),127,np.uint8),encoding='rgb8')
+        m.header.frame_id='camera_optical';m.header.stamp.sec=4
+        before=image_digest(m)
+        out=render(cv.imgmsg_to_cv2(copy.deepcopy(m),'bgr8'),'UNKNOWN')
+        self.assertEqual(image_digest(m),before)
+        self.assertEqual(out.shape,(60,240,3))
+        changed=copy.deepcopy(m);changed.header.stamp.sec=5
+        self.assertNotEqual(image_digest(changed),before)
+        changed=copy.deepcopy(m);changed.data[0]=0
+        self.assertNotEqual(image_digest(changed),before)
     def test_bad_shape(self):
         for shape in [(39,240,3),(60,239,3),(60,240),(60,240,4)]:
             with self.assertRaises(ValueError):render(np.zeros(shape,np.uint8),'UNKNOWN')

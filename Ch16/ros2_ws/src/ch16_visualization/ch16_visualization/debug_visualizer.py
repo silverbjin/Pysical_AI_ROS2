@@ -21,6 +21,11 @@ PERIOD_NS=200_000_000
 STALE_NS=1_000_000_000
 def sha(x):return hashlib.sha256(x).hexdigest()
 def header(m):return [m.header.stamp.sec,m.header.stamp.nanosec,m.header.frame_id]
+def image_digest(m):
+    """Stable semantic digest of the complete Image message, excluding CDR padding."""
+    fields=header(m)+[m.height,m.width,m.encoding,m.is_bigendian,m.step,len(m.data)]
+    h=hashlib.sha256(json.dumps(fields,ensure_ascii=True,separators=(',',':')).encode('utf-8'))
+    h.update(b'\x00');h.update(bytes(m.data));return h.hexdigest()
 
 class Freshness:
     """Explicit expected session identity; unsolicited retained state cannot become FRESH."""
@@ -61,8 +66,8 @@ class DebugVisualizer(Node):
         if bool(identity)!=(epoch>=0):raise ValueError('expected_mission_id and expected_epoch must be set together')
         self.fresh=Freshness(identity,epoch,profile,source)
         self.trace_path=self.declare_parameter('trace_path','').value
-        self.trace=[];self.status_trace=[];self.last=None
-        self.count=dict(input=0,published=0,throttled=0,invalid=0,status_rejected=0,status_accepted=0,trace_overflow=0)
+        self.trace=[];self.status_trace=[];self.invalid_trace=[];self.last=None
+        self.count=dict(input=0,published=0,throttled=0,invalid=0,status_rejected=0,status_accepted=0,trace_overflow=0,cdr_repeat_mismatch=0,cdr_after_mismatch=0)
         if self.trace_path:
             if not Path(self.trace_path).is_absolute() or Path(self.trace_path).exists():raise ValueError('new absolute trace path required')
         self.create_subscription(Image,'/camera/image_raw',self.on_image,SENSOR)
@@ -82,15 +87,22 @@ class DebugVisualizer(Node):
             self.count['throttled']+=1;return
         try:
             if not m.header.frame_id or not 0<=m.header.stamp.nanosec<10**9:raise ValueError('invalid image header')
-            raw_before=sha(serialize_message(m)) if self.trace_path else None
-            image=self.bridge.imgmsg_to_cv2(m,desired_encoding='bgr8')
+            raw_before=image_digest(m) if self.trace_path else None
+            cdr_before=sha(serialize_message(m)) if self.trace_path else None
+            if self.trace_path and cdr_before!=sha(serialize_message(m)):self.count['cdr_repeat_mismatch']+=1
+            # Keep the ROS message itself immutable, even if a converter aliases a buffer.
+            image=self.bridge.imgmsg_to_cv2(copy.deepcopy(m),desired_encoding='bgr8')
             at=time.monotonic_ns();kind,label,age=self.fresh.label(at)
             out=self.bridge.cv2_to_imgmsg(render(image,label),encoding='bgr8')
             out.header=copy.deepcopy(m.header)
-            raw_after=sha(serialize_message(m)) if self.trace_path else None
-            if raw_before!=raw_after:raise ValueError('input mutated')
+            raw_after=image_digest(m) if self.trace_path else None
+            if self.trace_path and cdr_before!=sha(serialize_message(m)):self.count['cdr_after_mismatch']+=1
+            if raw_before!=raw_after:raise ValueError('semantic input mutation')
         except Exception as exc:
-            self.count['invalid']+=1;self.get_logger().error(str(exc)[:200]);return
+            self.count['invalid']+=1
+            if self.trace_path and len(self.invalid_trace)<1000:
+                self.invalid_trace.append(dict(header=header(m),encoding=m.encoding,width=m.width,height=m.height,step=m.step,reason=str(exc)[:200]))
+            self.get_logger().error(str(exc)[:200]);return
         emitted=time.monotonic_ns();self.pub.publish(out)
         # The next publish cannot be earlier than 200 ms after this call returned.
         self.last=time.monotonic_ns();self.count['published']+=1
@@ -103,7 +115,7 @@ class DebugVisualizer(Node):
     def close(self):
         if self.trace_path:
             with Path(self.trace_path).open('x') as f:
-                json.dump(dict(counts=self.count,frames=self.trace,status=self.status_trace),f,indent=2);f.write('\n')
+                json.dump(dict(counts=self.count,frames=self.trace,status=self.status_trace,invalid=self.invalid_trace),f,indent=2);f.write('\n')
 
 def main():
     rclpy.init();n=None

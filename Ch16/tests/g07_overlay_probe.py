@@ -20,6 +20,12 @@ def require(ok,why):
     if not ok:raise RuntimeError(why)
 def sha(x):return hashlib.sha256(x).hexdigest()
 def key(m):return (m.header.stamp.sec,m.header.stamp.nanosec,m.header.frame_id)
+def image_digest(m):
+    # Independent canonical payload check: CDR serialization padding is not data.
+    fields=[m.header.stamp.sec,m.header.stamp.nanosec,m.header.frame_id,m.height,m.width,
+            m.encoding,m.is_bigendian,m.step,len(m.data)]
+    h=hashlib.sha256(json.dumps(fields,ensure_ascii=True,separators=(',',':')).encode('utf-8'))
+    h.update(b'\x00');h.update(bytes(m.data));return h.hexdigest()
 def command(args,seconds=10):return subprocess.run(args,capture_output=True,text=True,timeout=seconds)
 def main():
     mode=sys.argv[1];d=Path(sys.argv[2]);domain=int(sys.argv[3])
@@ -47,7 +53,7 @@ def main():
     def capture(m,k):
         h=key(m)
         if h[2] and len(k)<500:
-            k[h]=dict(header=list(h),serialized=sha(serialize_message(m)),pixels=sha(bytes(m.data)),bgr=cv.imgmsg_to_cv2(m,'bgr8').copy())
+            k[h]=dict(header=list(h),serialized=image_digest(m),pixels=sha(bytes(m.data)),bgr=cv.imgmsg_to_cv2(__import__('copy').deepcopy(m),'bgr8').copy())
     try:
         pre=graph();write(d/'graph_pre.json',pre);require(not any(pre),'domain not empty')
         if mode=='camera':
@@ -72,6 +78,8 @@ def main():
             args+=['-p','expected_mission_id:=fixture-g07','-p','expected_epoch:=7']
             image_pub=n.create_publisher(Image,'/camera/image_raw',QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT,durability=DurabilityPolicy.VOLATILE))
             status_pub=n.create_publisher(MissionStatus,'/ch15/mission_state',QoSProfile(depth=10,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL))
+            # Retain a wrong-session sample before the reader exists (TL initial data).
+            status_pub.publish(MissionStatus(mission_id='wrong-session',epoch=7,profile='mock',source='MOCK',state='COMPLETED'))
         exe=str(Path(get_package_prefix('ch16_visualization'))/'lib/ch16_visualization/debug_visualizer')
         spawn('overlay',[exe,*args])
         def spin_until(fn,seconds):
@@ -89,9 +97,36 @@ def main():
             require(not any(n.count_publishers(t) for t in CONTROL),'control publisher observed')
             pubs=n.get_publisher_names_and_types_by_node('ch16_debug_visualizer','/')
             require(all(t in ('/camera/debug_overlay','/rosout','/parameter_events') for t,_ in pubs),'unexpected overlay publisher')
-        spin_until(lambda:n.count_publishers('/camera/image_raw')==1 and n.count_publishers('/camera/debug_overlay')==1 and n.count_subscribers('/camera/image_raw')>=2,30)
-        endpoint={t:ep(t) for t in ('/camera/image_raw','/camera/debug_overlay','/ch15/mission_state','/clock')}
-        write(d/'endpoints.json',endpoint)
+        # Discovery count alone is not proof of owner identity. Fast DDS can
+        # temporarily expose _NODE_NAME_UNKNOWN_ before participant metadata.
+        topics=('/camera/image_raw','/camera/debug_overlay','/ch15/mission_state','/clock')
+        discovery=[];stable=0;last_sample=0;endpoint={}
+        deadline=time.monotonic()+30
+        try:
+            while time.monotonic()<deadline:
+                require(all(p.poll() is None for _,p,_,_ in children),'unexpected child exit')
+                rclpy.spin_once(n,timeout_sec=.02)
+                now=time.monotonic()
+                if now-last_sample<.1:continue
+                last_sample=now
+                endpoint={t:ep(t) for t in topics}
+                out=endpoint['/camera/debug_overlay'];raw=endpoint['/camera/image_raw']
+                owner=any(name=='ch16_debug_visualizer' and ns=='/' for name,ns in n.get_node_names_and_namespaces())
+                ok=(owner and len(out)==1 and out[0]['node']=='ch16_debug_visualizer' and
+                    out[0]['type']=='sensor_msgs/msg/Image' and out[0]['reliability']=='BEST_EFFORT' and
+                    out[0]['durability']=='VOLATILE' and out[0]['depth'] in (0,1) and
+                    len(raw)==1 and raw[0]['node']!= '_NODE_NAME_UNKNOWN_' and raw[0]['type']=='sensor_msgs/msg/Image' and
+                    n.count_subscribers('/camera/image_raw')>=2)
+                if mode=='camera':
+                    ok=ok and not endpoint['/ch15/mission_state'] and len(endpoint['/clock'])==1 and endpoint['/clock'][0]['node']!='_NODE_NAME_UNKNOWN_'
+                else:
+                    ok=ok and len(endpoint['/ch15/mission_state'])==1 and not endpoint['/clock'] and status_pub.get_subscription_count()>=1
+                stable=stable+1 if ok else 0
+                discovery.append(dict(monotonic_ns=time.monotonic_ns(),valid=ok,stable=stable,owner_visible=owner,endpoints=endpoint))
+                if stable>=3:break
+            else:raise RuntimeError('endpoint discovery did not stabilize')
+        finally:
+            write(d/'discovery.json',discovery);write(d/'endpoints.json',endpoint)
         out=endpoint['/camera/debug_overlay'];require(len(out)==1 and out[0]['node']=='ch16_debug_visualizer' and out[0]['type']=='sensor_msgs/msg/Image' and out[0]['reliability']=='BEST_EFFORT' and out[0]['durability']=='VOLATILE','overlay QoS/owner')
         require(out[0]['depth'] in (0,1),'unexpected overlay history')
         require(endpoint['/camera/image_raw'][0]['type']=='sensor_msgs/msg/Image','input type')
@@ -103,7 +138,6 @@ def main():
             # Separate synthetic high-rate DDS test: wrong retained identity, valid fresh, then stale.
             require(len(endpoint['/ch15/mission_state'])==1 and not endpoint['/clock'],'fixture isolation')
             spin_until(lambda:status_pub.get_subscription_count()>=1,10)
-            status_pub.publish(MissionStatus(mission_id='wrong-session',epoch=7,profile='mock',source='MOCK',state='COMPLETED'))
             began=time.monotonic();seq=0;sent_valid=False;next_frame=began
             while time.monotonic()-began<4.5:
                 now=time.monotonic();elapsed=now-began
@@ -121,7 +155,7 @@ def main():
             require(sent_valid and len(inputs)>=50 and len(outputs)>=10,'actual fixture DDS samples')
         safety()
         require(len(outputs)>=10,'actual overlay frames')
-        require(len(ep('/camera/debug_overlay'))==1 and len(ep('/camera/image_raw'))==1,'publisher drift')
+        require(ep('/camera/debug_overlay')==endpoint['/camera/debug_overlay'] and ep('/camera/image_raw')==endpoint['/camera/image_raw'],'publisher drift')
     except BaseException as exc:err=repr(exc)[:500]
     finally:
         for name,p,log,ident in reversed(children):
@@ -171,7 +205,7 @@ def main():
         else:require(kinds=={'UNKNOWN','FRESH','STALE'} and counts['status_accepted']==1 and counts['status_rejected']>=1 and counts['throttled']>0,'fixture transitions')
         stats=dict(input_observed=len(inputs),output_observed=len(outputs),published=len(frames),header_equal=len(rows),input_unmodified=len(frames),
             exact_pixel_pairs=len(rows),min_emission_gap_ns=min(gaps),max_rate_hz=1e9/min(gaps),kinds=sorted(kinds),counts=counts,
-            output_unobserved=len(frames)-len(outputs),control_publishers=0,source_sha256=source_hash)
+            output_unobserved=len(frames)-len(outputs),control_publishers=0,source_sha256=source_hash,discovery_samples=len(discovery),discovery_stable=stable,canonical_digest='JSON header/dimensions/encoding/endianness/step/length + NUL + data',cdr_repeat_mismatch=counts['cdr_repeat_mismatch'],cdr_after_mismatch=counts['cdr_after_mismatch'])
         write(d/'pair_summary.json',rows)
     except BaseException as exc:err=err or repr(exc)[:500]
     result=dict(verdict='PASS' if not err and clean else 'FAIL',reason=err,scope=manifest['profile'],source_sha=manifest['source_sha'],clean=clean,stats=stats)

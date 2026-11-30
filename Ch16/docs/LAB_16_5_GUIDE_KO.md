@@ -20,3 +20,5 @@ ros2 run ch16_visualization debug_visualizer
 | 3 | 이전 G05 Run ID / Mock | 실제 안전 반응 receipt, 동시 물리 미션으로 편집 금지 |
 | 4 | G07 receipt / source SHA | 발행 간격, 헤더 및 원본 불변성, 제어 publisher 0 |
 OBS에서 화면 캡처 및 텍스트 소스에 profile/Run ID/실험 범위를 넣는다. 서로 다른 실행은 split scene 또는 별도 장면으로 구분한다. 원본 영상/Owner 로그 공개는 권리 확인 전 금지. 사용자 GUI 확인은 G09. 데모가 미션 성공 증거를 대신하지 않는다.
+
+OBS 권장 녹화 1080p/30fps; 이는 영상 저장 설정이며 Overlay의 발행 5Hz 제한을 변경하지 않습니다. 로컬 영상 제출 가능(공개 업로드 필수 아님).
