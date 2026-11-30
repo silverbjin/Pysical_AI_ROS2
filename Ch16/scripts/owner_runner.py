@@ -152,7 +152,7 @@ def run(a):
     write(d/'owner_result.json',dict(verdict=verdict,check=a.check,run_id=rid,source_sha=pin,scope=info['environment'],
               exit_code=rc,forced=forced,residual_containers=len(residual),reason=reason,
               owner_acceptance='USER_REVIEW_REQUIRED' if not ci else 'CI_NOT_OWNER',owner_gui=runtime_data.get('owner_gui','NOT_RUN'),
-              final_status='REQUIRES_EXTERNAL_ARCHIVE_RECEIPT')))
+              final_status='REQUIRES_EXTERNAL_ARCHIVE_RECEIPT'))
     archive_result(d)
     print('CH16_OWNER_RESULT='+verdict,flush=True)
     return 0 if verdict=='PASS' else (130 if verdict=='CANCELED' else 1)

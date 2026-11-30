@@ -574,7 +574,7 @@ jobs:
           retention-days: 30
   g09-entrypoint:
     if: contains(github.event.head_commit.message, 'G09:')
-    needs: g00-baseline
+    needs: g09-static
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -621,7 +621,7 @@ jobs:
           retention-days: 30
   g09-physical:
     if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-physical:')
-    needs: g00-baseline
+    needs: g09-static
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -660,7 +660,7 @@ jobs:
           retention-days: 30
   g09-faults:
     if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-faults:')
-    needs: g00-baseline
+    needs: g09-static
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -699,7 +699,7 @@ jobs:
           retention-days: 30
   g09-demo:
     if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-demo:')
-    needs: g00-baseline
+    needs: g09-static
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -738,7 +738,7 @@ jobs:
           retention-days: 30
   g09-bootstrap:
     if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-bootstrap:')
-    needs: g00-baseline
+    needs: g09-static
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -780,3 +780,21 @@ jobs:
           name: ch16-g09-bootstrap-receipts
           path: ch16-g09-bootstrap-public/
           retention-days: 30
+  g09-static:
+    if: contains(github.event.head_commit.message, 'G09:') || contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-physical:') || contains(github.event.head_commit.message, 'G09-faults:') || contains(github.event.head_commit.message, 'G09-demo:') || contains(github.event.head_commit.message, 'G09-bootstrap:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Parse all Ch16 Python and shell before runtime fanout
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/Ch16/scripts"
+          python3 Ch16/scripts/g09_static_audit.py
+          python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
