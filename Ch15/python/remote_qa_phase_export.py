@@ -113,7 +113,7 @@ def _snapshot(out,uid,gid):
     finally:os.close(fd)
 
 
-def verify_guest_phase(data,*,fixture=False):
+def verify_guest_phase(data,*,fixture=False,instance=None):
     if set(data)!=set(FILES):
         raise ValueError("EXPORT_FILE_SET")
     obj=json.loads(data["guest-phase.json"],object_pairs_hook=gate.unique_pairs)
@@ -123,12 +123,38 @@ def verify_guest_phase(data,*,fixture=False):
             or obj["owner_environment_acceptance"] is not False
             or data["status.txt"]!=b"EXIT=0\nREVIEW_REQUIRED\n"):
         raise ValueError("EXPORT_PHASE_RECEIPT")
+    decoded={}
     for field,file in (("host_samples","host/samples.jsonl"),("guard_samples","service-guard.jsonl"),
                        ("timex_samples","timex-samples.jsonl")):
         lines=data[file].splitlines()
         if (type(obj[field]) is not int or obj[field]!=len(lines) or len(lines)<2
                 or not data[file].endswith(b"\n")):
             raise ValueError("EXPORT_SAMPLE_COUNT")
+        values=[json.loads(line,object_pairs_hook=gate.unique_pairs) for line in lines]
+        if any(not isinstance(x,dict) or type(x.get("monotonic_ns")) is not int or x["monotonic_ns"]<=0 for x in values):
+            raise ValueError("EXPORT_RAW_MONOTONIC")
+        if any(b["monotonic_ns"]<=a["monotonic_ns"] for a,b in zip(values,values[1:])):
+            raise ValueError("EXPORT_RAW_MONOTONIC")
+        decoded[field]=values
+    hosts,guards,timex=(decoded[k] for k in ("host_samples","guard_samples","timex_samples"))
+    a,b=hosts[0]["monotonic_ns"],hosts[-1]["monotonic_ns"]
+    if (type(obj["host_duration_ns"]) is not int or obj["host_duration_ns"]!=b-a
+            or any(x.get("scope")!="wsl_host" for x in hosts)
+            or any(x.get("ok") is not True or x.get("mode")!=obj["guard_mode"] for x in guards)
+            or any(type(x.get("modes")) is not int or x["modes"]!=0 for x in timex)
+            or guards[0]["monotonic_ns"]>a or guards[-1]["monotonic_ns"]<b
+            or timex[0]["monotonic_ns"]>a or timex[-1]["monotonic_ns"]<b):
+        raise ValueError("EXPORT_RAW_WINDOW")
+    if not fixture and obj["guard_mode"]=="qualification":
+        from remote_qa_guest_ownership import BOOT
+        actual=guards[0].get("instance")
+        if (not isinstance(actual,dict) or set(actual)!={"boot_id","pid1_start_ticks"}
+                or not isinstance(actual["boot_id"],str) or not BOOT.fullmatch(actual["boot_id"])
+                or not isinstance(actual["pid1_start_ticks"],str) or not re.fullmatch(r"[1-9][0-9]*",actual["pid1_start_ticks"])
+                or (instance is not None and actual!=instance)
+                or any(x.get("instance")!=actual or x.get("state")!={"ActiveState":"inactive","SubState":"dead","UnitFileState":"disabled","MainPID":"0"} for x in guards)
+                or any(y["monotonic_ns"]-x["monotonic_ns"]>10_000_000_000 for seq in (guards,timex) for x,y in zip(seq,seq[1:]))):
+            raise ValueError("EXPORT_RAW_GUARD_TIMEX")
     if fixture:
         if obj["qualification_duration_candidate"] is not False or obj["guard_mode"]!="fixture":
             raise ValueError("EXPORT_FIXTURE_RECEIPT")
