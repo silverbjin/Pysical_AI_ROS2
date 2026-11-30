@@ -20,6 +20,9 @@ import remote_qa_concurrent_load as load
 import remote_qa_fixed_controller as controller
 import remote_qa_host_stage_gate as h
 import remote_qa_container_receipts as receipts
+import remote_qa_load_barrier as barrier
+import remote_qa_load_anchors as anchors
+import clock_diag
 import test_remote_qa_container_receipts as rt
 
 RID="a"*32
@@ -46,6 +49,7 @@ class GuestJournal(unittest.TestCase):
         self.path=Path(self.tmp.name)
         f=rt.ContainerReceiptTests("test_full_two_container_exact_id_lifecycle")
         f.use_v2=True
+        f.actual_instance=o.guest_instance()
         f.setUp();self.addCleanup(f.doCleanups)
         self.f=f
         self.spec=f.spec
@@ -69,6 +73,9 @@ class GuestJournal(unittest.TestCase):
             self.state[role]="created"
             if self.fail=="create":raise RuntimeError("fixture lost response")
             return self.f.ids[role]+"\n"
+        if op==["container","exec"]:
+            self.assertIn(args[4],self.f.ids.values())
+            return json.dumps(clock_diag.sample(scope="container_idle"))
         role=next(r for r,cid in self.f.ids.items() if cid==args[-1])
         if op==["container","inspect"]:
             obj=self.f.inspect(role,self.state[role])
@@ -118,6 +125,8 @@ class GuestJournal(unittest.TestCase):
             self.assertEqual(argv,t.rpc_argv(WSL,plan,asha,op,role))
             if op in d.MUTATIONS:
                 self.assertTrue((f.p/receipts.filename(role,op+"-claim")).exists())
+            if op=="release-sampling":
+                self.assertTrue((f.p/"host-docker-sampling-release.claim.json").exists())
             calls.append(op)
             result=self.task.operation(op,role)
             return {"returncode":0,"timed_out":False,"truncated":False,
@@ -133,6 +142,26 @@ class GuestJournal(unittest.TestCase):
         self.assertEqual(self.state,{"plain":"created","ros":"created"})
         self.assertEqual(set(ids),set(c.ROLES))
         task.start_created()
+        shared=self.path/"shared";shared.mkdir(mode=0o755)
+        outputs={role:self.path/role for role in barrier.ROLES}
+        for role,out in outputs.items():out.mkdir(mode=0o700);os.chown(out,1000,1000)
+        with patch.object(self.task,"_barrier_paths",return_value=(shared,outputs)):
+            self.assertFalse(transport.sampling_ready()["ready"])
+            capture=anchors.LoadAnchors(task,transport.observe)
+            with self.assertRaises(FileNotFoundError):transport.release_sampling(capture)
+            for role,out in outputs.items():
+                path=out/barrier.READY
+                path.write_bytes(barrier.canonical({"scope":"RQA_LOAD_READY_HINT_V1","request_id":self.spec["request_id"],
+                    "role":role,"boot_id":barrier.boot_id(),"ready_ns":time.monotonic_ns()}))
+                path.chmod(0o600);os.chown(path,1000,1000)
+            self.assertTrue(transport.sampling_ready()["ready"])
+            capture.capture("before")
+            release=transport.release_sampling(capture)
+            self.assertEqual(release["spec_sha256"],s.spec_hash(self.spec))
+            self.assertEqual(barrier.read_record(shared/barrier.RELEASE,0,0,0o444),release)
+            self.assertTrue((f.p/"host-docker-sampling-release.json").exists())
+            self.assertTrue((self.path/"docker-sampling-release.json").exists())
+            with self.assertRaises(ValueError):transport.release_sampling(capture)
         for role in c.ROLES:self.state[role]="exited"
         result=task.finish()
         self.assertEqual(result["census"],self.spec["baseline"])
@@ -143,6 +172,7 @@ class GuestJournal(unittest.TestCase):
         self.assertEqual(calls.count("start"),2)
         self.assertEqual(calls.count("remove"),2)
         print("RQA_FIXED_DOCKER_DUAL_JOURNAL_PASS host=true guest_root=true daemon=fixture owner=false")
+        print("RQA_FIXED_LOAD_BARRIER_RPC_PASS host_claim=true guest_claim=true before_anchors=true daemon=fixture owner=false")
 
     def test_pinned_image_and_guard_fail_before_mutation(self):
         self.bad_image=True
