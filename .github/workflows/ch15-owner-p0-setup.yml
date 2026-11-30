@@ -45,7 +45,7 @@ jobs:
           if($LASTEXITCODE -ne 0 -or $expected -notmatch '^[0-9a-f]{64}$'){throw 'SOURCE_HASH_FAIL'}
           Write-Host "P0_RAW_RELEASE_SHA256=$expected"
           # Reuse actual ACL/task helpers, but never run the installer or a clock/WSL operation.
-          foreach($name in @('Resolve-Sid','Assert-Plain','Protect-Root','Assert-ProtectedRoot','Get-TaskArgs','Register-Fixed','Assert-Task')){
+          foreach($name in @('Resolve-Sid','Assert-Plain','Protect-Root','Assert-ProtectedRoot','Get-TaskArgs','Register-Fixed','Assert-Task','Hash','Replace-Config')){
             $fn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq $name},$true)
             if($null -eq $fn){throw "MISSING_HELPER $name"}
             . ([scriptblock]::Create($fn.Extent.Text))
@@ -66,6 +66,23 @@ jobs:
           try{
             New-Item -ItemType Directory -Path $root|Out-Null
             Protect-Root;Assert-ProtectedRoot
+            # Exercise atomic replacement, drift rejection, and exact byte restoration on a fixture file.
+            $agent=$root
+            $cfgPath=Join-Path $root 'fixture-config.json'
+            $utf8=[Text.UTF8Encoding]::new($false)
+            $original=$utf8.GetBytes('{"exec_mode":"allowlist","allowed_commands":["whoami"]}')
+            $revised=$utf8.GetBytes('{"exec_mode":"allowlist","allowed_commands":["whoami","hostname"]}')
+            [IO.File]::WriteAllBytes($cfgPath,$original)
+            $before=Hash $cfgPath
+            Replace-Config $revised $before
+            $after=Hash $cfgPath
+            if($before -eq $after -or [IO.File]::ReadAllText($cfgPath) -cne $utf8.GetString($revised)){throw 'CONFIG_FIXTURE_REPLACE_FAIL'}
+            $driftRejected=$false
+            try{Replace-Config $original $before}catch{if($_.Exception.Message -eq 'CONFIG_DRIFT_NO_OVERWRITE'){$driftRejected=$true}else{throw}}
+            if(-not $driftRejected -or (Hash $cfgPath) -ne $after){throw 'CONFIG_FIXTURE_DRIFT_FAIL'}
+            Replace-Config $original $after
+            if((Hash $cfgPath) -ne $before){throw 'CONFIG_FIXTURE_ROLLBACK_FAIL'}
+            Write-Host 'P0_CONFIG_FIXTURE_REPLACE_DRIFT_ROLLBACK_PASS'
             # Harmless stubs only, not the actual admin smoke or recovery code.
             [IO.File]::WriteAllText((Join-Path $root 'admin-readonly.ps1'),'exit 0')
             [IO.File]::WriteAllText((Join-Path $root 'p2-once.ps1'),'exit 0')
