@@ -48,10 +48,40 @@ def pack(run):
     print('CH15_OWNER_EVIDENCE='+str(arc),flush=True)
     print('CH15_ARCHIVE_SHA256='+receipt['archive_sha256'],flush=True)
     return receipt
+LOG_HEARTBEAT_SECONDS=15
 def run_logged(cmd,log,env=None,timeout=None):
-    with log.open('wb') as f:
+    # Keep the child's original raw file output; mirror from a separate reader.
+    # No pipe backpressure or unbounded in-memory buffering; heartbeat is display only.
+    import codecs
+    decoder=codecs.getincrementaldecoder('utf-8')(errors='replace')
+    start=time.monotonic()
+    next_heartbeat=start+LOG_HEARTBEAT_SECONDS
+    print('CH15_LOG='+str(log),flush=True)
+    with log.open('wb') as f, log.open('rb',buffering=0) as reader:
         p=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True,env=env)
-        try:return p.wait(timeout=timeout)
+        def mirror():
+            data=reader.read(65536)
+            if data:
+                sys.stdout.write(decoder.decode(data))
+                sys.stdout.flush()
+            return bool(data)
+        try:
+            while True:
+                had_data=mirror()
+                rc=p.poll()
+                if rc is not None:
+                    while mirror():pass
+                    sys.stdout.write(decoder.decode(b'',final=True))
+                    sys.stdout.flush()
+                    return rc
+                now=time.monotonic()
+                if timeout is not None and now-start>=timeout:
+                    raise subprocess.TimeoutExpired(cmd,timeout)
+                if now>=next_heartbeat:
+                    print(f'\\nCH15_RUNNING elapsed={now-start:.1f}s log={log.name}',flush=True)
+                    next_heartbeat=now+LOG_HEARTBEAT_SECONDS
+                if not had_data:
+                    time.sleep(min(.1,max(0,timeout-(now-start))) if timeout is not None else .1)
         except BaseException:
             try:os.killpg(p.pid,signal.SIGINT)
             except ProcessLookupError:pass
@@ -173,6 +203,7 @@ def main():
         result.update(exit_code=rc,end_wall_ns=time.time_ns(),physical_full='BLOCKED',physical_fault='BLOCKED_PHYSICAL_FAULT')
         put(run/'process_audit.json',dict(profiles=audit))
         put(run/'owner-result.json',result)
+        print('CH15_STAGE=EVIDENCE_PACK',flush=True)
         try:pack(run)
         except Exception as e:print('CH15_ARCHIVE_FAIL '+repr(e),file=sys.stderr);rc=1
         print('CH15_OWNER_RESULT='+json.dumps(result),flush=True)
