@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +16,10 @@ import remote_qa_guest_ownership as o
 import remote_qa_load_spec as s
 import remote_qa_guest_launch as l
 import remote_qa_container_contract as c
+import remote_qa_concurrent_load as load
+import remote_qa_fixed_controller as controller
+import remote_qa_host_stage_gate as h
+import remote_qa_container_receipts as receipts
 import test_remote_qa_container_receipts as rt
 
 RID="a"*32
@@ -40,9 +45,10 @@ class GuestJournal(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.path=Path(self.tmp.name)
         f=rt.ContainerReceiptTests("test_full_two_container_exact_id_lifecycle")
+        f.use_v2=True
         f.setUp();self.addCleanup(f.doCleanups)
         self.f=f
-        self.spec=s.build("b"*40,"c"*64,f.f.rid,1000,1000,f.base,f.spec["plans"]["plain"]["image_id"])
+        self.spec=f.spec
         self.state={};self.ops=[];self.fail=None;self.block=None;self.bad_image=False
         self.task=d.GuestDocker(self.path,self.spec,lambda op:op!=self.block,self.transport)
 
@@ -100,6 +106,42 @@ class GuestJournal(unittest.TestCase):
         for op,role in (("create","plain"),("create","ros"),("start","plain"),("remove","plain")):
             with self.assertRaisesRegex(ValueError,"GUEST_DOCKER_UNCERTAIN_OPERATION"):self.task.operation(op,role)
         self.assertEqual(self.ops,[("create","plain")])
+
+    def test_host_and_guest_durable_journals_share_fixed_rpc(self):
+        f=self.f
+        plan=l.fixed_plan(self.spec["source_pin"],self.spec["manifest_sha256"],f.f.rid,
+                          "docker",1000,1000,load_spec=self.spec)
+        arm=f.f.arm("docker",f.f.newinst)
+        asha=g.digest(arm)
+        calls=[]
+        def rpc(argv,timeout):
+            op,role=argv[-2:]
+            role=None if role=="none" else role
+            self.assertEqual(argv,t.rpc_argv(WSL,plan,asha,op,role))
+            if op in d.MUTATIONS:
+                self.assertTrue((f.p/receipts.filename(role,op+"-claim")).exists())
+            calls.append(op)
+            result=self.task.operation(op,role)
+            return {"returncode":0,"timed_out":False,"truncated":False,
+                    "stdout":g.canonical({"spec_sha256":s.spec_hash(self.spec),"operation":op,
+                                           "role":role,"result":result}).decode("ascii"),"stderr":""}
+        ctrl=controller.FixedController(f.p,f.e,WSL,rpc,lambda *args:True)
+        transport=t.FixedDockerTransport(ctrl,plan,asha,time.monotonic()+120)
+        self.assertEqual(transport.preflight()["census"],self.spec["baseline"])
+        with self.assertRaises(ValueError):transport(c.create_argv(self.spec["plans"]["plain"]),30)
+        with self.assertRaises(ValueError):transport([*o.DOCKER,"container","rm","--force",f.ids["plain"]],30)
+        task=load.ConcurrentLoad(f.p,f.e,self.spec,transport,lambda *args:True,time.monotonic()+120)
+        task.start_both()
+        for role in c.ROLES:self.state[role]="exited"
+        result=task.finish()
+        self.assertEqual(result["census"],self.spec["baseline"])
+        for role in c.ROLES:
+            self.assertTrue((self.path/self.task._name(role,"removed")).exists())
+            self.assertTrue((f.p/receipts.filename(role,"removed")).exists())
+        self.assertEqual(calls.count("create"),2)
+        self.assertEqual(calls.count("start"),2)
+        self.assertEqual(calls.count("remove"),2)
+        print("RQA_FIXED_DOCKER_DUAL_JOURNAL_PASS host=true guest_root=true daemon=fixture owner=false")
 
     def test_pinned_image_and_guard_fail_before_mutation(self):
         self.bad_image=True
