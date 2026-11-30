@@ -19,6 +19,8 @@ import remote_qa_host_stage_gate as host
 import remote_qa_recovery_journal as journal
 import remote_qa_watchdog as watchdog
 import remote_qa_qualification as qualification
+import remote_qa_guest_launch as launch
+import remote_qa_guest_control as control
 
 WORKER=r"""
 import pathlib,sys,time
@@ -193,6 +195,84 @@ class ActualHostGuestChain(unittest.TestCase):
                         print("RQA_ACTUAL_HOST_GUEST_CHAIN_PASS durable_claim_first=true actual_exit0=true guest_empty=true owner=false")
                 finally:
                     for name in (unit,anchor,slice_name):
+                        run(["/usr/bin/systemctl","stop",name],check=False)
+
+
+class ActualFixedGuestControl(unittest.TestCase):
+    def test_control_launch_claim_and_actual_terminal(self):
+        self.assertEqual(os.geteuid(),0)
+        rid=uuid.uuid4().hex
+        stage="apply"
+        unit=service.unit_name(rid,stage)
+        slice_name=ownership.group_name(rid)
+        with tempfile.TemporaryDirectory(prefix="ch15-rqa-control-ci-",dir="/run") as temp:
+            root=Path(temp);out=root/"out";out.mkdir(mode=0o700)
+            # The actual control uses fixed argv only. This fixture substitutes
+            # the benign worker for the WSL-only transaction launcher.
+            with patch.object(gate,"ROOT",root/"gate"),patch.object(launch,"check_request",return_value=None):
+                try:
+                    a=control.create_anchor(rid,ownership.guest_instance())
+                    self.assertEqual(a["group"]["populated"],0)
+                    with self.assertRaises(FileExistsError):control.create_anchor(rid,ownership.guest_instance())
+                    plan=launch.fixed_plan("a"*40,"b"*64,rid,stage,1000,1000)
+                    cmd=launch.command_hash(plan)
+                    arm=control.prepare(plan,"c"*64,"d"*64);asha=gate.digest(arm)
+                    worker=WORKER.replace('"idle"','"apply"').replace("time.sleep(60)","sys.exit(0)")
+                    argv=["/usr/bin/systemd-run","--quiet","--unit="+unit,"--slice="+slice_name,
+                          "--property=Type=exec","--property=KillMode=control-group","--property=Delegate=no",
+                          "--property=TimeoutStopSec=5s","--property=RuntimeMaxSec=80s","--remain-after-exit",
+                          sys.executable,"-c",worker,MODULES,str(gate.ROOT),rid,asha,cmd,str(out)]
+                    with patch.object(launch,"service_argv",return_value=argv):
+                        control.start(plan,asha)
+                        wait_until(lambda:(out/"waiting").exists())
+                        birth=control.birth(plan,asha)
+                        self.assertFalse((out/"side-effect").exists())
+                        with self.assertRaises(FileNotFoundError):control.consumed(plan,asha)
+                        control.release(plan,asha,gate.digest(birth))
+                        wait_until(lambda:(out/"replay-denied").exists())
+                        receipt=control.consumed(plan,asha)
+                        self.assertEqual(receipt["command_sha256"],cmd)
+                        def ended():
+                            try:return control.terminal(plan,asha)
+                            except (ValueError,RuntimeError):return None
+                        end=time.monotonic()+15;result=None
+                        while time.monotonic()<end and result is None:
+                            result=ended()
+                            if result is None:time.sleep(.05)
+                        self.assertIsNotNone(result)
+                        self.assertEqual(result["exitcode"],0)
+                        self.assertEqual(result["group"]["populated"],0)
+                        # Duplicate launch is denied even after successful exit.
+                        with self.assertRaises(FileExistsError):control.start(plan,asha)
+                        print("RQA_ACTUAL_FIXED_GUEST_CONTROL_PASS anchor=true claim_first=true consume=true terminal=true owner=false")
+                finally:
+                    for name in (unit,control.anchor_name(rid),slice_name):
+                        run(["/usr/bin/systemctl","stop",name],check=False)
+
+    def test_uncertain_launch_claim_blocks_retry_and_release(self):
+        rid=uuid.uuid4().hex
+        stage="apply"
+        with tempfile.TemporaryDirectory(prefix="ch15-rqa-control-ci-",dir="/run") as temp:
+            with patch.object(gate,"ROOT",Path(temp)/"gate"),patch.object(launch,"check_request",return_value=None):
+                try:
+                    control.create_anchor(rid,ownership.guest_instance())
+                    plan=launch.fixed_plan("a"*40,"b"*64,rid,stage,1000,1000)
+                    arm=control.prepare(plan,"c"*64,"d"*64);asha=gate.digest(arm)
+                    original=control.checked
+                    def fail_launch(argv,timeout):
+                        if argv[0]=="/usr/bin/systemd-run":raise RuntimeError("fixture lost dispatch")
+                        return original(argv,timeout)
+                    with patch.object(control,"checked",side_effect=fail_launch):
+                        with self.assertRaisesRegex(RuntimeError,"fixture lost dispatch"):control.start(plan,asha)
+                    path=gate.open_gate(rid,stage)
+                    self.assertTrue((path/"launch-claim.json").exists())
+                    self.assertFalse((path/"launch-done.json").exists())
+                    with self.assertRaises(FileExistsError):control.start(plan,asha)
+                    with self.assertRaises(FileNotFoundError):control.birth(plan,asha)
+                    with self.assertRaises(FileNotFoundError):control.release(plan,asha,"e"*64)
+                    print("RQA_FIXED_GUEST_CONTROL_UNCERTAIN_LAUNCH_PASS retry=false release=false owner=false")
+                finally:
+                    for name in (service.unit_name(rid,stage),control.anchor_name(rid),ownership.group_name(rid)):
                         run(["/usr/bin/systemctl","stop",name],check=False)
 
 
