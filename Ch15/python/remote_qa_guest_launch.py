@@ -27,6 +27,8 @@ SOURCE_FILES=(
     "python/clock_diag.py",
     "python/remote_qa_guest_idle.py",
     "python/remote_qa_guest_load_host.py",
+    "python/remote_qa_load_barrier.py",
+    "python/remote_qa_container_sample.py",
     "python/remote_qa_load_spec.py",
     "python/remote_qa_container_contract.py",
     "python/remote_qa_container_anchor.py",
@@ -259,6 +261,11 @@ def check_request(plan,arm):
         import remote_qa_load_spec as spec
         if spec.read_protected(plan["source_pin"],plan["manifest_sha256"],plan["request_id"],uid,gid)!=plan["load_spec"]:
             raise ValueError("LOAD_PROTECTED_SPEC_DRIFT")
+        import remote_qa_load_barrier as barrier
+        shared=protected_dir(request/"load-barrier")
+        native_root_device(shared)
+        barrier.shared_dir(shared)
+        if any(shared.iterdir()):raise ValueError("LOAD_BARRIER_NOT_EMPTY")
         docker=protected_dir(request/"docker")
         native_root_device(docker)
         if set(p.name for p in docker.iterdir())!={"plain","ros"}:raise ValueError("LOAD_OUTPUT_SET")
