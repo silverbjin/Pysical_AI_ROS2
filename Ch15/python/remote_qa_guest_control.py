@@ -203,7 +203,14 @@ def progress(plan,arm_sha):
         witness=None
     if witness is not None:
         return {"state":"EXITED","consume":consumed(plan,arm_sha),"terminal":witness}
-    if s.observe_stage(plan["request_id"],plan["stage"])!=b["witness"]:
+    try:
+        live=s.observe_stage(plan["request_id"],plan["stage"])
+    except (FileNotFoundError,ValueError,RuntimeError):
+        # Read-only race: the exact invocation may have exited between
+        # observations. Require full terminal proof, not inferred success.
+        witness=terminal(plan,arm_sha)
+        return {"state":"EXITED","consume":consumed(plan,arm_sha),"terminal":witness}
+    if live!=b["witness"]:
         raise ValueError("CONTROL_PROGRESS_IDENTITY")
     try:
         receipt=consumed(plan,arm_sha)
