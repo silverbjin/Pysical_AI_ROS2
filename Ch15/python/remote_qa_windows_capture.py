@@ -17,6 +17,8 @@ import remote_qa_recovery_journal as journal
 import remote_qa_guest_gate as gate
 import remote_qa_guest_ownership as ownership
 import remote_qa_watchdog as watchdog
+import remote_qa_fixed_controller as controller
+import remote_qa_restore_adapter as restore
 
 PERIOD_NS=50_000_000
 MAX_GAP_NS=250_000_000
@@ -24,6 +26,26 @@ MAX_BRACKET_NS=5_000_000
 MAX_PHASE_S=900
 MIN_VALID_NS=600_000_000_000
 MAX_ANCHOR_RTT_NS=500_000_000
+
+
+def anchor_argv(wsl,pin,manifest_sha,rid):
+    controller.validate_wsl(wsl)
+    journal.hexstr(pin,40) or _invalid_anchor()
+    journal.hexstr(manifest_sha,64) or _invalid_anchor()
+    ownership.request_id(rid)
+    return [wsl,"--distribution","Ubuntu-24.04","--user","root","--exec",
+            "/usr/bin/python3","-I","-B","/opt/ch15-rqa/"+pin+"/python/remote_qa_clock_anchor.py",
+            pin,manifest_sha,rid]
+
+
+def _invalid_anchor():
+    raise ValueError("ANCHOR_SOURCE_IDENTITY")
+
+
+def fixed_anchor(wsl,pin,manifest_sha,rid,transport):
+    """Read-only exact source path; caller must already verify protected bundle."""
+    argv=anchor_argv(wsl,pin,manifest_sha,rid)
+    return controller.decode_receipt(restore.checked_transport(transport,argv,5,"CLOCK_ANCHOR_TRANSPORT"))
 
 
 def windows_utc_reader():
@@ -213,8 +235,8 @@ class WindowsPhaseCapture:
         self._check()
 
     def finish(self):
-        self._check()
         try:
+            self._check()
             rows,self.after=self._anchors("after")
             with journal.plain(self.path/"anchors.jsonl").open("a",encoding="ascii",newline="\n") as f:
                 for row in rows:jsonline(f,row)
