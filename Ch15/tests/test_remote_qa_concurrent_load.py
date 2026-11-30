@@ -61,6 +61,27 @@ class ConcurrentLoadTests(unittest.TestCase):
         self.assertEqual(self.ops,[("create","plain"),("create","ros"),("start","plain"),("start","ros"),("remove","plain"),("remove","ros")])
         self.assertFalse(result["owner_environment_acceptance"])
 
+    def test_staggered_natural_exit_does_not_race_census(self):
+        self.task.create_both()
+        self.assertEqual(self.state,{"plain":"created","ros":"created"})
+        self.task.start_created()
+        self.state["plain"]="exited"
+        original=self.task.inspect
+        census=self.task.census
+        count=[0]
+        def inspect(role):
+            if role=="ros":
+                count[0]+=1
+                if count[0]>=2:self.state["ros"]="exited"
+            return original(role)
+        def stable_census():
+            self.assertNotIn("running",self.state.values())
+            return census()
+        self.task.inspect=inspect
+        self.task.census=stable_census
+        self.assertEqual(self.task.finish()["census"],self.f.base)
+        self.assertGreaterEqual(count[0],2)
+
     def test_lost_create_is_uncertain_no_retry_or_name_lookup(self):
         self.fail=("create","plain")
         with self.assertRaisesRegex(RuntimeError,"lost create"):self.task.start_both()
