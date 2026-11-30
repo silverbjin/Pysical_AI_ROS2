@@ -16,6 +16,8 @@ import remote_qa_idle_transfer as t
 import remote_qa_guest_launch as l
 import remote_qa_guest_gate as g
 import remote_qa_fixed_controller as c
+import remote_qa_watchdog as w
+from test_remote_qa_windows_capture import INSTANCE,fixture_anchor
 from test_remote_qa_guest_idle import GUARD,SOURCE
 import remote_qa_guest_idle as idle
 
@@ -38,6 +40,37 @@ class TransferContract(unittest.TestCase):
         self.assertEqual(t.decode_chunk(part,rec,0),raw)
         for patch in ({"offset":1},{"bytes":999},{"chunk_sha256":"0"*64},{"data":"!!!"}):
             with self.assertRaises(ValueError):t.decode_chunk(dict(part,**patch),rec,0)
+
+    def test_synthetic_full_windows_coverage_is_recomputed_from_raw_bytes(self):
+        # Synthetic parser test only; no real 600-second capture.
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"idle";p.mkdir()
+            first=1_000_000_000;last=first+610_000_000_000
+            count=(last-first)//50_000_000+1
+            rows=[]
+            for i in range(count):
+                q=first+i*50_000_000
+                rows.append({"scope":"windows","sim_time":None,"monotonic_ns":q,
+                             "reads":{"realtime":{"m0":q-2,"m1":q-1,"value_ns":q+10**18}}})
+            raw=b"".join(g.canonical(row) for row in rows)
+            (p/"windows.jsonl").write_bytes(raw)
+            anchors=[]
+            for phase,base in (("before",first+100_000_000),("after",first+605_000_000_000)):
+                for i in range(5):
+                    q=base+i*1_000_000
+                    anchors.append({"phase":phase,"qpc_before_ns":q,"qpc_after_ns":q+1000,
+                                    "guest":fixture_anchor()["sample"],"exit":0})
+            anchor_raw=b"".join(g.canonical(row) for row in anchors)
+            (p/"anchors.jsonl").write_bytes(anchor_raw)
+            rec={"scope":"RQA_WINDOWS_PHASE_CAPTURE_ONLY","request_id":RID,"instance":INSTANCE,"phase":"idle",
+                 "samples":{"samples":count,"first_qpc_ns":first,"last_qpc_ns":last,
+                            "duration_ns":last-first,"gaps":0,"wide_brackets":0,"sha256":e.sha(raw)},
+                 "anchor_elapsed_lower_ns":anchors[5]["qpc_before_ns"]-anchors[0]["qpc_after_ns"],
+                 "anchors_sha256":e.sha(anchor_raw),"coverage_candidate":True,"owner_environment_acceptance":False}
+            w.marker(p,"windows-capture.json",rec)
+            self.assertEqual(t.verify_windows_capture(p,rec,RID,INSTANCE),g.digest(rec))
+            (p/"windows.jsonl").write_bytes(raw[:-1])
+            with self.assertRaisesRegex(ValueError,"IDLE_WINDOWS_SAMPLE_HASH"):t.verify_windows_capture(p,rec,RID,INSTANCE)
 
     def test_archive_extra_member_and_tamper_rejected(self):
         buf=io.BytesIO()
