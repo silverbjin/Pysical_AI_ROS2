@@ -8,7 +8,7 @@ Collector stages remain blocked until their new request-owned implementation.
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import stat
 import sys
@@ -131,8 +131,8 @@ def fixed_plan(pin,manifest_sha,rid,stage,uid,gid):
         raise ValueError("COLLECTOR_NOT_RELEASED")
     if any(type(v) is not int or not 1<=v<=2147483647 for v in (uid,gid)):
         raise ValueError("NORMAL_USER_ID")
-    root=INSTALL/pin
-    request=STATE/rid
+    root=PurePosixPath(INSTALL.as_posix())/pin
+    request=PurePosixPath(STATE.as_posix())/rid
     out=request/("postflight" if stage=="postflight" else "guest")
     argv=["/usr/bin/python3","-I","-B",str(root/"scripts/guest_timesyncd_transaction.py"),stage,str(out)]
     if stage=="postflight":
@@ -158,7 +158,7 @@ def command_hash(plan):
 def service_argv(plan,arm_sha):
     """Only the fixed launcher path, not the transaction itself, is started."""
     command_hash(plan);hex_value(arm_sha,HEX64)
-    rid=plan["request_id"];stage=plan["stage"];root=INSTALL/plan["source_pin"]
+    rid=plan["request_id"];stage=plan["stage"];root=PurePosixPath(INSTALL.as_posix())/plan["source_pin"]
     return ["/usr/bin/systemd-run","--quiet","--unit=ch15rqa"+rid+"-"+stage+".service",
             "--slice=ch15rqa"+rid+".slice","--property=Type=exec",
             "--property=KillMode=control-group","--property=Delegate=no",
