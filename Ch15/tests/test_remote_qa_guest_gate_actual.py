@@ -15,6 +15,10 @@ sys.path.insert(0,MODULES)
 import remote_qa_guest_gate as gate
 import remote_qa_guest_ownership as ownership
 import remote_qa_guest_service as service
+import remote_qa_host_stage_gate as host
+import remote_qa_recovery_journal as journal
+import remote_qa_watchdog as watchdog
+import remote_qa_qualification as qualification
 
 WORKER=r"""
 import pathlib,sys,time
@@ -103,6 +107,84 @@ class ActualStageGate(unittest.TestCase):
                     run(["/usr/bin/systemctl","stop",unit])
                     self.assertTrue(ownership.group_empty(birth["witness"]["group"],ownership.observe_group(rid)))
                     print("RQA_ACTUAL_GUEST_STAGE_GATE_PASS no_pre_release_effect=true mainpid_only=true replay_denied=true owner=false")
+                finally:
+                    for name in (unit,anchor,slice_name):
+                        run(["/usr/bin/systemctl","stop",name],check=False)
+
+
+class ActualHostGuestChain(unittest.TestCase):
+    def test_actual_host_claim_then_guest_consume_and_natural_exit(self):
+        self.assertEqual(os.geteuid(),0)
+        rid=uuid.uuid4().hex
+        stage="apply"  # disposable fixture only, never a service mutation.
+        anchor="ch15rqa"+rid+"-anchor.service"
+        unit=service.unit_name(rid,stage)
+        slice_name=ownership.group_name(rid)
+        with tempfile.TemporaryDirectory(prefix="ch15-rqa-ci-",dir="/run") as temp:
+            root=Path(temp)
+            out=root/"out";out.mkdir(mode=0o700)
+            state=root/"state";state.mkdir(mode=0o700)
+            with patch.object(gate,"ROOT",root/"gate"):
+                try:
+                    run(["/usr/bin/systemd-run","--quiet","--unit="+anchor,"--slice="+slice_name,
+                         "--property=Type=oneshot","--remain-after-exit","/usr/bin/true"])
+                    base="b"*64
+                    ready=dict(scope=qualification.SCOPE,runner_pin=qualification.RUNNER_PIN,
+                        candidate_pin=qualification.CANDIDATE_PIN,baseline_sha256=base,
+                        inventory_sha256="c"*64,preflight_sha256="d"*64,
+                        protected_snapshot_verified=True,workload_census_verified=True,
+                        active_containers=0,unrelated_guest_workloads=0,watchdog_verified=True)
+                    approval=dict(scope=qualification.SCOPE,request_id=rid,
+                        runner_pin=qualification.RUNNER_PIN,candidate_pin=qualification.CANDIDATE_PIN,
+                        baseline_sha256=base,operation=qualification.OP,used=False)
+                    # Exact fixture program identity; production fixed launcher
+                    # and private ACL verification are deliberately not claimed.
+                    worker=WORKER.replace('"idle"','"apply"').replace('time.sleep(60)','sys.exit(0)')
+                    cmd=hashlib.sha256(worker.encode()).hexdigest()
+                    execution=dict(scope="OWNER_REMOTE_QA_EXECUTION_V1",request_id=rid,
+                        baseline_sha256=base,production_pin="a"*40,workload_receipt_sha256="f"*64,
+                        readiness_sha256=gate.digest(ready),legacy_approval_sha256=gate.digest(approval),
+                        initial_instance=ownership.guest_instance(),
+                        stage_command_sha256={s:cmd if s==stage else "e"*64 for s in service.STAGES})
+                    p=journal.arm(state,rid,base)
+                    watchdog.prepare_lease(p)
+                    with watchdog.worker_lease(p):
+                        watchdog.marker(p,"watchdog-observed.json",watchdog.binding(journal.read(p)))
+                        esha=host.bind_approval(p,ready,approval,execution)
+                        journal.advance(p,"MUTATION_POSSIBLE")
+                        arm=gate.prepare(rid,stage,"a"*40,base,esha,cmd)
+                        arm_sha=host.record_arm(p,esha,stage,arm,cmd)
+                        run(["/usr/bin/systemd-run","--quiet","--unit="+unit,"--slice="+slice_name,
+                             "--property=Type=exec","--property=KillMode=control-group","--property=Delegate=no",
+                             "--property=TimeoutStopSec=5s","--property=RuntimeMaxSec=80s","--remain-after-exit",
+                             sys.executable,"-c",worker,MODULES,str(gate.ROOT),rid,arm_sha,cmd,str(out)])
+                        wait_until(lambda:(out/"waiting").exists())
+                        birth=gate.record_birth(rid,stage,arm_sha)
+                        birth_sha=host.record_birth(p,esha,stage,birth)
+                        self.assertFalse((out/"side-effect").exists())
+                        claim=host.claim_release(p,esha,stage)
+                        self.assertEqual(host.read(p,host.stage_file(stage,"release-claim")),claim)
+                        self.assertFalse((gate.open_gate(rid,stage)/"release.json").exists())
+                        receipt=gate.release(rid,stage,arm_sha,birth_sha)
+                        host.record_release(p,esha,stage,receipt)
+                        wait_until(lambda:(out/"replay-denied").exists())
+                        consumed=gate.read(gate.open_gate(rid,stage),"consumed.json")
+                        host.record_consume(p,esha,stage,consumed)
+                        def exited():
+                            q=run(["/usr/bin/systemctl","show","--property=ActiveState",
+                                   "--property=SubState","--property=Result","--property=ExecMainStatus",unit])
+                            return set(q.stdout.splitlines())=={"ActiveState=active","SubState=exited","Result=success","ExecMainStatus=0"}
+                        wait_until(exited)
+                        evidence=run(["/usr/bin/systemctl","show","--property=ActiveState",
+                                      "--property=SubState","--property=Result","--property=ExecMainStatus",unit]).stdout
+                        done=host.finish_stage(p,esha,stage,ownership.observe_group(rid),0,
+                                               hashlib.sha256(evidence.encode()).hexdigest())
+                        self.assertEqual(done["instance"],arm["anchor"]["instance"])
+                        self.assertTrue((out/"side-effect").exists())
+                        self.assertEqual(journal.read(p)["phase"],"MUTATION_POSSIBLE")
+                        self.assertEqual(host.claim_restart(p,esha)["target"],"Ubuntu-24.04")
+                        # No restart or restoration is actually dispatched.
+                        print("RQA_ACTUAL_HOST_GUEST_CHAIN_PASS durable_claim_first=true actual_exit0=true guest_empty=true owner=false")
                 finally:
                     for name in (unit,anchor,slice_name):
                         run(["/usr/bin/systemctl","stop",name],check=False)
