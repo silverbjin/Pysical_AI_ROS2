@@ -184,6 +184,8 @@ class FixedController:
         """Fixed transaction only; idle requires the complete capture path."""
         if plan["stage"]=="idle":
             raise ValueError("IDLE_CAPTURE_PATH_REQUIRED")
+        if plan["stage"]=="docker":
+            raise ValueError("LOAD_CAPTURE_PATH_REQUIRED")
         return self._run_stage(plan,time.monotonic()+plan["timeout_s"])
 
     def run_idle(self,plan):
@@ -211,6 +213,7 @@ class FixedController:
 
     def _run_stage(self,plan,deadline,window=None):
         stage=plan["stage"]
+        if stage=="docker":raise ValueError("LOAD_CAPTURE_PATH_REQUIRED")
         if (stage=="idle")!=(window is not None):raise ValueError("IDLE_CAPTURE_PATH_REQUIRED")
         r,e,prior=self._check(plan,"prepare")
         anchor=self._anchor(plan,r,e,prior)
