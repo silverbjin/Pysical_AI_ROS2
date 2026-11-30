@@ -6,6 +6,7 @@ matching command. A lost create response or unfinished command is HOLD,
 never a reason to discover ownership from a generic name or label.
 """
 import os
+import re
 from pathlib import PurePosixPath
 
 import remote_qa_container_contract as contract
@@ -15,7 +16,7 @@ import remote_qa_host_stage_gate as host
 import remote_qa_recovery_journal as journal
 import remote_qa_watchdog as watchdog
 
-KINDS=("create-claim","created","start-claim","exited","remove-claim","removed")
+KINDS=("create-claim","created","start-claim","started","exited","remove-claim","removed")
 
 
 def filename(role,kind):
@@ -80,6 +81,13 @@ def _created(spec,sha,role,record):
     return rec
 
 
+def _timestamp(value):
+    if (not isinstance(value,str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z",value)
+            or value.startswith("0001-")):
+        raise ValueError("DOCKER_TIMESTAMP")
+    return value
+
+
 def _history(p,spec,sha):
     """Validate exclusive ordered receipt chains; no inferred completion."""
     result={}
@@ -107,13 +115,20 @@ def _history(p,spec,sha):
             start={"created_sha256":gate.digest(records["created"]),"container_id":cid}
             if "start-claim" in records and records["start-claim"]!=start:
                 raise ValueError("DOCKER_START_CLAIM_DRIFT")
+            if "started" in records:
+                started=records["started"]
+                if (not isinstance(started,dict) or set(started)!={"start_sha256","container_id","started_at","inspect_sha256"}
+                        or started["start_sha256"]!=gate.digest(start) or started["container_id"]!=cid):
+                    raise ValueError("DOCKER_STARTED_RECORD")
+                _timestamp(started["started_at"]);host.hexfield(started["inspect_sha256"],64)
             if "exited" in records:
                 ex=records["exited"]
-                if (not isinstance(ex,dict) or set(ex)!={"start_sha256","container_id","exitcode","inspect_sha256"}
-                        or ex["start_sha256"]!=gate.digest(start) or ex["container_id"]!=cid
+                if (not isinstance(ex,dict) or set(ex)!={"started_sha256","container_id","exitcode","finished_at","inspect_sha256"}
+                        or ex["started_sha256"]!=gate.digest(records["started"]) or ex["container_id"]!=cid
                         or type(ex["exitcode"]) is not int or not 0<=ex["exitcode"]<=255):
                     raise ValueError("DOCKER_EXIT_RECORD")
                 host.hexfield(ex["inspect_sha256"],64)
+                _timestamp(ex["finished_at"])
                 remove={"exit_sha256":gate.digest(ex),"container_id":cid}
                 if "remove-claim" in records and records["remove-claim"]!=remove:
                     raise ValueError("DOCKER_REMOVE_CLAIM_DRIFT")
@@ -200,7 +215,8 @@ def _fresh(spec,hist,role,engine,inspect):
 
 def claim_start(p,execution_sha,spec,role,engine,inspect,current):
     def build(sha,hist):
-        if not all("created" in v for v in hist.values()) or any("remove-claim" in v for v in hist.values()):
+        if (not all("created" in v for v in hist.values()) or any("remove-claim" in v for v in hist.values())
+                or any("start-claim" in v and "started" not in v for v in hist.values())):
             raise ValueError("DOCKER_BOTH_CREATED_REQUIRED")
         created,fresh=_fresh(spec,hist,role,engine,inspect)
         contract.lifecycle_argv(created,fresh,"start")
@@ -209,17 +225,32 @@ def claim_start(p,execution_sha,spec,role,engine,inspect,current):
     return _guard(p,execution_sha,spec,role,"start-claim",build)
 
 
-def record_exit(p,execution_sha,spec,role,engine,inspect,current):
+def record_started(p,execution_sha,spec,role,engine,inspect,current):
     def build(sha,hist):
         start=hist[role]["start-claim"]
         created,fresh=_fresh(spec,hist,role,engine,inspect)
-        status=inspect["State"].get("ExitCode")
-        if (fresh["status"]!="exited" or type(status) is not int or not 0<=status<=255
-                or created["container_id"] in current["active"]):
-            raise ValueError("DOCKER_EXIT_NOT_VERIFIED")
+        if (fresh["status"] not in ("running","exited")
+                or (created["container_id"] in current["active"])!=(fresh["status"]=="running")):
+            raise ValueError("DOCKER_START_NOT_VERIFIED")
         _census(spec,hist,current)
         return {"start_sha256":gate.digest(start),"container_id":created["container_id"],
-                "exitcode":status,"inspect_sha256":gate.digest(inspect)}
+                "started_at":_timestamp(inspect["State"].get("StartedAt")),"inspect_sha256":gate.digest(inspect)}
+    return _guard(p,execution_sha,spec,role,"started",build)
+
+
+def record_exit(p,execution_sha,spec,role,engine,inspect,current):
+    def build(sha,hist):
+        started=hist[role]["started"]
+        created,fresh=_fresh(spec,hist,role,engine,inspect)
+        status=inspect["State"].get("ExitCode")
+        if (fresh["status"]!="exited" or type(status) is not int or not 0<=status<=255
+                or created["container_id"] in current["active"]
+                or inspect["State"].get("StartedAt")!=started["started_at"]):
+            raise ValueError("DOCKER_EXIT_NOT_VERIFIED")
+        _census(spec,hist,current)
+        return {"started_sha256":gate.digest(started),"container_id":created["container_id"],
+                "exitcode":status,"finished_at":_timestamp(inspect["State"].get("FinishedAt")),
+                "inspect_sha256":gate.digest(inspect)}
     return _guard(p,execution_sha,spec,role,"exited",build)
 
 
@@ -227,7 +258,9 @@ def claim_remove(p,execution_sha,spec,role,engine,inspect,current):
     def build(sha,hist):
         ex=hist[role]["exited"]
         created,fresh=_fresh(spec,hist,role,engine,inspect)
-        if fresh["status"]!="exited" or inspect["State"].get("ExitCode")!=ex["exitcode"]:
+        if (fresh["status"]!="exited" or inspect["State"].get("ExitCode")!=ex["exitcode"]
+                or inspect["State"].get("StartedAt")!=hist[role]["started"]["started_at"]
+                or inspect["State"].get("FinishedAt")!=ex["finished_at"]):
             raise ValueError("DOCKER_EXIT_DRIFT")
         contract.lifecycle_argv(created,fresh,"remove")
         _census(spec,hist,current)
