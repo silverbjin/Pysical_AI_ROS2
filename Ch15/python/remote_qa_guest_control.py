@@ -244,6 +244,28 @@ def idle_chunk(plan,arm_sha,terminal_sha,archive_sha,offset):
     return export.chunk(dest,plan,arm_sha,terminal_sha,archive_sha,offset)
 
 
+def docker_operation(plan,arm_sha,op,role):
+    """Fixed candidate RPC; only a consumed, exact protected V2 stage."""
+    l,g,_,o=_modules()
+    import remote_qa_guest_docker as docker
+    import remote_qa_load_spec as spec
+    if plan["stage"]!="docker":raise ValueError("CONTROL_DOCKER_STAGE")
+    path,arm=_launched(plan,arm_sha,live=False)
+    if spec.read_protected(plan["source_pin"],plan["manifest_sha256"],plan["request_id"],
+                           plan["uid"],plan["gid"])!=plan["load_spec"]:
+        raise ValueError("CONTROL_DOCKER_SPEC_DRIFT")
+    def guard(operation):
+        if o.guest_instance()!=arm["anchor"]["instance"]:raise ValueError("CONTROL_DOCKER_INSTANCE")
+        consumed(plan,arm_sha)
+        state=progress(plan,arm_sha)["state"]
+        if state not in ("RUNNING","EXITED") or (operation in ("preflight","create","start","anchor") and state!="RUNNING"):
+            raise ValueError("CONTROL_DOCKER_HOST_STAGE_STATE")
+        return True
+    guard(op)
+    result=docker.GuestDocker(path,plan["load_spec"],guard).operation(op,role)
+    return {"spec_sha256":l.command_hash(plan),"operation":op,"role":role,"result":result}
+
+
 def main():
     # Isolated interpreter cannot import sibling source before verifying it.
     # Bootstrap must use the exact protected path and verified manifest.
@@ -268,7 +290,14 @@ def main():
         raise ValueError("CONTROL_BUNDLE")
     for p in (root,*root.rglob("*")):
         l.native_root_device(p)
-    plan=l.fixed_plan(pin,manifest_sha,rid,stage,int(uid),int(gid))
+    load_spec=None
+    if stage=="docker":
+        import remote_qa_load_spec as spec
+        load_spec=spec.read_protected(pin,manifest_sha,rid,int(uid),int(gid))
+        # Do not open the production stage until the full collector and
+        # independent recovery coordinator are integrated.
+        if op!="docker-operation":raise ValueError("LOAD_CAPTURE_PATH_REQUIRED")
+    plan=l.fixed_plan(pin,manifest_sha,rid,stage,int(uid),int(gid),load_spec=load_spec)
     for p in (l.STATE/rid,l.STATE/rid/"guest"):
         l.native_root_device(p)
     _,g,_,o=_modules()
@@ -281,6 +310,8 @@ def main():
         result={"start":start,"birth":birth,"consumed":consumed,"terminal":terminal,"progress":progress}[op](plan,*args)
     elif op=="release" and len(args)==2:
         result=release(plan,*args)
+    elif op=="docker-operation" and len(args)==3 and args[2] in ("none","plain","ros"):
+        result=docker_operation(plan,args[0],args[1],None if args[2]=="none" else args[2])
     elif op=="seal-idle" and len(args)==1:
         result=seal_idle(plan,*args)
     elif op=="idle-chunk" and len(args)==4 and re.fullmatch(r"0|[1-9][0-9]{0,7}",args[3]):
