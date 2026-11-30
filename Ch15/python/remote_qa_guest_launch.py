@@ -26,6 +26,10 @@ SOURCE_FILES=(
     "python/remote_qa_clock_anchor.py",
     "python/clock_diag.py",
     "python/remote_qa_guest_idle.py",
+    "python/remote_qa_guest_load_host.py",
+    "python/remote_qa_load_spec.py",
+    "python/remote_qa_container_contract.py",
+    "python/remote_qa_container_anchor.py",
     "python/remote_qa_phase_export.py",
     "python/guest_stability_guard.py",
     "python/clock_timex_read.c",
@@ -37,7 +41,7 @@ SOURCE_FILES=(
 TRANSACTION_SHA="b61f58567766d79eccd14eae70d86dbb7815f8a69dcc58ffc8f81ae004c7edbc"
 TRANSACTION_STAGES=("apply","verify","postflight","final")
 LAUNCH_STAGES=TRANSACTION_STAGES+("idle",)
-TIMEOUTS={"apply":120,"verify":120,"postflight":180,"final":120,"idle":800}
+TIMEOUTS={"apply":120,"verify":120,"postflight":180,"final":120,"idle":800,"docker":1500}
 
 
 def hash_bytes(b):
@@ -137,37 +141,47 @@ def verify_bundle(pin,manifest_sha):
     return root
 
 
-def fixed_plan(pin,manifest_sha,rid,stage,uid,gid):
+def fixed_plan(pin,manifest_sha,rid,stage,uid,gid,*,load_spec=None):
     """Hashable immutable transaction and request-owned idle argv/environment."""
     hex_value(pin,HEX40);hex_value(manifest_sha,HEX64);hex_value(rid,HEX32)
-    if stage not in LAUNCH_STAGES:
+    if stage=="docker":
+        if load_spec is None:raise ValueError("LOAD_SPEC_REQUIRED")
+        import remote_qa_load_spec as spec
+        spec.bind(load_spec,pin,manifest_sha,rid,uid,gid)
+    elif stage not in LAUNCH_STAGES or load_spec is not None:
         raise ValueError("COLLECTOR_NOT_RELEASED")
     if any(type(v) is not int or not 1<=v<=2147483647 for v in (uid,gid)):
         raise ValueError("NORMAL_USER_ID")
     root=PurePosixPath(INSTALL.as_posix())/pin
     request=PurePosixPath(STATE.as_posix())/rid
     out=request/(stage if stage in ("postflight","idle") else "guest")
-    if stage=="idle":
-        argv=["/usr/bin/python3","-I","-B",str(root/"python/remote_qa_guest_idle.py"),pin,manifest_sha,rid]
+    if stage in ("idle","docker"):
+        script="remote_qa_guest_idle.py" if stage=="idle" else "remote_qa_guest_load_host.py"
+        argv=["/usr/bin/python3","-I","-B",str(root/"python"/script),pin,manifest_sha,rid]
     else:
         argv=["/usr/bin/python3","-I","-B",str(root/"scripts/guest_timesyncd_transaction.py"),stage,str(out)]
-    if stage in ("postflight","idle"):
+    if stage in ("postflight","idle","docker"):
         argv=["/usr/bin/setpriv","--reuid="+str(uid),"--regid="+str(gid),"--init-groups",
               "--no-new-privs","--",*argv]
-    return {"scope":"RQA_FIXED_GUEST_IDLE_V1" if stage=="idle" else "RQA_FIXED_GUEST_TRANSACTION_V1","request_id":rid,"stage":stage,
+    result={"scope":{"idle":"RQA_FIXED_GUEST_IDLE_V1","docker":"RQA_FIXED_GUEST_LOAD_HOST_V1"}.get(stage,"RQA_FIXED_GUEST_TRANSACTION_V1"),"request_id":rid,"stage":stage,
             "source_pin":pin,"manifest_sha256":manifest_sha,"uid":uid,"gid":gid,
             "argv":argv,"timeout_s":TIMEOUTS[stage],
             "env":{"PATH":"/usr/sbin:/usr/bin:/sbin:/bin","LC_ALL":"C",
                    "WSL_DISTRO_NAME":"Ubuntu-24.04","HOME":"/nonexistent"}}
+    if stage=="docker":result["load_spec"]=load_spec
+    return result
 
 
 def command_hash(plan):
     if not isinstance(plan,dict):
         raise ValueError("FIXED_PLAN")
     expected=fixed_plan(plan["source_pin"],plan["manifest_sha256"],plan["request_id"],
-                        plan["stage"],plan["uid"],plan["gid"])
+                        plan["stage"],plan["uid"],plan["gid"],load_spec=plan.get("load_spec"))
     if canonical(plan)!=canonical(expected):
         raise ValueError("FIXED_PLAN_DRIFT")
+    if plan["stage"]=="docker":
+        import remote_qa_load_spec as spec
+        return spec.spec_hash(expected["load_spec"])
     return hash_bytes(canonical(expected))
 
 
@@ -240,13 +254,22 @@ def check_request(plan,arm):
              "verify":("verify.json",),"final":("final.json",)}
     if any(os.path.lexists(guest/name) for name in markers.get(stage,())):
         raise ValueError("STAGE_ALREADY_ATTEMPTED")
-    if stage in ("postflight","idle"):
-        out=request/stage
+    if stage=="docker":
+        import remote_qa_load_spec as spec
+        if spec.read_protected(plan["source_pin"],plan["manifest_sha256"],plan["request_id"],uid,gid)!=plan["load_spec"]:
+            raise ValueError("LOAD_PROTECTED_SPEC_DRIFT")
+        docker=protected_dir(request/"docker")
+        native_root_device(docker)
+        if set(p.name for p in docker.iterdir())!={"plain","ros"}:raise ValueError("LOAD_OUTPUT_SET")
+        outputs=[request/"docker-host",docker/"plain",docker/"ros"]
+    else:
+        outputs=[request/stage] if stage in ("postflight","idle") else []
+    for out in outputs:
         s=out.lstat()
         native_root_device(out)
         if (not stat.S_ISDIR(s.st_mode) or s.st_uid!=uid or s.st_gid!=gid
                 or stat.S_IMODE(s.st_mode)!=0o700 or any(out.iterdir())):
-            raise ValueError("POSTFLIGHT_DIRECTORY_UNSAFE" if stage=="postflight" else "IDLE_DIRECTORY_UNSAFE")
+            raise ValueError("POSTFLIGHT_DIRECTORY_UNSAFE" if stage=="postflight" else "IDLE_DIRECTORY_UNSAFE" if stage=="idle" else "LOAD_DIRECTORY_UNSAFE")
 
 
 def exec_after_gate(plan,arm_sha):
@@ -294,7 +317,16 @@ def main():
     pin,manifest_sha,rid,stage,uid,gid,arm_sha=sys.argv[1:]
     if not all(re.fullmatch(r"[1-9][0-9]{0,9}",v) for v in (uid,gid)):
         raise ValueError("NORMAL_USER_ID")
-    exec_after_gate(fixed_plan(pin,manifest_sha,rid,stage,int(uid),int(gid)),arm_sha)
+    load_spec=None
+    if stage=="docker":
+        check_platform()
+        root=verify_bundle(pin,manifest_sha)
+        if Path(__file__).resolve()!=root/"python/remote_qa_guest_launch.py":raise ValueError("LAUNCHER_PATH_DRIFT")
+        for p in (root,*root.rglob("*")):native_root_device(p)
+        sys.path.insert(0,str(root/"python"))
+        import remote_qa_load_spec as spec
+        load_spec=spec.read_protected(pin,manifest_sha,rid,int(uid),int(gid))
+    exec_after_gate(fixed_plan(pin,manifest_sha,rid,stage,int(uid),int(gid),load_spec=load_spec),arm_sha)
 
 
 if __name__=="__main__":
