@@ -57,3 +57,5 @@ python3 Ch16/python/analyze_performance.py Ch16/evidence/g03/attempts.csv "$WS/a
 [자산 권리 원장](docs/ASSET_RELEASE_REGISTER_KO.md) 확인. root LICENSE 미확인, 권리/출판 HOLD. 외부 모델·94개 native 자산·원본 MCAP·Owner 로그의 재배포 금지. 신규 코드 버전 0.1.0은 개발용 패키지 버전이며 출판 릴리스가 아닙니다. [변경 이력](CHANGELOG.md).
 
 G07 개발판: [16.5 Debug Overlay 및 OBS 실습](docs/LAB_16_5_GUIDE_KO.md). 실제 카메라와 synthetic status fixture 분리, scoped L0/L1/L2 PASS ([receipt](evidence/g07_v2_receipt.json)). Owner GUI NOT_RUN.
+
+G08: [Q1–Q12 해설](docs/EXERCISE_GUIDE_KO.md), [STAR 발표 10장](portfolio/PRESENTATION_OUTLINE_KO.md), [RCA](portfolio/RCA_TEMPLATE_KO.md), [기술 부채](TODO_List.md). 검수 후보, Owner 승인 전 배포 HOLD.

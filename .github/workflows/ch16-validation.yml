@@ -545,3 +545,30 @@ jobs:
           name: ch16-g07-fixture-receipts
           path: ch16-g07-fixture-public/
           retention-days: 30
+  g08-portfolio:
+    if: contains(github.event.head_commit.message, 'G08:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Read-only portfolio and claim audit
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g08-public
+          python3 Ch16/scripts/g08_evidence_audit.py ch16-g08-public/result.json
+          cd ch16-g08-public
+          sha256sum result.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g08-portfolio-receipts
+          path: ch16-g08-public/
+          retention-days: 30
