@@ -136,6 +136,21 @@ class HostStageGate(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             h.finish_stage(self.p,self.e,"apply",arm["anchor"],0,"9"*64)
 
+    def test_prior_done_marker_cannot_substitute_for_receipt_chain(self):
+        self.bind()
+        self.run_stage("apply")
+        done=self.p/h.stage_file("apply","done")
+        raw=done.read_bytes()
+        data=json.loads(raw)
+        data["consume_sha256"]="0"*64
+        done.write_text(json.dumps(data,sort_keys=True)+"\n",encoding="ascii")
+        with self.assertRaises(ValueError):
+            h.claim_restart(self.p,self.e)
+        done.write_bytes(raw)
+        (self.p/h.stage_file("apply","consume")).unlink()
+        with self.assertRaises(FileNotFoundError):
+            h.claim_restart(self.p,self.e)
+
     def test_recovery_seals_new_dispatch(self):
         self.bind()
         self.begin("apply")
