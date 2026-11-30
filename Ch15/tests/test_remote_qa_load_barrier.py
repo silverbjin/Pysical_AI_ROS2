@@ -76,7 +76,7 @@ class ActualBarrier(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     b.publish_release(shared,outputs,RID,"c"*64,uid,gid,lambda:True)
                 # Approved normal user cannot modify the shared root-owned release.
-                probe=prefix[:7]+["/usr/bin/test","-w",str(shared/b.RELEASE)]
+                probe=prefix[:6]+["/usr/bin/test","-w",str(shared/b.RELEASE)]
                 self.assertEqual(subprocess.run(probe,check=False).returncode,1)
                 starts=[]
                 import json
