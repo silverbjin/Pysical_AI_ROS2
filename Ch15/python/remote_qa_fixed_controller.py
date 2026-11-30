@@ -10,6 +10,7 @@ import json
 import math
 import ntpath
 import os
+import re
 from pathlib import Path
 import time
 
@@ -29,6 +30,8 @@ ONCE=set(OPS)-{"progress"}
 def controller_argv(wsl,plan,op,args):
     launch.command_hash(plan)
     if (not isinstance(wsl,str) or not ntpath.isabs(wsl)
+            or not re.fullmatch(r"[A-Za-z]:\\\\[^\r\n]+",wsl)
+            or ntpath.normpath(wsl)!=wsl
             or ntpath.basename(wsl).lower()!="wsl.exe"
             or ntpath.basename(ntpath.dirname(wsl)).lower()!="system32"):
         raise ValueError("FIXED_WSL_PATH")
@@ -127,7 +130,7 @@ class FixedController:
             raise TimeoutError("CONTROL_STAGE_DEADLINE")
         timeout=min(30,math.floor(remaining))
         claim={"request_id":r["request_id"],"execution_sha256":self.execution_sha,
-               "stage":plan["stage"],"operation":op,"argv_sha256":gate.digest(argv),"timeout_s":timeout}
+               "stage":plan["stage"],"operation":op,"argv_sha256":gate.digest(argv),"timeout_cap_s":timeout}
         if op in ONCE:
             with journal.locked(self.p):
                 self._state(plan,plan["stage"])
