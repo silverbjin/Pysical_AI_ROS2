@@ -17,7 +17,9 @@ colcon build --base-paths /repo/Ch16/ros2_ws/src --packages-select ch16_validati
 source install/setup.bash
 ros2 launch ch15_mission mission.launch.py --show-args
 ros2 launch ch16_validation integrated_mission_v2.launch.py --show-args
-colcon test --packages-select ch16_validation --event-handlers console_direct+ --return-code-on-test-failure --pytest-args -x
+colcon list --base-paths /repo/Ch16/ros2_ws/src --names-only | tee /evidence/colcon-packages.txt
+grep -Fxq ch16_validation /evidence/colcon-packages.txt
+colcon test --base-paths /repo/Ch16/ros2_ws/src --packages-select ch16_validation --event-handlers console_direct+ --return-code-on-test-failure --pytest-args -x
 colcon test-result --all --verbose
 python3 - <<'PY'
 import json
