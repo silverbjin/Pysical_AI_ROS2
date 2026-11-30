@@ -19,6 +19,8 @@ on:
       - 'Ch15/python/remote_qa_fixed_controller.py'
       - 'Ch15/python/remote_qa_windows_capture.py'
       - 'Ch15/python/remote_qa_clock_anchor.py'
+      - 'Ch15/python/remote_qa_guest_idle.py'
+      - 'Ch15/tests/test_remote_qa_guest_idle.py'
       - 'Ch15/tests/test_remote_qa_windows_capture.py'
       - 'Ch15/tests/test_remote_qa_fixed_controller.py'
       - 'Ch15/tests/test_remote_qa_guest_launch.py'
@@ -108,6 +110,9 @@ jobs:
         run: python Ch15/tests/test_remote_qa_fixed_controller.py -v
       - name: Native precise Windows UTC and Linux read-only clock anchor capture
         run: python Ch15/tests/test_remote_qa_windows_capture.py -v
+      - name: Actual hosted Linux idle clock and read-only timex (short guard fixture)
+        if: runner.os == 'Linux'
+        run: python Ch15/tests/test_remote_qa_guest_idle.py -v
       - name: Durable exact-ID Docker receipt chain (fixture)
         run: python Ch15/tests/test_remote_qa_container_receipts.py -v
       - name: Fixed qualification stage chain (fixture transport)
