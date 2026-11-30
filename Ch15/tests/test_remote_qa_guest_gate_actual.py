@@ -183,7 +183,7 @@ class ActualHostGuestChain(unittest.TestCase):
                             service.observe_completion(dict(birth["witness"],invocation_id="f"*32))
                         with self.assertRaises(ValueError):
                             service.observe_completion(dict(birth["witness"],pid=birth["witness"]["pid"]+1))
-                        done=host.finish_stage(p,esha,stage,evidence["group"],evidence["exitcode"],gate.digest(evidence))
+                        done=host.finish_stage(p,esha,stage,evidence["group"],evidence["exitcode"],gate.digest(evidence),terminal=evidence)
                         print("RQA_ACTUAL_SYSTEMD_TERMINAL_PASS invocation=true natural_exit0=true empty=true owner=false")
                         self.assertEqual(done["instance"],arm["anchor"]["instance"])
                         self.assertTrue((out/"side-effect").exists())
