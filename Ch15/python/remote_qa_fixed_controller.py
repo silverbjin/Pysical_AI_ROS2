@@ -178,6 +178,8 @@ class FixedController:
     def run_stage(self,plan):
         """Apply/verify/postflight/final only; not a complete qualification."""
         stage=plan["stage"]
+        if stage=="idle":
+            raise ValueError("IDLE_HOST_EVIDENCE_NOT_WIRED")
         r,e,prior=self._check(plan,"prepare")
         anchor=self._anchor(plan,r,e,prior)
         # One total stage deadline including launch handshake and polling.
