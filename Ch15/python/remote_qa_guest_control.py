@@ -258,7 +258,7 @@ def docker_operation(plan,arm_sha,op,role):
         if o.guest_instance()!=arm["anchor"]["instance"]:raise ValueError("CONTROL_DOCKER_INSTANCE")
         consumed(plan,arm_sha)
         state=progress(plan,arm_sha)["state"]
-        if state not in ("RUNNING","EXITED") or (operation in ("preflight","create","start","anchor") and state!="RUNNING"):
+        if state not in ("RUNNING","EXITED") or (operation in ("preflight","create","start","anchor","sampler-ready","release-sampling") and state!="RUNNING"):
             raise ValueError("CONTROL_DOCKER_HOST_STAGE_STATE")
         return True
     guard(op)
