@@ -181,33 +181,62 @@ class FixedController:
         return anchor_receipt(r["request_id"],expected,result["receipt"])
 
     def run_stage(self,plan):
-        """Apply/verify/postflight/final only; not a complete qualification."""
+        """Fixed transaction only; idle requires the complete capture path."""
+        if plan["stage"]=="idle":
+            raise ValueError("IDLE_CAPTURE_PATH_REQUIRED")
+        return self._run_stage(plan,time.monotonic()+plan["timeout_s"])
+
+    def run_idle(self,plan):
+        """One fixed private phase; actual Windows and Guest evidence required."""
+        if plan["stage"]!="idle":raise ValueError("IDLE_STAGE_REQUIRED")
+        import remote_qa_windows_capture as capture
+        r,e,prior=self._check(plan,"prepare")
+        self._anchor(plan,r,e,prior)
+        root=self.p/"collector"
+        if not os.path.lexists(root):root.mkdir(exist_ok=False)
+        root=journal.safe_dir(root)
+        if any(root.iterdir()):raise ValueError("COLLECTOR_ALREADY_ATTEMPTED")
+        phase=root/"idle";phase.mkdir(exist_ok=False)
+        deadline=time.monotonic()+plan["timeout_s"]
+        def guard():
+            self._check(plan,"clock-anchor")
+            return True
+        window=capture.WindowsPhaseCapture(phase,r["request_id"],prior["instance"],
+                lambda:capture.fixed_anchor(self.wsl,plan["source_pin"],plan["manifest_sha256"],r["request_id"],self.transport),guard)
+        try:
+            window.start()
+            return self._run_stage(plan,deadline,window)
+        finally:
+            if window.window.thread is not None and window.window.thread.is_alive():window.abort()
+
+    def _run_stage(self,plan,deadline,window=None):
         stage=plan["stage"]
-        if stage=="idle":
-            raise ValueError("IDLE_HOST_EVIDENCE_NOT_WIRED")
+        if (stage=="idle")!=(window is not None):raise ValueError("IDLE_CAPTURE_PATH_REQUIRED")
         r,e,prior=self._check(plan,"prepare")
         anchor=self._anchor(plan,r,e,prior)
-        # One total stage deadline including launch handshake and polling.
-        deadline=time.monotonic()+plan["timeout_s"]
-        arm=self._call(plan,"prepare",[r["baseline_sha256"],self.execution_sha],deadline)
+        # One total stage deadline including capture, launch, poll and export.
+        def call(op,args):
+            if window is not None:window.assert_live()
+            return self._call(plan,op,args,deadline)
+        arm=call("prepare",[r["baseline_sha256"],self.execution_sha])
         if arm.get("anchor")!=anchor:
             raise ValueError("CONTROL_ANCHOR_CHANGED")
         arm_sha=host.record_arm(self.p,self.execution_sha,stage,arm,launch.command_hash(plan))
-        started=self._call(plan,"start",[arm_sha],deadline)
+        started=call("start",[arm_sha])
         expected={"arm_sha256":arm_sha,"command_sha256":launch.command_hash(plan),
                   "argv_sha256":gate.digest(launch.service_argv(plan,arm_sha))}
         if started!=expected:
             raise ValueError("CONTROL_START_RECEIPT")
-        birth=self._call(plan,"birth",[arm_sha],deadline)
+        birth=call("birth",[arm_sha])
         birth_sha=host.record_birth(self.p,self.execution_sha,stage,birth)
         claim=host.claim_release(self.p,self.execution_sha,stage)
-        receipt=self._call(plan,"release",[arm_sha,birth_sha],deadline)
+        receipt=call("release",[arm_sha,birth_sha])
         if receipt!=claim:
             raise ValueError("CONTROL_RELEASE_RECEIPT")
         host.record_release(self.p,self.execution_sha,stage,receipt)
         consumed=None
         while True:
-            p=self._call(plan,"progress",[arm_sha],deadline)
+            p=call("progress",[arm_sha])
             if set(p)!={"state","consume","terminal"} or p["state"] not in ("WAIT_CONSUME","RUNNING","EXITED"):
                 raise ValueError("CONTROL_PROGRESS_SCHEMA")
             if p["state"]=="WAIT_CONSUME":
@@ -224,8 +253,20 @@ class FixedController:
                 if p["state"]=="EXITED":
                     terminal=service.validate_completion(birth["witness"],p["terminal"])
                     self._check(plan,"terminal")
+                    evidence_sha=gate.digest(terminal)
+                    if stage=="idle":
+                        import remote_qa_idle_transfer as transfer
+                        windows=window.finish()
+                        if windows.get("coverage_candidate") is not True:
+                            raise ValueError("IDLE_WINDOWS_COVERAGE")
+                        transferred=transfer.transfer(self.p/"collector/idle",plan,arm_sha,terminal,
+                                     lambda op,args:self._call(plan,op,args,deadline))
+                        evidence=transfer.seal_host_evidence(self.p,plan,arm_sha,terminal,windows,transferred)
+                        evidence_sha=gate.digest(evidence)
+                        self._check(plan,"terminal")
+                    if time.monotonic()>=deadline:raise TimeoutError("CONTROL_STAGE_DEADLINE")
                     return host.finish_stage(self.p,self.execution_sha,stage,terminal["group"],0,
-                                             gate.digest(terminal),terminal=terminal)
+                                             evidence_sha,terminal=terminal)
                 if p["terminal"] is not None:
                     raise ValueError("CONTROL_PROGRESS_SCHEMA")
             left=deadline-time.monotonic()
