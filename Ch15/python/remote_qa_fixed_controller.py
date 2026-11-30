@@ -27,8 +27,7 @@ OPS={"anchor":1,"prepare":2,"start":1,"birth":1,"release":2,"progress":1}
 ONCE=set(OPS)-{"progress"}
 
 
-def controller_argv(wsl,plan,op,args):
-    launch.command_hash(plan)
+def validate_wsl(wsl):
     if (not isinstance(wsl,str) or not ntpath.isabs(wsl)
             or not re.fullmatch(r"[A-Za-z]:",ntpath.splitdrive(wsl)[0])
             or any(ord(ch)<32 for ch in wsl)
@@ -36,6 +35,12 @@ def controller_argv(wsl,plan,op,args):
             or ntpath.basename(wsl).lower()!="wsl.exe"
             or ntpath.basename(ntpath.dirname(wsl)).lower()!="system32"):
         raise ValueError("FIXED_WSL_PATH")
+    return wsl
+
+
+def controller_argv(wsl,plan,op,args):
+    validate_wsl(wsl)
+    launch.command_hash(plan)
     if op not in OPS or type(args) not in (tuple,list) or len(args)!=OPS[op]:
         raise ValueError("FIXED_CONTROL_OPERATION")
     if op=="anchor":
