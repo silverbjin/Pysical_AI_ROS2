@@ -52,7 +52,8 @@ def bind_approval(p,ready,approval,execution):
     """
     qualification.validate(ready,approval)
     keys={"scope","request_id","baseline_sha256","production_pin",
-          "workload_receipt_sha256","readiness_sha256","legacy_approval_sha256"}
+          "workload_receipt_sha256","readiness_sha256","legacy_approval_sha256",
+          "initial_instance","stage_command_sha256"}
     if (not isinstance(execution,dict) or set(execution)!=keys
             or execution["scope"]!="OWNER_REMOTE_QA_EXECUTION_V1"
             or execution["request_id"]!=approval["request_id"]
@@ -62,6 +63,7 @@ def bind_approval(p,ready,approval,execution):
         raise ValueError("EXECUTION_APPROVAL_BINDING")
     hexfield(execution["production_pin"],40)
     hexfield(execution["workload_receipt_sha256"],64)
+    _execution_plan(execution)
     p=journal.safe_dir(p)
     with journal.locked(p):
         r=journal._read_unlocked(p)
@@ -87,7 +89,8 @@ def _bound(p,r,execution_sha):
     ready,approval,e=record["ready"],record["approval"],record["execution"]
     qualification.validate(ready,approval)
     if (not isinstance(e,dict) or set(e)!={"scope","request_id","baseline_sha256","production_pin",
-            "workload_receipt_sha256","readiness_sha256","legacy_approval_sha256"}
+            "workload_receipt_sha256","readiness_sha256","legacy_approval_sha256",
+          "initial_instance","stage_command_sha256"}
             or e["scope"]!="OWNER_REMOTE_QA_EXECUTION_V1"
             or e["request_id"]!=r["request_id"] or approval["request_id"]!=r["request_id"]
             or e["baseline_sha256"]!=r["baseline_sha256"] or ready["baseline_sha256"]!=r["baseline_sha256"]
@@ -97,6 +100,7 @@ def _bound(p,r,execution_sha):
         raise ValueError("EXECUTION_RECORD_DRIFT")
     hexfield(e["production_pin"],40)
     hexfield(e["workload_receipt_sha256"],64)
+    _execution_plan(e)
     if any(os.path.lexists(p/name) for name in ("restore-attempt.json","restore-dispatch.json","worker-result.json")):
         raise ValueError("HOST_DISPATCH_SEALED")
     expected=watchdog.binding(r)
@@ -116,12 +120,22 @@ def _instance(v):
     return v
 
 
+def _execution_plan(e):
+    _instance(e["initial_instance"])
+    hashes=e["stage_command_sha256"]
+    if not isinstance(hashes,dict) or set(hashes)!=set(service.STAGES):
+        raise ValueError("HOST_COMMAND_PLAN")
+    for h in hashes.values():
+        hexfield(h,64)
+
+
 def _prior(p,stage):
     index=ORDER.index(stage)
     previous=None
     for s in ORDER[:index]:
         previous=read(p,stage_file(s,"done"))
-        if previous.get("stage")!=s or previous.get("exit")!=0:
+        if (not isinstance(previous,dict) or previous.get("stage")!=s
+                or type(previous.get("exit")) is not int or previous["exit"]!=0):
             raise ValueError("HOST_PRIOR_STAGE")
         _instance(previous["instance"])
     for s in ORDER[index+1:]:
@@ -138,6 +152,7 @@ def _check_arm(p,r,e,stage,arm,command_sha):
             or arm["request_id"]!=r["request_id"] or arm["stage"]!=stage
             or arm["source_pin"]!=e["production_pin"] or arm["baseline_sha256"]!=r["baseline_sha256"]
             or arm["approval_sha256"]!=gate.digest(e) or arm["command_sha256"]!=command_sha
+            or command_sha!=e["stage_command_sha256"][stage]
             or type(arm["expires_ns"]) is not int or arm["expires_ns"]<=0):
         raise ValueError("HOST_ARM_BINDING")
     hexfield(command_sha,64)
@@ -147,7 +162,7 @@ def _check_arm(p,r,e,stage,arm,command_sha):
         raise ValueError("HOST_ANCHOR")
     instance=_instance(anchor["instance"])
     prior=_prior(p,stage)
-    if prior is not None and prior["instance"]!=instance:
+    if (prior["instance"] if prior is not None else e["initial_instance"])!=instance:
         raise ValueError("HOST_INSTANCE_DRIFT")
     # Guest monotonic deadline is not comparable to Windows monotonic.
     # The actual guest gate checks expiry on every read/consume.
