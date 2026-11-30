@@ -23,6 +23,7 @@ fi
 if [[ "$kind" == cube ]]; then
   unset RMW_IMPLEMENTATION ROS_LOCALHOST_ONLY ROS_AUTOMATIC_DISCOVERY_RANGE
 fi
+echo 'CH15_STAGE=DEPENDENCY_INDEX'
 apt-get update
 common=(python3-colcon-common-extensions ros-jazzy-nav2-msgs ros-jazzy-tf2-ros ros-jazzy-tf2-ros-py ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-yaml)
 case "$kind" in
@@ -32,6 +33,7 @@ case "$kind" in
   mock|faults|icd|analysis) extra=(ros-jazzy-py-trees python3-matplotlib ros-jazzy-nav2-behaviors);pkgs=(ch15_interfaces ch15_adapters ch15_safety ch15_mission);;
   *) exit 2;;
 esac
+echo 'CH15_STAGE=DEPENDENCY_INSTALL'
 apt-get install -y --no-install-recommends "${common[@]}" "${extra[@]}"
 source /opt/ros/jazzy/setup.bash
 if [[ "$kind" == build ]]; then
@@ -43,6 +45,7 @@ fi
 dpkg-query -W > /evidence/dpkg-versions.txt
 mkdir /tmp/ch15-owner-ws;cd /tmp/ch15-owner-ws
 opts=(); if (( ${#pkgs[@]} )); then opts=(--packages-select "${pkgs[@]}");fi
+echo 'CH15_STAGE=ROS2_BUILD'
 colcon build --base-paths "$CH/ros2_ws/src" "${opts[@]}" --event-handlers console_direct+ 2>&1 | tee /evidence/build.log
 source install/setup.bash
 export G03_INSTALL="$PWD/install" G02_INSTALL="$PWD/install"
@@ -92,10 +95,13 @@ case "$kind" in
     mode="${row%:*}";domain="${row#*:}"
     [[ -z "$CH15_FAULT_SCENARIO" || "$mode" == "$CH15_FAULT_SCENARIO" ]] || continue
     export ROS_DOMAIN_ID="$domain";domains+=("$domain")
+    echo "CH15_STAGE=FAULT_MISSION scenario=$mode"
     timeout --signal=INT --kill-after=20s 100s python3 "$CH/tests/g08_record_probe.py" "$mode" "/evidence/$mode"
+    echo "CH15_STAGE=FAULT_ANALYSIS scenario=$mode"
     python3 "$CH/python/g08_analyze.py" "/evidence/$mode" "$mode"
   done
   python3 "$CH/tests/g08_nav2_plugin_audit.py" /evidence/nav2-plugin-audit.json;;
 esac
+echo 'CH15_STAGE=GRAPH_CLEANUP_CHECK'
 python3 "$CH/scripts/owner_graph_audit.py" /evidence/residual.json "${domains[@]}"
 echo CH15_OWNER_RUNTIME_PASS "$kind"
