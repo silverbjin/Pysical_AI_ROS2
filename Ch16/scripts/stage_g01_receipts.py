@@ -10,7 +10,7 @@ dest.mkdir(parents=True,exist_ok=False)
 for run in sorted((source/'runs').glob('*')):
     if not run.is_dir():continue
     out=dest/run.name;out.mkdir()
-    for name in ('result.json','process_result.json','post_shutdown.json','graph_pre.json','graph_post.json','cleanup.ok'):
+    for name in ('result.json','process_result.json','post_shutdown.json','graph_pre.json','graph_post.json','cleanup.ok','logger_result.json','run_manifest.json'):
         p=run/name
         if p.is_file():shutil.copyfile(p,out/name)
     hashes={str(p.relative_to(run)):hashlib.sha256(p.read_bytes()).hexdigest()

@@ -12,7 +12,7 @@ from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription,ExecuteProcess,RegisterEventHandler
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_share_directory, get_package_prefix
 from ch16_validation.observer import Observer
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -27,7 +27,8 @@ def generate_test_description():
         '--storage-config-file',str(ROOT/'Ch15/config/mcap_storage.yaml'),
         '--max-bag-size',str(cfg['split_bytes']),'--qos-profile-overrides-path',
         str(ROOT/'Ch15/config/bag_qos.yaml'),'-o',str(d/'bag'),'--topics',*cfg['required']],output='screen')
-    logger=ExecuteProcess(cmd=['ros2','run','ch16_metrics','metric_logger','--run-id',d.name,
+    logger_exe=Path(get_package_prefix('ch16_metrics'))/'lib/ch16_metrics/metric_logger'
+    logger=ExecuteProcess(cmd=[str(logger_exe),'--run-id',d.name,
         '--source-sha',os.environ['CH15_SOURCE_SHA'],'--output',str(d)],output='screen')
     mission=IncludeLaunchDescription(PythonLaunchDescriptionSource(str(launch)),
         launch_arguments={'evidence_dir':str(d/'executor')}.items())

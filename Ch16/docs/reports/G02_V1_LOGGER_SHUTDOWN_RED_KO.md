@@ -1,0 +1,5 @@
+# G02 V1 RED — Logger process ownership and shutdown
+PIN 3331c5136ea293ee25dd7bf7235d5d4f1bff6277, CI 46439471230, job 141921281741, artifact 15388063917.
+Original archive 3121 bytes, SHA256 8613dc25404cb6d6b74b6dbc5efe048df5fd426266a796db87d8a65e82998bcd, independently downloaded CRC clean and 6/6 manifest hashes verified.
+Build Ch15 4/4, Ch16 2/2, unit 6/6; actual test_capture OK (16.464s). All 10 recorder subscriptions observed, MCAP closed. Six clean child exits; ros2 run logger wrapper exit -15 after SIGINT escalation. Logger node remained in 10/10 post graph samples. launch exit1. No logger_result.json hash in raw inventory. Independent validation stopped at graph residual, CSV/MCAP parity not adjudicated. Container cleanup success; no false PASS.
+Cause hypothesis: ros2 run wrapper owns subprocess and direct launch SIGINT reaches wrapper but not actual logger. V2 uses installed console script directly via package prefix. No longer timeout, no threshold or upstream changes. Stage logger receipt and manifest (sanitized generated summaries) for independent inspection. Retest new G02 only; G01 not repeated.
