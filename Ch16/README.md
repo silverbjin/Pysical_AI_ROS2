@@ -58,4 +58,4 @@ python3 Ch16/python/analyze_performance.py Ch16/evidence/g03/attempts.csv "$WS/a
 
 G07 개발판: [16.5 Debug Overlay 및 OBS 실습](docs/LAB_16_5_GUIDE_KO.md). 실제 카메라와 synthetic status fixture 분리, scoped L0/L1/L2 PASS ([receipt](evidence/g07_v2_receipt.json)). Owner GUI NOT_RUN.
 
-G08: [Q1–Q12 해설](docs/EXERCISE_GUIDE_KO.md), [STAR 발표 10장](portfolio/PRESENTATION_OUTLINE_KO.md), [RCA](portfolio/RCA_TEMPLATE_KO.md), [기술 부채](TODO_List.md). 검수 후보, Owner 승인 전 배포 HOLD.
+G08: [Q1–Q12 해설](docs/EXERCISE_GUIDE_KO.md), [STAR 발표 10장](portfolio/PRESENTATION_OUTLINE_KO.md), [RCA](portfolio/RCA_TEMPLATE_KO.md), [기술 부채](TODO_List.md). G08 scoped L0 PASS ([receipt](evidence/g08_receipt.json)); Owner 승인 전 배포 HOLD.

@@ -16,3 +16,5 @@
 - Package version 0.1.0 is development only. No release tag or final release date before Owner approval.
 
 G07 V1 discovery/CDR observation RED retained: [report](docs/reports/G07_V1_DISCOVERY_AND_DIGEST_RED_KO.md).
+
+- G08 portfolio and registered claims audit PASS: [receipt](evidence/g08_receipt.json).
