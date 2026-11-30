@@ -42,7 +42,7 @@ def build(pin,manifest_sha,rid,uid,gid,baseline,image_id):
     root=INSTALL/pin
     req=STATE/rid
     plans={role:contract.plan(rid,role,baseline["engine"],image_id,str(root/"python"),
-                            str(req/"docker"/role),uid,gid) for role in contract.ROLES}
+                            str(req/"docker"/role),uid,gid,barrier=str(req/"load-barrier")) for role in contract.ROLES}
     return {"scope":SCOPE,"request_id":rid,"source_pin":pin,"manifest_sha256":manifest_sha,
             "duration_s":620,"image_ref":contract.IMAGE,"baseline":baseline,
             "uid":uid,"gid":gid,"plans":plans}
