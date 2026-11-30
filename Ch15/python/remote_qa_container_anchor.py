@@ -7,6 +7,8 @@ the approved spec, durable created/started receipt and live recovery guard.
 No name/label discovery, arbitrary executable, Docker mutation or clock write.
 """
 import json
+import subprocess
+import sys
 import time
 
 import remote_qa_container_contract as contract
@@ -140,3 +142,22 @@ def common_window(plain,ros):
     hi=min(plain["upper_end_ns"],ros["upper_end_ns"])
     return {"start_ns":lo,"end_ns":hi,"duration_lower_ns":max(0,hi-lo),
             "coverage_candidate":hi-lo>=600_000_000_000,"owner_environment_acceptance":False}
+
+
+def observe_local(created,started):
+    if sys.platform!="linux":
+        raise ValueError("GUEST_LINUX_REQUIRED")
+    def read(argv):
+        result=subprocess.run(argv,capture_output=True,check=False,timeout=5,
+                              cwd="/",env={"PATH":"/usr/bin:/bin","LC_ALL":"C"})
+        if result.returncode!=0 or result.stderr.strip() or len(result.stdout)>1048576:
+            raise RuntimeError("CONTAINER_ANCHOR_READ_FAILED")
+        return result.stdout.decode("ascii")
+    return observe(created,started,read)
+
+
+def analyzer_rows(rows,created,started,instance):
+    """Only validated exact-ID anchor rows enter the existing analyzer."""
+    select(rows,created,started,instance)
+    return [{"phase":row["phase"],**{k:row["receipt"][k] for k in
+            ("qpc_before_ns","qpc_after_ns","guest","error")}} for row in rows]
