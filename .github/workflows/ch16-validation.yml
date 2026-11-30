@@ -572,3 +572,50 @@ jobs:
           name: ch16-g08-portfolio-receipts
           path: ch16-g08-public/
           retention-days: 30
+  g09-entrypoint:
+    if: contains(github.event.head_commit.message, 'G09:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: CLI archive negatives and trace audit
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/Ch16/scripts"
+          python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
+          python3 Ch16/scripts/g09_static_audit.py
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual new owner entrypoint mock and metrics
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09"
+          export PYTHONDONTWRITEBYTECODE=1
+          echo "BOOTSTRAP_SHA256=$CH16_BOOTSTRAP_VERIFIED_SHA256"
+          bash Ch16/scripts/verify_ch16.sh --check mock --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized entrypoint receipts
+        if: always()
+        run: |
+          python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09/runs" ch16-g09-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-entrypoint-receipts
+          path: ch16-g09-public/
+          retention-days: 30

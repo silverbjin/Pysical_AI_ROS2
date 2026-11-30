@@ -1,0 +1,120 @@
+"""G09 owner entrypoint. Isolated Docker only; no host sudo, services or clock modifications."""
+import argparse,hashlib,json,os,platform,re,signal,subprocess,sys,time
+from pathlib import Path
+from uuid import uuid4
+from owner_archive import pack,verify,files
+ROOT=Path(__file__).resolve().parents[2]
+IMAGE='ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f'
+CHECKS=('preflight','build','mock','metrics','physical','faults','stress','demo','report','all')
+def require(ok,why):
+    if not ok:raise ValueError(why)
+def write(p,x):
+    with p.open('x') as f:json.dump(x,f,indent=2);f.write('\n')
+def parse(argv):
+    p=argparse.ArgumentParser()
+    g=p.add_mutually_exclusive_group(required=True);g.add_argument('--check',choices=CHECKS);g.add_argument('--evidence',type=Path)
+    g=p.add_mutually_exclusive_group();g.add_argument('--gui',action='store_true');g.add_argument('--headless',action='store_true')
+    p.add_argument('--input',type=Path);p.add_argument('--scenario',choices=['F01','relay','matrix'])
+    p.add_argument('--runs',type=int,choices=[3,10,50,100]);p.add_argument('--seed',type=int);p.add_argument('--extended',action='store_true')
+    a=p.parse_args(argv)
+    if a.evidence:
+        if a.input or a.scenario or a.runs or a.seed is not None or a.extended or a.gui or a.headless:p.error('archive verify only')
+        return a
+    if (a.check in ('metrics','report'))!=bool(a.input):p.error('metrics/report require --input only')
+    if a.input and (not a.input.is_absolute() or not a.input.is_dir() or a.input.is_symlink()):p.error('absolute input directory required')
+    if a.scenario and a.check!='faults':p.error('scenario only for faults')
+    if (a.runs is not None or a.seed is not None or a.extended) and a.check!='stress':p.error('stress flags only')
+    a.runs=a.runs or 3;a.seed=42 if a.seed is None else a.seed
+    if not 0<=a.seed<2**31 or (a.runs>=50 and not a.extended):p.error('seed / explicit extended opt-in')
+    a.scenario=a.scenario or 'matrix'
+    if a.gui and a.check!='demo':p.error('GUI only for demo')
+    if a.check=='demo' and not a.headless:a.gui=True
+    return a
+def git(*args):return subprocess.check_output(['git','-C',str(ROOT),*args],text=True,timeout=20).strip()
+def preflight(ci):
+    pin=os.environ.get('CH16_SOURCE_SHA','')
+    require(re.fullmatch('[0-9a-f]{40}',pin) and git('rev-parse','HEAD')==pin,'source PIN mismatch')
+    bootstrap=ROOT/'Ch16/scripts/bootstrap_ch16.sh'
+    sha=hashlib.sha256(bootstrap.read_bytes()).hexdigest()
+    require(os.environ.get('CH16_BOOTSTRAP_VERIFIED_SHA256')==sha,'bootstrap verification missing')
+    require(not git('status','--porcelain','--untracked-files=no'),'tracked source dirty')
+    lock=json.loads((ROOT/'Ch16/dependencies/upstream.lock.json').read_text())
+    for k,v in lock['protected_trees'].items():require(git('rev-parse','HEAD:'+k)==v,'protected tree drift '+k)
+    osinfo=platform.freedesktop_os_release()
+    require(platform.system()=='Linux' and osinfo.get('ID')=='ubuntu' and osinfo.get('VERSION_ID')=='24.04' and sys.version_info[:2]==(3,12),'Ubuntu24.04/Python3.12 required')
+    require(ci or 'microsoft' in platform.release().lower(),'WSL2 required for Owner')
+    ver=subprocess.check_output(['docker','version','--format','{{.Server.Version}}'],text=True,timeout=20).strip()
+    require(bool(ver),'Docker unavailable')
+    return dict(verdict='PASS',source_sha=pin,bootstrap_sha256=sha,protected_trees=15,environment='CI_LINUX' if ci else 'OWNER_WSL2',
+                docker_server=ver,image=IMAGE,python=platform.python_version(),rights='LOCAL_VALIDATION_ONLY_PUBLICATION_HOLD')
+def run(a):
+    ci=os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('CI')=='true'
+    info=preflight(ci);pin=info['source_sha']
+    work=Path(os.environ.get('CH16_WORK_ROOT',str(Path.home()/'ch16-owner'))).resolve()
+    require(ci or work.is_relative_to(Path.home().resolve()),'Linux home work root required')
+    work.mkdir(parents=True,exist_ok=True)
+    rid=uuid4().hex;d=work/'runs'/rid;d.mkdir(parents=True,exist_ok=False,mode=0o700)
+    write(d/'preflight.json',info)
+    print('CH16_PREFLIGHT_PASS',rid,flush=True)
+    if a.check=='preflight':
+        write(d/'owner_result.json',dict(verdict='PASS',check=a.check,run_id=rid,source_sha=pin,scope=info['environment']))
+        print('CH16_EVIDENCE_DIR='+str(d),flush=True);return 0
+    if a.gui:
+        # Do not silently convert a requested WSLg GUI to headless.
+        write(d/'owner_result.json',dict(verdict='BLOCKED',check=a.check,run_id=rid,source_sha=pin,reason='GUI adapter pending G09 phase 2'))
+        print('CH16_GUI_ADAPTER_PENDING',flush=True);return 2
+    if a.input:
+        files(a.input) # reject symlinks/special entries before read-only mount
+    for p in (ROOT,d,a.input):
+        if p:require(',' not in str(p) and '\n' not in str(p),'unsafe mount path')
+    name='ch16-'+rid;label='ch16.owner.run='+rid
+    args=['docker','run','--rm','--init','--name',name,'--label',label,'--shm-size=1g',
+          '--mount',f'type=bind,src={ROOT},dst=/repo,readonly','--mount',f'type=bind,src={d},dst=/evidence',
+          '-e','CH16_SOURCE_SHA='+pin,'-e','CH16_BOOTSTRAP_VERIFIED_SHA256='+info['bootstrap_sha256'],
+          '-e','CH16_UID='+str(os.getuid()),'-e','CH16_GID='+str(os.getgid())]
+    if a.input:args+=['--mount',f'type=bind,src={a.input},dst=/input,readonly']
+    args += [IMAGE,'bash','/repo/Ch16/scripts/owner_runtime.sh',a.check,a.scenario,str(a.runs),str(a.seed)]
+    rc=1;forced=False;reason=None
+    with (d/'container.log').open('xb') as log:
+        import threading
+        p=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
+        def relay():
+            for line in iter(p.stdout.readline,b''):
+                log.write(line);log.flush();sys.stdout.buffer.write(line);sys.stdout.buffer.flush()
+        worker=threading.Thread(target=relay,daemon=True);worker.start()
+        try:rc=p.wait(timeout=3600 if a.check in ('all','stress','physical','faults') else 1200)
+        except (KeyboardInterrupt,subprocess.TimeoutExpired) as e:
+            reason=type(e).__name__
+            p.send_signal(signal.SIGINT)
+            try:p.wait(timeout=40)
+            except subprocess.TimeoutExpired:
+                forced=True
+                # Stop only the owned exact name and label, never a shared container.
+                ids=subprocess.check_output(['docker','ps','-aq','--filter','label='+label],text=True,timeout=15).splitlines()
+                if len(ids)==1:subprocess.run(['docker','stop','--time','15',ids[0]],timeout=25,check=False)
+                p.terminate()
+                try:p.wait(timeout=10)
+                except subprocess.TimeoutExpired:p.kill();p.wait(timeout=5)
+            rc=130 if isinstance(e,KeyboardInterrupt) else 1
+        worker.join(5)
+        if worker.is_alive():rc=1;reason='log relay did not finish'
+    residual=subprocess.check_output(['docker','ps','-aq','--filter','label='+label],text=True,timeout=15).splitlines()
+    runtime=d/'runtime_result.json'
+    valid=runtime.is_file() and json.loads(runtime.read_text()).get('verdict')=='PASS'
+    verdict='PASS' if rc==0 and valid and not forced and not residual else ('CANCELED' if rc==130 and not residual and not forced else 'FAIL')
+    write(d/'owner_result.json',dict(verdict=verdict,check=a.check,run_id=rid,source_sha=pin,scope=info['environment'],
+              exit_code=rc,forced=forced,residual_containers=len(residual),reason=reason))
+    archive=d.parent/(rid+'.tar.gz')
+    receipt=pack(d,archive)
+    print('CH16_EVIDENCE_DIR='+str(d),flush=True);print('CH16_ARCHIVE='+str(archive),flush=True)
+    print('CH16_ARCHIVE_SHA256='+str(archive)+'.sha256',flush=True);print('CH16_ARCHIVE_VERIFIED',json.dumps(receipt),flush=True)
+    print('CH16_OWNER_RESULT='+verdict,flush=True)
+    return 0 if verdict=='PASS' else (130 if verdict=='CANCELED' else 1)
+def main():
+    a=parse(sys.argv[1:])
+    try:
+        if a.evidence:print(json.dumps(verify(a.evidence)));return 0
+        return run(a)
+    except (ValueError,OSError,subprocess.SubprocessError,KeyError) as exc:
+        print('CH16_BLOCKED',str(exc),file=sys.stderr,flush=True);return 2
+if __name__=='__main__':sys.exit(main())
