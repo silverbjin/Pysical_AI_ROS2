@@ -23,6 +23,7 @@ import remote_qa_guest_ownership as o
 import remote_qa_container_receipts as receipts
 import remote_qa_concurrent_load as load
 import remote_qa_container_anchor as anchors
+import remote_qa_load_anchors as anchor_journal
 import test_remote_qa_container_receipts as rt
 
 
@@ -233,6 +234,7 @@ class ActualContainerClockAnchor(unittest.TestCase):
                     f.actual_engine=engine;f.actual_base=o.observe_docker
                     f.actual_image_id=image_id;f.actual_diag=str(diag);f.actual_output=str(out)
                     f.actual_uid=os.getuid();f.actual_gid=os.getgid()
+                    f.actual_instance=o.guest_instance()
                     self.addCleanup(f.doCleanups);f.setUp()
                     def transport(argv,timeout):
                         args=argv[len(o.DOCKER):];raw=run(args)
@@ -241,22 +243,18 @@ class ActualContainerClockAnchor(unittest.TestCase):
                         return raw
                     task=load.ConcurrentLoad(f.p,f.e,f.spec,transport,lambda op,r:True,time.monotonic()+150)
                     task.start_both()
-                    inst=o.guest_instance()
-                    rows={role:[] for role in c.ROLES}
-                    for phase in ("before","after"):
-                        for role in c.ROLES:
-                            cr=task._created(role)
-                            started=receipts.host.read(f.p,receipts.filename(role,"started"))
-                            for _ in range(5):
-                                row=anchors.observe_local(cr,started)
-                                self.assertEqual(row["container_id"],task.ids[role])
-                                self.assertEqual(row["instance"],inst)
-                                rows[role].append({"phase":phase,"receipt":row})
-                    selected={role:anchors.select(rows[role],task._created(role),receipts.host.read(f.p,receipts.filename(role,"started")),inst) for role in c.ROLES}
-                    self.assertFalse(anchors.common_window(selected["plain"],selected["ros"])["coverage_candidate"])
+                    capture=anchor_journal.LoadAnchors(task,anchors.observe_local)
+                    before=capture.capture("before")
+                    after=capture.capture("after")
+                    for role in c.ROLES:
+                        for rec in before["rows"][role]+after["rows"][role]:
+                            self.assertEqual(rec["container_id"],task.ids[role])
+                            self.assertEqual(rec["instance"],f.actual_instance)
+                    with self.assertRaisesRegex(ValueError,"ANCHOR_COMMON_WINDOW_SHORT"):capture.seal()
+                    self.assertFalse((f.p/anchor_journal.SEAL).exists())
                     for role in c.ROLES:(out/role/"release").touch()
                     self.assertEqual(task.finish()["census"],f.base)
-                    print("RQA_ACTUAL_CONTAINER_CLOCK_ANCHOR_PASS containers=2 actual_python_clocks=true guest_bracket=true short_not_qualified=true ros=false owner=false")
+                    print("RQA_ACTUAL_CONTAINER_CLOCK_ANCHOR_PASS containers=2 actual_python_clocks=true guest_bracket=true durable_phases=true short_not_qualified=true ros=false owner=false")
             finally:
                 for cid in created:run(["container","rm","--force",cid])
                 if image_id is not None:run(["image","rm",tag])
