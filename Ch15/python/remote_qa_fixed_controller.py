@@ -23,8 +23,8 @@ import remote_qa_recovery_journal as journal
 import remote_qa_watchdog as watchdog
 import remote_qa_restore_adapter as restore
 
-OPS={"anchor":1,"prepare":2,"start":1,"birth":1,"release":2,"progress":1}
-ONCE=set(OPS)-{"progress"}
+OPS={"anchor":1,"prepare":2,"start":1,"birth":1,"release":2,"progress":1,"seal-idle":1,"idle-chunk":4}
+ONCE=set(OPS)-{"progress","idle-chunk"}
 
 
 def validate_wsl(wsl):
@@ -47,8 +47,13 @@ def controller_argv(wsl,plan,op,args):
         if list(args)!=["new"] or plan["stage"] not in ("apply","verify"):
             raise ValueError("FIXED_ANCHOR_OPERATION")
     else:
-        for arg in args:
+        if op in ("seal-idle","idle-chunk") and plan["stage"]!="idle":
+            raise ValueError("FIXED_EXPORT_STAGE")
+        hashes=args[:3] if op=="idle-chunk" else args
+        for arg in hashes:
             host.hexfield(arg,64)
+        if op=="idle-chunk" and (not isinstance(args[3],str) or not re.fullmatch(r"0|[1-9][0-9]{0,7}",args[3]) or int(args[3])>=32*1024*1024 or int(args[3])%(384*1024)):
+            raise ValueError("FIXED_EXPORT_OFFSET")
     pin=plan["source_pin"]
     return [wsl,"--distribution","Ubuntu-24.04","--user","root","--exec",
             "/usr/bin/python3","-I","-B","/opt/ch15-rqa/"+pin+"/python/remote_qa_guest_control.py",
@@ -64,8 +69,8 @@ def windows_wsl():
     return str(journal.plain(system/"wsl.exe"))
 
 
-def decode_receipt(raw):
-    if not isinstance(raw,str) or len(raw)>gate.MAX_RECORD:
+def decode_receipt(raw,limit=gate.MAX_RECORD):
+    if not isinstance(raw,str) or len(raw)>limit:
         raise ValueError("CONTROL_RECEIPT_SIZE")
     obj=json.loads(raw,object_pairs_hook=gate.unique_pairs)
     if not isinstance(obj,dict) or raw!=gate.canonical(obj).decode("ascii"):
@@ -150,7 +155,7 @@ class FixedController:
         raw=restore.checked_transport(self.transport,argv,timeout,"CONTROL_"+op.upper()+"_FAILED")
         if time.monotonic()>=deadline:
             raise TimeoutError("CONTROL_STAGE_DEADLINE")
-        obj=decode_receipt(raw)
+        obj=decode_receipt(raw,600000 if op=="idle-chunk" else gate.MAX_RECORD)
         if op in ONCE:
             with journal.locked(self.p):
                 self._state(plan,plan["stage"])
