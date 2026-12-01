@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph CUBE["Independent GZ_LIGHT / inherited GZ_CUBE"]
+        Cube["Primitive SDF world + RGB-D"]
+        Bridge["One-way ros_gz_bridge"]
+        Witness["Read-only RGB-D / pose witness"]
+        Cube -->|"Gazebo Image / CameraInfo / Clock"| Bridge
+        Bridge -->|"RGB / depth / info / clock"| Witness
+    end
+    subgraph IMU["Independent GZ_IMU"]
+        Rig["Static IMU rig"]
+        ImuBridge["One-way IMU bridge"]
+        Rig -->|"/ch16/imu_gz"| ImuBridge
+        ImuBridge -->|"/ch16/imu"| Stats["Noise distribution witness"]
+    end
+    subgraph NATIVE["Inherited Ch15 native basic only"]
+        BT["Navigate / Find / Finish"]
+        Native["Ch13 reused engine and safety"]
+        BT -->|"Existing native interfaces"| Native
+        Native -->|"Historical telemetry"| Receipt["Scoped receipt"]
+    end

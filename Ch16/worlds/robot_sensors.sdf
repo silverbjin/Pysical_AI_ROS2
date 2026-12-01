@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="ch16_imu_world">
+    <gravity>0 0 -9.80665</gravity>
+    <physics name="physics" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <model name="imu_rig">
+      <static>true</static><pose>0 0 1 0 0 0</pose>
+      <link name="imu_link">
+        <inertial><mass>1</mass><inertia><ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz></inertia></inertial>
+        <visual name="visual"><geometry><box><size>0.1 0.1 0.1</size></box></geometry></visual>
+        <sensor name="ch16_imu" type="imu">
+          <always_on>true</always_on><update_rate>100</update_rate><topic>/ch16/imu_gz</topic>
+          <imu>
+            <angular_velocity><x><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></x></angular_velocity>
+            <linear_acceleration><x><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></x></linear_acceleration>
+          </imu>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

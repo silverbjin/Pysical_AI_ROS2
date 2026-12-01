@@ -1,0 +1,824 @@
+name: Ch16 validation engineering
+on:
+  push:
+    branches: [feat/ch16-validation-engineering]
+    paths: ['Ch16/**', '.github/workflows/ch16-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ch16-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  g00-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch historical immutable pins if needed
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pin in 6c458e345236b124c9aa60f65788f35cfed74e62 6d4fa07f8c101571ad4a2c3fc40630310a6bf623 0b044f528ffd99b23d563f32eddf27833dea7566 70ed8b509809b09db26f57e4f9a7aea9f83d095c; do
+            git cat-file -e "$pin^{commit}" || git fetch --no-tags origin "$pin"
+          done
+      - name: Read-only baseline and tamper negatives
+        run: python3 Ch16/scripts/g00_baseline_audit.py
+  g01-cold-start:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G01:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual isolated DDS launch-testing
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g01-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g01-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g01_ci.sh
+      - name: Independent owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage summary and hashes only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g01_receipts.py ch16-g01-evidence ch16-g01-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g01-receipts
+          path: ch16-g01-public/
+          retention-days: 30
+  g02-metrics:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G02:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual logger and MCAP integration
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g02-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g02=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g02-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g02_ci.sh
+      - name: Independent owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g02=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage summary and hashes only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g01_receipts.py ch16-g02-evidence ch16-g02-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g02-receipts
+          path: ch16-g02-public/
+          retention-days: 30
+  g02-negative-fixtures:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G02-L0:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Bounded queue and typed mismatch negatives
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          export PYTHONPATH="$PWD/Ch16/ros2_ws/src/ch16_metrics:$PWD/Ch16/python"
+          python3 -m unittest discover -s Ch16/tests -p test_g02_negative_contract.py -v
+          echo G02_OVERFLOW_AND_PARITY_NEGATIVES_PASS
+  g03-standard:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G03:') || contains(github.event.head_commit.message, 'G03-standard:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Exact historical artifact inputs (no upstream rerun)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ch16-g03-inputs"
+          for row in "15388251875:g01" "15177811443:joint"; do
+            id="${row%:*}"; name="${row#*:}"
+            curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/ch16-g03-inputs/$name.zip"
+          done
+          cd "$RUNNER_TEMP/ch16-g03-inputs"
+          printf '%s  %s\n' dd84dfd43638141f19567a0c37796a024e18153e4dd1b2fa469f9f2564cb48bb g01.zip 44f3c9e89b281a0bfc8f70abc1aa0bc838e800abbbd92e6da0452feedafb87ad joint.zip | sha256sum -c -
+      - name: Actual G03 standard
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g03-standard-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g03.standard=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g03-standard-evidence:/evidence" -v "$RUNNER_TEMP/ch16-g03-inputs:/inputs:ro" "$image" bash /repo/Ch16/scripts/g03_ci.sh standard
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g03.standard=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sanitized G03 receipts
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g03_receipts.py ch16-g03-standard-evidence ch16-g03-standard-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g03-standard-receipts
+          path: ch16-g03-standard-public/
+          retention-days: 30
+  g03-replay:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'G03:') || contains(github.event.head_commit.message, 'G03-replay:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G03 replay
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g03-replay-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g03.replay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g03-replay-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g03_ci.sh replay
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g03.replay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sanitized G03 receipts
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g03_receipts.py ch16-g03-replay-evidence ch16-g03-replay-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g03-replay-receipts
+          path: ch16-g03-replay-public/
+          retention-days: 30
+  g03-pipeline:
+    if: contains(github.event.head_commit.message, 'G03-pipeline:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Exact inherited Ch14 pipeline archive reanalysis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g03-pipeline-public
+          curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15089655249/zip" -o "$RUNNER_TEMP/ch14-g05.zip"
+          python3 Ch16/python/g03_pipeline_import.py "$RUNNER_TEMP/ch14-g05.zip" ch16-g03-pipeline-public/pipeline_analysis.json
+          cd ch16-g03-pipeline-public
+          sha256sum pipeline_analysis.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ch16-g03-pipeline-receipts
+          path: ch16-g03-pipeline-public/
+          retention-days: 30
+  g04-light:
+    if: contains(github.event.head_commit.message, 'G04:') || contains(github.event.head_commit.message, 'G04-light:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual G04 light family
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g04-light-evidence
+          image=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          label="ch16.g04.light=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --shm-size=1g --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g04-light-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g04_ci.sh light
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g04.light=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sensor summaries only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g04_receipts.py ch16-g04-light-evidence ch16-g04-light-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g04-light-receipts
+          path: ch16-g04-light-public/
+          retention-days: 30
+  g04-imu:
+    if: contains(github.event.head_commit.message, 'G04:') || contains(github.event.head_commit.message, 'G04-imu:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual G04 imu family
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g04-imu-evidence
+          image=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          label="ch16.g04.imu=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --shm-size=1g --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g04-imu-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g04_ci.sh imu
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g04.imu=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sensor summaries only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g04_receipts.py ch16-g04-imu-evidence ch16-g04-imu-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g04-imu-receipts
+          path: ch16-g04-imu-public/
+          retention-days: 30
+  g05-relay:
+    if: contains(github.event.head_commit.message, 'G05:') || contains(github.event.head_commit.message, 'G05-relay:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G05 relay
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g05-relay-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g05.relay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g05-relay-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g05_ci.sh relay
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g05.relay=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage receipts only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g05_receipts.py ch16-g05-relay-evidence ch16-g05-relay-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g05-relay-receipts
+          path: ch16-g05-relay-public/
+          retention-days: 30
+  g05-f01:
+    if: contains(github.event.head_commit.message, 'G05:') || contains(github.event.head_commit.message, 'G05-f01:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G05 f01
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g05-f01-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g05.f01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g05-f01-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g05_ci.sh f01
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g05.f01=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage receipts only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g05_receipts.py ch16-g05-f01-evidence ch16-g05-f01-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g05-f01-receipts
+          path: ch16-g05-f01-public/
+          retention-days: 30
+  g05-stress:
+    if: contains(github.event.head_commit.message, 'G05:') || contains(github.event.head_commit.message, 'G05-stress:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual G05 stress
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g05-stress-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g05.stress=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g05-stress-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g05_ci.sh stress
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g05.stress=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage receipts only
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g05_receipts.py ch16-g05-stress-evidence ch16-g05-stress-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g05-stress-receipts
+          path: ch16-g05-stress-public/
+          retention-days: 30
+  g06-docs:
+    if: contains(github.event.head_commit.message, 'G06:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Static links and commands
+        run: python3 Ch16/scripts/g06_doc_audit.py
+      - name: Render actual Mermaid sources
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g06-public
+          export PUPPETEER_SKIP_DOWNLOAD=true
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/ch16-mermaid" @mermaid-js/mermaid-cli@11.4.2
+          chrome="$(command -v google-chrome || command -v chromium)"
+          python3 -c 'import json,sys;json.dump(dict(executablePath=sys.argv[1],args=["--no-sandbox"]),open(sys.argv[2],"w"))' "$chrome" "$RUNNER_TEMP/ch16-mermaid-puppeteer.json"
+          for f in system_architecture physical_architecture; do
+            "$RUNNER_TEMP/ch16-mermaid/node_modules/.bin/mmdc" -p "$RUNNER_TEMP/ch16-mermaid-puppeteer.json" -i "Ch16/docs/$f.mmd" -o "ch16-g06-public/$f.svg"
+            test -s "ch16-g06-public/$f.svg"
+          done
+      - name: Typed helper and idle graph
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g06-evidence
+          image=ros@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+          label="ch16.g06=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g06-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g06_ci.sh
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g06=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage safe graph and SVG evidence
+        if: always()
+        run: |
+          mkdir -p ch16-g06-public
+          for f in result endpoints tf idle process_result graph_pre graph_post; do
+            p="ch16-g06-evidence/runs/icd/$f.json"
+            if test -f "$p"; then cp "$p" ch16-g06-public/; fi
+          done
+          cd ch16-g06-public
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g06-doc-receipts
+          path: ch16-g06-public/
+          retention-days: 30
+  g07-camera:
+    if: contains(github.event.head_commit.message, 'G07:') || contains(github.event.head_commit.message, 'G07-camera:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual G07 camera
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g07-camera-evidence
+          image=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          label="ch16.g07.camera=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --shm-size=1g --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g07-camera-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g07_ci.sh camera
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g07.camera=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sanitized G07 receipts
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g07_receipts.py ch16-g07-camera-evidence ch16-g07-camera-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g07-camera-receipts
+          path: ch16-g07-camera-public/
+          retention-days: 30
+  g07-fixture:
+    if: contains(github.event.head_commit.message, 'G07:') || contains(github.event.head_commit.message, 'G07-fixture:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual G07 fixture
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g07-fixture-evidence
+          image=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          label="ch16.g07.fixture=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          docker run --rm --init --shm-size=1g --label "$label" -e CH16_SOURCE_SHA="$(git rev-parse HEAD)" -v "$PWD:/repo:ro" -v "$PWD/ch16-g07-fixture-evidence:/evidence" "$image" bash /repo/Ch16/scripts/g07_ci.sh fixture
+      - name: Owned container audit
+        if: always()
+        run: test -z "$(docker ps -aq --filter "label=ch16.g07.fixture=${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}")"
+      - name: Stage sanitized G07 receipts
+        if: always()
+        id: stage
+        run: python3 Ch16/scripts/stage_g07_receipts.py ch16-g07-fixture-evidence ch16-g07-fixture-public
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage.outcome == 'success'
+        with:
+          name: ch16-g07-fixture-receipts
+          path: ch16-g07-fixture-public/
+          retention-days: 30
+  g08-portfolio:
+    if: contains(github.event.head_commit.message, 'G08:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch14
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Read-only portfolio and claim audit
+        run: |
+          set -euo pipefail
+          mkdir -p ch16-g08-public
+          python3 Ch16/scripts/g08_evidence_audit.py ch16-g08-public/result.json
+          cd ch16-g08-public
+          sha256sum result.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g08-portfolio-receipts
+          path: ch16-g08-public/
+          retention-days: 30
+  g09-entrypoint:
+    if: contains(github.event.head_commit.message, 'G09:')
+    needs: g09-static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: CLI archive negatives and trace audit
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/Ch16/scripts"
+          python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
+          python3 Ch16/scripts/g09_static_audit.py
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual new owner entrypoint mock and metrics
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09"
+          export PYTHONDONTWRITEBYTECODE=1
+          echo "BOOTSTRAP_SHA256=$CH16_BOOTSTRAP_VERIFIED_SHA256"
+          bash Ch16/scripts/verify_ch16.sh --check mock --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized entrypoint receipts
+        if: always()
+        run: |
+          python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09/runs" ch16-g09-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-entrypoint-receipts
+          path: ch16-g09-public/
+          retention-days: 30
+  g09-physical:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-physical:')
+    needs: g09-static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual owner wrapper physical (Linux CI, not Owner)
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09-physical"
+          bash Ch16/scripts/verify_ch16.sh --check physical --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09-physical/runs" ch16-g09-physical-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-physical-receipts
+          path: ch16-g09-physical-public/
+          retention-days: 30
+  g09-faults:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-faults:')
+    needs: g09-static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual owner wrapper faults (Linux CI, not Owner)
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09-faults"
+          bash Ch16/scripts/verify_ch16.sh --check faults --scenario matrix --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09-faults/runs" ch16-g09-faults-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-faults-receipts
+          path: ch16-g09-faults-public/
+          retention-days: 30
+  g09-demo:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-demo:')
+    needs: g09-static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Actual owner wrapper demo (Linux CI, not Owner)
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_VERIFIED_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$RUNNER_TEMP/ch16-g09-demo"
+          bash Ch16/scripts/verify_ch16.sh --check demo --headless
+          archive="$(find "$CH16_WORK_ROOT/runs" -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          bash Ch16/scripts/verify_ch16.sh --evidence "$archive"
+      - name: Stage sanitized receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$RUNNER_TEMP/ch16-g09-demo/runs" ch16-g09-demo-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-demo-receipts
+          path: ch16-g09-demo-public/
+          retention-days: 30
+  g09-bootstrap:
+    if: contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-bootstrap:')
+    needs: g09-static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Actual immutable download and source clone
+        run: |
+          set -euo pipefail
+          export CH16_SOURCE_SHA="$(git rev-parse HEAD)"
+          export CH16_BOOTSTRAP_SHA256="$(sha256sum Ch16/scripts/bootstrap_ch16.sh | cut -d' ' -f1)"
+          export CH16_WORK_ROOT="$HOME/ch16-bootstrap-${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          file="$RUNNER_TEMP/bootstrap_ch16.sh"
+          curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 15 --max-time 90 -o "$file" "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$CH16_SOURCE_SHA/Ch16/scripts/bootstrap_ch16.sh"
+          printf '%s  %s\n' "$CH16_BOOTSTRAP_SHA256" "$file" | sha256sum -c -
+          bash "$file" --check preflight
+          bash "$file" --check faults --reuse-evidence
+          cp "$file" "$file.bad"
+          echo '# tamper' >> "$file.bad"
+          rc=0; bash "$file.bad" --check preflight || rc=$?
+          test "$rc" = 2
+          rc=0; bash "$file" --check demo --gui || rc=$?
+          test "$rc" = 2
+          export PYTHONPATH="$PWD/Ch16/scripts"
+          python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
+          for archive in "$CH16_WORK_ROOT"/runs/*.tar.gz; do
+            bash "$file" --evidence "$archive"
+          done
+      - name: Stage sanitized bootstrap receipts
+        if: always()
+        run: python3 Ch16/scripts/stage_g09_receipts.py "$HOME/ch16-bootstrap-${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}/runs" ch16-g09-bootstrap-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch16-g09-bootstrap-receipts
+          path: ch16-g09-bootstrap-public/
+          retention-days: 30
+  g09-static:
+    if: contains(github.event.head_commit.message, 'G09:') || contains(github.event.head_commit.message, 'G09-P2:') || contains(github.event.head_commit.message, 'G09-physical:') || contains(github.event.head_commit.message, 'G09-faults:') || contains(github.event.head_commit.message, 'G09-demo:') || contains(github.event.head_commit.message, 'G09-bootstrap:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Ch15
+            Ch16
+          lfs: false
+          persist-credentials: false
+      - name: Parse all Ch16 Python and shell before runtime fanout
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/Ch16/scripts"
+          python3 Ch16/scripts/g09_static_audit.py
+          python3 -m unittest discover -s Ch16/tests -p test_g09_release_contract.py -v
+  g09-release-manifest:
+    if: contains(github.event.head_commit.message, 'G09-release:')
+    needs: g00-baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+          persist-credentials: false
+      - name: Static trace, registered claim audit and candidate exact manifest
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 Ch16/scripts/g09_static_audit.py
+          python3 Ch16/scripts/g08_evidence_audit.py "$RUNNER_TEMP/g08-recheck.json"
+          python3 Ch16/scripts/g09_release_manifest.py "$RUNNER_TEMP/ch16-release"
+          cd "$RUNNER_TEMP/ch16-release"
+          sha256sum release_manifest.json SHA256SUMS > artifact_SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ch16-g09-candidate-manifest
+          path: ${{ runner.temp }}/ch16-release/
+          retention-days: 30

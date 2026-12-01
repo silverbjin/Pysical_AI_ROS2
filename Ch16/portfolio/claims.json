@@ -1,0 +1,77 @@
+{
+  "normal": {
+    "file": "Ch16/evidence/g03/v1_receipt.json",
+    "scope": "actual Mock DDS standard; 3 reused + 7 new",
+    "fields": {
+      "standard.attempts": 10,
+      "standard.success": 10,
+      "standard.mean_s": 3.563882866,
+      "standard.p95_s": 3.67993117975
+    }
+  },
+  "fault": {
+    "file": "Ch16/evidence/g05_v2_relay_receipt.json",
+    "scope": "actual isolated DDS relay and watchdog; no movement",
+    "fields": {
+      "received": 360,
+      "exact_payloads": 338,
+      "random_drop": 22
+    }
+  },
+  "camera": {
+    "file": "Ch16/evidence/g07_v2_receipt.json",
+    "scope": "actual isolated Gazebo camera; no mission status",
+    "fields": {
+      "camera.matched_pairs": 14,
+      "camera.input_unmodified": 15,
+      "camera.output_unobserved": 1,
+      "camera.min_gap_ns": 213606857
+    }
+  },
+  "physical": {
+    "file": "Ch15/evidence/g04/t10_mission_green_receipt.json",
+    "scope": "historical native basic navigate/find/finish only",
+    "fields": {
+      "bt.terminal": "SUCCESS",
+      "full_mission_success": false,
+      "independent_engine.arc.xy_error_m": 0.013210966141675776,
+      "independent_engine.straight.xy_error_m": 0.0005771255412418654
+    }
+  },
+  "f06": {
+    "file": "Ch15/docs/reports/G09_R05_R06_WSL2_KO.md",
+    "scope": "historical Owner Mock fault; RED retained",
+    "contains": [
+      "F06 FAIL 유지 (1 pick abort, 1 RETRY, readiness_or_safety_lost)",
+      "F06 실제 Owner PASS",
+      "20261130T131824Z_88902bf1818e4ab680329416d6bdd6b5"
+    ]
+  },
+  "f01": {
+    "file": "Ch15/docs/reports/G09_FINAL_CLOSEOUT_KO.md",
+    "scope": "historical Owner Mock F01; earlier canceled run separate",
+    "contains": [
+      "OWNER_MVP_SCOPED_PASS — 9/9",
+      "20261130T134545Z_2c9394d2804240ce8a0a4d615041865c",
+      "Prior F01 canceled retained"
+    ]
+  },
+  "cancel": {
+    "file": "Ch15/docs/CH15_ACCEPTANCE_LEDGER.md",
+    "scope": "historical F01 user interruption during build; mission NOT_RUN",
+    "contains": [
+      "20261130T133214Z_5bd3cea0b2a94359a7bb267b1b47a607",
+      "operator interrupt exit130 during interfaces build",
+      "CANCELED, F01 actual mission NOT_RUN"
+    ]
+  },
+  "clock": {
+    "file": "Ch15/evidence/g09/r04_owner_red_classification.json",
+    "scope": "historical F03 owner RED, not F06 root cause",
+    "fields": {
+      "classification": "CLOCK_DISCONTINUITY_CORRELATED",
+      "clock_origin": "UNKNOWN",
+      "owner_verdict": "FAIL"
+    }
+  }
+}

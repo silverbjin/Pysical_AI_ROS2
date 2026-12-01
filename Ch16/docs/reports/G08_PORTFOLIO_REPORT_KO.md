@@ -1,0 +1,4 @@
+# G08 V1 — 발표/RCA/KPT/연습문제 자료
+상태 L0_PASS_SCOPED_PORTFOLIO_EVIDENCE. 원고 Q1~Q12 및 명세 10장 구조. 8개 절별 가이드, 5개 portfolio template, code16-13 TODO_List, 채점 기준, claim source/scope JSON. Read-only 실제 근거 검수. F06 RED→PASS, F01 CANCELED→PASS, F03 clock origin UNKNOWN을 구분하며 기존 Owner 9/9 범위만 계승. 기존 실행 재검수 금지. Q10 설계 과제는 실제 relay-only/대표 F01의 차이를 명시, gravity 심화 NOT_RUN. 모든 GUI/실물/권리 범위 별도. G09에서 최종 실행 명령 및 release PIN 확정. CI PASS.
+
+Actual CI46534448332/job142257299257, ZIP1300 bytes artifact15433456361 SHA256 f4c585cad94b7dc155e2101f89b0e51d8793e40cc169079d9ae9120bb92feda3, direct download CRC and exact 1/1 internal hash PASS. Questions12, slides10, guides8, templates5, 8 registered source scopes and 27 value/marker checks,91 relative links. Prior F06 RED/F01 CANCELED and later PASS retained. G09 must finalize executable guide commands and distribution/Owner scope. No new runtime or GUI evidence.
