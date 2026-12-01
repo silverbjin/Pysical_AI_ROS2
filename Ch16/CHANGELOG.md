@@ -20,3 +20,5 @@ G07 V1 discovery/CDR observation RED retained: [report](docs/reports/G07_V1_DISC
 - G08 portfolio and registered claims audit PASS: [receipt](evidence/g08_receipt.json).
 
 - G09 V4 Linux CI separate entrypoint integration PASS; Owner L3 and release rights HOLD. Functional PIN 20683938537bcc6c2a5bfb2a5bcdae5c1e4d8b8d. [V4 receipt](evidence/g09_v4_receipt.json), [Owner guide](docs/OWNER_ACCEPTANCE_GUIDE_KO.md).
+
+- 2026-12-01: Owner WSL2 O01–O07 7/7 scoped PASS, explicit main merge approval. [Final acceptance](docs/reports/G09_FINAL_OWNER_CLOSEOUT_KO.md). Publication and redistribution HOLD; no release tag.
