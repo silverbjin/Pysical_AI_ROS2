@@ -5,9 +5,9 @@
   "baseline_sha": "71010265a3b809b1105f4717fff0a1bace5be8c2",
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
-  "stage": "G03",
-  "status": "G03_CANDIDATE_CI_PENDING",
-  "next": "WAIT_G03_CI_TERMINAL_JOIN",
+  "stage": "G04",
+  "status": "G03_CI_NUMERIC_SCOPED_PASS_G04_READY",
+  "next": "READY_G04_SHARED_CONTROLLER_AND_ROS_CONTRACT",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -27,13 +27,14 @@
     "G02_INDEPENDENT_CHECK_IMPLEMENTED",
     "G02_CI_RAW_JOIN",
     "G01_G02_KINEMATICS_SCOPED_PASS",
-    "G03_GAIT_TRAJECTORY_CANDIDATE_IMPLEMENTED"
+    "G03_GAIT_TRAJECTORY_CANDIDATE_IMPLEMENTED",
+    "G03_CI_RAW_JOIN",
+    "G03_NUMERIC_SCOPED_PASS"
   ],
   "pending": [
     "G03_G08",
     "EDUCATIONAL_VIEWER_FK_ADAPTATION",
-    "FSM_AND_OTHER_CALLERS",
-    "G03_CI_RAW_JOIN"
+    "FSM_AND_OTHER_CALLERS"
   ],
   "historical": {
     "hold_rows": 8,
@@ -45,7 +46,7 @@
   },
   "gates": {
     "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
-    "L1": "G02_KINEMATICS_SCOPED_PASS_G03_G04_PENDING",
+    "L1": "G02_G03_NUMERIC_SCOPED_PASS_G04_PENDING",
     "L2": "NOT_RUN",
     "L3": "NOT_RUN",
     "L4": "NOT_RUN"
@@ -232,6 +233,44 @@
       1.4979463764074752
     ],
     "raw_review": "ZIP retrieved, SHA256 verified against artifact metadata, receipt parsed and URDF bytes independently hashed",
+    "physical_runtime": "NOT_RUN",
+    "chapter_accepted": false
+  },
+  "ci_gait": {
+    "run_id": 48188779631,
+    "job_id": 147910797299,
+    "source_sha": "52017e1f6b0922e65e2a3a1154cca4c6d6695f7b",
+    "conclusion": "success",
+    "scope": "G03_NUMERIC_SCOPED_PASS",
+    "artifact_id": 16230551433,
+    "artifact_sha256": "406d10b5ee63db91c17493c4f3b32265a86696d64c84d9f39e0c7ee4d6c7583a",
+    "receipt_sha256": "c99394ee91b19de9baef5243dc5ddf8ff9a863258568003e1a2b4c0378078097",
+    "urdf_sha256": "2b062f03a5e7648916442620f2908dfe099b459a13fd6acaf4ba5a97e4454518",
+    "g02_regression": "G02_KINEMATICS_SCOPED_PASS",
+    "workspace_targets": 3360,
+    "targets_per_gait": 840,
+    "max_fk_error_m": 1.7772239894833365e-16,
+    "gaits": {
+      "trot": {
+        "duty": 0.5,
+        "stance_count_each": 200
+      },
+      "pace": {
+        "duty": 0.5,
+        "stance_count_each": 200
+      },
+      "bound": {
+        "duty": 0.5,
+        "stance_count_each": 200
+      },
+      "crawl": {
+        "duty": 0.75,
+        "stance_count_each": 300
+      }
+    },
+    "phase_samples_each": 400,
+    "errors": [],
+    "transition_scope": "neutral-amplitude numeric contract; physical FSM transition pending",
     "physical_runtime": "NOT_RUN",
     "chapter_accepted": false
   }
