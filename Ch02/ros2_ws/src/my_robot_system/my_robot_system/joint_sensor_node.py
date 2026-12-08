@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 import random  # 센서 값을 임의로 만들기 위한 라이브러리
 
 # Node 클래스를 상속받아 나만의 노드 클래스를 정의한다.
@@ -49,13 +50,14 @@ def main(args=None):
         # 이 함수는 프로그램이 종료될 때까지 무한 루프를 돌며
         # 타이머나 콜백 이벤트를 감지하고 처리한다.
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         # Ctrl+C 입력 시 조용히 종료
         pass
     finally:
         # 4. 종료 처리: 리소스 해제
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 if __name__ == '__main__':
     main()

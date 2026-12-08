@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from example_interfaces.srv import AddTwoInts  # ROS 2 예제 서비스 타입
 
 class AddTwoIntsServer(Node):
@@ -39,11 +40,12 @@ def main(args=None):
     try:
         # 서버는 요청이 올 때까지 계속 대기해야 하므로 일반 spin을 사용한다.
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 if __name__ == '__main__':
     main()

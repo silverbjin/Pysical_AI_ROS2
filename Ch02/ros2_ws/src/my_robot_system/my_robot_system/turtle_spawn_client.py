@@ -55,6 +55,8 @@ def main(args=None):
     # 요청 전송 및 결과 수신
     try:
         response = client_node.send_request()
+        if response is None or not response.name:
+            raise RuntimeError('Spawn rejected: server returned an empty name')
         client_node.get_logger().info(
             f'Success! Spawning Turtle: {response.name}'
         )

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 
 # [중요] 우리가 만든 커스텀 메시지 모듈 임포트
 # 패키지명.msg import 메시지파일명(클래스)
@@ -30,11 +31,12 @@ def main(args=None):
     node = HardwareStatusPublisher()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 if __name__ == '__main__':
     main()
