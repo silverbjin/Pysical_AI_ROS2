@@ -1,0 +1,5 @@
+# W05 final scoped review
+
+Actual job job_4fa5ad793bb7, rc=1, 57.08s. Fresh isolated venv (mujoco 3.3.7, gymnasium 1.1.1, numpy 2.2.6), no global install. ReachEnv 60 finite steps, seed repeatability, obs18/action6 and reward contract. 3DOF obs12/action3 API pass. Existing action guard 8 invalid inputs rejected, E-stop latch/explicit clear offline only. Original hello model actual passive viewer 1280x720, 250 steps / 0.5000000000000003 simulated seconds, z=0.09315617215618345m, context closed. Adapter bounds original viewer example; manual ESC not tested.
+
+Ch09 native rosdep and build PASS; original simulation launch/stand_up, all 12 actual joints observed; measured-start 6s ramp completed, 59 observed commands each, exact final command targets and one publisher each, 1548 finite joint samples, 8.225 simulated seconds and GUI. Stand node rc0. Gazebo launch escalation RED, empty sampled graph/active list. Prior independent static contact evidence reused (6887 stamps, 4 feet, 117.60059N average total); no new dynamic-slip or stance certification. PPO training/evaluation not repeated; historical frozen 0/10 FAIL preserved. No hardware execution.

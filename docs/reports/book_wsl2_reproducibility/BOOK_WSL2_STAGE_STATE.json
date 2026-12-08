@@ -4,9 +4,9 @@
   "baseline_commit": "1931cac92585fc155357880b584c72c76d67257c",
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
-  "stage": "W05",
-  "status": "W04_SCOPED_FUNCTION_PASS_WITH_RED_W05_READY",
-  "next": "WAIT_W05_NATIVE_RECEIPT",
+  "stage": "W06",
+  "status": "W05_SCOPED_PASS_WITH_RED_W06_READY",
+  "next": "W06_NATIVE_MAPPING_BUILD_AND_REQUIRED_GAP",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -77,7 +77,9 @@
     "W04_FOUR_NATIVE_BUILDS_NINE_ABI_IMPORTS",
     "W04_IK_MOVEIT_ACTUAL_GUI_AND_JOINT_EXECUTION",
     "W04_CV_DETECTOR_PROJECTION_G01_FUNCTION_JOIN",
-    "W04_TARGETED_CAMERA_RGB_INFO_GUI_AND_CV_DETECTOR_RETEST_3_OF_3"
+    "W04_TARGETED_CAMERA_RGB_INFO_GUI_AND_CV_DETECTOR_RETEST_3_OF_3",
+    "W05_PRIVATE_VENV_API_VIEWER_GUARD_PASS",
+    "W05_ORIGINAL_QUADRUPED_LAUNCH_MEASURED_START_RAMP_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -87,7 +89,9 @@
     "W03_MANUAL_GUI_AND_OPTIONAL_GAPS",
     "W04_WAREHOUSE_ROS_MONGO_ROSDEP_UNRESOLVED",
     "W04_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
-    "W04_GRIPPER_AND_FAKE_CARTESIAN_HISTORICAL_SCOPE_ONLY"
+    "W04_GRIPPER_AND_FAKE_CARTESIAN_HISTORICAL_SCOPE_ONLY",
+    "W05_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
+    "W05_HISTORICAL_PPO_PERFORMANCE_FAIL_AND_TRAINING_NOT_REPEATED"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -166,7 +170,7 @@
       "target_corrected": "NOT_RUN"
     }
   },
-  "new_runtime_runs": 11,
+  "new_runtime_runs": 12,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
   "reader_repo_modified": false,
@@ -400,13 +404,36 @@
     }
   },
   "w05": {
-    "status": "RUNNING",
+    "status": "SCOPED_LOCAL_FUNCTION_PASS_GAZEBO_TERMINATION_RED",
     "job_id": "job_4fa5ad793bb7",
     "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
     "script_commit": "83421fc81f56d2ff970033d0480188d33033fbb9",
     "script_sha256": "40f3f4ef3ea03117b964e44e6407656d23b0fe21e3d3664eba604070ab6623ce",
     "timeout_s": 850,
     "actual_bash_n": "PASS",
-    "scope": "fresh private venv pinned MuJoCo/Gymnasium/NumPy, existing ReachEnv and guard witnesses, bounded original model viewer, native Ch09 build and original stand_up; no PPO training, historic contact reused"
+    "scope": "fresh private venv pinned MuJoCo/Gymnasium/NumPy, existing ReachEnv and guard witnesses, bounded original model viewer, native Ch09 build and original stand_up; no PPO training, historic contact reused",
+    "actual_rc": 1,
+    "duration_s": 57.08,
+    "workspace": "/home/jinho/book-w05.Xhefgkg1",
+    "receipt": "W05_NATIVE_RECEIPT.json",
+    "results": {
+      "venv": "PASS_PRIVATE_PINNED",
+      "reach_steps": 60,
+      "obs": 18,
+      "action": 6,
+      "three_dof_api": "PASS",
+      "guard_invalid": 8,
+      "estop_latch": "PASS",
+      "mujoco_viewer": "PASS_1280x720_250_STEPS",
+      "quadruped_build_rosdep": "PASS",
+      "joint_samples": 1548,
+      "clock_span_s": 8.225,
+      "commands_per_joint": 59,
+      "stand_ramp": "PASS",
+      "stand_exit": 0,
+      "gazebo_termination": "RED_NO_RESIDUAL",
+      "ppo_performance": "HISTORICAL_FAIL_0_OF_10",
+      "fresh_training": "NOT_RUN"
+    }
   }
 }
