@@ -34,9 +34,11 @@
       "W00_COMMAND_SOURCE_JOIN_CH13.json",
       "W00_COMMAND_SOURCE_JOIN_CH14.json"
     ],
-    "literal_context_exceptions_resolved": 5
+    "literal_context_exceptions_resolved": 5,
+    "w03_w09_contracts": 84,
+    "supporting_contracts": 3
   },
-  "status": "W00_LITERAL_SOURCE_AND_HISTORICAL_TREE_JOIN_COMPLETE_DETAILED_ADMISSION_PENDING",
+  "status": "W00_SCOPE_AND_SOURCE_IMPACT_REVIEW_COMPLETE_R0_ADMISSION_PENDING",
   "rows": [
     {
       "id": "Ch01/1.1",
@@ -127,7 +129,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch01/1.2",
@@ -264,7 +273,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch01/1.3",
@@ -359,7 +375,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch01/1.4",
@@ -461,7 +484,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch01/1.5",
@@ -576,7 +606,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch01/1.6",
@@ -726,7 +763,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch01/1.7",
@@ -868,7 +912,14 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "runtime_change_impact": {
+        "files": [
+          "robot_ws/src/my_robot_controller/my_robot_controller/simple_controller.py"
+        ],
+        "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch02/2.1",
@@ -1732,7 +1783,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "URDF check valid; link/joint definitions and axis/limit match model; at least one expanded valid model",
       "guide_blob_sha": "8ff46d794ccd88952c3d827adee080678eeebd42",
       "guide_title": "LAB 3.1 — URDF로 첫 강체와 관절 정의하기",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -1775,7 +1826,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_MODEL",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "URDF check valid; link/joint definitions and axis/limit match model; at least one expanded valid model",
+        "source": "Ch03/docs/LAB_3_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.2",
@@ -1798,7 +1858,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "RViz real WSLg, RSP/TF and 2 joints; slider/manual visual check separate; no physics inference",
       "guide_blob_sha": "ce902a094d97369150ccd745adbe959e3cf384d0",
       "guide_title": "LAB 3.2 — 2-DOF 로봇 팔을 RViz에서 움직이기",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -1832,7 +1892,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_MODEL",
+        "scope": "REQUIRED_GUI",
+        "criteria": "RViz real WSLg, RSP/TF and 2 joints; slider/manual visual check separate; no physics inference",
+        "source": "Ch03/docs/LAB_3_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.3",
@@ -1855,7 +1924,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Xacro expansion succeeds, 2DOF links/joints preserved; mass/inertia and axis mapping checked",
       "guide_blob_sha": "1248974dced13dac25de29f107dc769312e06235",
       "guide_title": "LAB 3.3 — Xacro로 2-DOF 팔을 재사용 가능한 설계로 바꾸기",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -1887,7 +1956,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_MODEL",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Xacro expansion succeeds, 2DOF links/joints preserved; mass/inertia and axis mapping checked",
+        "source": "Ch03/docs/LAB_3_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.4",
@@ -1910,7 +1988,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Gazebo Harmonic actual world loads, simulation time advances; GUI not Xvfb; own shutdown",
       "guide_blob_sha": "fc64d4177aac2ade12151884db7594fd7a2e13d3",
       "guide_title": "LAB 3.4 — Gazebo Harmonic 월드를 직접 실행하고 검증하기",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -1944,7 +2022,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Gazebo Harmonic actual world loads, simulation time advances; GUI not Xvfb; own shutdown",
+        "source": "Ch03/docs/LAB_3_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.5",
@@ -1967,7 +2054,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Visual and collision geometry inspected; distinct collision representation, no visual-only physics claim",
       "guide_blob_sha": "69b0fedec7afc25665db538ae87a7f7f85cc6121",
       "guide_title": "LAB 3.5 — 로봇 외형과 실제 충돌 범위 비교",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2004,7 +2091,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Visual and collision geometry inspected; distinct collision representation, no visual-only physics claim",
+        "source": "Ch03/docs/LAB_3_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.6",
@@ -2027,7 +2123,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual /clock increases and /joint_states bridge types/directions correct; both joint names finite",
       "guide_blob_sha": "50ad42bee5c29ef5189dd9ffa4972ee9bef34f57",
       "guide_title": "LAB 3.6 — ros_gz_bridge에서 시계·관절 토픽 연결",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2078,7 +2174,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Actual /clock increases and /joint_states bridge types/directions correct; both joint names finite",
+        "source": "Ch03/docs/LAB_3_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.7",
@@ -2101,7 +2206,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original spawn launch creates one robot, RSP/bridge and joint state; no duplicate model",
       "guide_blob_sha": "d4a283572bb03f35b162e0e9fec4e810e774b06f",
       "guide_title": "LAB 3.7 — 한 번의 Launch로 Gazebo에 로봇 스폰",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2150,7 +2255,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Original spawn launch creates one robot, RSP/bridge and joint state; no duplicate model",
+        "source": "Ch03/docs/LAB_3_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.8",
@@ -2173,7 +2287,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Both command topics and joint1/2 actual feedback; +0.5/-0.5 and return 0 direction response, bounds ±3.14/±1.57rad; no exact settling claim",
       "guide_blob_sha": "01ec05a6f59291235646cd7c6ea8ef483b06292b",
       "guide_title": "LAB 3.8 — PID 위치제어로 Gazebo 2축 관절 움직이기",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2211,7 +2325,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Both command topics and joint1/2 actual feedback; +0.5/-0.5 and return 0 direction response, bounds ±3.14/±1.57rad; no exact settling claim",
+        "source": "Ch03/docs/LAB_3_8_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch03/3.9",
@@ -2238,7 +2361,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Reuse historical PTY and physical scoped evidence; if uncovered same six W/six A/Q +0.30rad both joints and >=0.12rad actual motion; keyboard/manual separately",
       "guide_blob_sha": "e7b8ddb35ae08afb707e169135613dcfaf7c60df",
       "guide_title": "LAB 3.9 — 키보드로 2축 로봇 팔 조작하기",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2319,7 +2442,16 @@
           "changed_children": []
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_GUI_GAP_ONLY",
+        "criteria": "Reuse historical PTY and physical scoped evidence; if uncovered same six W/six A/Q +0.30rad both joints and >=0.12rad actual motion; keyboard/manual separately",
+        "source": "Ch03/docs/LAB_3_9_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.1",
@@ -2342,7 +2474,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "At least one valid TF lookup with correct parent/child and finite transform; explain frames",
       "guide_blob_sha": "859522a72685b0f770fe0db67068ae43cc0cd6ee",
       "guide_title": "4.1절 실습 가이드: 좌표계·TF2 최소 실험",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2414,7 +2546,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_TF",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "At least one valid TF lookup with correct parent/child and finite transform; explain frames",
+        "source": "Ch04/docs/LAB_4_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.2",
@@ -2437,7 +2578,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Static sensor transform latched, fixed parent/child and correct translation/quaternion; reuse valid CI",
       "guide_blob_sha": "a86796b5efc16ec9bc26817d7200cc8aff1d340d",
       "guide_title": "4.2절 실습 가이드: 변하지 않는 센서 좌표 방송",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2513,7 +2654,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_TF",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Static sensor transform latched, fixed parent/child and correct translation/quaternion; reuse valid CI",
+        "source": "Ch04/docs/LAB_4_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.3",
@@ -2540,7 +2690,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing >=35 dynamic samples, radius 2±0.02m, x/y span>=0.5m, quaternion norm error<=0.001, tangent yaw existing guide bound; no repeat if valid evidence; WSLg display shared",
       "guide_blob_sha": "c0a809fb7d0718ef1af52af881ac544319254781",
       "guide_title": "4.3절 실습 가이드: 2m 원운동 TF 방송",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2600,7 +2750,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_TF",
+        "scope": "REUSE_SCOPED_PLUS_GUI",
+        "criteria": "Existing >=35 dynamic samples, radius 2±0.02m, x/y span>=0.5m, quaternion norm error<=0.001, tangent yaw existing guide bound; no repeat if valid evidence; WSLg display shared",
+        "source": "Ch04/docs/LAB_4_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.4",
@@ -2627,7 +2786,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing listener >=3 lookup logs Distance 2.00m, both nodes exit0 and graph clear; GUI shared",
       "guide_blob_sha": "787a518ad9b64e8481372e03c5ab633fb02b2547",
       "guide_title": "4.4절 실습 가이드: TF 리스너로 움직이는 프레임 추적",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2721,7 +2880,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_TF",
+        "scope": "REUSE_SCOPED_PLUS_GUI",
+        "criteria": "Existing listener >=3 lookup logs Distance 2.00m, both nodes exit0 and graph clear; GUI shared",
+        "source": "Ch04/docs/LAB_4_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.5",
@@ -2744,7 +2912,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "JointState -> RSP -> TF chain and RViz model agree; at least one named joint change",
       "guide_blob_sha": "02d40cfe76ea13ef4aa6873a59302d9962b216a4",
       "guide_title": "4.5절 실습 가이드: JointState → RSP → TF → RViz",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2811,7 +2979,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_MODEL",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "JointState -> RSP -> TF chain and RViz model agree; at least one named joint change",
+        "source": "Ch04/docs/LAB_4_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.6",
@@ -2834,7 +3011,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual Gazebo JointState bridged to RSP/RViz, no duplicate fake joint source; body pose excluded",
       "guide_blob_sha": "0619bbdbecacdf9a989e438f9f76fce65932b2fa",
       "guide_title": "4.6절 실습 가이드: Gazebo 관절 상태를 RViz와 동기화",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2896,7 +3073,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Actual Gazebo JointState bridged to RSP/RViz, no duplicate fake joint source; body pose excluded",
+        "source": "Ch04/docs/LAB_4_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch04/4.7",
@@ -2923,7 +3109,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Ch03 joint_control_cli substitute (not absent my_robot_tf entry), >=4 ±0.785rad commands, joint2 span>=0.40rad and both directions; no settling/PID certification",
       "guide_blob_sha": "634e294b4c90ddb4ca5391563789db1b40dbc439",
       "guide_title": "4.7절 실습 가이드: Gazebo 2축 로봇팔 위치 제어",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -3022,7 +3208,16 @@
           "changed_children": []
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_GAZEBO",
+        "scope": "REUSE_SCOPED_PLUS_GUI",
+        "criteria": "Ch03 joint_control_cli substitute (not absent my_robot_tf entry), >=4 ±0.785rad commands, joint2 span>=0.40rad and both directions; no settling/PID certification",
+        "source": "Ch04/docs/LAB_4_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch05/5.1",
@@ -3045,7 +3240,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Build manipulation_basics, 4 joint mapping and controller configuration matches source; no duplicate joint owners",
       "guide_blob_sha": "fd7892cb6b001cb89438b8e78fdc7baf706aebcd",
       "guide_title": "5.1절 실습 가이드 — 기초 제어 패키지 준비와 정적 매핑",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3091,6 +3286,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W03_CONTROL",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Build manipulation_basics, 4 joint mapping and controller configuration matches source; no duplicate joint owners",
+        "source": "Ch05/docs/LAB_5_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/manipulation_basics/manipulation_basics/wave_hello_node.py"
+        ],
+        "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -3118,7 +3329,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Gazebo spawn, clock and both controllers active; historical 3-start guide retained, do not repeat covered starts; new local start demonstrates install/GUI only",
       "guide_blob_sha": "d3e8a0c8b47d8cfc595f53e3f085e4dc032b38ba",
       "guide_title": "5.2절 실습 가이드 — Gazebo 소환과 컨트롤러 활성화",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3199,7 +3410,23 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_CONTROL",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Gazebo spawn, clock and both controllers active; historical 3-start guide retained, do not repeat covered starts; new local start demonstrates install/GUI only",
+        "source": "Ch05/docs/LAB_5_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/manipulation_basics/manipulation_basics/wave_hello_node.py"
+        ],
+        "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch05/5.3",
@@ -3226,7 +3453,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original 4 joints bending [0,.5,.5,1]/home [0,0,0,0], 1s trajectory, actual named feedback; previous three cycles not repeated if evidence valid",
       "guide_blob_sha": "82da379c60ba187a84ca31500e2ec7c91027494b",
       "guide_title": "5.3절 실습 가이드 — Python JointTrajectory 발행",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3298,7 +3525,23 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_CONTROL",
+        "scope": "REUSE_SCOPED_PLUS_GUI",
+        "criteria": "Original 4 joints bending [0,.5,.5,1]/home [0,0,0,0], 1s trajectory, actual named feedback; previous three cycles not repeated if evidence valid",
+        "source": "Ch05/docs/LAB_5_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/manipulation_basics/manipulation_basics/wave_hello_node.py"
+        ],
+        "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch05/5.4",
@@ -3325,7 +3568,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Compare command/measured by name, joint2 0 to 0.5rad and return; record errors without inventing settling gate",
       "guide_blob_sha": "d1704d7e2df87737ddf01d985aff01e065cd6a6d",
       "guide_title": "5.4절 실습 가이드 — JointState 실측·오차 검증",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3413,7 +3656,23 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_CONTROL",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Compare command/measured by name, joint2 0 to 0.5rad and return; record errors without inventing settling gate",
+        "source": "Ch05/docs/LAB_5_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/manipulation_basics/manipulation_basics/wave_hello_node.py"
+        ],
+        "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch05/5.5",
@@ -3436,7 +3695,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual Gazebo and RViz joint mirroring, single RSP and JSB; manual screen separate",
       "guide_blob_sha": "9df9ecaf20fb527dac2168598108fdc596aa528e",
       "guide_title": "5.5절 실습 가이드 — Gazebo와 RViz 상태 미러링",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3505,6 +3764,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W03_CONTROL",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Actual Gazebo and RViz joint mirroring, single RSP and JSB; manual screen separate",
+        "source": "Ch05/docs/LAB_5_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/manipulation_basics/manipulation_basics/wave_hello_node.py"
+        ],
+        "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -3532,7 +3807,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing 3s start posture, each error<=0.15rad within 6s else no wave; 12s historical >=160 command >=60 measured, median .008-.075s (native timing reference), spans joint1>=.45/joint4>=.70, actual >=.15 each; no new long wave",
       "guide_blob_sha": "6dd31e67eefb2c62d287c97a9fbe19f0f4d96ed3",
       "guide_title": "5.6절 실습 가이드 — 사인파 Hello Robot 검증 프로젝트",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3620,7 +3895,23 @@
           "changed_children": []
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W03_CONTROL",
+        "scope": "REUSE_SCOPED_PLUS_GUI",
+        "criteria": "Existing 3s start posture, each error<=0.15rad within 6s else no wave; 12s historical >=160 command >=60 measured, median .008-.075s (native timing reference), spans joint1>=.45/joint4>=.70, actual >=.15 each; no new long wave",
+        "source": "Ch05/docs/LAB_5_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/manipulation_basics/manipulation_basics/wave_hello_node.py"
+        ],
+        "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch06/6.1",
@@ -3643,7 +3934,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing 2DOF IK examples run; at least one finite trajectory/error plot, convergence/failure distinction; no new solver",
       "guide_blob_sha": "9cb2b2f37a9ed7f7c0125a8a7339c9e62e541ad2",
       "guide_title": "6.1절 실습 가이드 — 2자유도 IK를 직접 관찰하기",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3679,6 +3970,24 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W04_IK",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Existing 2DOF IK examples run; at least one finite trajectory/error plot, convergence/failure distinction; no new solver",
+        "source": "Ch06/docs/LAB_6_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -3702,7 +4011,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "KDL solver and planner config resolve, valid IK and plan distinguish; guide 20 IK trials retained as exercise/reference, no repeated benchmark if evidence valid",
       "guide_blob_sha": "9c37ff4864f023b4691350170869f09d03db865c",
       "guide_title": "6.2절 실습 가이드 — KDL과 플래너를 분리해서 검사하기",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3731,6 +4040,24 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W04_MOVEIT",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "KDL solver and planner config resolve, valid IK and plan distinguish; guide 20 IK trials retained as exercise/reference, no repeated benchmark if evidence valid",
+        "source": "Ch06/docs/LAB_6_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -3754,7 +4081,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Installed actual model URDF/SRDF group and joint names match; MoveIt Setup Assistant/RViz manual separate; no regeneration of accepted config",
       "guide_blob_sha": "d862605f548dfdc771655c383b57871a044a92bc",
       "guide_title": "6.3절 실습 가이드 — Ch06 실제 로봇으로 MoveIt 구성 생성",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3806,6 +4133,24 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W04_MOVEIT",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Installed actual model URDF/SRDF group and joint names match; MoveIt Setup Assistant/RViz manual separate; no regeneration of accepted config",
+        "source": "Ch06/docs/LAB_6_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -3833,7 +4178,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Named ready + feasible 5DOF Pose IK, actual FakeSystem action succeeds and feedback; no arbitrary 6DOF or Gazebo claim",
       "guide_blob_sha": "9174d5ea18bf2445dd227aa6e72e26618b302f9e",
       "guide_title": "Ch06 §6.4 — MoveItPy 경로 계획과 실제 컨트롤러 실행",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -3941,7 +4286,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_MOVEIT",
+        "scope": "REUSE_SCOPED_PLUS_INSTALL",
+        "criteria": "Named ready + feasible 5DOF Pose IK, actual FakeSystem action succeeds and feedback; no arbitrary 6DOF or Gazebo claim",
+        "source": "Ch06/docs/LAB_6_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch06/6.5",
@@ -3968,7 +4331,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Mock-only PTP + four 0.04m LIN segments; planned deviation<=.012m, measured<=.025m, endpoint<=.03m, orientation<=.10rad, closure<=.03m; no new repeated path unless input changed",
       "guide_blob_sha": "4394f6cfc1b2ab55c91659f7a975cecdeda1e390",
       "guide_title": "Ch06 §6.5 — Pilz LIN: 사각형 직선 경로의 실제 실행과 검수",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -4050,7 +4413,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_MOVEIT",
+        "scope": "REUSE_SCOPED_PLUS_INSTALL",
+        "criteria": "Mock-only PTP + four 0.04m LIN segments; planned deviation<=.012m, measured<=.025m, endpoint<=.03m, orientation<=.10rad, closure<=.03m; no new repeated path unless input changed",
+        "source": "Ch06/docs/LAB_6_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch06/6.6",
@@ -4077,7 +4458,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual GazeboSimSystem not Fake; OMPL plan/execution SUCCEEDED, five finite joint errors<=.06rad; earlier controller-only separate: joint3 change>=.20rad final<.08rad, clock>=2s feedback>=1; preserve MoveItPy destructor limit",
       "guide_blob_sha": "5a186e4f4af23486881e2a242dbb8b61965d18f9",
       "guide_title": "Ch06 §6.6 — Gazebo Harmonic × ros2_control × MoveIt 통합 전 단계 검수",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -4158,7 +4539,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_GAZEBO_MOVEIT",
+        "scope": "REQUIRED_GUI_GAP_ONLY",
+        "criteria": "Actual GazeboSimSystem not Fake; OMPL plan/execution SUCCEEDED, five finite joint errors<=.06rad; earlier controller-only separate: joint3 change>=.20rad final<.08rad, clock>=2s feedback>=1; preserve MoveItPy destructor limit",
+        "source": "Ch06/docs/LAB_6_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch06/6.7",
@@ -4185,7 +4584,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing Jacobian divergence and diagnostic DLS target(1.8,.2)m error<.001m; historical test-only DLS, no replacement",
       "guide_blob_sha": "a61b9c403384487f72850bea778afea7e4562066",
       "guide_title": "6.7절 실습 가이드 — 고장 재현 → 원인 분리 → 해결책 평가",
       "command_index": "W00_CH05_CH06_GUIDE_COMMAND_INDEX.json",
@@ -4232,7 +4631,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_IK",
+        "scope": "REUSE_SCOPED",
+        "criteria": "Existing Jacobian divergence and diagnostic DLS target(1.8,.2)m error<.001m; historical test-only DLS, no replacement",
+        "source": "Ch06/docs/LAB_6_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_control/my_robot_control/cartesian_path.py",
+          "ros2_ws/src/my_robot_moveit_config/launch/Gazebo_moveit.launch.py",
+          "ros2_ws/src/my_robot_moveit_config/config/pilz_industrial_motion_planner_planning.yaml"
+        ],
+        "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch07/7.1",
@@ -4255,7 +4672,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Explain Image/Depth/CameraInfo/TF path with observed representative data; no independent simulator run",
       "guide_blob_sha": "28388107682008e1d2ee42e037ece11296e01156",
       "guide_title": "LAB_7_1_GUIDE_KO — 7.1절 로봇 비전의 개요와 실무 적용 분야",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4277,6 +4694,32 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W04_VISION",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Explain Image/Depth/CameraInfo/TF path with observed representative data; no independent simulator run",
+        "source": "Ch07/docs/LAB_7_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -4304,7 +4747,7 @@
       "reuse_decision": "HISTORICAL_SCOPED_RAW_REVIEWED; LOCAL_GUI_AND_SOURCE_DEPENDENCY_GAPS_REMAIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original camera 640x480 rgb8 921600 bytes, >=3 valid Image and Info, optical TF; depth/Cloud finite valid projection with stored optical evidence; no full photometric/grasp claim",
       "guide_blob_sha": "f44afa4dd6de74a14a989e4ecea41e062aec1094",
       "guide_title": "Ch07 §7.2 — 실제 OGRE2 RGB-D Image / CameraInfo 발행 실습 (2026-11-13 인수판)",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4382,7 +4825,33 @@
         }
       ],
       "historical_artifact_availability": "AVAILABLE_AND_RAW_REVIEWED",
-      "historical_raw_review": "SCOPED_HISTORICAL_RAW_SUBSET_REVIEW_PASS"
+      "historical_raw_review": "SCOPED_HISTORICAL_RAW_SUBSET_REVIEW_PASS",
+      "plan": {
+        "group": "W04_VISION",
+        "scope": "REQUIRED_GUI_GAP_ONLY",
+        "criteria": "Original camera 640x480 rgb8 921600 bytes, >=3 valid Image and Info, optical TF; depth/Cloud finite valid projection with stored optical evidence; no full photometric/grasp claim",
+        "source": "Ch07/docs/LAB_7_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch07/7.3",
@@ -4409,7 +4878,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual ROS Image/CvBridge Canny path, valid input/output encoding and finite edges; use existing synthetic fixture, not real scene detector accuracy",
       "guide_blob_sha": "0908ab164d249c9efa792d0c16b1db7e962d95ae",
       "guide_title": "Ch07 §7.3 — 실제 ROS Image, cv_bridge 및 OpenCV Canny 실습",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4485,7 +4954,33 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_VISION",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Actual ROS Image/CvBridge Canny path, valid input/output encoding and finite edges; use existing synthetic fixture, not real scene detector accuracy",
+        "source": "Ch07/docs/LAB_7_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch07/7.4",
@@ -4512,7 +5007,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing synthetic 0/1/2 red target cases, target-valid absent/valid and center/invalid contract; no new detector",
       "guide_blob_sha": "ced58b6c7b1c62647a287742a6a17d1997ffe2cc",
       "guide_title": "Ch07 §7.4 — ROS 2 HSV 빨강 물체 검출: 0/1/2개 테스트",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4590,7 +5085,33 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_VISION",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Existing synthetic 0/1/2 red target cases, target-valid absent/valid and center/invalid contract; no new detector",
+        "source": "Ch07/docs/LAB_7_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch07/7.5",
@@ -4617,7 +5138,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "32FC1 and 16UC1 with known K/TF, expected base_link position max error<=.002m; invalid depth/TF/freshness blocked",
       "guide_blob_sha": "0439e2304deab7be4dbb02148722b3d6dcfe804f",
       "guide_title": "Ch07 §7.5 — 픽셀·Depth·CameraInfo·TF를 이용한 3D 좌표 변환",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4707,7 +5228,33 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_VISION",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "32FC1 and 16UC1 with known K/TF, expected base_link position max error<=.002m; invalid depth/TF/freshness blocked",
+        "source": "Ch07/docs/LAB_7_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch07/7.6",
@@ -4734,7 +5281,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual simulated open/close, accepted SUCCEEDED/error0, both finger target error<=.003m and change>=.010m; no object grasp claim",
       "guide_blob_sha": "ff9e10cb4799c9e8003827fdaf4747e3a9b205fc",
       "guide_title": "Ch07 §7.6 — Gazebo 그리퍼 액션: 두 손가락 관절 열기·닫기",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4814,7 +5361,33 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W04_GRIPPER",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Actual simulated open/close, accepted SUCCEEDED/error0, both finger target error<=.003m and change>=.010m; no object grasp claim",
+        "source": "Ch07/docs/LAB_7_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch07/7.7",
@@ -4841,7 +5414,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "G01 entry/target gate no Goal; read current guide correction; preserve full BLOCKED and historical G02/G03/G04A/E2 scopes, do not start full mission or merge research",
       "guide_blob_sha": "bb88a7c054885422a9fc177d4fc497a64c0d27bf",
       "guide_title": "LAB_7_7_GUIDE_KO — 7.7절 인식 기반 pick-and-place 전체 파이프라인 구축",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4891,7 +5464,33 @@
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
-      "guide_semantic_defect": "STALE_LEGACY_ENTRY_AND_TARGET_DESCRIPTION; current G01 registered and no Goal; repair guide in W04, no physical expansion"
+      "guide_semantic_defect": "STALE_LEGACY_ENTRY_AND_TARGET_DESCRIPTION; current G01 registered and no Goal; repair guide in W04, no physical expansion",
+      "plan": {
+        "group": "W04_VISION",
+        "scope": "HOLD_FULL_PHYSICAL_COMPONENT_ONLY",
+        "criteria": "G01 entry/target gate no Goal; read current guide correction; preserve full BLOCKED and historical G02/G03/G04A/E2 scopes, do not start full mission or merge research",
+        "source": "Ch07/docs/LAB_7_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_robot_moveit_config/config/moveit_controllers.yaml",
+          "ros2_ws/src/vision_basics/setup.py",
+          "ros2_ws/src/vision_basics/vision_basics/mission_controller.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.pick_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/mission_target_gate.py",
+          "ros2_ws/src/vision_basics/package.xml",
+          "ros2_ws/src/vision_basics/urdf/my_robot.ros2_camera_gazebo.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/gripper_controller.py",
+          "ros2_ws/src/vision_basics/vision_basics/object_detector.py",
+          "ros2_ws/src/vision_basics/urdf/my_robot.gripper_gazebo.urdf.xacro",
+          "ros2_ws/src/vision_basics/vision_basics/coord_transformer.py"
+        ],
+        "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch08/8.1",
@@ -4914,7 +5513,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "3DOF reset/step finite obs/reward and termination; compare classical vs RL; no training",
       "guide_blob_sha": "5cad48b7ffa145cfa5dd10cf3d4b44fd7f27e2cb",
       "guide_title": "LAB 8.1 — 강화학습과 고전적 제어의 역할 비교",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -4951,6 +5550,25 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "3DOF reset/step finite obs/reward and termination; compare classical vs RL; no training",
+        "source": "Ch08/docs/LAB_8_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -4974,7 +5592,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "MuJoCo version/model load, 250 steps at .002s -> .5s sim time; viewer normal close",
       "guide_blob_sha": "a2ff481afb7c07bb5c22641194dbef6e02e4bb8a",
       "guide_title": "LAB 8.2 — MuJoCo 설치, MJCF 검사, 낙하 시뮬레이션",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5011,6 +5629,25 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REQUIRED_GUI",
+        "criteria": "MuJoCo version/model load, 250 steps at .002s -> .5s sim time; viewer normal close",
+        "source": "Ch08/docs/LAB_8_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5034,7 +5671,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original 3DOF Gymnasium reset and 5-return step, obs/action shape and finite values, separate terminated/truncated",
       "guide_blob_sha": "9d75e7e81f19b867f15193155c9fad4d6c4cd529",
       "guide_title": "LAB 8.3 — MuJoCoArmEnv의 Gymnasium 5-반환값 검사",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5066,6 +5703,25 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Original 3DOF Gymnasium reset and 5-return step, obs/action shape and finite values, separate terminated/truncated",
+        "source": "Ch08/docs/LAB_8_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5093,7 +5749,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "6DOF ReachEnv actual reset/60 step, finite rewards/obs, seed, .002*5=.01s nominal; no performance claim",
       "guide_blob_sha": "10b1654b745f9020c235b93ae36244e9b0cead33",
       "guide_title": "LAB 8.4 — 6자유도 ReachEnv 관측·물리계약 검증",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5142,7 +5798,26 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "6DOF ReachEnv actual reset/60 step, finite rewards/obs, seed, .002*5=.01s nominal; no performance claim",
+        "source": "Ch08/docs/LAB_8_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch08/8.5",
@@ -5165,7 +5840,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual reward component/total and boundary cases; do not treat missing distance as zero error; distinguish earlier and current implementation",
       "guide_blob_sha": "013569c20415c52aa6ca285a5b66977340cef187",
       "guide_title": "LAB 8.5 — 보상 구성 요소 분해 및 경계 테스트",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5193,6 +5868,25 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Actual reward component/total and boundary cases; do not treat missing distance as zero error; distinguish earlier and current implementation",
+        "source": "Ch08/docs/LAB_8_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5220,7 +5914,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing 256-step smoke weight delta>0, saved model reload 6D action actual step; reuse model and evidence, no new training",
       "guide_blob_sha": "b40c0505c77dd2ab42b4c353480696f55cb2478f",
       "guide_title": "LAB 8.6 — PPO 스모크 학습, 저장 및 재로드",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5248,6 +5942,25 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REUSE_SCOPED_NO_TRAIN",
+        "criteria": "Existing 256-step smoke weight delta>0, saved model reload 6D action actual step; reuse model and evidence, no new training",
+        "source": "Ch08/docs/LAB_8_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5275,7 +5988,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Frozen PPO 0/10 performance FAIL retained; reuse evaluation/diagnostic records and model hash; optional existing inference smoke only if uncovered, no new training/benchmark",
       "guide_blob_sha": "1805edcc54de10552b0724caa93e5a40608c0110",
       "guide_title": "Ch08 §8.7 — PPO 평가 지표의 결측 오류 제거와 실제 목표 거리 측정",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5342,7 +6055,26 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "FAIL_PERFORMANCE_RETAIN_EVALUATION_ONLY",
+        "criteria": "Frozen PPO 0/10 performance FAIL retained; reuse evaluation/diagnostic records and model hash; optional existing inference smoke only if uncovered, no new training/benchmark",
+        "source": "Ch08/docs/LAB_8_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch08/8.8",
@@ -5369,7 +6101,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing 18 obs/6 action offline clip/EMA invalid8 and EStop latch/clear; not physical safety; no ROS control expansion",
       "guide_blob_sha": "cc014bd8d722bed770afff505d91ea4c8b38e3b6",
       "guide_title": "Ch08 §8.8 — 오프라인 정책 Action 안전 필터 실제 검수",
       "command_index": "W00_CH07_CH08_GUIDE_COMMAND_INDEX.json",
@@ -5427,7 +6159,26 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_MUJOCO",
+        "scope": "REUSE_SCOPED",
+        "criteria": "Existing 18 obs/6 action offline clip/EMA invalid8 and EStop latch/clear; not physical safety; no ROS control expansion",
+        "source": "Ch08/docs/LAB_8_8_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/evaluate_robot.py",
+          "ros2_ws/rl_env.py",
+          "ros2_ws/train_reach.py",
+          "ros2_ws/policy_safety_filter.py"
+        ],
+        "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch09/9.1",
@@ -5450,7 +6201,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "12 joints finite correct names, 4 legs and link structure, no new model",
       "guide_blob_sha": "a3b269f5419d0815c74d3e5f56303d6b77820651",
       "guide_title": "9.1절 실습 가이드 — 4족 로봇 12자유도와 링크 구조",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5493,6 +6244,24 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "12 joints finite correct names, 4 legs and link structure, no new model",
+        "source": "Ch09/docs/LAB_9_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5516,7 +6285,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original Xacro expansion and four macro legs, unique joint/link names",
       "guide_blob_sha": "c4268b6b81b7b5b4aa92142f5c4e61ad20217efa",
       "guide_title": "9.2절 실습 가이드 — Xacro 매크로와 4개 다리 자동 생성",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5544,6 +6313,24 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Original Xacro expansion and four macro legs, unique joint/link names",
+        "source": "Ch09/docs/LAB_9_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5567,7 +6354,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Mass/inertia/collision definitions physically valid by source and observed stance; no new optimization",
       "guide_blob_sha": "30ee6dfce71ac39fb13a3f2fc3a5fae85210ec6d",
       "guide_title": "9.3절 실습 가이드 — 관성 텐서·질량 중심·충돌 형상",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5599,6 +6386,24 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Mass/inertia/collision definitions physically valid by source and observed stance; no new optimization",
+        "source": "Ch09/docs/LAB_9_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -5626,7 +6431,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Gazebo actual spawn and ROS-Gz /clock, named joint state, plugin loads",
       "guide_blob_sha": "6d9fe213c74a3dff34dea7c1ae73c1195af015f1",
       "guide_title": "9.4절 실습 가이드 — Gazebo Harmonic 플러그인과 ROS–Gz 브리지",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5683,7 +6488,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Gazebo actual spawn and ROS-Gz /clock, named joint state, plugin loads",
+        "source": "Ch09/docs/LAB_9_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch09/9.5",
@@ -5710,7 +6533,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual launch/TF, 12 dynamic and 5 static transforms existing scope; WSLg window and owned stop",
       "guide_blob_sha": "5b3bf0e2779e1d944d3ceaf7d9c84e4946e8d87d",
       "guide_title": "9.5절 실습 가이드 — 시뮬레이션 론치·스폰·TF 검증",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5766,7 +6589,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Actual launch/TF, 12 dynamic and 5 static transforms existing scope; WSLg window and owned stop",
+        "source": "Ch09/docs/LAB_9_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch09/9.6",
@@ -5793,7 +6634,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Wait for all 12 measured angles before command; 6s smoothstep, posture stable and finite; previous ~.463deg observation not new threshold",
       "guide_blob_sha": "f5d296effca978b33aa78a67cc4f7722d62739b0",
       "guide_title": "9.6절 실습 가이드 — 기립 노드와 P·I·D 위치 제어 튜닝",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5846,7 +6687,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Wait for all 12 measured angles before command; 6s smoothstep, posture stable and finite; previous ~.463deg observation not new threshold",
+        "source": "Ch09/docs/LAB_9_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch09/9.7",
@@ -5873,7 +6732,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original single-leg motion and actual joint feedback, one command owner; do not run concurrently with stand_up",
       "guide_blob_sha": "c5343e49a209823448c210e184874b040ca05353",
       "guide_title": "9.7절 실습 가이드 — 단일 다리 사인파 제어·제어권 충돌",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -5947,7 +6806,25 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REUSE_SCOPED",
+        "criteria": "Original single-leg motion and actual joint feedback, one command owner; do not run concurrently with stand_up",
+        "source": "Ch09/docs/LAB_9_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch09/9.8",
@@ -5974,7 +6851,7 @@
       "reuse_decision": "HISTORICAL_SCOPED_RAW_REVIEWED; LOCAL_GUI_AND_SOURCE_DEPENDENCY_GAPS_REMAIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Simulation clock/TF, positive 4-foot support; stored 6887 stamps and 27548 contact blocks reused, dynamic slip/friction NOT_RUN; no dynamic research",
       "guide_blob_sha": "f920af2414185cae841a66f462e2e56132d4b9ee",
       "guide_title": "Ch09 §9.8 — ROS 2 시뮬레이션 시각과 관절 TF의 실제 검수",
       "command_index": "W00_CH09_CH10_GUIDE_COMMAND_INDEX.json",
@@ -6045,7 +6922,25 @@
         }
       ],
       "historical_artifact_availability": "AVAILABLE_AND_RAW_REVIEWED",
-      "historical_raw_review": "SCOPED_HISTORICAL_RAW_REVIEW_PASS"
+      "historical_raw_review": "SCOPED_HISTORICAL_RAW_REVIEW_PASS",
+      "plan": {
+        "group": "W05_QUAD",
+        "scope": "REUSE_SCOPED_PLUS_GUI",
+        "criteria": "Simulation clock/TF, positive 4-foot support; stored 6887 stamps and 27548 contact blocks reused, dynamic slip/friction NOT_RUN; no dynamic research",
+        "source": "Ch09/docs/LAB_9_8_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "ros2_ws/src/my_quadruped_bot/launch/simulation.launch.py",
+          "ros2_ws/src/my_quadruped_bot/my_quadruped_bot/stand_up.py",
+          "ros2_ws/src/my_quadruped_bot/package.xml"
+        ],
+        "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch10/10.1",
@@ -6386,7 +7281,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Command integration /demo/odom increases x; command expiry .2s -> speed0, not ground truth motion; compare raw/sim odom",
       "guide_blob_sha": "daaf18e351e3ea1cc86e152ecd0c7066053afa74",
       "guide_title": "LAB 11.1 — 위치 추정·추측 항법",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6422,7 +7317,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Command integration /demo/odom increases x; command expiry .2s -> speed0, not ground truth motion; compare raw/sim odom",
+        "source": "Ch11/docs/LAB_11_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch11/11.2",
@@ -6445,7 +7349,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual IMU finite orientation/accel/rates, posture and frame; use prior GZ_PARTITION local evidence, no rework",
       "guide_blob_sha": "53a306c34ecef0f01e2801a7fdf9d7eebb72fcb8",
       "guide_title": "LAB 11.2 — IMU 자세 추정·상보 필터",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6499,7 +7403,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Actual IMU finite orientation/accel/rates, posture and frame; use prior GZ_PARTITION local evidence, no rework",
+        "source": "Ch11/docs/LAB_11_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch11/11.3",
@@ -6526,7 +7439,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Actual LiDAR 360 samples and valid IMU, frame/time and obstacle observation; no full autonomy",
       "guide_blob_sha": "93a91a44f388e8ef1d3e2a28907a18654e211d65",
       "guide_title": "11.3절 실습 가이드 — LiDAR 거리·장애물 감지",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6591,7 +7504,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Actual LiDAR 360 samples and valid IMU, frame/time and obstacle observation; no full autonomy",
+        "source": "Ch11/docs/LAB_11_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch11/11.4",
@@ -6618,7 +7540,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "EKF /odom finite and odom->base TF, one publisher; no localization accuracy claim",
       "guide_blob_sha": "8038412d3ad7626e8c1f307e07c79d10c14c7890",
       "guide_title": "11.4절 실습 가이드 — EKF 오도메트리 보정",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6683,7 +7605,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "EKF /odom finite and odom->base TF, one publisher; no localization accuracy claim",
+        "source": "Ch11/docs/LAB_11_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch11/11.5",
@@ -6710,7 +7641,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "SLAM lifecycle active, nonempty OccupancyGrid and map->odom, actual RViz; earlier 138x137 observation not required map size",
       "guide_blob_sha": "465806085cac530362d495325d4c9094428c44fe",
       "guide_title": "11.5절 실습 가이드 — SLAM Toolbox 2D 지도 생성",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6781,7 +7712,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_GUI",
+        "criteria": "SLAM lifecycle active, nonempty OccupancyGrid and map->odom, actual RViz; earlier 138x137 observation not required map size",
+        "source": "Ch11/docs/LAB_11_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch11/11.6",
@@ -6808,7 +7748,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "scan_stabilized/filtered and odom chain, finite data and ownership; no new optimization",
       "guide_blob_sha": "c916f0c92a13269e82ac82bf566d48cf3b9c0be9",
       "guide_title": "11.6절 실습 가이드 — 4족 SLAM 최적화·스캔 안정화",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6880,7 +7820,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "scan_stabilized/filtered and odom chain, finite data and ownership; no new optimization",
+        "source": "Ch11/docs/LAB_11_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch11/11.7",
@@ -6907,7 +7856,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Official Nav2 map_saver_cli save_map_timeout15s, valid nonempty PGM/YAML with matching image path; original service result255 FAIL retained, no 5min explore/reload/nav",
       "guide_blob_sha": "c382ea5947f08d55d46b044bcc6dc3f2cbdf6586",
       "guide_title": "11.7절 실습 가이드 — 자율 매핑·지도 저장 프로젝트",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -6990,7 +7939,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W06_SLAM",
+        "scope": "REQUIRED_OFFICIAL_CLI_ONLY",
+        "criteria": "Official Nav2 map_saver_cli save_map_timeout15s, valid nonempty PGM/YAML with matching image path; original service result255 FAIL retained, no 5min explore/reload/nav",
+        "source": "Ch11/docs/LAB_11_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.1",
@@ -7013,7 +7971,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "30 or optional45 obs, 12 action, finite reward, physics .002*5=.01s, reset after termination; viewer and close",
       "guide_blob_sha": "c6bb1fccb8fdd851e8cb60440e795ee37201aeea",
       "guide_title": "12.1절 실습: 상태·행동·보상을 실제 물리 시뮬레이션으로 확인하기",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7053,7 +8011,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_MUJOCO",
+        "scope": "REQUIRED_GUI",
+        "criteria": "30 or optional45 obs, 12 action, finite reward, physics .002*5=.01s, reset after termination; viewer and close",
+        "source": "Ch12/docs/LAB_12_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.2",
@@ -7076,7 +8043,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "31 obs, frame_skip10 dt .02s/50Hz nominal, position vs torque; headless normal exit and viewer Ctrl+C130 scoped",
       "guide_blob_sha": "d6e23311496059d119545bc8b49d7a7c499b6d5d",
       "guide_title": "12.2절 실습: MuJoCo와 Gymnasium 학습 환경 구축",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7110,7 +8077,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "31 obs, frame_skip10 dt .02s/50Hz nominal, position vs torque; headless normal exit and viewer Ctrl+C130 scoped",
+        "source": "Ch12/docs/LAB_12_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.3",
@@ -7137,7 +8113,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "48 obs, reward_terms sum equals reward floating tolerance; height<=.2m/tilt>=45deg/nonfoot contact termination vs 1000-step truncation, reset",
       "guide_blob_sha": "7e53ecee7d6acb6d277c6f115c9f229a1830420d",
       "guide_title": "12.3절: 상태·행동·보상 실습",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7178,7 +8154,16 @@
           "changed_children": []
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W07_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "48 obs, reward_terms sum equals reward floating tolerance; height<=.2m/tilt>=45deg/nonfoot contact termination vs 1000-step truncation, reset",
+        "source": "Ch12/docs/LAB_12_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.4",
@@ -7205,7 +8190,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing 64 transitions weight delta .22689 and model save/replay; manifest/final/best/eval/schema evidence, no long training",
       "guide_blob_sha": "cb3455ea2d86266cc2aaba8e9695f2f937efaf74",
       "guide_title": "12.4절: PPO 학습·평가·재생",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7237,7 +8222,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_PPO",
+        "scope": "REUSE_SCOPED_NO_TRAIN",
+        "criteria": "Existing 64 transitions weight delta .22689 and model save/replay; manifest/final/best/eval/schema evidence, no long training",
+        "source": "Ch12/docs/LAB_12_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.5",
@@ -7260,7 +8254,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "48 obs, body heading sign, sin/cos continuity, evaluated_target/target and is_success/goals_reached distinction; no goal walking performance",
       "guide_blob_sha": "931b347f32b09f9166a72eee8e28e26d5eea4c73",
       "guide_title": "12.5절: 목표 지점 이동 학습",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7296,7 +8290,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "48 obs, body heading sign, sin/cos continuity, evaluated_target/target and is_success/goals_reached distinction; no goal walking performance",
+        "source": "Ch12/docs/LAB_12_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.6",
@@ -7319,7 +8322,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "64/80 obs, 16/32 ray cases, noise seed reproducibility, obstacle collision vs fall; no long avoidance training",
       "guide_blob_sha": "51ff79455a1a0fc40db98b8b8879d21be0f59140",
       "guide_title": "12.6절: LiDAR 장애물 회피 환경",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7357,7 +8360,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_MUJOCO",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "64/80 obs, 16/32 ray cases, noise seed reproducibility, obstacle collision vs fall; no long avoidance training",
+        "source": "Ch12/docs/LAB_12_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.7",
@@ -7380,7 +8392,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Same seed randomization, nominal preserved, delay2 first 2 zero then command and delayed obs, force cleared; no training or throughput expansion",
       "guide_blob_sha": "6bf1017feb69413f8fe6c04b4afe2f7fb6c11e19",
       "guide_title": "12.7 Sim-to-Real을 위한 학습 환경 교란",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7404,7 +8416,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_MUJOCO",
+        "scope": "REUSE_OR_MINIMAL_UNIT",
+        "criteria": "Same seed randomization, nominal preserved, delay2 first 2 zero then command and delayed obs, force cleared; no training or throughput expansion",
+        "source": "Ch12/docs/LAB_12_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch12/12.8",
@@ -7431,7 +8452,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "48 obs/12 joints, dry_run no target, active/hold/expiry, 50Hz sim-time; age .25s/skew .1s, cmd expiry .5s, steady pause .5s, inference>20ms discard, foreign pub block; prior 401/334 active samples retained",
       "guide_blob_sha": "65ea4f1d6fb71cbd57e60872fe1345a50505ed77",
       "guide_title": "12.8 ROS 2와 PPO 통합 실습",
       "command_index": "W00_CH11_CH12_GUIDE_COMMAND_INDEX.json",
@@ -7492,7 +8513,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W07_POLICY_BRIDGE",
+        "scope": "REQUIRED_GUI_GAP_ONLY",
+        "criteria": "48 obs/12 joints, dry_run no target, active/hold/expiry, 50Hz sim-time; age .25s/skew .1s, cmd expiry .5s, steady pause .5s, inference>20ms discard, foreign pub block; prior 401/334 active samples retained",
+        "source": "Ch12/docs/LAB_12_8_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch13/13.1",
@@ -7519,7 +8549,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Prior MuJoCo fixture physical pick scoped (lift>=.03m, relative<=.025m, hold>=.5s) and Gazebo grasp FAIL; no rerun or promotion; basic model/install shared",
       "guide_blob_sha": "97010cabf12759b64ccac002f249ca78eb95e24e",
       "guide_title": "13.1 단계별 통합 로봇 실습",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -7598,6 +8628,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REUSE_SCOPED",
+        "criteria": "Prior MuJoCo fixture physical pick scoped (lift>=.03m, relative<=.025m, hold>=.5s) and Gazebo grasp FAIL; no rerun or promotion; basic model/install shared",
+        "source": "Ch13/docs/LAB_13_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -7621,7 +8667,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "20 finite joint states, four active controllers, arm_joint_2>=.04rad response only if evidence gap in independent simulator model; no arm command in basic mission",
       "guide_blob_sha": "490c2bd124e5189f67514936d8de548b4f23e46b",
       "guide_title": "13.2 통합 로봇 모델링 실습 가이드",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -7684,6 +8730,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "20 finite joint states, four active controllers, arm_joint_2>=.04rad response only if evidence gap in independent simulator model; no arm command in basic mission",
+        "source": "Ch13/docs/LAB_13_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -7707,7 +8769,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Architecture interface and state owner mapping; existing arm-safe action/500ms, vision sync50ms and target age300ms safety gates retained, no full motion test",
       "guide_blob_sha": "41ad56ced8a04851251b5fa0cfd656eed3eb0e94",
       "guide_title": "13.3 시스템 아키텍처 실습",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -7756,6 +8818,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Architecture interface and state owner mapping; existing arm-safe action/500ms, vision sync50ms and target age300ms safety gates retained, no full motion test",
+        "source": "Ch13/docs/LAB_13_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -7779,7 +8857,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Camera probe installed, valid RGB-D and capture TF; skew<=30ms/age<=300ms/info<=1s; historic static/delay >=30 RMS<=.03/.05m only scoped reuse; no new visual servo",
       "guide_blob_sha": "9bf88fe7ac45c67a055305c0380c71a8677bce16",
       "guide_title": "13.4 통합 시각 정보 처리 실습",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -7910,6 +8988,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Camera probe installed, valid RGB-D and capture TF; skew<=30ms/age<=300ms/info<=1s; historic static/delay >=30 RMS<=.03/.05m only scoped reuse; no new visual servo",
+        "source": "Ch13/docs/LAB_13_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -7937,7 +9031,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "R5 six scenarios evidence only; current basic navigation command caps .01m/s,.03rad/s, existing controller safety unchanged; 94 assets checked once",
       "guide_blob_sha": "0303c8181a13b242824e453981cc2c81ca106b0b",
       "guide_title": "13.5 저속 crawl·navigation 검증 실습",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -7981,6 +9075,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REUSE_SCOPED",
+        "criteria": "R5 six scenarios evidence only; current basic navigation command caps .01m/s,.03rad/s, existing controller safety unchanged; 94 assets checked once",
+        "source": "Ch13/docs/LAB_13_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -8008,7 +9118,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "M4 20g cylinder scoped pick/hold/cancel existing evidence; lift>=9cm/hold>=2sim s/TCP relative<=2cm historical contract; no new physical grasp",
       "guide_blob_sha": "e2b9b52e0a7d95062e76478a61a5af5497bb8d20",
       "guide_title": "13.6 Go2+Piper 정밀 조작 실습",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -8091,6 +9201,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REUSE_SCOPED_NO_PICK",
+        "criteria": "M4 20g cylinder scoped pick/hold/cancel existing evidence; lift>=9cm/hold>=2sim s/TCP relative<=2cm historical contract; no new physical grasp",
+        "source": "Ch13/docs/LAB_13_6_REUSE_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -8118,7 +9244,7 @@
       "reuse_decision": "PENDING_SOURCE_ENV_ARTIFACT_JOIN",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Prior normal/low battery/held cancel evidence; BT SUCCESS not physics PASS; basic BT terminal/port completed navigate/find/finish only",
       "guide_blob_sha": "de0140d92f0ecb3643ff3f83390d15a5c18862e8",
       "guide_title": "13.7 Behavior Tree 미션 오케스트레이션 실습",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -8185,6 +9311,22 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REUSE_SCOPED_NO_FULL_BT",
+        "criteria": "Prior normal/low battery/held cancel evidence; BT SUCCESS not physics PASS; basic BT terminal/port completed navigate/find/finish only",
+        "source": "Ch13/docs/LAB_13_7_BT_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
       }
     },
     {
@@ -8212,7 +9354,7 @@
       "reuse_decision": "HISTORICAL_SCOPE_PRESERVED; NARROW_RUNTIME_SOURCE_DIFF_AND_LOCAL_GAP",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "8-package build, 94 assets, new freeze/stage, residual lock free before/after, --exercise basic --scenario level2_obstacles, checks all true, navigate/find/finish, zero pick/return/place and no arm/gripper motion, full_mission_success=false; Level3 not repeated if prior evidence valid",
       "guide_blob_sha": "03e0c4cbd2142d2f574d6caaab4c683e71e0c5ea",
       "guide_title": "13.8 기본 실습 시작하기",
       "command_index": "W00_CH13_GUIDE_COMMAND_INDEX.json",
@@ -8270,7 +9412,23 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "REQUIRED_BASIC_ONLY",
+        "criteria": "8-package build, 94 assets, new freeze/stage, residual lock free before/after, --exercise basic --scenario level2_obstacles, checks all true, navigate/find/finish, zero pick/return/place and no arm/gripper motion, full_mission_success=false; Level3 not repeated if prior evidence valid",
+        "source": "Ch13/docs/START_HERE_13_8_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "runtime_change_impact": {
+        "files": [
+          "dependencies/section_13_8_system_v53.json"
+        ],
+        "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
+        "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
+      }
     },
     {
       "id": "Ch14/14.1",
@@ -8293,7 +9451,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "CPU benchmark existing 100 samples/10 warmups each thread profile, model hash, timing reference only; no GPU or throughput gate",
       "guide_blob_sha": "0ee4af3827bd4ec37c86aff79b2ec0ad93838d5a",
       "guide_title": "14.1 실습 — 실제 YOLOv8 CPU 계측 (검증 후보)",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8316,7 +9474,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_CI_SCOPED",
+        "criteria": "CPU benchmark existing 100 samples/10 warmups each thread profile, model hash, timing reference only; no GPU or throughput gate",
+        "source": "Ch14/docs/LAB_14_1_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.2",
@@ -8339,7 +9506,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "T03 100 inputs FP32 CPU shape1x9->1x6 allclose atol1e-5/rtol1e-4, n/s ONNX parity separate semantic target FAIL retained",
       "guide_blob_sha": "7cb12e95343ced32a7ab050d09041f73c743c8d3",
       "guide_title": "14.2 실습 가이드 — 개발 중인 14-3 독립 경로",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8364,7 +9531,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_CI_SCOPED",
+        "criteria": "T03 100 inputs FP32 CPU shape1x9->1x6 allclose atol1e-5/rtol1e-4, n/s ONNX parity separate semantic target FAIL retained",
+        "source": "Ch14/docs/LAB_14_2_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.3",
@@ -8387,7 +9563,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing ORT/OpenVINO 800 samples CPU comparison, model/backend hashes; no new benchmark or GPU",
       "guide_blob_sha": "7d5fd8fe22a59a3ab7ec44b4f139bdc710964d23",
       "guide_title": "14.3 — CPU 추론 엔진 비교 (실제 CI CPU 실측 완료, WSL2 별도)",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8410,7 +9586,16 @@
         "stop_candidate_lines": [],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_CI_SCOPED",
+        "criteria": "Existing ORT/OpenVINO 800 samples CPU comparison, model/backend hashes; no new benchmark or GPU",
+        "source": "Ch14/docs/LAB_14_3_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.4",
@@ -8433,7 +9618,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing async RGB-D source age<=300ms, invalid no valid target, worker join; L2 IoU>=.5 and actual frame/point evidence; CPU Owner perception13/13 scoped",
       "guide_blob_sha": "3e768ccd2d59d49efec615c308760eb90150e906",
       "guide_title": "14.4 — 비동기 ROS 2 RGB-D 인지 (실제 CPU L0/L1/L2 범위 검증 완료)",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8493,7 +9678,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_OWNER_AFFECTED_ONLY",
+        "criteria": "Existing async RGB-D source age<=300ms, invalid no valid target, worker join; L2 IoU>=.5 and actual frame/point evidence; CPU Owner perception13/13 scoped",
+        "source": "Ch14/docs/LAB_14_4_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.5",
@@ -8516,7 +9710,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Default/YAML/CLI, atomic invalid batch, model hash and generation, failed swap retains prior model, age300ms; prior clean4/4 force0 only scoped",
       "guide_blob_sha": "24c1d4f0aed2f94be84a3d3159d91fab40779440",
       "guide_title": "14.5 파라미터 및 Hot Swap 실습 (CPU ORT 실제 검증 완료)",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8570,7 +9764,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_CI_SCOPED",
+        "criteria": "Default/YAML/CLI, atomic invalid batch, model hash and generation, failed swap retains prior model, age300ms; prior clean4/4 force0 only scoped",
+        "source": "Ch14/docs/LAB_14_5_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.6",
@@ -8593,7 +9796,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Existing monitor/performance evidence and fresh age/counter separation; no WSL2 throughput promise",
       "guide_blob_sha": "40a4075b5ed856ae0be0080af79a19cbf559e00b",
       "guide_title": "14.6 성능 모니터링 실습 — 실제 CPU 검증 범위",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8636,7 +9839,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_CI_SCOPED",
+        "criteria": "Existing monitor/performance evidence and fresh age/counter separation; no WSL2 throughput promise",
+        "source": "Ch14/docs/LAB_14_6_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.7",
@@ -8659,7 +9871,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Pinned CPU Docker and owned containers, existing T14-16 scope; no new image build if unaffected",
       "guide_blob_sha": "5473679436c2d58704e59e6aa92bce1de27ae563",
       "guide_title": "14.7 CPU Docker 배포 실습 — T14~T16",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8689,7 +9901,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_OWNER_AFFECTED_ONLY",
+        "criteria": "Pinned CPU Docker and owned containers, existing T14-16 scope; no new image build if unaffected",
+        "source": "Ch14/docs/LAB_14_7_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.8",
@@ -8712,7 +9933,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "Original model hash/SMOKE_ONLY, 48/12 and policy sim-time50Hz, dry-run/protection gates retained; prior MuJoCo/Gazebo 400/400/400 and 398/398/397 evidence, no training",
       "guide_blob_sha": "eab61aa5c0963033333299ffc5985d8987d6d873",
       "guide_title": "14.8 강화학습 정책 배포 실습 — G07 (G08 물리 제어 별도)",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8773,7 +9994,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_OWNER_AFFECTED_ONLY",
+        "criteria": "Original model hash/SMOKE_ONLY, 48/12 and policy sim-time50Hz, dry-run/protection gates retained; prior MuJoCo/Gazebo 400/400/400 and 398/398/397 evidence, no training",
+        "source": "Ch14/docs/LAB_14_8_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch14/14.9",
@@ -8796,7 +10026,7 @@
       "reuse_decision": "CPU_HEADLESS_OWNER_REUSE_CANDIDATE",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "IMPACT_AND_SCOPE_ONLY_NO_REPEAT_OWNER",
-      "criteria": "PENDING_PER_GUIDE_CONTRACT",
+      "criteria": "G09 CPU headless 4 paths, 6 packages, perception13/13, hashes82/82, owned exit; exact owner pin 6c458e345236b124c9aa60f65788f35cfed74e62; GPU/GUI optional, rights HOLD",
       "guide_blob_sha": "4a52b05d4f777810697791267ce593dd5633e776",
       "guide_title": "14.9 최종 프로젝트 출격 준비 — 증거 기반 검수",
       "command_index": "W00_CH14_GUIDE_COMMAND_INDEX.json",
@@ -8823,7 +10053,16 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
-      }
+      },
+      "plan": {
+        "group": "W09_CPU",
+        "scope": "REUSE_OWNER_AFFECTED_ONLY",
+        "criteria": "G09 CPU headless 4 paths, 6 packages, perception13/13, hashes82/82, owned exit; exact owner pin 6c458e345236b124c9aa60f65788f35cfed74e62; GPU/GUI optional, rights HOLD",
+        "source": "Ch14/docs/LAB_14_9_GUIDE_KO.md",
+        "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
+        "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
+      },
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
     },
     {
       "id": "Ch13/support/LAB_13_5_REUSE_GUIDE_KO.md",
@@ -8957,6 +10196,11 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "SUPPORTING_NOT_SEPARATE_RUNTIME",
+        "criteria": "Primary section contract only; link/reference validation and same dependency setup, no separate runtime"
       }
     },
     {
@@ -9018,6 +10262,11 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "SUPPORTING_NOT_SEPARATE_RUNTIME",
+        "criteria": "Primary section contract only; link/reference validation and same dependency setup, no separate runtime"
       }
     },
     {
@@ -9104,6 +10353,11 @@
         ],
         "unclosed_fence": false,
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
+      },
+      "plan": {
+        "group": "W08_BASIC",
+        "scope": "SUPPORTING_NOT_SEPARATE_RUNTIME",
+        "criteria": "Primary section contract only; link/reference validation and same dependency setup, no separate runtime"
       }
     }
   ]

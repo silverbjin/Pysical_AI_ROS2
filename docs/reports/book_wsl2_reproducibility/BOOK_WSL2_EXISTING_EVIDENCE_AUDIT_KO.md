@@ -26,3 +26,6 @@ CI 디렉터리 74개, workflow 64개, Ch11 scripts 10개, Ch12 15개, Ch13 41�
 
 ## W00 후속 감사 결과 (원본 CI·명령·권한)
 [교육용 상세 보고](W00_RAW_EVIDENCE_AND_POLICY_REVIEW_KO.md), [가이드 의미 및 W02 계약](W00_GUIDE_SEMANTIC_FINDINGS_AND_W02_CONTRACT_KO.md). 27 Artifact 목록·26 head/chapter Tree·102 가이드 literal 명령165건, 두 CI 원본 digest 및 scope 재계산 완료. 실제 사용자 권한 승인과 Agent 정책의 차이로 W01 remote execution 미수행. W00 세부 계약 검수 미완료; 기술적 HOLD/FAIL 및 기존 source 범위 유지.
+
+## W00 후속 범위 확정
+[실습 범위 및 실행기 admission](W00_SCOPE_AND_RUNNER_ADMISSION_KO.md). 84 번호 실습+3 지원 가이드의 범위, 14 unique subtree exact diff, 26 shared CI 입력 diff, 7 기존 후보+3 관련 실행기 검토 완료. 실제 정책 미적용과 R0 잔여 보존. 신규 실행 0.
