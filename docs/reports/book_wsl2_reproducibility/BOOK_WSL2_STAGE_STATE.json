@@ -59,10 +59,11 @@
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
     "W01_AGENT_POLICY_ACTIVATION_AND_REMAINING_RESOURCE_GUI_ABI_DDS_PREFLIGHT",
-    "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY"
+    "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
+    "W01_PERMISSION_SCRIPT_EXECUTION_POLICY_AND_WINDOWS_RELEASE_GATE"
   ],
   "w01": {
-    "status": "BLOCKED_AGENT_POLICY_PARTIAL_READONLY_RECHECK",
+    "status": "BLOCKED_AGENT_POLICY_UNSIGNED_PERMISSION_SCRIPT_WITHDRAWN",
     "script_run": false,
     "exec_mode": "allowlist",
     "exec_timeout_max_s": 600,
@@ -92,6 +93,18 @@
       "time_synchronized": true,
       "initial_distro_state": "STOPPED",
       "read_probes_started_distro": true
+    },
+    "permission_script_release": {
+      "status": "WITHDRAWN_PENDING_WINDOWS_VALIDATION",
+      "filename": "Apply-Book-W01-SentinelX-Allowlist.ps1",
+      "sha256": "9f990f0dad6ad5742b5458f37ebf0bf4f7deacda20480e8001d9c541215608e3",
+      "owner_report": "Unsigned script blocked before execution in PowerShell 7.7.0",
+      "effective_policy": "UNKNOWN; remote Get-ExecutionPolicy -List denied",
+      "windows_execution": "NOT_RUN",
+      "agent_allowed_count": 30,
+      "preflight_entries_present": 0,
+      "config_writable": false,
+      "decision": "No new untested PS1; operator manual exact entries after backup, agent restart, remote capability/hash join"
     }
   },
   "new_runtime_runs": 0,
