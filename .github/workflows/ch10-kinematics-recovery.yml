@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Expand real URDF and reproduce original IK boundary
+      - name: Expand actual URDF and verify candidate IK independently
         shell: bash
         run: |
           set -euo pipefail
@@ -52,7 +52,7 @@ jobs:
               OUT=/work/ci-results/ch10
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
-              python3 Ch10/qa/recovery/verify_urdf_kinematics.py --urdf "$OUT/robot.urdf" --out "$OUT"
+              python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf "$OUT/robot.urdf" --out "$OUT"
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
