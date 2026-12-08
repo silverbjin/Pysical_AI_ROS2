@@ -89,3 +89,13 @@ class GaitPlanner:
         phi_global = self.current_time / self.T_cycle
         # 주기가 막 끝나기 직전이거나 막 시작된 시점인지를 마진(epsilon)으로 판단
         return (phi_global < epsilon) or (phi_global > (1.0 - epsilon))
+
+
+def main():
+    """10.2 educational phase-table entrypoint (no ROS or Gazebo)."""
+    p=GaitPlanner('trot',.5)
+    for t in (0.,.125,.25,.375):
+        p.current_time=t
+        print(t,p.get_leg_states())
+
+if __name__=='__main__':main()
