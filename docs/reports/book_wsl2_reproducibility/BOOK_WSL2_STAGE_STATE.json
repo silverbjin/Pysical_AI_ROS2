@@ -5,8 +5,8 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W00_W01_OVERLAP",
-  "status": "W00_SCOPE_FROZEN_W01_ACTUAL_PARTIAL_W02_STAGED",
-  "next": "W02_TURTLESIM_ONLY_RETRY",
+  "status": "W01_CORE_ADMITTED_W02_INSTALLED_COMMON_PASS_W00_FULL_R0_PENDING",
+  "next": "W02_PINNED_CLEAN_WORKSPACE_BUILD",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -61,16 +61,19 @@
     "W01_DISK_COMMAND_FAILURE_REPRODUCED_CORRECTED_IN_CONTAINER",
     "W02_SOURCE_INTERFACE_AND_LAUNCH_CONTRACT_READ",
     "W02_INSTALLED_SMOKE_CANDIDATE_BASH_AND_OWNED_GROUP_FIXTURE_PASS",
-    "W02_CANDIDATE_UPLOAD_DIGEST_MATCH"
+    "W02_CANDIDATE_UPLOAD_DIGEST_MATCH",
+    "W01_DISK_DDS_TURTLESIM_WINDOW_ACTUAL_JOIN",
+    "W02_COMMON_DDS_TURTLE_SCOPED_PASS",
+    "W00_STALE_GUIDE_CORRECTIONS_4_FILES"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
     "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
-    "W01_DISK_PROBE_CORRECTION_AND_VENV_ABI_DDS_ACTUAL_GUI_ADMISSION",
-    "W02_TURTLESIM_DISCOVERY_RETRY_AND_FRESH_BUILD"
+    "W02_PINNED_FRESH_DIRECTORY_BUILD_AND_CUSTOM_NODES",
+    "LATER_CHAPTER_VENV_ABI_AND_GAZEBO_RVIZ_GUI_ADMISSION"
   ],
   "w01": {
-    "status": "DISK_DDS_PASS_GUI_AND_LATER_ABI_PENDING",
+    "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
     "script_run": false,
     "exec_mode": "allowlist",
     "exec_timeout_max_s": 600,
@@ -116,7 +119,7 @@
         "status": "PASS_ACTUAL"
       },
       "dds": "PASS_INSTALLED_DEMO_5_MATCHING_IDS_3_MINIMUM",
-      "gui": "GLX_CONTEXT_PASS_ACTUAL_WINDOW_NOT_RUN",
+      "gui": "PASS_TURTLESIM_X11_500x500_WINDOW_ONLY",
       "system_python_optional_modules": "NOT_INSTALLED_IN_SYSTEM_PYTHON; venv unknown",
       "ros_overlay": "UNSET_OR_EMPTY",
       "observed_at_utc": "2026-12-08T16:23:00Z"
@@ -168,7 +171,7 @@
     "head_checkout_tree_joined": 2
   },
   "w02": {
-    "status": "FIRST_ACTUAL_PARTIAL_PASS_TURTLESIM_DISCOVERY_FAILURE",
+    "status": "INSTALLED_COMMON_DDS_TURTLESIM_SCOPED_PASS_BUILD_PENDING",
     "scope": "installed demos only: W01 disk correction, rclpy/numpy import, DDS matched IDs >=3, turtlesim pose>=5, Spawn/RotateAbsolute, optional X11 window detection, owned group shutdown; no full Ch01/02 acceptance",
     "script_commit": "90b194ac96548456f77b5a3eed6c05df2016d83e",
     "script_blob": "5b845f9888c10394e493c9c5dae0dc645b4cdccb",
@@ -191,10 +194,27 @@
     "actual_scope": {
       "disk": "PASS",
       "dds": "PASS_5_MATCHED",
-      "turtle_pose": "1_SAMPLE",
-      "spawn": "NOT_RUN",
-      "rotate": "NOT_RUN",
-      "cleanup": "PASS_3_GROUPS_RC0_EMPTY_GRAPH"
+      "turtle_pose": "PASS_5",
+      "spawn": "PASS",
+      "rotate": "PASS",
+      "cleanup": "PASS_R01_R02",
+      "gui": "X11_WINDOW_PASS"
+    },
+    "retry": {
+      "script": "scripts/book_w02_turtle_only_v2.sh",
+      "script_commit": "4378259677b1f408fe584a9cb66be7d7d44b2204",
+      "sha256": "c85b8792099b5221d08e2472eabce0b6f9148514357a01cf5a516ed84d534ed6",
+      "actual_rc": 0,
+      "duration_s": 13.09,
+      "domain": 100,
+      "evidence_dir": "C:\\Users\\Jinho\\AppData\\Local\\SentinelX\\workspace\\book_wsl2_reproducibility\\evidence\\w02-turtle.nfWsUFdv\\",
+      "pose_samples": 5,
+      "spawn": "lab_turtle",
+      "rotate": "SUCCEEDED",
+      "x11_window": "500x500",
+      "cleanup": "PASS",
+      "manual_visual": "NOT_RUN",
+      "receipt": "W02_TURTLE_R02_RECEIPT.json"
     }
   }
 }
