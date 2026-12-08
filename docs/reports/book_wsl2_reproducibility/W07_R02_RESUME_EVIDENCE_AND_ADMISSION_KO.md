@@ -25,3 +25,6 @@ Ch11 §11.7 정상 수동 저장 안내가 미검수 래퍼를 먼저 호출하�
 
 ## 다음
 W07_NATIVE_PACKAGE_AND_VIEWER_GAP 유지. 호스트 복구 후 read-only 권한/lock/timeout 확인, 동결 번들 및 기존 runner 계약 JOIN, 최소 검수기 검증 후 직렬 실제 실행. R02 A01~A08 계약 적용, 기술 gate 충족 전 인수 요청 금지. main/독자 저장소 미변경. 신규 CI, 학습, 유료 자원, 원격 실행 0. 본 보고서는 정적 감사이며 실행 Receipt를 생성하지 않는다.
+
+## 후속 정적 감사 — 모델 바이너리 회수 경계
+12.4 goal manifest(2befe7bd7a8322e7ef31f1af5b548c74323e4ee9, v0.5.0, goal-polar-sincos-v1-48)와 12.8 locomotion manifest(7779d717451bfd84512d94b0a4e8e01188a4f3c0, v0.8.0, locomotion-v1-48, obs48/action12, NumPy1.26.4)를 실제 조회했다. 12.8 기존 2048-transition 번들은 seed42/n_steps128/eval_every512/eval_episodes2이며 현재 가이드의 n_steps64/eval_every1024/eval_episodes1과 다른 실행이다. 두 task를 서로 대체하지 않는다. 12.4 final_model.zip, 12.8 final_model.zip 및 best_model/best_model.zip 직접 조회는 모두 HTTP404. Ch12/.gitignore(6dc92b66e364fa09d6a69d933db3f9ca2ca31374)의 runs/ 및 evidence ZIP 제외 규칙 확인. Owner 원본 삭제를 의미하지 않는다. 기존 허용 경로에서 원래 모델 파일과 manifest를 회수하고 SHA256, 출처/권리, 실제 schema, 환경 호환 및 원본 실행 JOIN 확인 전 policy 로드 금지. LICENSE 및 Ch12/LICENSE 조회 404로 권리 미확정(라이선스 부재 단정 아님). 무조건 재학습, 새 모델을 역사적 증거로 혼용, 강제 git add, 접근 정책 우회 금지. 모델 회수 전 12.8 활성 추론 검수 HOLD, 12.1~3/5~7의 독립 실제 검수는 호스트 연결 후 별도 진행 가능. 기존 결과의 기능 범위 보존. 새 실행 0, 새 CI 0.

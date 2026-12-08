@@ -84,7 +84,8 @@
     "W06_TWO_OBSERVED_NODE_LIFECYCLE_REGRESSIONS_PASS",
     "R02_ACCEPTANCE_POLICY_AND_CH10_RECOVERY_STATE_JOIN",
     "W07_GUIDE_8_AND_HISTORICAL_RESULT_BLOB_REVIEW",
-    "W09_R03_CH11_GUIDE_PRIMARY_CLI_STATIC_CORRECTION"
+    "W09_R03_CH11_GUIDE_PRIMARY_CLI_STATIC_CORRECTION",
+    "W07_MANIFEST_AND_GITIGNORE_CHECKPOINT_GAP_CONFIRMED"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -105,7 +106,8 @@
     "W09_R02_REQUIRED_INSTALL_AND_FRESH_OS",
     "W09_R03_CH07_CH11_REQUIRED_EXPLORATION_AND_MANUSCRIPT_JOIN",
     "W09_R04_READER_TEARDOWN_RECOVERY_GUI",
-    "W09_R05_FINAL_110_ROW_EVIDENCE_JOIN"
+    "W09_R05_FINAL_110_ROW_EVIDENCE_JOIN",
+    "W07_ORIGINAL_CHECKPOINT_RECOVERY_REQUIRED_HTTP404"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -612,6 +614,57 @@
       "report": "W07_R02_RESUME_EVIDENCE_AND_ADMISSION_KO.md"
     },
     "actual_runtime": "NOT_RUN",
-    "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP"
+    "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP",
+    "frozen_bundle_gap": {
+      "status": "HOLD_CHECKPOINT_BYTES_NOT_RECOVERED",
+      "pin": "bc5a9b865baa0a19612ca49f00c368fbc7939620",
+      "gitignore": {
+        "path": "Ch12/.gitignore",
+        "blob": "6dc92b66e364fa09d6a69d933db3f9ca2ca31374",
+        "rules": [
+          "runs/",
+          "evidence/**/ppo_runs/**/*.zip",
+          "evidence/**/*.zip"
+        ]
+      },
+      "manifests": [
+        {
+          "id": "12.4",
+          "path": "Ch12/evidence/section12_4/ppo_runs/cli/manifest.json",
+          "blob": "2befe7bd7a8322e7ef31f1af5b548c74323e4ee9",
+          "task": "goal",
+          "schema": "goal-polar-sincos-v1-48",
+          "package": "0.5.0"
+        },
+        {
+          "id": "12.8",
+          "path": "Ch12/evidence/section12_8/ppo_runs/locomotion/manifest.json",
+          "blob": "7779d717451bfd84512d94b0a4e8e01188a4f3c0",
+          "task": "locomotion",
+          "schema": "locomotion-v1-48",
+          "obs": 48,
+          "action": 12,
+          "package": "0.8.0",
+          "numpy": "1.26.4",
+          "torch": "2.5.1+cpu",
+          "mujoco": "3.3.7"
+        }
+      ],
+      "checkpoint_lookup": [
+        {
+          "path": "Ch12/evidence/section12_4/ppo_runs/cli/final_model.zip",
+          "result": "HTTP_404"
+        },
+        {
+          "path": "Ch12/evidence/section12_8/ppo_runs/locomotion/final_model.zip",
+          "result": "HTTP_404"
+        },
+        {
+          "path": "Ch12/evidence/section12_8/ppo_runs/locomotion/best_model/best_model.zip",
+          "result": "HTTP_404"
+        }
+      ],
+      "decision": "Do not infer deletion/absence on owner disk or global repository. Recover original matching trusted checkpoint and manifest via permitted existing host/archive; verify hash/provenance/rights and schema before loading. No training, no forced git add, no policy workaround. Exact reader guide training command differs from existing historical run; acceptance verification reuses trusted frozen model without claiming new training. License paths Ch12/LICENSE and LICENSE returned 404; rights remain unverified, not a finding of no license."
+    }
   }
 }
