@@ -43,7 +43,6 @@ def main(args=None):
     finally:
         node.destroy_node()
         if rclpy.ok():
-            if rclpy.ok():
             rclpy.shutdown()
 
 
