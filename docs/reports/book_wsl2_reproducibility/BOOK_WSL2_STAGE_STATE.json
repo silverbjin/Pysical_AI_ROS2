@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W00_W01_OVERLAP",
   "status": "W00_SCOPE_FROZEN_W01_ACTUAL_PARTIAL_W02_STAGED",
-  "next": "W01_W02_INSTALLED_SMOKE_EXACT_RUNNER_ADMISSION",
+  "next": "W02_TURTLESIM_ONLY_RETRY",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -67,10 +67,10 @@
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
     "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
     "W01_DISK_PROBE_CORRECTION_AND_VENV_ABI_DDS_ACTUAL_GUI_ADMISSION",
-    "W02_EXACT_CANDIDATE_ALLOWLIST_HASH_AND_TARGET_VALIDATION"
+    "W02_TURTLESIM_DISCOVERY_RETRY_AND_FRESH_BUILD"
   ],
   "w01": {
-    "status": "ACTUAL_PREFLIGHT_PARTIAL_PASS_FOLLOWUP_REQUIRED",
+    "status": "DISK_DDS_PASS_GUI_AND_LATER_ABI_PENDING",
     "script_run": false,
     "exec_mode": "allowlist",
     "exec_timeout_max_s": 600,
@@ -110,8 +110,12 @@
       "renderer": "D3D12 Intel Iris Xe, accelerated yes",
       "nvidia": "RTX 2060 Max-Q 6144 MiB",
       "numpy": "1.26.4",
-      "disk": "PROBE_COMMAND_ERROR",
-      "dds": "NOT_RUN",
+      "disk": {
+        "available_kib": 926063928,
+        "mount": "/",
+        "status": "PASS_ACTUAL"
+      },
+      "dds": "PASS_INSTALLED_DEMO_5_MATCHING_IDS_3_MINIMUM",
       "gui": "GLX_CONTEXT_PASS_ACTUAL_WINDOW_NOT_RUN",
       "system_python_optional_modules": "NOT_INSTALLED_IN_SYSTEM_PYTHON; venv unknown",
       "ros_overlay": "UNSET_OR_EMPTY",
@@ -164,7 +168,7 @@
     "head_checkout_tree_joined": 2
   },
   "w02": {
-    "status": "CANDIDATE_STAGED_UPLOAD_DIGEST_MATCH_EXEC_BLOCKED_POLICY",
+    "status": "FIRST_ACTUAL_PARTIAL_PASS_TURTLESIM_DISCOVERY_FAILURE",
     "scope": "installed demos only: W01 disk correction, rclpy/numpy import, DDS matched IDs >=3, turtlesim pose>=5, Spawn/RotateAbsolute, optional X11 window detection, owned group shutdown; no full Ch01/02 acceptance",
     "script_commit": "90b194ac96548456f77b5a3eed6c05df2016d83e",
     "script_blob": "5b845f9888c10394e493c9c5dae0dc645b4cdccb",
@@ -175,10 +179,22 @@
     "bash_n": "PASS_CONTAINER",
     "negative_no_jazzy": "RC2_PASS_CONTAINER",
     "owned_group_fixture": "PASS_CONTAINER_SIGINT_CHILD_RC0_NO_GROUP_RESIDUAL; initial harness sampled READY too early, bounded ready wait corrected",
-    "actual_wsl_run": "NOT_RUN",
+    "actual_wsl_run": "FAIL_RC1_PARTIAL",
     "release": "NOT_RELEASED_PENDING_TARGET_VALIDATION",
     "sha256sum_command": "COMMAND_NOT_ALLOWED",
     "allowed_count": 32,
-    "scope_review": "W02 15 guides command paths and 11 Ch02 console entries/three interfaces/three launch source contracts checked; dynamic installed path and all later R0 pending"
+    "scope_review": "W02 15 guides command paths and 11 Ch02 console entries/three interfaces/three launch source contracts checked; dynamic installed path and all later R0 pending",
+    "first_job": "job_6f01aea0fb0d",
+    "first_receipt": "W02_SMOKE_R01_RECEIPT.json",
+    "prefix_permission": "PASS",
+    "actual_wsl_bash_n": "PASS",
+    "actual_scope": {
+      "disk": "PASS",
+      "dds": "PASS_5_MATCHED",
+      "turtle_pose": "1_SAMPLE",
+      "spawn": "NOT_RUN",
+      "rotate": "NOT_RUN",
+      "cleanup": "PASS_3_GROUPS_RC0_EMPTY_GRAPH"
+    }
   }
 }
