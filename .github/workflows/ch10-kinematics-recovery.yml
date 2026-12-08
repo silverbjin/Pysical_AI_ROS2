@@ -19,7 +19,7 @@ jobs:
   kinematics:
     if: github.ref == 'refs/heads/feat/ch10-kinematics-gait-recovery'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,31 +37,26 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Expand actual URDF and verify candidate IK independently
+      - name: G05 actual Gazebo single-leg and standing verification
         shell: bash
         run: |
           set -euo pipefail
           IMAGE="$(cat ci-results/ch10/image_digest.txt)"
           timeout 480s docker pull "$IMAGE"
           docker image inspect "$IMAGE" --format '{{.Id}}' | tee ci-results/ch10/image_id.txt
-          timeout --signal=TERM --kill-after=10s 420s docker run --rm --pull=never \
-            -e RUN_SOURCE_SHA="$GITHUB_SHA" -v "$PWD":/work -w /work "$IMAGE" bash -c '
+          timeout --signal=TERM --kill-after=10s 800s docker run --rm --pull=never \
+            -e RUN_SOURCE_SHA="$GITHUB_SHA" -e GITHUB_RUN_ID="$GITHUB_RUN_ID" -v "$PWD":/work -w /work "$IMAGE" bash -c '
               set -eo pipefail
               source /opt/ros/jazzy/setup.bash
               set -u
               OUT=/work/ci-results/ch10
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
-              python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf "$OUT/robot.urdf" --out "$OUT"
-              python3 Ch10/qa/recovery/verify_gait_trajectory.py --urdf "$OUT/robot.urdf" --out "$OUT"
-              python3 Ch10/ros2_ws/test_gait_fsm.py | tee "$OUT/g04_core.log"
               cd /work/Ch10/ros2_ws
               timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
-              set +u
-              source install/setup.bash
-              set -u
-              export ROS_DOMAIN_ID=90 ROS_LOCALHOST_ONLY=1
-              timeout --signal=TERM --kill-after=5s 90s python3 /work/Ch10/qa/recovery/verify_ros_contract.py --out "$OUT"
+              cd /work
+              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g05_physics.sh single
+              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g05_physics.sh stand
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
