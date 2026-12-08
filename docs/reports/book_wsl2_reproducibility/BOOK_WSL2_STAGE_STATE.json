@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W06",
   "status": "W05_SCOPED_PASS_WITH_RED_W06_READY",
-  "next": "WAIT_W06_NATIVE_RECEIPT",
+  "next": "W06_TARGETED_TWO_NODE_SHUTDOWN_RETEST",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -170,7 +170,7 @@
       "target_corrected": "NOT_RUN"
     }
   },
-  "new_runtime_runs": 12,
+  "new_runtime_runs": 13,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
   "reader_repo_modified": false,
@@ -437,13 +437,36 @@
     }
   },
   "w06": {
-    "status": "RUNNING",
+    "status": "FUNCTION_PASS_TWO_NODE_SHUTDOWN_FIX_PENDING",
     "job_id": "job_e03ecf57ea96",
     "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
     "script_commit": "c6ad768ffe4583c9722798bdd8fcdd78341569da",
     "script_sha256": "7d318f20d519bfbda93a627f3744ea2700dad1c8bce9f26667d36e11fbbee2b9",
     "timeout_s": 780,
     "actual_bash_n": "PASS",
-    "scope": "clean native build, command-only odometry demo, real Gazebo IMU/LiDAR/EKF/SLAM and official CLI with explorer disabled"
+    "scope": "clean native build, command-only odometry demo, real Gazebo IMU/LiDAR/EKF/SLAM and official CLI with explorer disabled",
+    "actual_rc": 1,
+    "duration_s": 68.35,
+    "receipt": "W06_NATIVE_R01_RECEIPT.json",
+    "results": {
+      "build_rosdep": "PASS",
+      "demo_x": 0.06238105263,
+      "demo_expired_velocity": 0,
+      "imu": 112,
+      "scan": 11,
+      "rays": 360,
+      "filtered": 6,
+      "odom": 33,
+      "slam": "active",
+      "map_wh": [
+        68,
+        68
+      ],
+      "known_cells": 1705,
+      "map_saver_cli_rc": 0,
+      "actual_gui": true,
+      "explorer": false,
+      "shutdown": "RED_NO_RESIDUAL"
+    }
   }
 }

@@ -1,0 +1,3 @@
+# W06 R01 review
+
+Native build and rosdep passed. Teaching-only command integration x 0 -> .06238105263 m with expiry velocity zero; not ground-truth motion. Actual mapping with explorer disabled: IMU 112, scan 11 with 360 rays, stabilized 6, odom 33, SLAM active, map-to-base TF, 68x68 map with 1705 known cells, Gazebo/RViz windows. Official Nav2 map_saver_cli rc0, YAML+PGM 4637 bytes. Existing original service result255 FAIL retained. No autonomous exploration or map reload/navigation. RC1 on observed demo duplicate shutdown and sim_odometry interruption; Gazebo internal SIGTERM RED, sampled graph/processes empty. Correct only observed two Python node shutdown paths; standalone actual lifecycle retest, no repeated map run.

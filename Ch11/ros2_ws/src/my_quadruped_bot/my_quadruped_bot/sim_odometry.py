@@ -1,6 +1,7 @@
 """Simulation-only odometry input adapter; never subscribes to cmd_vel."""
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 from nav_msgs.msg import Odometry
 
@@ -37,11 +38,12 @@ def main(args=None):
     node = SimOdometry()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
         if rclpy.ok():
+            if rclpy.ok():
             rclpy.shutdown()
 
 
