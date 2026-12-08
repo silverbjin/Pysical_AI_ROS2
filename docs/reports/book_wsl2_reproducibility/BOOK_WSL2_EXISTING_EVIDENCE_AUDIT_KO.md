@@ -19,3 +19,7 @@ W00 remains OPEN: full guide command/expected/stop audit, existing artifact/sour
 
 ## 후속 W00 가이드 명령 색인 체크포인트
 전체 110개 원격 가이드 본문 fetch 및 blob SHA/제목/명령 블록 위치 색인 완료. 8개 장별/그룹별 JSON의 110개 고유 경로를 LAB_MATRIX와 1:1 JOIN. Ch01~04 초기 색인은 백틱 울타리 v1이며, Ch05~14는 백틱+물결표 v2. v1 누락 가능성과 인라인 명령, 실제 기대/종료의 의미 검토가 남아 있다. 코드 블록 개수 0은 실습 부재 또는 오류라는 뜻이 아니다. Ch05/06에서 물결표 울타리 누락 발견 후 재색인(코드 변경/시뮬레이션 없음). Ch10는 문서 인벤토리만, 동적 실행/코드 수정 금지 유지. R0의 경로·명령 정합/원본 증거 영향 비교/세부 정량 Gate 미완료. W00_IN_PROGRESS 유지. 새 실습 PASS 0, CI/물리 실행 0.
+
+## 재사용 실행기 및 PR207 추가 확인
+CI 디렉터리 74개, workflow 64개, Ch11 scripts 10개, Ch12 15개, Ch13 41개, Ch14 61개 엔트리를 조회. 선택 실행기 7/7개 원문 blob 조회와 키워드 기반 기능 후보 색인(실행하지 않음): W00_EXISTING_RUNNER_CANDIDATES.json. 세부 부작용, cleanup, dependency, 실제 GUI 및 source pin 계약은 실행 전에 검토한다. 기존 실행기를 우선 사용하며 범용 원격 인프라 개발 금지.
+정정: PR207은 별도 병합 이력이 있으나 Ch14 기준 workflow에 이미 __init__.py와 mission_target_gate.py 두 sparse 경로가 존재하고 보고서 blob도 동일하다. workflow 전체 blob은 서로 다르다. 따라서 해당 sparse 수정 재적용/cherry-pick 불필요. 최신 main 통합 금지. 기존 검수는 신규 실행하지 않았다.
