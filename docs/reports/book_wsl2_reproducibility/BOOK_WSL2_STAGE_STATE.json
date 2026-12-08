@@ -81,7 +81,10 @@
     "W05_PRIVATE_VENV_API_VIEWER_GUARD_PASS",
     "W05_ORIGINAL_QUADRUPED_LAUNCH_MEASURED_START_RAMP_PASS",
     "W06_NATIVE_MAP_SENSOR_EKF_SLAM_CLI_PASS",
-    "W06_TWO_OBSERVED_NODE_LIFECYCLE_REGRESSIONS_PASS"
+    "W06_TWO_OBSERVED_NODE_LIFECYCLE_REGRESSIONS_PASS",
+    "R02_ACCEPTANCE_POLICY_AND_CH10_RECOVERY_STATE_JOIN",
+    "W07_GUIDE_8_AND_HISTORICAL_RESULT_BLOB_REVIEW",
+    "W09_R03_CH11_GUIDE_PRIMARY_CLI_STATIC_CORRECTION"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -95,7 +98,14 @@
     "W05_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
     "W05_HISTORICAL_PPO_PERFORMANCE_FAIL_AND_TRAINING_NOT_REPEATED",
     "W06_ORIGINAL_SLAM_SAVE_SERVICE_FAIL",
-    "W06_GAZEBO_TERMINATION_RED_NO_RESIDUAL"
+    "W06_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
+    "W07_ACTUAL_HOST_RECONNECT_LOCK_AND_ADMISSION",
+    "W07_FROZEN_MODEL_HASH_PROVENANCE_AND_READER_BUNDLE_PATH",
+    "W09_R01_CH10_INDEPENDENT_RECOVERY_JOIN",
+    "W09_R02_REQUIRED_INSTALL_AND_FRESH_OS",
+    "W09_R03_CH07_CH11_REQUIRED_EXPLORATION_AND_MANUSCRIPT_JOIN",
+    "W09_R04_READER_TEARDOWN_RECOVERY_GUI",
+    "W09_R05_FINAL_110_ROW_EVIDENCE_JOIN"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -493,5 +503,115 @@
       "duration_s": 30.06,
       "receipt": "W06_NATIVE_R03_RECEIPT.json"
     }
+  },
+  "r02_acceptance_policy": {
+    "source": "BOOK_WSL2_REPRODUCIBILITY_HANDOVER_20261209_R02_KO.md §11",
+    "roadmap": [
+      "W07",
+      "W08",
+      "W09",
+      "W09-R01",
+      "W09-R02",
+      "W09-R03",
+      "W09-R04",
+      "W09-R05",
+      "W10"
+    ],
+    "stages": {
+      "W09-R01": "Ch10 독립 복구 및 8행 JOIN",
+      "W09-R02": "필수 의존성·동적 경로·최초 설치",
+      "W09-R03": "Ch07/Ch11 원고/정상 실습 경로 정합",
+      "W09-R04": "공통 종료·복구·대표 수동 GUI",
+      "W09-R05": "110행 통합 영향·증거 감사"
+    },
+    "gates": {
+      "A01": "필수 설치·빌드·실행 차단 결함 0; Ch10 8개 포함",
+      "A02": "원고·코드·명령 불일치 0; 110행; 원고 전문 없으면 HOLD",
+      "A03": "필수 R0~R3 증거 누락 0; source/env/scope/impact/digest JOIN",
+      "A04": "실제 독자 명령 종료·복구·잔류 및 대표 다음 실습 성공",
+      "A05": "교육용 FAIL과 기능 성공 명확히 분리; 필수 결함 사후 재분류 금지",
+      "A06": "선택/미검수 명시; 필수 범위 축소는 사용자 승인 및 원고 변경",
+      "A07": "승인된 신규/격리 OS부터 설치 및 대표 필수 실행·GUI; 기존 workspace와 구분",
+      "A08": "A01~A07 충족 후 R4 사용자 인수, 별도 배포 승인 전 main/독자 저장소 변경 금지"
+    },
+    "status": "APPLIED_NOT_PASSED",
+    "priority_override": "Only necessary mandatory blockers; Ch10 separate branch and shared host serial; W09-R03 guide CLI correction advanced"
+  },
+  "w07": {
+    "status": "STATIC_EVIDENCE_REVIEW_PARTIAL_HOST_OFFLINE",
+    "resume_audit": {
+      "date_kst": "2026-12-09",
+      "source_pin": "71010265a3b809b1105f4717fff0a1bace5be8c2",
+      "source_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
+      "host_status": "OFFLINE",
+      "host_id": "host_adf657dda31d02e0",
+      "last_disconnect_utc": "2026-12-08T22:32:12.665049Z",
+      "state_query": "agent_offline",
+      "active_job_lock_and_current_permissions": "UNVERIFIED_OFFLINE",
+      "ch10": {
+        "branch": "feat/ch10-kinematics-gait-recovery",
+        "head": "cf61864e4e3e003f4a02e0b0de4940354642113d",
+        "status": "G00_PARTIAL_SOURCE_AUDIT_COMPLETE_HOLD_XACRO_EXPANSION",
+        "next": "G00_ACTUAL_XACRO_EXPANSION_AND_ORIGINAL_IK_REPRODUCTION",
+        "hold_rows": 8,
+        "decision": "REUSE_INDEPENDENT_RECOVERY_NO_DUPLICATE_IMPLEMENTATION"
+      },
+      "historical_witnesses": [
+        {
+          "id": "12.3",
+          "ci": 43151284864,
+          "head": "29b2b973df42cc9f9b6813a5767ae81781a5f811",
+          "chapter_tree": "9f2faa33556f86481a08ee81917e7380d7e0f24a",
+          "raw": "EMPTY_AT_AUDIT",
+          "decision": "HISTORICAL_SCOPE_ONLY"
+        },
+        {
+          "id": "12.4",
+          "path": "Ch12/evidence/section12_4/ppo_runs/cli/result.json",
+          "blob": "680d9e64e10fa288f8ea0ae812aeee28a54ef777",
+          "timesteps": 64,
+          "parameter_delta": 0.22689102590084076,
+          "success_rate": 0,
+          "decision": "REUSE_TRAIN_SAVE_LOAD_SCOPE_CANDIDATE_NO_NEW_TRAINING"
+        },
+        {
+          "id": "12.6-12.8",
+          "path": "Ch12/evidence/verification_summary_12_6_12_8.json",
+          "blob": "10bf8e666f255ff7fa56decdbc896be751511fb8",
+          "tests": 147,
+          "independent_review": 37,
+          "decision": "HISTORICAL_SUMMARY_REVIEWED_RAW_ENV_AND_MODEL_JOIN_PENDING"
+        },
+        {
+          "id": "12.8",
+          "path": "Ch12/evidence/section12_8/mujoco/result.json",
+          "blob": "65deaae150a678dc8cae26341acd920ad5c563ff",
+          "active_samples": 401,
+          "policy_sim_hz": 50,
+          "obs": 48,
+          "raw_joint_name_counts": [
+            12
+          ],
+          "pause_steady_watchdog": true
+        },
+        {
+          "id": "12.8",
+          "path": "Ch12/evidence/section12_8/gazebo/result.json",
+          "blob": "bcddcc2c3c148b62f32d882eb546fa1f8ff26b7a",
+          "active_samples": 334,
+          "policy_sim_hz": 50,
+          "obs": 48,
+          "raw_joint_name_counts": [
+            13
+          ],
+          "pause_steady_watchdog": false,
+          "decision": "12_POLICY_JOINTS_VS_RAW_STREAM_COUNT_MUST_JOIN; GAZEBO_PAUSE_NOT_PROVEN"
+        }
+      ],
+      "gap": "Actual local package/ABI/asset wheel and GUI lifecycle, exact frozen bundle hash/provenance and source/env JOIN, 12.8 installed overlay + dry_run/active/hold/freshness/foreign publisher; no new training; no runtime dispatched.",
+      "report": "W07_R02_RESUME_EVIDENCE_AND_ADMISSION_KO.md"
+    },
+    "actual_runtime": "NOT_RUN",
+    "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP"
   }
 }

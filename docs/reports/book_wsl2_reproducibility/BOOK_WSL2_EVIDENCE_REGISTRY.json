@@ -4937,5 +4937,77 @@
     "raw_host_retention": "BLOCKED_FETCH_POLICY",
     "historical_source_head_tree_comparisons": 26,
     "raw_review_no_runtime_rerun": true
+  },
+  "r02_resume_audit": {
+    "date_kst": "2026-12-09",
+    "source_pin": "71010265a3b809b1105f4717fff0a1bace5be8c2",
+    "source_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
+    "host_status": "OFFLINE",
+    "host_id": "host_adf657dda31d02e0",
+    "last_disconnect_utc": "2026-12-08T22:32:12.665049Z",
+    "state_query": "agent_offline",
+    "active_job_lock_and_current_permissions": "UNVERIFIED_OFFLINE",
+    "ch10": {
+      "branch": "feat/ch10-kinematics-gait-recovery",
+      "head": "cf61864e4e3e003f4a02e0b0de4940354642113d",
+      "status": "G00_PARTIAL_SOURCE_AUDIT_COMPLETE_HOLD_XACRO_EXPANSION",
+      "next": "G00_ACTUAL_XACRO_EXPANSION_AND_ORIGINAL_IK_REPRODUCTION",
+      "hold_rows": 8,
+      "decision": "REUSE_INDEPENDENT_RECOVERY_NO_DUPLICATE_IMPLEMENTATION"
+    },
+    "historical_witnesses": [
+      {
+        "id": "12.3",
+        "ci": 43151284864,
+        "head": "29b2b973df42cc9f9b6813a5767ae81781a5f811",
+        "chapter_tree": "9f2faa33556f86481a08ee81917e7380d7e0f24a",
+        "raw": "EMPTY_AT_AUDIT",
+        "decision": "HISTORICAL_SCOPE_ONLY"
+      },
+      {
+        "id": "12.4",
+        "path": "Ch12/evidence/section12_4/ppo_runs/cli/result.json",
+        "blob": "680d9e64e10fa288f8ea0ae812aeee28a54ef777",
+        "timesteps": 64,
+        "parameter_delta": 0.22689102590084076,
+        "success_rate": 0,
+        "decision": "REUSE_TRAIN_SAVE_LOAD_SCOPE_CANDIDATE_NO_NEW_TRAINING"
+      },
+      {
+        "id": "12.6-12.8",
+        "path": "Ch12/evidence/verification_summary_12_6_12_8.json",
+        "blob": "10bf8e666f255ff7fa56decdbc896be751511fb8",
+        "tests": 147,
+        "independent_review": 37,
+        "decision": "HISTORICAL_SUMMARY_REVIEWED_RAW_ENV_AND_MODEL_JOIN_PENDING"
+      },
+      {
+        "id": "12.8",
+        "path": "Ch12/evidence/section12_8/mujoco/result.json",
+        "blob": "65deaae150a678dc8cae26341acd920ad5c563ff",
+        "active_samples": 401,
+        "policy_sim_hz": 50,
+        "obs": 48,
+        "raw_joint_name_counts": [
+          12
+        ],
+        "pause_steady_watchdog": true
+      },
+      {
+        "id": "12.8",
+        "path": "Ch12/evidence/section12_8/gazebo/result.json",
+        "blob": "bcddcc2c3c148b62f32d882eb546fa1f8ff26b7a",
+        "active_samples": 334,
+        "policy_sim_hz": 50,
+        "obs": 48,
+        "raw_joint_name_counts": [
+          13
+        ],
+        "pause_steady_watchdog": false,
+        "decision": "12_POLICY_JOINTS_VS_RAW_STREAM_COUNT_MUST_JOIN; GAZEBO_PAUSE_NOT_PROVEN"
+      }
+    ],
+    "gap": "Actual local package/ABI/asset wheel and GUI lifecycle, exact frozen bundle hash/provenance and source/env JOIN, 12.8 installed overlay + dry_run/active/hold/freshness/foreign publisher; no new training; no runtime dispatched.",
+    "report": "W07_R02_RESUME_EVIDENCE_AND_ADMISSION_KO.md"
   }
 }
