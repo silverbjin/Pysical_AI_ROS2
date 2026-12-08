@@ -4,9 +4,9 @@
   "baseline_commit": "1931cac92585fc155357880b584c72c76d67257c",
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
-  "stage": "W00",
-  "status": "SCOPE_SOURCE_RUNNER_REVIEW_COMPLETE_FULL_R0_ADMISSION_PENDING",
-  "next": "W00_R0_KNOWN_GUIDE_CORRECTIONS_AND_W01_REMAINING_ADMISSION",
+  "stage": "W00_W01_OVERLAP",
+  "status": "W00_SCOPE_FROZEN_W01_ACTUAL_PARTIAL_W02_STAGED",
+  "next": "W01_W02_INSTALLED_SMOKE_EXACT_RUNNER_ADMISSION",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -57,13 +57,17 @@
     "ALL_110_SCOPE_PLAN_ROWS_CONSISTENCY_CHECK",
     "W01_EXACT_ALLOWLIST_ACTIVATED",
     "W01_SHA256_MATCH_AND_ACTUAL_READONLY_PREFLIGHT",
-    "W01_ROS_GZ_GLX_CONTEXT_RCLPY_PROBE"
+    "W01_ROS_GZ_GLX_CONTEXT_RCLPY_PROBE",
+    "W01_DISK_COMMAND_FAILURE_REPRODUCED_CORRECTED_IN_CONTAINER",
+    "W02_SOURCE_INTERFACE_AND_LAUNCH_CONTRACT_READ",
+    "W02_INSTALLED_SMOKE_CANDIDATE_BASH_AND_OWNED_GROUP_FIXTURE_PASS",
+    "W02_CANDIDATE_UPLOAD_DIGEST_MATCH"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
     "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
     "W01_DISK_PROBE_CORRECTION_AND_VENV_ABI_DDS_ACTUAL_GUI_ADMISSION",
-    "W02_EXACT_RUNNER_ADMISSION"
+    "W02_EXACT_CANDIDATE_ALLOWLIST_HASH_AND_TARGET_VALIDATION"
   ],
   "w01": {
     "status": "ACTUAL_PREFLIGHT_PARTIAL_PASS_FOLLOWUP_REQUIRED",
@@ -128,7 +132,15 @@
     },
     "policy_activation": "PASS",
     "allowed_count": 32,
-    "receipt": "W01_ACTUAL_PREFLIGHT_RECEIPT.json"
+    "receipt": "W01_ACTUAL_PREFLIGHT_RECEIPT.json",
+    "disk_correction": {
+      "original_command": "df -Pk --output=avail,target \"$HOME\"",
+      "actual_original_rc": 1,
+      "corrected_command": "df -k --output=avail,target \"$HOME\"",
+      "container_original_rc": 1,
+      "container_corrected_rc": 0,
+      "target_corrected": "NOT_RUN"
+    }
   },
   "new_runtime_runs": 0,
   "new_ci_runs": 0,
@@ -150,5 +162,23 @@
     "downloaded_digest_match": 2,
     "raw_scope_reviewed": 2,
     "head_checkout_tree_joined": 2
+  },
+  "w02": {
+    "status": "CANDIDATE_STAGED_UPLOAD_DIGEST_MATCH_EXEC_BLOCKED_POLICY",
+    "scope": "installed demos only: W01 disk correction, rclpy/numpy import, DDS matched IDs >=3, turtlesim pose>=5, Spawn/RotateAbsolute, optional X11 window detection, owned group shutdown; no full Ch01/02 acceptance",
+    "script_commit": "90b194ac96548456f77b5a3eed6c05df2016d83e",
+    "script_blob": "5b845f9888c10394e493c9c5dae0dc645b4cdccb",
+    "script_sha256": "8e67524b2391cdc3c0f4eed4e5220a42ad966d7b2fffeae7156ea2902803a386",
+    "bytes": 5741,
+    "basename": "book_w02_smoke_8e67524b2391.sh",
+    "upload_digest": "MATCH",
+    "bash_n": "PASS_CONTAINER",
+    "negative_no_jazzy": "RC2_PASS_CONTAINER",
+    "owned_group_fixture": "PASS_CONTAINER_SIGINT_CHILD_RC0_NO_GROUP_RESIDUAL; initial harness sampled READY too early, bounded ready wait corrected",
+    "actual_wsl_run": "NOT_RUN",
+    "release": "NOT_RELEASED_PENDING_TARGET_VALIDATION",
+    "sha256sum_command": "COMMAND_NOT_ALLOWED",
+    "allowed_count": 32,
+    "scope_review": "W02 15 guides command paths and 11 Ch02 console entries/three interfaces/three launch source contracts checked; dynamic installed path and all later R0 pending"
   }
 }
