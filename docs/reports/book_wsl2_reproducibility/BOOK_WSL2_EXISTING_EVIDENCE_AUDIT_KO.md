@@ -1,0 +1,18 @@
+# W00 기존 증거 감사 — 중간 체크포인트
+
+2026-12-09 KST. 원격 읽기 및 문서 작성만. 신규 시뮬레이션, CI, 학습, 제품 수정 없음.
+
+## 실제 확인
+- Ch01~13 98 번호절+3 보조=101개, Ch14 9개, 총 110개 가이드(107 번호절). 기준 SHA의 14개 docs 디렉터리 직접 확인. 기존 원장 53 SCOPED_PASS / 35 EVIDENCE_REVIEW_REQUIRED / 8 HOLD / 1 FAIL / 1 BLOCKED. 기존 원장 불변.
+- PR206/207/172 병합 확인. #118/#123/#130/#171 OPEN. 기존 브랜치 검색에서 동일 목적 브랜치 미발견; 독립 브랜치 생성. PR207 변경은 workflow sparse 2개 파일 참조 및 ci 보고서뿐. 현재 baseline 이후 변경이라 전체 main 병합 금지.
+- 기존 CI 등록 26개 run 실제 metadata 조회: success 25 / failure 1. Ch07 7.6 run 43354355284 failure는 원장에 실제 개폐와 별도 종료 성공 43358805356 결합으로 기록; 합산 run PASS 아님. 43172324152, 43131816598, 43354355284 artifact 목록 현재 비어 있음. 원본 만료/삭제 여부 단정 금지, 새 raw 재검증 미수행. 나머지 artifact 조회 및 SHA/환경/소스 영향 JOIN 미완료.
+- Ch11 GZ_PARTITION 기존 원문: 30.022 sim sec, 높이 0.247993~0.249050m, 기울기 최대 1.265도, 40 tests PASS. 현재 SHA 재현으로 자동 승격 금지.
+- Ch12 기존 JSON: 147 tests PASS, 64 step PPO pipeline success rate 0.0; MuJoCo 401, Gazebo 334 active samples, sim time 50Hz. Gazebo raw joint-name count 13과 정책 관절12 계약 구분 필요. 장기 보행 제외.
+- Ch13 기존 JSON PARTIAL, R5 94 asset 및 114 source/script, BT selected case PASS (single-worker self-review), 13.8 basic 두 모드 PASS 보고. 전체 파지·운반·배치 아님. 94 asset 새 clone 검수 우선, 원본 freeze/현재 파일 대조 필요.
+- Ch14 G09 정제 receipt/보고서 읽음: PIN 6c458e345236b124c9aa60f65788f35cfed74e62, 6 packages, 13/13, 400/400/400, 398/398/397, archive 82/82 historical independent hash. PIN→baseline compare ahead8 behind0, 31 changed files: docs/README/CI/evidence only, no runtime package/script changes observed. CI artifacts 15115816641,15116306486,15116137030,15116041923 metadata available. Owner raw tar not retrieved this audit. CPU headless scope only, no repeat. Final per-path impact/rights/GUI contract audit pending.
+
+## SentinelX 사전 조회 (W01 일부만)
+Free 1/1 operational, Windows host online, WSL2 Ubuntu 24.04.5 LTS running, kernel 6.18.40.1, WSL 3.0.1.0, WSLg 1.0.79, systemd, Docker client/server 29.9.3, timedatectl synchronized/NTP active at query. Default distribution 22.04; always specify 24.04. Windows identity/path details deliberately omitted. Allowlist 31 commands, script_run disabled, WSL evidence path not permitted by current policy, exec max 600s. No new settings or execution privileges altered. ROS/GPU/GUI/ABI/resources and process collision not yet checked. Need narrow dedicated read-only preflight and SHA-pinned runner permission (no blanket unrestricted mode). FRESH_OS_NOT_RUN.
+
+## Next
+W00 remains OPEN: full guide command/expected/stop audit, existing artifact/source comparison, criteria/required vs optional finalization, existing runner discovery. Matrix lists 110 actual guides with separate historical/current statuses. W01 partial, remote runtime blocked until narrow execution/evidence capability supplied. No new PASS or R4. No source/main/reader changes; no paid jobs initiated.

@@ -1,0 +1,23 @@
+# Ch01~Ch14 WSL2 독자 환경 재현성 검수 명세 (W00 초안)
+
+기준 1931cac92585fc155357880b584c72c76d67257c, Tree 0d67e7f2bb3e83632a840fec36e54895f0a8c912. 독자용 main 283856489ea6a65ad050c3c5ae20c1ed4ea42108 Tree 동일. 개발 main 023eb2a9542f72b99c58f4243d29d1cabf23b488은 실행 기준 제외. 독립 브랜치만 변경. 최신 main/독자 저장소 병합 금지.
+
+목표: 실제 독자 명령의 신규 작업 디렉터리 설치·빌드·WSLg·기능 재현성. 새 기능/정책학습/Remote QA 확장 금지. 기존 성공 증거는 source/env/raw/scope/impact JOIN 뒤 범위 한정 재사용. R0 문서, R1 설치/빌드, R2 기능, R3 실제 WSL2/필요 GUI, R4 사용자 승인. 전체 원고 인수와 별도. FRESH_OS_NOT_RUN 유지.
+
+|단계|대표 검수|최소 판정 계약(세부 기존 수치 JOIN 전 잠정)|
+|---|---|---|
+|W00|110개 가이드, 증거, 명령|목록 100%, 파일/명령 정합 100%, 증거/범위/실행 계획 명시|
+|W01|실제 호스트|24.04/Jazzy/Harmonic, 실제 renderer·display·자원·ABI·DDS·권한·증거 회수 확인|
+|W02|Ch01/02|설치·빌드 성공, 토픽/서비스/Action 결과, turtlesim WSLg 및 소유 종료|
+|W03|Ch03~05|URDF/TF/JointState/RViz/Gazebo 실제 실행, 실제 관절 응답 기존 기준, 수동 조작 별도|
+|W04|Ch06/07|MoveIt 계획+실제 궤적, RGB/Depth/Cloud/TF, gripper 기본 구성 요소; 7.7 full BLOCKED 유지|
+|W05|Ch08/09|Viewer/물리 step/동결 PPO 추론, 기립·발 접촉, 8.7 성능 0/10 유지, 동적 슬립 미인수; Ch10 제외|
+|W06|Ch11|격리 Gazebo, IMU/LiDAR/odom/TF/EKF/SLAM/RViz, 공식 Nav2 CLI PGM/YAML, 원본 서비스 FAIL 유지|
+|W07|Ch12|동결 모델 Hash, obs48/정책 관절12, sim-time 50Hz 기존 계약, 명령 만료 및 안전 정지, 장기 보행 미인수|
+|W08|Ch13|외부 94자산 hash/권리, basic navigate/find/finish, 이동·관측·상태·종료·실패판독, full 미인수|
+|W09|Ch14|기존 CPU headless Owner 재사용(최종 영향 JOIN), GPU/GUI 요구는 가이드 계약 감사 후 결정, 공통 변경 회귀|
+|W10|인수 준비|필수 실습 미해결 FAIL/BLOCKED/증거 누락 0, 원장/원본/배포 변경 명세, R4 승인 요청|
+
+실행당 1200초 이하, 같은 호스트 직렬, 명령·스크립트·소스 SHA와 격리·소유 프로세스 회수. 권한 확장은 최소 승인 범위만. 전역 설정/재부팅/기존 배포판 삭제 금지. RTF 공통 gate 없음. 안전/만료/freshness 완화 금지. 외부 자산 재배포 HOLD. 기존 기준 실행 전 확정; 실패 뒤 완화 금지.
+
+자원 계획(실측 전 잠정): W02~W09 단위별 1~3개 1200초 이하 세션 후보, 기존 증거 재사용 후 확정. 디스크/다운로드 바이트는 W01 df 및 lock/cache 확인 전 확정 불가. 유료 서비스/새 CI 실행 없음. 기존 PR207 수정 2파일만 필요시 선택 반영. 실제 검수 전 명령/기대값/종료/의존성/정량 계약을 matrix에 보완해야 한다.
