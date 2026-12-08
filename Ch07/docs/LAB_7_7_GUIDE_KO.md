@@ -1,8 +1,8 @@
 # LAB_7_7_GUIDE_KO — 7.7절 인식 기반 pick-and-place 전체 파이프라인 구축
 
 > 대상: Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic, Ch07 단독 실습
-> **현재 main 기준 재점검:** 이전 2026-10-20 원본 코드 리뷰 결과를 이력으로 유지하면서 2026-11-14의 기통과 CI·Artifact를 연결함. 원본 7.7의 미션 입력 결손은 아직 해결되지 않음.
-> 판정: **BLOCKED — 인식·좌표변환·미션 간 계약 단절 (7.2~7.6의 개별 SCOPED PASS와 별개)**
+> **현재 main 기준 재점검:** 이전 2026-10-20 원본 코드 리뷰 결과를 이력으로 유지하면서 2026-11-14의 기통과 CI·Artifact를 연결함. 현재 기준 소스에는 G01 목표 수용 단계가 반영되어 있으나, 실제 계획·파지·배치 통합은 미완료.
+> 판정: **BLOCKED — 목표 수용 G01과 실제 계획·물리 파지·배치 통합의 경계 (7.2~7.6의 개별 SCOPED PASS와 별개)**
 > 실제 ROS 2/Gazebo/MoveIt 실행 검증: **미수행**. 아래 절차는 수정 후 점검을 위한 실습 가이드이며 실측 성공 증거가 아니다.
 
 ## 출판 전 필독 — 무엇이 실제 통과했고 무엇이 아직 실행 불가능한가
@@ -16,18 +16,18 @@
 | 7.6 그리퍼 | [실제 동작 #43354355284](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43354355284)와 [종료 전용 #43358805356](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43358805356) | 실제 Gazebo 두 손가락 개폐 및 별도 종료 검증; **실물체 물리 파지 없음** |
 | **7.7 전체 미션** | **없음** | **BLOCKED**: 감지→3D 목표→MoveIt→물체 실제 파지/운반/배치 연결 미구현 |
 
-현재 `setup.py`에는 `object_detector`, `coord_transformer`, `gripper_controller` 엔트리만 있고 **`mission_controller` console_script는 등록돼 있지 않습니다**. `mission_controller.py`는 `/camera/target_pixel`이나 유효한 3D 목표를 구독하지 않고 `target_object` TF를 기다립니다. 이어서 미션 함수에 전달된 목표 `(t_x,t_y,t_z)`를 쓰지 않고 `move_arm(1.0,0.0,...)` 등의 **고정 좌표로 명령**합니다.
+현재 `setup.py`에는 `mission_controller` console_script가 등록되어 있다. `mission_controller.py`는 `/camera/target_valid`, `/camera/target_3d_base`를 구독하고 TargetGate를 통과한 목표와 미계획 후보를 `/ch07_77/target_ready`, `/ch07_77/pregrasp_candidate`로 발행한다. G01은 목표 수용만 구현하며 MoveIt·그리퍼 Goal을 전송하지 않는다. 과거 `target_object` TF 대기 및 고정 좌표 이동 코드는 이력이며 현재 실행 경로가 아니다.
 
 **따라서 원본 `mission_controller.py`를 실행하거나 임의로 정적 `target_object` TF를 만들어 MoveIt Goal을 승인해도 이를 '인식 기반 집기' 실습 성공으로 간주하지 않습니다.** 교육용 출판 기본 실습은 7.2~7.6의 독립 부분 시연까지입니다. §7.7은 지금 단계에서 후속 종합 프로젝트 과제로 표시하고, 이 가이드의 아래 단계는 **구현·검증 체크리스트이지 합격한 일괄 실행 명령이 아닙니다**.
 
 ### §7.7 정식 PASS로 변경하기 전에 필요한 하나의 증거 체인
 
-`target_pixel / target_valid` → 동일 시각 Depth+K+TF를 이용한 `target_position(base_link, m)` → 해당 목표가 실제 pre-grasp/approach/retreat 계획에 사용됨 → 실제 FollowJointTrajectory Goal/Result → **Gazebo 대상 물체의 동적 world pose가 집기·상승·배치까지 이동**. 여기에 invalid depth/stale TF/IK failure에서 **Goal을 보내지 않는 차단**과 종료·회수 로그가 필요합니다. 동일 프로세스에서 모두 확인하기 전에는 성공한 부분을 합산하여 전체 PASS로 승격하지 않습니다.
+`target_pixel / target_valid` → 동일 시각 Depth+K+TF를 이용한 `/camera/target_3d_base(base_link, m)` → 해당 목표가 실제 pre-grasp/approach/retreat 계획에 사용됨 → 실제 FollowJointTrajectory Goal/Result → **Gazebo 대상 물체의 동적 world pose가 집기·상승·배치까지 이동**. 여기에 invalid depth/stale TF/IK failure에서 **Goal을 보내지 않는 차단**과 종료·회수 로그가 필요합니다. 동일 프로세스에서 모두 확인하기 전에는 성공한 부분을 합산하여 전체 PASS로 승격하지 않습니다.
 
 ## 1. 목표와 선행 조건
 이 절은 검출된 객체의 3D 위치를 로봇 TCP의 grasp pose로 변환하고, 계획→접근→파지→확인→이동→배치를 반복 가능한 상태 머신으로 구현하는 종합 프로젝트다.
 
-**원본 코드를 바로 자동 실행하지 않는다.** 현재 object_detector.py는 /camera/target_pixel에 PointStamped를 발행한다. 그러나 mission_controller.py는 이를 구독하지 않고 base_link→target_object TF를 기다린다. 또한 미션 내 실제 이동 목표는 검출된 t_x/t_y/t_z가 아닌 상수다. 이는 end-to-end 시각 기반 그리핑을 검증한 구현이 아니다.
+**전체 파지 미션을 자동 실행하지 않는다.** 현재 G01은 검출·변환된 유효 3D 목표의 수용 및 후보 좌표 발행까지만 담당한다. 후보의 자세는 미검증 placeholder이며 실제 grasp pose가 아니다. 전체 실물체 파지 성공 증거는 없다.
 
 ## 2. 환경 및 정적 진단
 ~~~bash
@@ -39,14 +39,14 @@ colcon build --symlink-install --event-handlers console_direct+
 source install/setup.bash
 
 ros2 pkg prefix vision_basics
-grep -n 'target_object\|target_position\|move_arm(' src/vision_basics/vision_basics/mission_controller.py
+grep -n 'target_valid\|target_3d_base\|target_ready\|pregrasp_candidate' src/vision_basics/vision_basics/mission_controller.py
 grep -n 'target_pixel\|PointStamped' src/vision_basics/vision_basics/object_detector.py
 grep -A15 console_scripts src/vision_basics/setup.py
 ~~~
 
-점검해야 할 사실: vision_basics라는 패키지명, mission_controller 엔트리 누락(반면 object_detector 엔트리는 현재 등록됨), target_object TF의 공급자가 누구인지, 하드코딩된 이동 좌표 존재 여부, 실제 ros2_control controller 종류. Ch08~Ch13의 오버레이 설치물을 Ch07과 섞지 않는다.
+점검해야 할 사실: vision_basics라는 패키지명, mission_controller 엔트리 등록, G01 입력과 출력 토픽, TargetGate 및 Goal 미전송 경계, 실제 ros2_control controller 종류. Ch08~Ch13의 오버레이 설치물을 Ch07과 섞지 않는다.
 
-## 3. 수정 및 단계별 실습 순서
+## 3. 후속 개발·검증 체크리스트 (G02 이후, 이번 재현성 검수의 개발 대상 아님)
 1. **카메라 입출력(7.2):** RGB·깊이·CameraInfo 브리지, TF optical frame, encoding·주파수를 확인한다.
 2. **이미지 인식(7.4):** detector PointStamped의 header.stamp·frame_id와 point.x/y 픽셀, point.z 면적(px²)의 계약을 명확히 하고 invalid/stale를 거부한다.
 3. **3D 변환(7.5):** 정렬된 depth와 K로 역투영하고 이미지 촬영 시각 TF로 base_link의 PointStamped(m)를 만든다. depth가 없으면 임의 0.5m로 동작을 강행하지 않는다.
@@ -65,7 +65,8 @@ ros2 topic echo --once /camera/camera_info
 ros2 action list -t | grep -E 'move_action|gripper'
 ros2 service list -t | grep compute_ik
 ros2 run tf2_ros tf2_echo base_link camera_optical_frame
-ros2 run tf2_ros tf2_echo base_link target_object
+ros2 topic info -v /camera/target_3d_base
+ros2 topic info -v /ch07_77/target_ready
 ros2 control list_controllers
 ros2 pkg executables vision_basics
 ~~~

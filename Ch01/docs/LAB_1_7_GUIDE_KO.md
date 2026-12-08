@@ -18,7 +18,7 @@ cd ~/ch01_lab_17
 colcon list --names-only
 ```
 
-`colcon list`에 `my_robot_controller`가 한 개 표시되는지 확인한다. 기존 브랜치가 존재하면 `git switch feat/ch01-section-1-7`을 사용한다.
+`colcon list`에 `my_robot_controller`가 한 개 표시되는지 확인한다. 과거 feature 브랜치로 전환할 필요가 없다. SHA 고정 검수에서는 현재 checkout을 유지하고 clone/switch/pull을 생략한다.
 
 ## STEP 2. manifest와 실제 import 비교
 

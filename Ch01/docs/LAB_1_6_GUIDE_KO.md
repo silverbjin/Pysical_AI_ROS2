@@ -35,11 +35,11 @@ python3 ~/ch01_timer_lab/simple_controller.py
 
 ---
 
-## 기존 2026-10 정적 설명 및 단계별 실습 원본
+## 2026-10 설명을 현재 코드 기준으로 적용하는 독립 패키지 실습
 
 # LAB 1.6 — SimpleController: 첫 ROS 2 노드 실습
 
-**원고 정합성:** 1.6.1~1.6.4의 `my_robot_controller/simple_controller.py`가 주 실습이다. 환경은 Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12. ROS 2 런타임 검증은 현재 **NOT_RUN**이다.
+**원고 정합성:** 1.6.1~1.6.4의 `my_robot_controller/simple_controller.py`가 주 실습이다. 환경은 Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12. 아래는 독립 빌드 절차이며 실제 WSL2 재현 검수는 별도 기록한다. 위 공개 CI의 범위 한정 이력을 유지한다.
 
 ## STEP 1. 독립 패키지 빌드
 
@@ -47,8 +47,8 @@ python3 ~/ch01_timer_lab/simple_controller.py
 # 이미 clone한 경우 git clone은 건너뜀
 git clone https://github.com/silverbjin/Pysical_AI_ROS2.git ~/Pysical_AI_ROS2
 cd ~/Pysical_AI_ROS2
-git fetch origin
-git switch --track origin/feat/ch01-section-1-6
+git switch main
+git pull --ff-only origin main
 source /opt/ros/jazzy/setup.bash
 mkdir -p ~/ch01_lab_16/src
 cp -a ~/Pysical_AI_ROS2/Ch01/robot_ws/src/my_robot_controller ~/ch01_lab_16/src/
@@ -61,7 +61,7 @@ ros2 pkg prefix my_robot_controller
 ros2 pkg executables my_robot_controller
 ```
 
-이미 로컬 branch가 있으면 `git switch feat/ch01-section-1-6`. 출력에 `my_robot_controller test_node`가 등록되어야 한다. 원고 1.5절의 최초 생성 패키지에서 `simple_controller`를 실행하던 것과 구분한다.
+기존 독립 검수 브랜치 또는 SHA 고정 복사본에서는 브랜치를 변경하지 말고 해당 소스에서 실습한다. 출력에 `my_robot_controller test_node`가 등록되어야 한다. 원고 1.5절의 최초 생성 패키지에서 `simple_controller`를 실행하던 것과 구분한다.
 
 ## STEP 2. 타이머/로거 실행
 
@@ -95,7 +95,7 @@ ros2 node info /my_robot_node
 `simple_controller.py`를 열고 아래 항목을 줄 단위로 찾는다:
 1. `class SimpleController(Node)` — 기본 ROS Node를 상속
 2. `super().__init__('my_robot_node')` — 그래프 이름 설정
-3. `create_timer(1.0, self.timer_callback)` — 1초 주기 callback 등록
+3. `self.timer_period = 1.0` 및 `create_timer(self.timer_period, self.timer_callback)` — 1초 주기 callback 등록
 4. `rclpy.spin(node)` — executor 콜백 dispatch
 5. `destroy_node()`, `rclpy.shutdown()` — 종료 시 리소스 정리
 
@@ -109,6 +109,6 @@ ros2 node info /my_robot_node
 
 `Ch01/ref/my_first_package/simple_node.py`는 파일 주석에 1.6이라고 쓰였지만 **원고의 주교재 노드는 아니다**. `Ch01/robot_ws/src/robot_monitor`는 모의 배터리 상태를 로그로 출력하는 보조 프로그램이다. 필요 시 별도 워크스페이스에 복사하여 실행하되, 실제 배터리 센서로 해석하지 않는다.
 
-**ACCEPT:** 단일 패키지 빌드·`test_node` 등록·`/my_robot_node` 탐색·Heartbeat 3회 이상·종료 후 노드 삭제·OOP 설명. **NOT_RUN:** 리뷰 컨테이너의 실제 Jazzy 실행. 증거: OS/ROS 버전, `git rev-parse HEAD`, colcon 로그, `ros2 node list` 전후, Ctrl+C 종료 로그.
+**ACCEPT:** 단일 패키지 빌드·`test_node` 등록·`/my_robot_node` 탐색·Heartbeat 3회 이상·종료 후 노드 삭제·OOP 설명. **별도 검수:** 새 WSL2 환경에서의 독립 빌드 및 실행. 증거: OS/ROS 버전, `git rev-parse HEAD`, colcon 로그, `ros2 node list` 전후, Ctrl+C 종료 로그.
 
 [1.6절 코드 리뷰](SECTION_1_6_REPORT_KO.md)
