@@ -19,3 +19,6 @@ URDF 그대로 보존. 런타임 설치 경로/소스 경로에서 동일 expand
 - G08: independent fixed-SHA WSL2 Jazzy/Harmonic WSLg install/build/run and receipts; reuse exact-environment G05/G06 if valid; no repeat passed scope. Row-by-row HOLD release only with evidence. L4 user acceptance separate, no main/reader repo update before approval.
 ## Operation
 History-first, no paid resources, same host serial, local per run ≤1200s, no new Remote QA infrastructure, no global changes. Existing SentinelX permissions only. Preserve historical FAIL/HOLD/RED/NOT_RUN. Exit failure may be diagnostic RED only after clean functional/safety/owned process recovery, not for geometry or physical failure. Current state CH10_STAGE_STATE.json is authoritative for this recovery branch.
+
+## CI-first 운영 개정 (2026-12-09)
+사용자 지시에 따라 G00~G07의 검수 환경을 CI로 변경한다. G08만 SentinelX WSL2 WSLg 최종 일괄 검수; L4는 사용자 승인. 기존 G00 실물 Xacro 및 원본 IK 요구사항은 CI에서 충족할 수 있다. 상세 정책 CH10_CI_FIRST_EXECUTION_KO.md. 기존 HOLD/FAIL/NOT_RUN 유지.

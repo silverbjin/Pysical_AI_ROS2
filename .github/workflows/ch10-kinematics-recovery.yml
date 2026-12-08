@@ -1,0 +1,63 @@
+name: Ch10 recovery — isolated kinematics
+on:
+  push:
+    branches:
+      - feat/ch10-kinematics-gait-recovery
+    paths:
+      - '.github/workflows/ch10-kinematics-recovery.yml'
+      - 'Ch10/qa/recovery/**'
+      - 'Ch10/ros2_ws/src/**'
+      - 'Ch10/ros2_ws/test_*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ch10-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  kinematics:
+    if: github.ref == 'refs/heads/feat/ch10-kinematics-gait-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            Ch10
+      - name: Record immutable source and established environment
+        run: |
+          mkdir -p ci-results/ch10
+          git rev-parse HEAD | tee ci-results/ch10/source_sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo 'ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f' | tee ci-results/ch10/image_digest.txt
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Expand real URDF and reproduce original IK boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="$(cat ci-results/ch10/image_digest.txt)"
+          timeout 480s docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{.Id}}' | tee ci-results/ch10/image_id.txt
+          timeout --signal=TERM --kill-after=10s 180s docker run --rm --pull=never \
+            -e RUN_SOURCE_SHA="$GITHUB_SHA" -v "$PWD":/work -w /work "$IMAGE" bash -c '
+              set -eo pipefail
+              source /opt/ros/jazzy/setup.bash
+              set -u
+              OUT=/work/ci-results/ch10
+              xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
+              check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
+              python3 Ch10/qa/recovery/verify_urdf_kinematics.py --urdf "$OUT/robot.urdf" --out "$OUT"
+            ' 2>&1 | tee ci-results/ch10/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch10-recovery-${{ github.run_id }}
+          path: ci-results/ch10
+          retention-days: 14
+          if-no-files-found: error

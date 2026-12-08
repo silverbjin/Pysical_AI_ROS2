@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G00",
-  "status": "G00_PARTIAL_SOURCE_AUDIT_COMPLETE_HOLD_XACRO_EXPANSION",
-  "next": "G00_ACTUAL_XACRO_EXPANSION_AND_ORIGINAL_IK_REPRODUCTION",
+  "status": "G00_CI_BASELINE_ADMISSION_PREPARED",
+  "next": "WAIT_G00_CI_BASELINE_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -80,5 +80,13 @@
       "status": "HOLD"
     }
   ],
-  "scope": "Ch10 recovery docs only; original WSL2 ledger immutable on its branch; no product source changes or CI dispatch"
+  "scope": "Ch10 recovery branch only; original WSL2 ledger immutable; CI-first; G08 local final batch",
+  "execution_policy": {
+    "revision": "CI_FIRST_20261209",
+    "G00_G07": "CI primary; deterministic and Gazebo headless; source/environment pinned; no local agent dependency",
+    "G08": "SentinelX Owner WSL2 GUI after CI gates and G07 complete; serial bounded runs, final fixed SHA",
+    "L4": "separate user approval",
+    "ci_image": "ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f",
+    "ci_scope": "public repository, standard hosted runner only, Ch10-only push trigger; no paid resources"
+  }
 }
