@@ -36,7 +36,10 @@
     ],
     "literal_context_exceptions_resolved": 5,
     "w03_w09_contracts": 84,
-    "supporting_contracts": 3
+    "supporting_contracts": 3,
+    "scope_plan_rows": 110,
+    "numbered_nonhold_scope_plans": 99,
+    "hold_scope_plans": 8
   },
   "status": "W00_SCOPE_AND_SOURCE_IMPACT_REVIEW_COMPLETE_R0_ADMISSION_PENDING",
   "rows": [
@@ -55,7 +58,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -109,7 +112,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_TALKER_LISTENER",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -136,7 +139,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "COMMON_TALKER_LISTENER",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "Jazzy; C++ talker/Python listener matching 3+; 2 nodes, chatter type/QoS; owned stop",
+        "source": "Ch01/docs/LAB_1_1_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch01/1.2",
@@ -153,7 +165,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -253,7 +265,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_INSTALL_AND_TALKER_LISTENER",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -280,7 +292,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "COMMON_INSTALL_AND_TALKER_LISTENER",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "24.04/Python3.12/Jazzy; ros2/colcon/rclpy; 3 matched messages; existing install skip reinstall; no .bashrc mutation",
+        "source": "Ch01/docs/LAB_1_2_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch01/1.3",
@@ -297,7 +318,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -355,7 +376,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_TURTLESIM_GUI",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -382,7 +403,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "COMMON_TURTLESIM_GUI",
+        "scope": "REQUIRED_GUI",
+        "criteria": "pose>=5, Spawn named lab_turtle, RotateAbsolute accepted feedback/result; GUI/manual observation separate",
+        "source": "Ch01/docs/LAB_1_3_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch01/1.4",
@@ -399,7 +429,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -464,7 +494,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH01_ISOLATED_EXAMPLE_BUILD",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -491,7 +521,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "CH01_ISOLATED_EXAMPLE_BUILD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "one copied examples_rclpy_minimal_publisher, publisher_member_function, /topic>=3, overlay path; no cleanup outside run root",
+        "source": "Ch01/docs/LAB_1_4_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch01/1.5",
@@ -508,7 +547,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -586,7 +625,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH01_GENERATED_AND_FINAL_BUILD",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -613,7 +652,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "CH01_GENERATED_AND_FINAL_BUILD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "fresh generated simple_controller and separately copied final test_node; selected build/entrypoint differences; no overwrite",
+        "source": "Ch01/docs/LAB_1_5_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch01/1.6",
@@ -630,7 +678,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -743,7 +791,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH01_HEARTBEAT_CHANGED_SOURCE",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -770,7 +818,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "CH01_HEARTBEAT_CHANGED_SOURCE",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "test_node /my_robot_node, heartbeat>=3, SIGINT cleanup; optional 0.5s copy 5 intervals 0.30–0.85s historical CI timing reference, not new WSL hard timing gate",
+        "source": "Ch01/docs/LAB_1_6_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch01/1.7",
@@ -787,7 +844,7 @@
         "note": "실제 ROS CLI·패키지·통신 중 선택 경로 7/7 부분 PASS; GUI·전체 교재 작업 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -892,7 +949,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH01_FINAL_BUILD_AND_ROSDEP",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -919,7 +976,16 @@
         ],
         "scope_note": "Only simple_controller shutdown; W02 heartbeat/owned termination, no full demo rerun",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "plan": {
+        "group": "CH01_FINAL_BUILD_AND_ROSDEP",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "rosdep resolved, test_node, manifest installed, rclpy; no fabricated launch/config; temporary data_files fixture only if evidence gap",
+        "source": "Ch01/docs/LAB_1_7_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.1",
@@ -936,7 +1002,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -988,7 +1054,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH02_SHARED_BUILD",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1008,7 +1074,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "CH02_SHARED_BUILD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "joint_sensor >=3 logs, /joint_sensor, Ctrl+C; timer variation exercise copy only",
+        "source": "Ch02/docs/LAB_2_1_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.2",
@@ -1025,7 +1100,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1090,7 +1165,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_TURTLESIM_GUI",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1110,7 +1185,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "COMMON_TURTLESIM_GUI",
+        "scope": "REQUIRED_GUI",
+        "criteria": "2 nodes incl teleop, pose/hz, named Spawn, Twist; focus/arrow/manual screenshot separate",
+        "source": "Ch02/docs/LAB_2_2_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.3",
@@ -1127,7 +1211,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1200,7 +1284,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_TURTLESIM_GUI",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1220,7 +1304,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "COMMON_TURTLESIM_GUI",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Twist /turtle1/cmd_vel, changing actual pose, endpoint type, 2Hz nominal; stop C/B/A",
+        "source": "Ch02/docs/LAB_2_3_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.4",
@@ -1237,7 +1330,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1314,7 +1407,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_TURTLESIM_GUI_AND_SERVICE",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1334,7 +1427,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "COMMON_TURTLESIM_GUI_AND_SERVICE",
+        "scope": "REQUIRED_GUI",
+        "criteria": "Spawn robot_turtle, duplicate/cleanup; 5+10=15; absent server bounded failure",
+        "source": "Ch02/docs/LAB_2_4_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.5",
@@ -1351,7 +1453,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1401,7 +1503,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH02_SHARED_BUILD",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1421,7 +1523,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "CH02_SHARED_BUILD",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "three interface definitions and Python objects, HardwareStatus actual 3 fields; ComputeRectangleArea server not implemented",
+        "source": "Ch02/docs/LAB_2_5_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.6",
@@ -1438,7 +1549,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1517,7 +1628,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH02_ACTION",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1537,7 +1648,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "CH02_ACTION",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "accepted target5 feedback1..5/result5 SUCCEEDED, invalid target/period rejected, actual CANCELED, no-server error exit; 4.5–10s historical negative wall reference not unsafe relaxation",
+        "source": "Ch02/docs/LAB_2_6_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.7",
@@ -1554,7 +1674,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1633,7 +1753,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "COMMON_TURTLESIM_GUI",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1653,7 +1773,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "COMMON_TURTLESIM_GUI",
+        "scope": "REQUIRED_GUI",
+        "criteria": "three nodes; normal, intentional mismatch, both-end remap restored and pose change; readiness vs process start; ordered stop",
+        "source": "Ch02/docs/LAB_2_7_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch02/2.8",
@@ -1670,7 +1799,7 @@
         "note": "실제 토픽·서비스·IDL·액션 거절/취소·론치/QoS 선택 경로 8/8 부분 PASS; GUI·전체 수동 단계 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1740,7 +1869,7 @@
         "scope": "literal run/launch matching only; source existence is not install or functional proof"
       },
       "local_session_group": "CH02_QOS",
-      "criteria_status": "W02_GUIDE_BASED_DRAFT; historical raw and complete runner admission pending",
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
       "source_impact": [
         {
           "chapter": "Ch01",
@@ -1760,7 +1889,16 @@
           ]
         }
       ],
-      "historical_artifact_availability": "EMPTY_AT_AUDIT"
+      "historical_artifact_availability": "EMPTY_AT_AUDIT",
+      "plan": {
+        "group": "CH02_QOS",
+        "scope": "REQUIRED_SHARED",
+        "criteria": "BEST_EFFORT pub>=3; RELIABLE sub no receipt + endpoint mismatch; BEST_EFFORT sub>=3; stop B/A",
+        "source": "Ch02/docs/LAB_2_8_GUIDE_KO.md",
+        "criteria_type": "previous W02 guide-based contract; no new runtime pass",
+        "admission": "exact pin; verify paths/dependencies, separate user manual and runtime"
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.1",
@@ -1773,7 +1911,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1835,7 +1973,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.2",
@@ -1848,7 +1987,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1901,7 +2040,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.3",
@@ -1914,7 +2054,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -1965,7 +2105,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.4",
@@ -1978,7 +2119,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2031,7 +2172,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.5",
@@ -2044,7 +2186,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2100,7 +2242,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.6",
@@ -2113,7 +2256,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2183,7 +2326,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.7",
@@ -2196,7 +2340,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2264,7 +2408,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.8",
@@ -2277,7 +2422,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2334,7 +2479,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch03/3.9",
@@ -2351,7 +2497,7 @@
         "note": "원본 PTY teleop→Gazebo 두 관절/TTY 종료 실제 PASS; GUI 제외",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI_GAP_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2451,7 +2597,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.1",
@@ -2464,7 +2611,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2555,7 +2702,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.2",
@@ -2568,7 +2716,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2663,7 +2811,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.3",
@@ -2680,7 +2829,7 @@
         "note": "이미 성공한 CI 원본 Artifact ZIP SHA256 5ea3c7c516e4a085ee5447f4a259aafd5a8c0c9e0ac56ad555db19f7862fd8ba: 실제 dynamic TF ≥168개, 반경 2m, 셧다운 rc0; RViz GUI 별도",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2690,7 +2839,7 @@
       "reuse_decision": "HISTORICAL_RUNTIME_TREE_REUSE_CANDIDATE; RAW_MISSING_SHARED_DEPENDENCIES_AND_ENV_PENDING",
       "guide_command_review": "LITERAL_RUN_LAUNCH_AND_CANDIDATE_CONTEXT_JOIN_DONE; FULL_PATH_DEPENDENCY_CONTRACT_PENDING",
       "new_validation": "LOCAL_GAP_AFTER_EVIDENCE_JOIN",
-      "criteria": "Existing >=35 dynamic samples, radius 2±0.02m, x/y span>=0.5m, quaternion norm error<=0.001, tangent yaw existing guide bound; no repeat if valid evidence; WSLg display shared",
+      "criteria": "Existing >=35 dynamic samples, radius 2±0.02m, x/y span>=0.5m, quaternion norm error<=0.001, tangent yaw error<=0.015rad, >=35 distinct nonzero stamps; no repeat if valid evidence; WSLg display shared",
       "guide_blob_sha": "c0a809fb7d0718ef1af52af881ac544319254781",
       "guide_title": "4.3절 실습 가이드: 2m 원운동 TF 방송",
       "command_index": "W00_W03_CH03_CH04_GUIDE_COMMAND_INDEX.json",
@@ -2754,12 +2903,13 @@
       "plan": {
         "group": "W03_TF",
         "scope": "REUSE_SCOPED_PLUS_GUI",
-        "criteria": "Existing >=35 dynamic samples, radius 2±0.02m, x/y span>=0.5m, quaternion norm error<=0.001, tangent yaw existing guide bound; no repeat if valid evidence; WSLg display shared",
+        "criteria": "Existing >=35 dynamic samples, radius 2±0.02m, x/y span>=0.5m, quaternion norm error<=0.001, tangent yaw error<=0.015rad, >=35 distinct nonzero stamps; no repeat if valid evidence; WSLg display shared",
         "source": "Ch04/docs/LAB_4_3_GUIDE_KO.md",
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.4",
@@ -2776,7 +2926,7 @@
         "note": "원본 tf_listener 실제 ROS lookup 5회, 2m, 종료 성공. 별도 CLI/GUI 단계는 미수행. 위 §4.3과 동일 scoped 실측 CI",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2889,7 +3039,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.5",
@@ -2902,7 +3053,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -2988,7 +3139,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.6",
@@ -3001,7 +3153,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3082,7 +3234,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch04/4.7",
@@ -3099,7 +3252,7 @@
         "note": "원본 명령어 미구현; Ch03 joint_control_cli 대체 경로 Gazebo 관절 실측 부분 PASS",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3217,7 +3370,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch05/5.1",
@@ -3230,7 +3384,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3302,7 +3456,8 @@
         ],
         "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch05/5.2",
@@ -3319,7 +3474,7 @@
         "note": "기존 실측 실제 Gazebo/clock/robot spawn/controller manager active 선택 경로; GUI 포함한 원문 5.2 전체 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3426,7 +3581,8 @@
         ],
         "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch05/5.3",
@@ -3443,7 +3599,7 @@
         "note": "기존 simple_controller 0.5rad/Home 실제 Gazebo 3회 추종 PASS; 교재의 다른 컨트롤 시나리오까지 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3541,7 +3697,8 @@
         ],
         "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch05/5.4",
@@ -3558,7 +3715,7 @@
         "note": "기존 simple_controller 0.5rad/Home 실제 Gazebo 3회 추종 PASS; 교재의 다른 컨트롤 시나리오까지 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3672,7 +3829,8 @@
         ],
         "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch05/5.5",
@@ -3685,7 +3843,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3780,7 +3938,8 @@
         ],
         "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch05/5.6",
@@ -3797,7 +3956,7 @@
         "note": "기존 실측 3s 시작 포즈 전환 후 50Hz wave: 251개 궤적 명령/실제 관절, command joint1/joint4 span 0.59998/0.99995rad; Artifact ZIP SHA256 78ea503db4686b80ed0d649f5372d3de0bbe290c00259f28566dd91caaedcd16. 장기 추종/GUI 제외",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3911,7 +4070,8 @@
         ],
         "scope_note": "Only wave_hello; earlier simple_controller unaffected; final wave evidence already exact chapter tree",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.1",
@@ -3924,7 +4084,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -3988,7 +4148,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.2",
@@ -4001,7 +4162,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4058,7 +4219,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.3",
@@ -4071,7 +4233,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4151,7 +4313,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.4",
@@ -4168,7 +4331,7 @@
         "note": "원본 MoveItPy named/5DOF Pose IK와 FakeSystem 실행 선택 경로. Gazebo 별도 §6.6; 6DOF 일반 Pose 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_INSTALL",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4304,7 +4467,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.5",
@@ -4321,7 +4485,7 @@
         "note": "기존 Pilz LIN 경로 선택 인수; 실제 전체 GUI·충돌·실기 제외",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_INSTALL",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4431,7 +4595,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.6",
@@ -4448,7 +4613,7 @@
         "note": "원본 MoveItPy OMPL→GazeboSimSystem FJT 성공 및 5관절 피드백",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI_GAP_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4557,7 +4722,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch06/6.7",
@@ -4574,7 +4740,7 @@
         "note": "원본 2DOF Jacobian 특이점/발산 재현 + 테스트 전용 DLS 비교. 원본 솔버 교체 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4649,7 +4815,8 @@
         ],
         "scope_note": "cartesian_path/Pilz config/Gazebo launch; use later Pilz and Gazebo scoped source, separate mock/real",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.1",
@@ -4662,7 +4829,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4720,7 +4887,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.2",
@@ -4737,7 +4905,7 @@
         "note": "원본 OGRE2 RGB/Depth/Cloud 실측과 PointCloud native frame 교정; 테스트용 가시 표적 조건, 전체 RGB 색상 정렬·GUI 제외",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI_GAP_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4851,7 +5019,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.3",
@@ -4868,7 +5037,7 @@
         "note": "실제 ROS CvBridge pipeline; 입력은 synthetic Image",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -4980,7 +5149,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.4",
@@ -4997,7 +5167,7 @@
         "note": "실제 ROS detector/invalidity; synthetic target 이미지",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5111,7 +5281,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.5",
@@ -5128,7 +5299,7 @@
         "note": "실제 ROS depth-K-TF 좌표 변환; synthetic depth / K",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5254,7 +5425,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.6",
@@ -5271,7 +5443,7 @@
         "note": "그리퍼 실제 Gazebo 개폐 기능 증거와 종료 전용 성공 CI #43358805356 별도 결합; 단일 합산 run PASS 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5387,7 +5559,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch07/7.7",
@@ -5404,7 +5577,7 @@
         "note": "원본 detector target_pixel을 mission_controller가 구독하지 않고 실제 grasp pose는 상수 경로; 실제 물체 집기/배치 미검증",
         "issue": "https://github.com/silverbjin/Pysical_AI_ROS2/issues/118"
       },
-      "scope": "COMPONENT_AND_G01_ADMISSION_ONLY_FULL_PHYSICAL_BLOCKED",
+      "scope": "HOLD_FULL_PHYSICAL_COMPONENT_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5490,7 +5663,8 @@
         ],
         "scope_note": "Camera Xacro/package/setup, detector/coord/gripper and G01 admission; only component changed checks, no full mission",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "COMPONENT_AND_G01_ADMISSION_ONLY_FULL_PHYSICAL_BLOCKED"
     },
     {
       "id": "Ch08/8.1",
@@ -5503,7 +5677,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5569,7 +5743,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch08/8.2",
@@ -5582,7 +5757,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5648,7 +5823,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch08/8.3",
@@ -5661,7 +5837,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5722,7 +5898,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch08/8.4",
@@ -5739,7 +5916,7 @@
         "note": "원본 6DOF ReachEnv reset/60step 물리·보상 유한/seed 계약",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5817,7 +5994,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch08/8.5",
@@ -5830,7 +6008,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5887,7 +6065,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch08/8.6",
@@ -5904,7 +6083,7 @@
         "note": "저장된 PPO 256-step 학습·저장/추론 스모크 별도 통과 기록, 전체 장시간 성능 미검증. CI/Artifact 정확히 연결 필요",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_NO_TRAIN",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -5961,7 +6140,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch08/8.7",
@@ -5978,7 +6158,7 @@
         "note": "평가 파이프라인은 PASS지만 동결 PPO 실제 도달 성공률 0/10(성능 FAIL); EE 방향 역전 진단 CI #43475456577. RGB RecordVideo NOT_RUN",
         "issue": null
       },
-      "scope": "EVALUATION_ONLY_PERFORMANCE_FAIL",
+      "scope": "FAIL_PERFORMANCE_RETAIN_EVALUATION_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6074,7 +6254,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "EVALUATION_ONLY_PERFORMANCE_FAIL"
     },
     {
       "id": "Ch08/8.8",
@@ -6091,7 +6272,7 @@
         "note": "실제 Python PolicyActionGuard clip/EMA 및 invalid 8종, EStop latch/clear 오프라인 수치만 scoped PASS; ROS·물리·하드웨어 E-stop NOT_RUN, ZIP SHA256 81843ca3575e6d0811e61994fbd5c7c78d7f373604bbe7511a0cf7861b7f5b16",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6178,7 +6359,8 @@
         ],
         "scope_note": "rl_env/evaluate/train/safety guard; frozen model reuse, no retrain; retain 0/10",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.1",
@@ -6191,7 +6373,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6262,7 +6444,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.2",
@@ -6275,7 +6458,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6331,7 +6514,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.3",
@@ -6344,7 +6528,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6404,7 +6588,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.4",
@@ -6421,7 +6606,7 @@
         "note": "원본 12관절 Gazebo 스폰 및 clock 부분 인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6506,7 +6691,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.5",
@@ -6523,7 +6709,7 @@
         "note": "ROS RSP 시계/TF/JointState 독립 측정, 실제 동적 TF 12 및 정적 5",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6607,7 +6793,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.6",
@@ -6624,7 +6811,7 @@
         "note": "수정된 원본 6초 기립 실제 Gazebo roll/pitch 0.463°와 base 안정",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6705,7 +6892,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.7",
@@ -6722,7 +6910,7 @@
         "note": "원본 single_leg_mover 관절 명령→Gazebo 실측",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6824,7 +7012,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch09/9.8",
@@ -6841,7 +7030,7 @@
         "note": "원본 4발 실제 ground contact/Fz 합≈117.6N; 동적 slip·마찰 계수 NOT_RUN",
         "issue": "https://github.com/silverbjin/Pysical_AI_ROS2/issues/171"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_PLUS_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -6940,7 +7129,8 @@
         ],
         "scope_note": "simulation.launch/stand_up/package manifest; reuse final contact/TF evidence, shared launch/install only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch10/10.1",
@@ -6980,7 +7170,13 @@
       "stop_candidate_lines": [
         53
       ],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.2",
@@ -7018,7 +7214,13 @@
         52
       ],
       "stop_candidate_lines": [],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.3",
@@ -7056,7 +7258,13 @@
         54
       ],
       "stop_candidate_lines": [],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.4",
@@ -7094,7 +7302,13 @@
         49
       ],
       "stop_candidate_lines": [],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.5",
@@ -7137,7 +7351,13 @@
         43,
         50
       ],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.6",
@@ -7177,7 +7397,13 @@
       "stop_candidate_lines": [
         43
       ],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.7",
@@ -7217,7 +7443,13 @@
       "stop_candidate_lines": [
         39
       ],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch10/10.8",
@@ -7258,7 +7490,13 @@
       "stop_candidate_lines": [
         42
       ],
-      "unclosed_fence": false
+      "unclosed_fence": false,
+      "plan": {
+        "group": "NONE",
+        "scope": "HOLD",
+        "criteria": "HOLD_NO_RUNTIME",
+        "admission": "DO_NOT_RUN_OR_MODIFY"
+      }
     },
     {
       "id": "Ch11/11.1",
@@ -7271,7 +7509,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7326,7 +7564,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch11/11.2",
@@ -7339,7 +7578,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7412,7 +7651,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch11/11.3",
@@ -7429,7 +7669,7 @@
         "note": "원본 LiDAR 360-sample/IMU 실제 Gazebo 센서 발행",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7513,7 +7753,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch11/11.4",
@@ -7530,7 +7771,7 @@
         "note": "실제 EKF odom→base TF와 /odom",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7614,7 +7855,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch11/11.5",
@@ -7631,7 +7873,7 @@
         "note": "실제 SLAM lifecycle active, /map 138×137 및 map→odom; 지도 품질/loop closure 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7721,7 +7963,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch11/11.6",
@@ -7738,7 +7981,7 @@
         "note": "실제 scan/slam 안정 필터/odom 연결 선택 파이프라인",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7829,7 +8072,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch11/11.7",
@@ -7846,7 +8090,7 @@
         "note": "공식 Nav2 map_saver_cli YAML·PGM 저장 PASS. 원본 slam_toolbox/save_map 서비스 result=255 FAIL, 둘 구분",
         "issue": "https://github.com/silverbjin/Pysical_AI_ROS2/issues/130"
       },
-      "scope": "OFFICIAL_MAP_SAVER_ONLY_ORIGINAL_SERVICE_FAIL",
+      "scope": "REQUIRED_OFFICIAL_CLI_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -7948,7 +8192,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "OFFICIAL_MAP_SAVER_ONLY_ORIGINAL_SERVICE_FAIL"
     },
     {
       "id": "Ch12/12.1",
@@ -7961,7 +8206,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8020,7 +8265,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.2",
@@ -8033,7 +8279,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8086,7 +8332,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.3",
@@ -8103,7 +8350,7 @@
         "note": "실제 MuJoCo 23 pytest와 stand/random smoke. PPO 장기 학습/GUI 제외",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8163,7 +8410,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.4",
@@ -8180,7 +8428,7 @@
         "note": "저장소 내 기존 Ch12/evidence/section12_4/ppo_runs/cli/result.json blob 680d9e64e10fa288f8ea0ae812aeee28a54ef777에 real PPO 학습 64전이, parameter_delta=0.22689, 저장·재생 경로 PASS. 성공률 0%, 장기 정책 성능 FAIL/NOT_RUN. 2026-10-17 native 기록이며 현재 main 신규 CI 실행 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_NO_TRAIN",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8231,7 +8479,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.5",
@@ -8244,7 +8493,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8299,7 +8548,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.6",
@@ -8312,7 +8562,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8369,7 +8619,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.7",
@@ -8382,7 +8633,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_OR_MINIMAL_UNIT",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8425,7 +8676,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch12/12.8",
@@ -8442,7 +8694,7 @@
         "note": "저장소 기존 실제 Ch12/evidence/section12_8/mujoco/result.json(blob 65deaae150a678dc8cae26341acd920ad5c563ff), gazebo/result.json(blob bcddcc2c3c148b62f32d882eb546fa1f8ff26b7a)에서 policy active 401/334, 48 observation/12 joints, command/timeouts PASS. 당시 ROS/시뮬레이터 통합만, 재학습 보행·실기 아님; 신규 main CI/Owner 인수 NOT_RUN",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_GUI_GAP_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8522,7 +8774,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.1",
@@ -8539,7 +8792,7 @@
         "note": "Ch13 자체 증거로 MuJoCo fixture/gripper 부분 PASS, Gazebo 물리 grasp FAIL. CI 증거 외부 검수 필요",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8644,7 +8897,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.2",
@@ -8657,7 +8911,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8746,7 +9000,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.3",
@@ -8759,7 +9014,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -8834,7 +9089,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.4",
@@ -8847,7 +9103,7 @@
       "historical": {
         "status": "EVIDENCE_REVIEW_REQUIRED"
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REQUIRED_SHARED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9004,7 +9260,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.5",
@@ -9021,7 +9278,7 @@
         "note": "Ch13 R5 6시나리오 실제 MuJoCo + 독립 검증 증거 저장소 내 보고서; 외부 94자산/Owner 인수 범위 제한",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9091,7 +9348,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.6",
@@ -9108,7 +9366,7 @@
         "note": "Ch13 M4 제한된 20g 원통 물리 picking/취소 성공, full placement/하드웨어 미인수",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_NO_PICK",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9217,7 +9475,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.7",
@@ -9234,7 +9493,7 @@
         "note": "기존 Ch13/evidence/section_13_7_bt/ACCEPTANCE_FINAL.json blob e8f4a5ce68046ec71cfde6a78f8aed4df5f4ba05: 정상·low battery·held cancel 시나리오 각각 1회, raw/원본 frozen source/94 assets 별도. 과거 source freeze 기준; latest main 재실행/Owner 인수 아님",
         "issue": null
       },
-      "scope": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW",
+      "scope": "REUSE_SCOPED_NO_FULL_BT",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9327,7 +9586,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "REQUIRED_SCOPE_PENDING_GUIDE_REVIEW"
     },
     {
       "id": "Ch13/13.8",
@@ -9344,7 +9604,7 @@
         "note": "13.8 기본 이동·관측·종료 Level2/3 1회씩 실측, full mission=false; Owner 최종 인수 미완료",
         "issue": null
       },
-      "scope": "BASIC_ONLY_FULL_NOT_ACCEPTED",
+      "scope": "REQUIRED_BASIC_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9428,7 +9688,8 @@
         ],
         "scope_note": "v53 manifest added (old blob null), no older runtime tree change; verify 94 assets/current freeze/install, basic only",
         "report": "W00_RUNTIME_DESCENDANT_DIFF_A/B/C.json"
-      }
+      },
+      "previous_scope_before_w00_freeze": "BASIC_ONLY_FULL_NOT_ACCEPTED"
     },
     {
       "id": "Ch14/14.1",
@@ -9441,7 +9702,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_CI_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9483,7 +9744,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.2",
@@ -9496,7 +9758,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_CI_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9540,7 +9802,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.3",
@@ -9553,7 +9816,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_CI_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9595,7 +9858,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.4",
@@ -9608,7 +9872,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_OWNER_AFFECTED_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9687,7 +9951,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.5",
@@ -9700,7 +9965,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_CI_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9773,7 +10038,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.6",
@@ -9786,7 +10052,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_CI_SCOPED",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9848,7 +10114,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.7",
@@ -9861,7 +10128,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_OWNER_AFFECTED_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -9910,7 +10177,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.8",
@@ -9923,7 +10191,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_OWNER_AFFECTED_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -10003,7 +10271,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch14/14.9",
@@ -10016,7 +10285,7 @@
       "historical": {
         "status": "SEE_CH14_GATE_LEDGER"
       },
-      "scope": "CPU_SCOPED_OWNER_REUSE_CANDIDATE",
+      "scope": "REUSE_OWNER_AFFECTED_ONLY",
       "current_status": "NOT_RUN",
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
@@ -10062,7 +10331,8 @@
         "criteria_type": "existing guide/historical scope with minimal observable reader gap; historical numbers not automatic new hard timing thresholds",
         "admission": "exact source/script/dependency pin, install/path resolution and owner-process isolation before run"
       },
-      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS"
+      "criteria_status": "W00_SCOPE_FIXED_NO_RUNTIME_PASS",
+      "previous_scope_before_w00_freeze": "CPU_SCOPED_OWNER_REUSE_CANDIDATE"
     },
     {
       "id": "Ch13/support/LAB_13_5_REUSE_GUIDE_KO.md",
@@ -10201,7 +10471,8 @@
         "group": "W08_BASIC",
         "scope": "SUPPORTING_NOT_SEPARATE_RUNTIME",
         "criteria": "Primary section contract only; link/reference validation and same dependency setup, no separate runtime"
-      }
+      },
+      "previous_scope_before_w00_freeze": "SUPPORTING_NOT_SEPARATE_RUNTIME"
     },
     {
       "id": "Ch13/support/LAB_13_5_REUSE_R2_GUIDE_KO.md",
@@ -10267,7 +10538,8 @@
         "group": "W08_BASIC",
         "scope": "SUPPORTING_NOT_SEPARATE_RUNTIME",
         "criteria": "Primary section contract only; link/reference validation and same dependency setup, no separate runtime"
-      }
+      },
+      "previous_scope_before_w00_freeze": "SUPPORTING_NOT_SEPARATE_RUNTIME"
     },
     {
       "id": "Ch13/support/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md",
@@ -10358,7 +10630,8 @@
         "group": "W08_BASIC",
         "scope": "SUPPORTING_NOT_SEPARATE_RUNTIME",
         "criteria": "Primary section contract only; link/reference validation and same dependency setup, no separate runtime"
-      }
+      },
+      "previous_scope_before_w00_freeze": "SUPPORTING_NOT_SEPARATE_RUNTIME"
     }
   ]
 }

@@ -21,3 +21,6 @@
 실행당 1200초 이하, 같은 호스트 직렬, 명령·스크립트·소스 SHA와 격리·소유 프로세스 회수. 권한 확장은 최소 승인 범위만. 전역 설정/재부팅/기존 배포판 삭제 금지. RTF 공통 gate 없음. 안전/만료/freshness 완화 금지. 외부 자산 재배포 HOLD. 기존 기준 실행 전 확정; 실패 뒤 완화 금지.
 
 자원 계획(실측 전 잠정): W02~W09 단위별 1~3개 1200초 이하 세션 후보, 기존 증거 재사용 후 확정. 디스크/다운로드 바이트는 W01 df 및 lock/cache 확인 전 확정 불가. 유료 서비스/새 CI 실행 없음. PR207 sparse 수정의 두 경로 및 보고서가 이미 기준 SHA에 존재하므로 재적용하지 않는다. workflow 전체 blob 차이는 필요시 별도 영향 분석한다. 실제 검수 전 명령/기대값/종료/의존성/정량 계약을 matrix에 보완해야 한다.
+
+## W00 scope freeze (2026-12-09)
+실습별 계획은 BOOK_WSL2_LAB_MATRIX.json의 plan (110행) 및 W00_SCOPE_AND_RUNNER_ADMISSION_KO.md를 권위 계약으로 사용한다. W02 15 + W03~09 84 번호 실습, Ch10 HOLD8, 지원3. 과거 CI 26 root/25 recursive + 1 absent. 공통 변경 영향과 실행기 범위 분리 완료. R0 동적 경로/설치 의존성과 known guide corrections는 아직 미완료이며 W01 실제 Agent 정책 차단 상태에서 실행 금지. 새 성능 하한, 추가 학습, full pick, remote automation 확장 금지.

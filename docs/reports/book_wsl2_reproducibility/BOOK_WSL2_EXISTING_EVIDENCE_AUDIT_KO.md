@@ -29,3 +29,6 @@ CI 디렉터리 74개, workflow 64개, Ch11 scripts 10개, Ch12 15개, Ch13 41�
 
 ## W00 후속 범위 확정
 [실습 범위 및 실행기 admission](W00_SCOPE_AND_RUNNER_ADMISSION_KO.md). 84 번호 실습+3 지원 가이드의 범위, 14 unique subtree exact diff, 26 shared CI 입력 diff, 7 기존 후보+3 관련 실행기 검토 완료. 실제 정책 미적용과 R0 잔여 보존. 신규 실행 0.
+
+## 원장 정합 확인
+26개 CI root 비교 중 25개는 ci 하위 Tree 재귀 비교, Ch13 Run 43131816598의 과거 ci Tree는 존재하지 않아 신규 추가로 분류(26번째 재귀 실행으로 계산하지 않음). W02 15개와 W03~09 84개, Ch10 HOLD 8개, 지원 가이드3개 = 110개 plan 행 검증 완료. 기존 scope 필드는 이전 값 별도 보존 후 새 plan.scope와 일치시킴. §4.3 yaw 오차 0.015rad 이내 및 nonzero stamp 35개 이상 기존 가이드 기준 추가 명시. 동적 경로 및 외부 의존성/설치/실행 검수 미완료. 새 runtime PASS 없음.
