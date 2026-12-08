@@ -53,6 +53,7 @@ jobs:
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
               python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf "$OUT/robot.urdf" --out "$OUT"
+              python3 Ch10/qa/recovery/verify_gait_trajectory.py --urdf "$OUT/robot.urdf" --out "$OUT"
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()

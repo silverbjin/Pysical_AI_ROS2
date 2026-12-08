@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import math
 import numpy as np
 from typing import Dict, Tuple
 
@@ -7,6 +8,8 @@ class GaitPlanner:
         """
         4족 보행 로봇의 위상(Phase) 및 접촉 상태(Contact)를 관리하는 통합 스케줄러
         """
+        if not math.isfinite(cycle_time) or cycle_time <= 0:
+            raise ValueError('cycle_time must be positive and finite')
         self.T_cycle: float = cycle_time
         self.current_time: float = 0.0
         
@@ -24,6 +27,8 @@ class GaitPlanner:
         보행 타입에 따라 Duty Factor와 다리별 Phase Offset을 동적으로 설정
         - 표준 인덱스 규칙 준수: [0: FL, 1: FR, 2: RL, 3: RR]
         """
+        if gait_type not in ('trot','walk','pace'):
+            raise ValueError(f'Unknown gait type: {gait_type}')
         self.gait_type = gait_type
         
         if gait_type == 'trot':
@@ -43,9 +48,9 @@ class GaitPlanner:
 
     def update(self, dt: float) -> None:
         """매 제어 주기(dt)마다 글로벌 물리 시간 업데이트 (내부 연산용)"""
-        self.current_time += dt
-        if self.current_time >= self.T_cycle:
-            self.current_time -= self.T_cycle
+        if not math.isfinite(dt) or dt < 0:
+            raise ValueError('dt must be finite and nonnegative')
+        self.current_time = (self.current_time + dt) % self.T_cycle
 
     def get_leg_states(self) -> Dict[str, Tuple[float, bool]]:
         """
