@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_DERIVED_PENDING_REAL_XACRO_EXPANSION",
+  "source_sha": "71010265a3b809b1105f4717fff0a1bace5be8c2",
+  "authority": "expanded URDF at exact SHA, not this provisional snapshot",
+  "source_blobs": {
+    "robot_properties.xacro": "79f0600689b202e4e2820d1525c237d164e50fbe",
+    "leg.xacro": "6f15fef35eb616d74b5fb3751f53cecfa311c91a",
+    "robot.urdf.xacro": "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+    "inverse_kinematics.py": "234c4688457ee713304e26dc249322cfa9143f12"
+  },
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "frame": "base_link -> hip joint origin (unrotated) -> foot link origin",
+  "joint_order": [
+    "hip",
+    "thigh",
+    "calf"
+  ],
+  "lengths": {
+    "thigh": 0.25,
+    "calf": 0.25,
+    "hip_visual_length": 0.08,
+    "lateral_thigh_offset": 0.05
+  },
+  "legs": {
+    "FL": {
+      "hip_origin": [
+        0.25,
+        0.1,
+        0
+      ],
+      "joints": [
+        {
+          "name": "fl_hip_joint",
+          "origin_rpy": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "limit": [
+            -0.8,
+            0.8
+          ]
+        },
+        {
+          "name": "fl_thigh_joint",
+          "origin_xyz": [
+            0,
+            0.05,
+            0
+          ],
+          "origin_rpy": [
+            0,
+            1.2,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -1,
+            4
+          ]
+        },
+        {
+          "name": "fl_calf_joint",
+          "origin_xyz": [
+            0,
+            0,
+            -0.25
+          ],
+          "origin_rpy": [
+            0,
+            -2.4,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -2.8,
+            2.8
+          ]
+        }
+      ],
+      "foot_fixed_xyz": [
+        0,
+        0,
+        -0.25
+      ],
+      "zero_foot_hip": [
+        0,
+        0.05,
+        -0.1811788772383368
+      ],
+      "zero_foot_body": [
+        0.25,
+        0.15,
+        -0.1811788772383368
+      ],
+      "stand_command": [
+        0,
+        -0.6,
+        1.2
+      ],
+      "stand_foot_hip": [
+        0,
+        0.05,
+        -0.4126678074548391
+      ]
+    },
+    "FR": {
+      "hip_origin": [
+        0.25,
+        -0.1,
+        0
+      ],
+      "joints": [
+        {
+          "name": "fr_hip_joint",
+          "origin_rpy": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "limit": [
+            -0.8,
+            0.8
+          ]
+        },
+        {
+          "name": "fr_thigh_joint",
+          "origin_xyz": [
+            0,
+            -0.05,
+            0
+          ],
+          "origin_rpy": [
+            0,
+            1.2,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -1,
+            4
+          ]
+        },
+        {
+          "name": "fr_calf_joint",
+          "origin_xyz": [
+            0,
+            0,
+            -0.25
+          ],
+          "origin_rpy": [
+            0,
+            -2.4,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -2.8,
+            2.8
+          ]
+        }
+      ],
+      "foot_fixed_xyz": [
+        0,
+        0,
+        -0.25
+      ],
+      "zero_foot_hip": [
+        0,
+        -0.05,
+        -0.1811788772383368
+      ],
+      "zero_foot_body": [
+        0.25,
+        -0.15,
+        -0.1811788772383368
+      ],
+      "stand_command": [
+        0,
+        -0.6,
+        1.2
+      ],
+      "stand_foot_hip": [
+        0,
+        -0.05,
+        -0.4126678074548391
+      ]
+    },
+    "RL": {
+      "hip_origin": [
+        -0.25,
+        0.1,
+        0
+      ],
+      "joints": [
+        {
+          "name": "rl_hip_joint",
+          "origin_rpy": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "limit": [
+            -0.8,
+            0.8
+          ]
+        },
+        {
+          "name": "rl_thigh_joint",
+          "origin_xyz": [
+            0,
+            0.05,
+            0
+          ],
+          "origin_rpy": [
+            0,
+            1.2,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -1,
+            4
+          ]
+        },
+        {
+          "name": "rl_calf_joint",
+          "origin_xyz": [
+            0,
+            0,
+            -0.25
+          ],
+          "origin_rpy": [
+            0,
+            -2.4,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -2.8,
+            2.8
+          ]
+        }
+      ],
+      "foot_fixed_xyz": [
+        0,
+        0,
+        -0.25
+      ],
+      "zero_foot_hip": [
+        0,
+        0.05,
+        -0.1811788772383368
+      ],
+      "zero_foot_body": [
+        -0.25,
+        0.15,
+        -0.1811788772383368
+      ],
+      "stand_command": [
+        0,
+        -0.6,
+        1.2
+      ],
+      "stand_foot_hip": [
+        0,
+        0.05,
+        -0.4126678074548391
+      ]
+    },
+    "RR": {
+      "hip_origin": [
+        -0.25,
+        -0.1,
+        0
+      ],
+      "joints": [
+        {
+          "name": "rr_hip_joint",
+          "origin_rpy": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "limit": [
+            -0.8,
+            0.8
+          ]
+        },
+        {
+          "name": "rr_thigh_joint",
+          "origin_xyz": [
+            0,
+            -0.05,
+            0
+          ],
+          "origin_rpy": [
+            0,
+            1.2,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -1,
+            4
+          ]
+        },
+        {
+          "name": "rr_calf_joint",
+          "origin_xyz": [
+            0,
+            0,
+            -0.25
+          ],
+          "origin_rpy": [
+            0,
+            -2.4,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "limit": [
+            -2.8,
+            2.8
+          ]
+        }
+      ],
+      "foot_fixed_xyz": [
+        0,
+        0,
+        -0.25
+      ],
+      "zero_foot_hip": [
+        0,
+        -0.05,
+        -0.1811788772383368
+      ],
+      "zero_foot_body": [
+        -0.25,
+        -0.15,
+        -0.1811788772383368
+      ],
+      "stand_command": [
+        0,
+        -0.6,
+        1.2
+      ],
+      "stand_foot_hip": [
+        0,
+        -0.05,
+        -0.4126678074548391
+      ]
+    }
+  },
+  "old_ik": {
+    "l1": 0.05,
+    "l2": 0.2,
+    "l3": 0.2
+  },
+  "issue_123": {
+    "target_left_hip": [
+      0,
+      0.05,
+      -0.45
+    ],
+    "target_right_hip": [
+      0,
+      -0.05,
+      -0.45
+    ],
+    "old_result": [
+      0,
+      0,
+      0
+    ],
+    "old_model_error_m": 0.2688211227616632,
+    "source_derived_witness_urdf_q": [
+      0,
+      -0.7489731882037376,
+      1.4979463764074752
+    ],
+    "witness_error_m": 5.551115123125783e-17,
+    "method": "Python NumPy/SciPy homogeneous transforms from active Xacro literals; old IK active statements transcribed, not original file execution; no actual xacro expansion or Gazebo"
+  },
+  "fsm": {
+    "nominal_body_y_abs": 0.19,
+    "old_hip_y_abs": 0.15,
+    "urdf_hip_y_abs": 0.1,
+    "old_local_y_abs": 0.04,
+    "correct_local_y_abs": 0.09
+  },
+  "promotion_blocked": true
+}
