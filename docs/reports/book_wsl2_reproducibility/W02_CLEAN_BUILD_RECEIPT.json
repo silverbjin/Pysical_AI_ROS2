@@ -1,0 +1,24 @@
+{
+  "id": "job_8499a5822baf",
+  "type": "job_result",
+  "source": "exec@host_adf657dda31d02e0",
+  "severity": "info",
+  "tool": "exec",
+  "host": "host_adf657dda31d02e0",
+  "status": "succeeded",
+  "exit_code": 0,
+  "created_at": 1796748942.8070862,
+  "started_at": "2026-12-08T16:55:42.837561+00:00",
+  "finished_at": "2026-12-08T16:56:34.006798+00:00",
+  "duration_s": 51.17,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 590,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "BOOK_W02_BUILD_V1\nWORK=/home/jinho/book-w02-build.3IctfeUd\nEVIDENCE=/mnt/c/Users/Jinho/AppData/Local/SentinelX/uploads/../workspace/book_wsl2_reproducibility/evidence/w02-build.dCcwqZEX\nPIN=1931cac92585fc155357880b584c72c76d67257c\nSOURCE_TREE_CLEAN_AND_PIN_MATCH\nCOLCON_ch01_PASS\nCOLCON_ch02_PASS\nW02_THREE_CLEAN_BUILDS_AND_INSTALLED_INTERFACES_PASS\n\n--- fetch.log ---\nFrom https://github.com/silverbjin/Pysical_AI_ROS2\n * branch            1931cac92585fc155357880b584c72c76d67257c -> FETCH_HEAD\nHEAD is now at 1931cac Merge PR #206: Ch14 AI model optimization and deployment labs\n\n--- pin.txt ---\n1931cac92585fc155357880b584c72c76d67257c\n\n--- rosdep_ch01.log ---\nAll system dependencies have been satisfied\n\n--- rosdep_ch02.log ---\nAll system dependencies have been satisfied\n\n--- build_ch01.log ---\n[0.968s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:\n\t'examples_rclpy_minimal_publisher' is in: /opt/ros/jazzy\nIf a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.\nIf the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.\n\nIf you understand the risks and want to override a package anyways, add the following to the command line:\n\t--allow-overriding examples_rclpy_minimal_publisher\n\nThis may be promoted to an error in a future release of colcon-override-check.\nStarting >>> examples_rclpy_minimal_publisher\nFinished <<< examples_rclpy_minimal_publisher [2.54s]\nStarting >>> my_robot_controller\nFinished <<< my_robot_controller [2.20s]\n\nSummary: 2 packages finished [5.01s]\n\n--- build_ch02.log ---\nStarting >>> my_robot_interfaces\nFinished <<< my_robot_interfaces [26.0s]\nStarting >>> my_robot_system\nFinished <<< my_robot_system [3.17s]\n\nSummary: 2 packages finished [29.3s]\n\n--- build_generated.log ---\nStarting >>> my_robot_controller\nFinished <<< my_robot_controller [2.55s]\n\nSummary: 1 package finished [2.72s]\n\n--- interfaces.log ---\nmy_robot_system joint_sensor\nmy_robot_system qos_compare_sub\nmy_robot_system qos_test_node\nmy_robot_system turtle_cmd_pub\nmy_robot_system turtle_patrol\nmy_robot_system turtle_pose_sub\nmy_robot_system turtle_spawn_client\n# 로봇의 ID 번호\nint64 machine_id\n\n# 온도 센서 경고 여부 (True면 과열)\nbool temperature_warning\n\n# 상세 디버깅 메시지\nstring debug_message\nfloat64 length\nfloat64 width\n---\nfloat64 area\n# 1. Goal: 클라이언트가 보낼 목표값\nint64 target_number\nfloat64 period  # 카운트 간격 (초)\n---\n# 2. Result: 작업이 끝난 후 받을 최종 결과\nint64 reached_number\n---\n# 3. Feedback: 작업 중간에 계속 받을 상태 정보\nint64 current_number\nGENERATED_INTERFACE_IMPORT_PASS\nmy_robot_controller simple_controller\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./active_before.txt\n631cabfc397d4880de971809d51ec8c02ae2f7b9d6d0164960a8c20bf3bb6fea  ./build_ch01.log\n6ad5bab90fc9fa5c6382582c009dc7b1593715581303172097ce7f3ab1421083  ./build_ch02.log\n41f0e7092990fc049b7697ba2ca01edc25730f55c64dcdc35059c5f152ef45b6  ./build_generated.log\n1bc0f5a9693adb67f99523040c73b1b0c95558389778ea4b4e1a4063f63778ac  ./fetch.log\n4738775af03b18d067711190fe62df2e5c262e6c0f2d5a145efb7bd4935e5a87  ./generated_create.log\nadf9c3aeac2a1f49e44c01bbb4a5464fb1730a720f06ac8c7b14b4e93818051e  ./interfaces.log\n1e0b5cc54fe1f25f8eca5f5a288360d831c32581bf2cc579dee24ada320b91ef  ./pin.txt\n43a3ee518f5ec19ddeeb125d8bbb6f4272cd1077bfef239a91faf9e78638698f  ./rosdep_ch01.log\n43a3ee518f5ec19ddeeb125d8bbb6f4272cd1077bfef239a91faf9e78638698f  ./rosdep_ch02.log\nBUILD_FINAL_RC=0; FRESH_OS_NOT_RUN"
+}

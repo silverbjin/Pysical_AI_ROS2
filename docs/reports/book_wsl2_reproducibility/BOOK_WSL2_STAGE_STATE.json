@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W00_W01_OVERLAP",
   "status": "W01_CORE_ADMITTED_W02_INSTALLED_COMMON_PASS_W00_FULL_R0_PENDING",
-  "next": "WAIT_W02_PINNED_CLEAN_WORKSPACE_BUILD",
+  "next": "W02_CUSTOM_NODE_FUNCTION_AND_SHUTDOWN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -64,7 +64,9 @@
     "W02_CANDIDATE_UPLOAD_DIGEST_MATCH",
     "W01_DISK_DDS_TURTLESIM_WINDOW_ACTUAL_JOIN",
     "W02_COMMON_DDS_TURTLE_SCOPED_PASS",
-    "W00_STALE_GUIDE_CORRECTIONS_4_FILES"
+    "W00_STALE_GUIDE_CORRECTIONS_4_FILES",
+    "W02_EXACT_BASELINE_SPARSE_FETCH_AND_THREE_NATIVE_CLEAN_BUILDS",
+    "W02_ROSDEP_CHECK_AND_GENERATED_INTERFACES_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -171,7 +173,7 @@
     "head_checkout_tree_joined": 2
   },
   "w02": {
-    "status": "INSTALLED_COMMON_DDS_TURTLESIM_SCOPED_PASS_BUILD_PENDING",
+    "status": "CLEAN_BUILD_PASS_CUSTOM_FUNCTION_PENDING",
     "scope": "installed demos only: W01 disk correction, rclpy/numpy import, DDS matched IDs >=3, turtlesim pose>=5, Spawn/RotateAbsolute, optional X11 window detection, owned group shutdown; no full Ch01/02 acceptance",
     "script_commit": "90b194ac96548456f77b5a3eed6c05df2016d83e",
     "script_blob": "5b845f9888c10394e493c9c5dae0dc645b4cdccb",
@@ -217,13 +219,23 @@
       "receipt": "W02_TURTLE_R02_RECEIPT.json"
     },
     "build": {
-      "status": "RUNNING",
+      "status": "PASS",
       "job_id": "job_8499a5822baf",
       "script_commit": "c371b9ca367ab467b4195a97bff89f22044caa26",
       "script_sha256": "c0cd8054d301440b90b05b1019ff8675135d7faf8cdf522d68f8bfb959c069a3",
       "baseline": "1931cac92585fc155357880b584c72c76d67257c",
       "actual_bash_n": "PASS",
-      "timeout_s": 590
+      "timeout_s": 590,
+      "duration_s": 51.17,
+      "rc": 0,
+      "workspace": "/home/jinho/book-w02-build.3IctfeUd",
+      "receipt": "W02_CLEAN_BUILD_RECEIPT.json",
+      "rosdep_check": "PASS_CH01_CH02",
+      "packages_built": 5,
+      "independent_workspaces": 3,
+      "source_clean_pin": "PASS",
+      "installed_interfaces": "PASS",
+      "underlay_override_warning": "examples_rclpy_minimal_publisher; verify actual overlay runtime"
     }
   }
 }
