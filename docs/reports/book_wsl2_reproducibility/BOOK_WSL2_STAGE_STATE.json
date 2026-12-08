@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W00",
   "status": "SCOPE_SOURCE_RUNNER_REVIEW_COMPLETE_FULL_R0_ADMISSION_PENDING",
-  "next": "W00_R0_ADMISSION_AND_W01_EXACT_ALLOWLIST_ACTIVATION",
+  "next": "W00_R0_KNOWN_GUIDE_CORRECTIONS_AND_W01_REMAINING_ADMISSION",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -54,35 +54,38 @@
     "SHARED_ROOT_DIFF_26_CI_RECURSIVE_DIFF_25_PLUS_1_ABSENT",
     "RUNNER_SOURCE_SIDE_EFFECT_REVIEW_AND_CONDITIONAL_ADMISSION",
     "W01_ALLOWED_READONLY_RECHECK",
-    "ALL_110_SCOPE_PLAN_ROWS_CONSISTENCY_CHECK"
+    "ALL_110_SCOPE_PLAN_ROWS_CONSISTENCY_CHECK",
+    "W01_EXACT_ALLOWLIST_ACTIVATED",
+    "W01_SHA256_MATCH_AND_ACTUAL_READONLY_PREFLIGHT",
+    "W01_ROS_GZ_GLX_CONTEXT_RCLPY_PROBE"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
-    "W01_AGENT_POLICY_ACTIVATION_AND_REMAINING_RESOURCE_GUI_ABI_DDS_PREFLIGHT",
     "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
-    "W01_PERMISSION_SCRIPT_EXECUTION_POLICY_AND_WINDOWS_RELEASE_GATE"
+    "W01_DISK_PROBE_CORRECTION_AND_VENV_ABI_DDS_ACTUAL_GUI_ADMISSION",
+    "W02_EXACT_RUNNER_ADMISSION"
   ],
   "w01": {
-    "status": "BLOCKED_AGENT_POLICY_UNSIGNED_PERMISSION_SCRIPT_WITHDRAWN",
+    "status": "ACTUAL_PREFLIGHT_PARTIAL_PASS_FOLLOWUP_REQUIRED",
     "script_run": false,
     "exec_mode": "allowlist",
     "exec_timeout_max_s": 600,
     "host_online": true,
     "ubuntu24_04_running": true,
-    "ros_gpu_gui": "NOT_VERIFIED",
+    "ros_gpu_gui": "JAZZY_RCLPY_GZ_RENDERER_PASS_GUI_NOT_RUN",
     "fresh_os": "FRESH_OS_NOT_RUN",
     "owner_authorized": true,
-    "agent_policy_unchanged": true,
-    "nproc_probe": "COMMAND_NOT_ALLOWED",
+    "agent_policy_unchanged": false,
+    "nproc_probe": "PASS_VIA_PINNED_SCRIPT",
     "script_sha256": "a0d4429eb5d868ac3ec662c5848055e68f50b9e95e53292706640c28bb63ddec",
     "script_blob_sha": "4cef68d57b64b92f5c09c596d82bf0cb131f1628",
     "script_commit": "dd548b930efc886b422bdccc25915536be775760",
     "script_remote_upload_basename": "book_w01_preflight_a0d4429eb5d8.sh",
     "script_local_bash_syntax": "PASS",
-    "script_owner_execution": "NOT_RUN",
+    "script_owner_execution": "EXECUTED_RC0_REVIEW_REQUIRED",
     "raw_artifact_host_retention": "BLOCKED_FETCH_POLICY",
     "policy_rechecked": true,
-    "hash_command": "COMMAND_NOT_ALLOWED",
+    "hash_command": "PASS_MATCH",
     "actual": {
       "wsl_version": "3.0.1.0",
       "wslg_version": "1.0.79",
@@ -92,7 +95,23 @@
       "ntp_active": true,
       "time_synchronized": true,
       "initial_distro_state": "STOPPED",
-      "read_probes_started_distro": true
+      "read_probes_started_distro": true,
+      "cpu_logical": 8,
+      "mem_total_kib": 32567664,
+      "mem_available_kib": 31717948,
+      "system_python": "3.12.3",
+      "ros_distro": "jazzy",
+      "rclpy_import": "PASS",
+      "gz_sim": "8.15.0",
+      "renderer": "D3D12 Intel Iris Xe, accelerated yes",
+      "nvidia": "RTX 2060 Max-Q 6144 MiB",
+      "numpy": "1.26.4",
+      "disk": "PROBE_COMMAND_ERROR",
+      "dds": "NOT_RUN",
+      "gui": "GLX_CONTEXT_PASS_ACTUAL_WINDOW_NOT_RUN",
+      "system_python_optional_modules": "NOT_INSTALLED_IN_SYSTEM_PYTHON; venv unknown",
+      "ros_overlay": "UNSET_OR_EMPTY",
+      "observed_at_utc": "2026-12-08T16:23:00Z"
     },
     "permission_script_release": {
       "status": "WITHDRAWN_PENDING_WINDOWS_VALIDATION",
@@ -104,8 +123,12 @@
       "agent_allowed_count": 30,
       "preflight_entries_present": 0,
       "config_writable": false,
-      "decision": "No new untested PS1; operator manual exact entries after backup, agent restart, remote capability/hash join"
-    }
+      "decision": "No new untested PS1; operator manual exact entries after backup, agent restart, remote capability/hash join",
+      "resolution": "USER_MANUAL_CONFIG_AND_AGENT_RESTART_VERIFIED; script remains withdrawn"
+    },
+    "policy_activation": "PASS",
+    "allowed_count": 32,
+    "receipt": "W01_ACTUAL_PREFLIGHT_RECEIPT.json"
   },
   "new_runtime_runs": 0,
   "new_ci_runs": 0,
