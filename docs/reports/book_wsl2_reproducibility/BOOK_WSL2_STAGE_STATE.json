@@ -4,9 +4,9 @@
   "baseline_commit": "1931cac92585fc155357880b584c72c76d67257c",
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
-  "stage": "W06",
-  "status": "W05_SCOPED_PASS_WITH_RED_W06_READY",
-  "next": "WAIT_W06_TARGETED_R02_RECEIPT",
+  "stage": "W07",
+  "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
+  "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -79,7 +79,8 @@
     "W04_CV_DETECTOR_PROJECTION_G01_FUNCTION_JOIN",
     "W04_TARGETED_CAMERA_RGB_INFO_GUI_AND_CV_DETECTOR_RETEST_3_OF_3",
     "W05_PRIVATE_VENV_API_VIEWER_GUARD_PASS",
-    "W05_ORIGINAL_QUADRUPED_LAUNCH_MEASURED_START_RAMP_PASS"
+    "W05_ORIGINAL_QUADRUPED_LAUNCH_MEASURED_START_RAMP_PASS",
+    "W06_NATIVE_MAP_SENSOR_EKF_SLAM_CLI_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -91,7 +92,9 @@
     "W04_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
     "W04_GRIPPER_AND_FAKE_CARTESIAN_HISTORICAL_SCOPE_ONLY",
     "W05_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
-    "W05_HISTORICAL_PPO_PERFORMANCE_FAIL_AND_TRAINING_NOT_REPEATED"
+    "W05_HISTORICAL_PPO_PERFORMANCE_FAIL_AND_TRAINING_NOT_REPEATED",
+    "W06_ORIGINAL_SLAM_SAVE_SERVICE_FAIL",
+    "W06_GAZEBO_TERMINATION_RED_NO_RESIDUAL"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -170,7 +173,7 @@
       "target_corrected": "NOT_RUN"
     }
   },
-  "new_runtime_runs": 13,
+  "new_runtime_runs": 14,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
   "reader_repo_modified": false,
@@ -437,7 +440,7 @@
     }
   },
   "w06": {
-    "status": "FUNCTION_PASS_TWO_NODE_SHUTDOWN_FIX_PENDING",
+    "status": "SCOPED_FUNCTION_PASS_GAZEBO_TERMINATION_RED",
     "job_id": "job_e03ecf57ea96",
     "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
     "script_commit": "c6ad768ffe4583c9722798bdd8fcdd78341569da",
@@ -469,12 +472,15 @@
       "shutdown": "RED_NO_RESIDUAL"
     },
     "retest": {
-      "status": "RUNNING",
+      "status": "FAIL_RETAIN",
       "job_id": "job_30d822583b78",
       "source_pin": "9560ed7ffd942c92d701de563cb42eb443d9ba49",
       "script_commit": "0f3f909fcbec93587cacabbb287445c3a0ae8e77",
       "script_sha256": "e1526f7eb493591809e35ff7312a77b02e5918955957c3129ba167e3f554ab53",
-      "timeout_s": 300
+      "timeout_s": 300,
+      "actual_rc": 1,
+      "duration_s": 43.82,
+      "receipt": "W06_NATIVE_R02_RECEIPT.json"
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+  "id": "job_30d822583b78",
+  "type": "job_result",
+  "source": "exec@host_adf657dda31d02e0",
+  "severity": "warning",
+  "tool": "exec",
+  "host": "host_adf657dda31d02e0",
+  "status": "failed",
+  "exit_code": 1,
+  "created_at": 1796751677.9932256,
+  "started_at": "2026-12-08T17:41:18.023425+00:00",
+  "finished_at": "2026-12-08T17:42:01.847657+00:00",
+  "duration_s": 43.82,
+  "error": null,
+  "output_truncated": false,
+  "timeout_s": 300,
+  "read": false,
+  "notified": {
+    "telegram": null,
+    "resend": null
+  },
+  "notify_spec": {},
+  "output": "WORK=/home/jinho/book-w06-fix.1plxcCdC EVIDENCE=/mnt/c/Users/Jinho/AppData/Local/SentinelX/uploads/../workspace/book_wsl2_reproducibility/evidence/w06-fix.SM0qsGXv PIN=9560ed7ffd942c92d701de563cb42eb443d9ba49 DOMAIN=101\nAll system dependencies have been satisfied\nCH11_BUILD_PASS\nCLEANUP {\"file\": \"demo_demo.log\", \"rc\": 0, \"forced\": false, \"residual\": false, \"traceback\": false, \"launch_child_red\": false}\ndemo {\"status\": \"PASS\", \"metrics\": {\"x_initial\": 0.0, \"x_final\": 0.06536576349, \"expired_velocity\": 0.0, \"ground_truth\": false}}\nTraceback (most recent call last):\n  File \"/mnt/c/Users/Jinho/AppData/Local/SentinelX/uploads/../workspace/book_wsl2_reproducibility/evidence/w06-fix.SM0qsGXv/probe.py\", line 36, in run_case\n    result['metrics']=fn()\n                      ^^^^\n  File \"/mnt/c/Users/Jinho/AppData/Local/SentinelX/uploads/../workspace/book_wsl2_reproducibility/evidence/w06-fix.SM0qsGXv/probe.py\", line 142, in sim_shutdown\n    wait_for(lambda:len(node.get_publishers_info_by_topic('/odom/raw'))==1 and 'SIMULATION ONLY' in log(l),15)\n  File \"/mnt/c/Users/Jinho/AppData/Local/SentinelX/uploads/../workspace/book_wsl2_reproducibility/evidence/w06-fix.SM0qsGXv/probe.py\", line 32, in wait_for\n    ensure(pred(),'readiness timeout')\n  File \"/mnt/c/Users/Jinho/AppData/Local/SentinelX/uploads/../workspace/book_wsl2_reproducibility/evidence/w06-fix.SM0qsGXv/probe.py\", line 23, in ensure\n    if not test: raise RuntimeError(msg)\n                 ^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: readiness timeout\nCLEANUP {\"file\": \"sim_shutdown_sim_odometry.log\", \"rc\": 1, \"forced\": false, \"residual\": false, \"traceback\": true, \"launch_child_red\": false}\nsim_shutdown {\"status\": \"FAIL\", \"error\": \"readiness timeout\"}\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./active_after_demo.txt\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./active_after_sim_shutdown.txt\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./active_before.txt\n9521d3a5bb821d2f64be66b82541856c4a8ca64368908dc5c3703940dbd56667  ./build.log\nb95e7a18809066fba4b7e24f49edc82be825868c23f7f2189b929692a0c76afa  ./demo.log\n664d142e23a93086d4294620dbb82003dc373b24cc878ab8c22db2ecabe2c3ef  ./demo_demo.log\n9369775b1a78fdf315842a7ad2e647e6989fe71364d6c376563ef3d7f31e01e6  ./demo_result.json\na37b209fef6b67296e6a4c4103b6c2e8abc7f1f506dc2b57536f255dfded0d82  ./fetch.log\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./graph_after_demo.txt\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./graph_after_sim_shutdown.txt\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./graph_before.txt\nf3d46f0462d9bd1dba9f535a7aa31c30c00ae243c0aa8ce855a07461d500edaa  ./probe.py\n43a3ee518f5ec19ddeeb125d8bbb6f4272cd1077bfef239a91faf9e78638698f  ./rosdep.log\n1d18455b7ef726f88c5ebe14a5c62e58fda3aedaba8ea3332c021b171e83bcf3  ./sim_shutdown.log\nbc4f6adff8a3819bdd5789fe4d545e0de200837cde361670cc3025139dda354f  ./sim_shutdown_result.json\nc57d1062033d0686735ac7b529ab2de1da53dcd108ef0279f100c01ed794972b  ./sim_shutdown_sim_odometry.log\nW06_RC=1\nTraceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\nAssertionError: sim_shutdown function"
+}
