@@ -4,9 +4,9 @@
   "baseline_commit": "1931cac92585fc155357880b584c72c76d67257c",
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
-  "stage": "W00_W01_OVERLAP",
-  "status": "W01_CORE_ADMITTED_W02_INSTALLED_COMMON_PASS_W00_FULL_R0_PENDING",
-  "next": "WAIT_W02_TARGETED_SHUTDOWN_AND_SPAWN_RETEST",
+  "stage": "W03",
+  "status": "W01_W02_CORE_AUTOMATED_COMPLETE_W03_READY",
+  "next": "W03_MODEL_GAZEBO_TF_CONTROL_ADMISSION",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -66,14 +66,17 @@
     "W02_COMMON_DDS_TURTLE_SCOPED_PASS",
     "W00_STALE_GUIDE_CORRECTIONS_4_FILES",
     "W02_EXACT_BASELINE_SPARSE_FETCH_AND_THREE_NATIVE_CLEAN_BUILDS",
-    "W02_ROSDEP_CHECK_AND_GENERATED_INTERFACES_PASS"
+    "W02_ROSDEP_CHECK_AND_GENERATED_INTERFACES_PASS",
+    "W02_CUSTOM_FUNCTION_11_OF_11_PASS",
+    "W02_TARGETED_SHUTDOWN_SPAWN_FIX_8_FILES_RETEST_6_OF_6_PASS",
+    "W02_GUIDE_SOURCE_BUILD_FUNCTION_JOIN_CORE_SCOPED",
+    "W03_CH04_45_STALE_DISPLAY_GUIDE_CORRECTED"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
     "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
-    "W02_PINNED_FRESH_DIRECTORY_BUILD_AND_CUSTOM_NODES",
     "LATER_CHAPTER_VENV_ABI_AND_GAZEBO_RVIZ_GUI_ADMISSION",
-    "W02_TARGETED_SHUTDOWN_AND_DUPLICATE_SPAWN_SOURCE_RETEST"
+    "W03_MODEL_GAZEBO_TF_CONTROL_ACTUAL_LOCAL"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -174,7 +177,7 @@
     "head_checkout_tree_joined": 2
   },
   "w02": {
-    "status": "MINIMAL_SOURCE_CORRECTION_PENDING_ACTUAL_RETEST",
+    "status": "CORE_AUTOMATED_WSL2_SCOPED_PASS_MANUAL_AND_FRESH_OS_EXCLUDED",
     "scope": "installed demos only: W01 disk correction, rclpy/numpy import, DDS matched IDs >=3, turtlesim pose>=5, Spawn/RotateAbsolute, optional X11 window detection, owned group shutdown; no full Ch01/02 acceptance",
     "script_commit": "90b194ac96548456f77b5a3eed6c05df2016d83e",
     "script_blob": "5b845f9888c10394e493c9c5dae0dc645b4cdccb",
@@ -254,13 +257,20 @@
       "duplicate_spawn": "empty name logged as success"
     },
     "retest": {
-      "status": "RUNNING",
+      "status": "PASS",
       "job_id": "job_8080c515a3d1",
       "source_pin": "8c9759e35d36779db8a2c9699d5c0a927da56a01",
       "script_commit": "6c74ab4b666d72f0962806e245ae2a6256730fe0",
       "script_sha256": "185afd784f85913abce3fd58b838fa460f35b721532a30f91136b0abb1407fa8",
       "timeout_s": 550,
-      "actual_bash_n": "PASS"
+      "actual_bash_n": "PASS",
+      "actual_rc": 0,
+      "duration_s": 50.14,
+      "receipt": "W02_CUSTOM_R02_RECEIPT.json",
+      "retested_cases": 6,
+      "cleanup": "ALL_RC0_NO_TRACEBACK_NO_RESIDUAL",
+      "duplicate_spawn": "explicit error on empty name",
+      "workspace": "/home/jinho/book-w02-fix.AGJnJszI"
     }
   }
 }
