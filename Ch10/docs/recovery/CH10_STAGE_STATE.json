@@ -5,9 +5,9 @@
   "baseline_sha": "71010265a3b809b1105f4717fff0a1bace5be8c2",
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
-  "stage": "G00",
-  "status": "G00_CI_BASELINE_ADMISSION_PREPARED",
-  "next": "WAIT_G00_CI_BASELINE_TERMINAL_JOIN",
+  "stage": "G01",
+  "status": "G00_CI_BASELINE_JOINED_G01_READY",
+  "next": "READY_G01_ANALYTIC_IK_AND_G02_INDEPENDENT_FK",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -17,13 +17,14 @@
     "SOURCE_DERIVED_NUMERIC_REPRODUCTION",
     "CONTROLLER_AND_BRIDGE_SOURCE_REVIEW",
     "CH09_MODEL_COMPARISON_CH12_PACKAGE_BOUNDARY",
-    "BRANCH_CREATED"
-  ],
-  "pending": [
+    "BRANCH_CREATED",
     "ACTUAL_XACRO_EXPANSION_AND_EXTRACTED_CONTRACT_JOIN",
     "ORIGINAL_PINNED_IK_EXECUTION",
     "CH12_REUSE_DETAIL_REVIEW",
-    "FINAL_PRE_RUN_CRITERIA",
+    "G00_PRE_RUN_CRITERIA_FROZEN",
+    "G00_CI_RAW_ZIP_JOIN"
+  ],
+  "pending": [
     "G01_G08"
   ],
   "historical": {
@@ -35,7 +36,7 @@
     "dynamic": "NOT_RUN"
   },
   "gates": {
-    "L0": "PARTIAL",
+    "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
     "L1": "NOT_RUN",
     "L2": "NOT_RUN",
     "L3": "NOT_RUN",
@@ -88,5 +89,108 @@
     "L4": "separate user approval",
     "ci_image": "ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f",
     "ci_scope": "public repository, standard hosted runner only, Ch10-only push trigger; no paid resources"
+  },
+  "ci_baseline": {
+    "run_id": 48187439258,
+    "job_id": 147906104525,
+    "source_sha": "9a5b986ed741655f742f7170f37d7c260d8b32a3",
+    "conclusion": "success",
+    "scope": "BASELINE_DEFECT_REPRODUCED",
+    "artifact_id": 16228659382,
+    "artifact_digest": "sha256:2f853bcb52fb4108cba3d1860cece4797b4c5d59bc5c72a6b08e5ea596735c7e",
+    "receipt_sha256": "1372f465a26d37d767b6acd71357ab2e1ef52bc04bdec17b00dc7d9b4be5ef55",
+    "expanded_urdf_sha256": "2b062f03a5e7648916442620f2908dfe099b459a13fd6acaf4ba5a97e4454518",
+    "original_ik_sha256": "cd2045590055b592035443eef59970f1f28733b32dcb2b0d79ce512b09dd7085",
+    "verified": "downloaded ZIP digest matches API, receipt parsed, URDF bytes hashed; raw 7 files",
+    "samples": [
+      {
+        "leg": "fl",
+        "target": [
+          0,
+          0.05,
+          -0.45
+        ],
+        "original_q": [
+          1.3877787807814457e-17,
+          0,
+          0
+        ],
+        "old_error_m": 0.2688211227616632,
+        "witness_q": [
+          0,
+          -0.7489731882037376,
+          1.4979463764074752
+        ],
+        "witness_error_m": 6.938893903907228e-17,
+        "witness_limits": true
+      },
+      {
+        "leg": "fr",
+        "target": [
+          0,
+          -0.05,
+          -0.45
+        ],
+        "original_q": [
+          -1.3877787807814457e-17,
+          0,
+          0
+        ],
+        "old_error_m": 0.2688211227616632,
+        "witness_q": [
+          0,
+          -0.7489731882037376,
+          1.4979463764074752
+        ],
+        "witness_error_m": 6.938893903907228e-17,
+        "witness_limits": true
+      },
+      {
+        "leg": "rl",
+        "target": [
+          0,
+          0.05,
+          -0.45
+        ],
+        "original_q": [
+          1.3877787807814457e-17,
+          0,
+          0
+        ],
+        "old_error_m": 0.2688211227616632,
+        "witness_q": [
+          0,
+          -0.7489731882037376,
+          1.4979463764074752
+        ],
+        "witness_error_m": 6.938893903907228e-17,
+        "witness_limits": true
+      },
+      {
+        "leg": "rr",
+        "target": [
+          0,
+          -0.05,
+          -0.45
+        ],
+        "original_q": [
+          -1.3877787807814457e-17,
+          0,
+          0
+        ],
+        "old_error_m": 0.2688211227616632,
+        "witness_q": [
+          0,
+          -0.7489731882037376,
+          1.4979463764074752
+        ],
+        "witness_error_m": 6.938893903907228e-17,
+        "witness_limits": true
+      }
+    ],
+    "errors": [],
+    "chapter_accepted": false,
+    "physical_runtime": "NOT_RUN",
+    "artifact_retention_until": "2026-12-22T23:32:11Z"
   }
 }
