@@ -23,3 +23,6 @@ W00 remains OPEN: full guide command/expected/stop audit, existing artifact/sour
 ## 재사용 실행기 및 PR207 추가 확인
 CI 디렉터리 74개, workflow 64개, Ch11 scripts 10개, Ch12 15개, Ch13 41개, Ch14 61개 엔트리를 조회. 선택 실행기 7/7개 원문 blob 조회와 키워드 기반 기능 후보 색인(실행하지 않음): W00_EXISTING_RUNNER_CANDIDATES.json. 세부 부작용, cleanup, dependency, 실제 GUI 및 source pin 계약은 실행 전에 검토한다. 기존 실행기를 우선 사용하며 범용 원격 인프라 개발 금지.
 정정: PR207은 별도 병합 이력이 있으나 Ch14 기준 workflow에 이미 __init__.py와 mission_target_gate.py 두 sparse 경로가 존재하고 보고서 blob도 동일하다. workflow 전체 blob은 서로 다르다. 따라서 해당 sparse 수정 재적용/cherry-pick 불필요. 최신 main 통합 금지. 기존 검수는 신규 실행하지 않았다.
+
+## W00 후속 감사 결과 (원본 CI·명령·권한)
+[교육용 상세 보고](W00_RAW_EVIDENCE_AND_POLICY_REVIEW_KO.md), [가이드 의미 및 W02 계약](W00_GUIDE_SEMANTIC_FINDINGS_AND_W02_CONTRACT_KO.md). 27 Artifact 목록·26 head/chapter Tree·102 가이드 literal 명령165건, 두 CI 원본 digest 및 scope 재계산 완료. 실제 사용자 권한 승인과 Agent 정책의 차이로 W01 remote execution 미수행. W00 세부 계약 검수 미완료; 기술적 HOLD/FAIL 및 기존 source 범위 유지.
