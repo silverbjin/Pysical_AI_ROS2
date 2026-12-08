@@ -4,9 +4,9 @@
   "baseline_commit": "1931cac92585fc155357880b584c72c76d67257c",
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
-  "stage": "W03",
-  "status": "W01_W02_CORE_AUTOMATED_COMPLETE_W03_READY",
-  "next": "WAIT_W03_TARGETED_STATIC_SHUTDOWN_CONTROL_GUIDE_RETEST",
+  "stage": "W04",
+  "status": "W03_SCOPED_FUNCTION_PASS_WITH_RED_W04_READY",
+  "next": "W04_NATIVE_BUILD_ABI_ADMISSION",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -70,14 +70,17 @@
     "W02_CUSTOM_FUNCTION_11_OF_11_PASS",
     "W02_TARGETED_SHUTDOWN_SPAWN_FIX_8_FILES_RETEST_6_OF_6_PASS",
     "W02_GUIDE_SOURCE_BUILD_FUNCTION_JOIN_CORE_SCOPED",
-    "W03_CH04_45_STALE_DISPLAY_GUIDE_CORRECTED"
+    "W03_CH04_45_STALE_DISPLAY_GUIDE_CORRECTED",
+    "W03_NATIVE_THREE_PACKAGES_BUILD_ROSDEP_PASS",
+    "W03_MODEL_TF_GAZEBO_CONTROL_FUNCTION_JOIN",
+    "W03_TARGETED_TWO_SOURCE_SHUTDOWN_FIXES_AND_GUIDE_COMMAND_RETEST"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
     "W00_RAW_ARCHIVE_LOCAL_RETENTION_BLOCKED_FETCH_POLICY",
     "LATER_CHAPTER_VENV_ABI_AND_GAZEBO_RVIZ_GUI_ADMISSION",
-    "W03_MODEL_GAZEBO_TF_CONTROL_ACTUAL_LOCAL",
-    "W03_CONTROL_RETEST_EXACT_GUIDE_AND_GAZEBO_TERMINATION"
+    "W03_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
+    "W03_MANUAL_GUI_AND_OPTIONAL_GAPS"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -156,7 +159,7 @@
       "target_corrected": "NOT_RUN"
     }
   },
-  "new_runtime_runs": 0,
+  "new_runtime_runs": 8,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
   "reader_repo_modified": false,
@@ -275,7 +278,7 @@
     }
   },
   "w03": {
-    "status": "PARTIAL_BUILD_MODEL_GAZEBO_TF_FUNCTION_PASS_CONTROL_AND_SHUTDOWN_FAIL",
+    "status": "CORE_FUNCTION_PASS_GAZEBO_TERMINATION_RED_MANUAL_SEPARATE",
     "job_id": "job_068ddcf35a33",
     "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
     "script_commit": "9ca61cb38dd01f261c2266968b8999a35f2b4c33",
@@ -299,13 +302,23 @@
       "residual": "NONE_SAMPLED_ROS_GRAPH_AND_GROUP"
     },
     "retest": {
-      "status": "RUNNING",
+      "status": "FUNCTION_PASS_GAZEBO_TEARDOWN_RED",
       "job_id": "job_96a12dbc0fa7",
       "source_pin": "6197a979209c564a84dbe885d9b843c8424e5c11",
       "script_commit": "4bd7aec71e7537206d7aa601b08f85edbee92acd",
       "script_sha256": "a59e943d31c2b253a3dd0d71e7220b4b90ef9af9120b365f1c2482fe57d7c8d8",
       "timeout_s": 750,
-      "actual_bash_n": "PASS"
+      "actual_bash_n": "PASS",
+      "actual_rc": 1,
+      "duration_s": 87.01,
+      "receipt": "W03_NATIVE_R02_RECEIPT.json",
+      "results": {
+        "static_tf_shutdown": "PASS",
+        "control_motion": "PASS_0.499997989_RAD",
+        "wave": "PASS_ONE_RAMP_21_COMMANDS",
+        "gazebo_rviz_window": "PASS",
+        "gazebo_shutdown": "RED_ESCALATION_NO_RESIDUAL"
+      }
     }
   }
 }
