@@ -62,7 +62,7 @@ for _ in $(seq 1 35);do
 done
 test "$ready" = 1
 stage SPAWN
-timeout 40s ros2 run ros_gz_sim create -world my_empty_world -name my_quadruped -file "$MODEL" -z "$Z" | tee "$OUT/spawn.log"
+timeout 40s ros2 run ros_gz_sim create -world my_empty_world -name my_quadruped -file "$MODEL" -z "$Z" 2>&1 | tee "$OUT/spawn.log"
 grep -q 'Entity creation successful' "$OUT/spawn.log"
 stage BRIDGES
 start command_bridge ros2 run ros_gz_bridge parameter_bridge --ros-args -r __node:=ch10_command_bridge -p config_file:="$PKG/config/ros_gz_bridge.yaml"
