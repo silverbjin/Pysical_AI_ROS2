@@ -14,6 +14,7 @@ def generate_launch_description():
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
     xacro_file = os.path.join(pkg_share, 'urdf', 'my_robot.ros2_camera_gazebo.urdf.xacro')
+    world_file = os.path.join(pkg_share, 'worlds', 'my_world.sdf')
     rviz_config_file = os.path.join(pkg_share, 'rviz', 'display.rviz')
 
     # 2. Launch Argument 설정
@@ -46,7 +47,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
         ),
-        launch_arguments={'gz_args': '-r empty.sdf'}.items(),
+        launch_arguments={'gz_args': ['-r ', world_file]}.items(),
     )
 
     # 6. 로봇 스폰 (Spawn) 노드

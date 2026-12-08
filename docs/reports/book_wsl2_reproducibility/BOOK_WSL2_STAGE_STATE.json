@@ -5,8 +5,8 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W04",
-  "status": "W03_SCOPED_FUNCTION_PASS_WITH_RED_W04_READY",
-  "next": "WAIT_W04_NATIVE_REQUIRED_RUNTIME_GAPS",
+  "status": "W04_R01_REVIEWED_MINIMAL_FIX_PREPARED",
+  "next": "W04_TARGETED_CAMERA_AND_THREE_NODE_SHUTDOWN_RETEST",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -73,7 +73,10 @@
     "W03_CH04_45_STALE_DISPLAY_GUIDE_CORRECTED",
     "W03_NATIVE_THREE_PACKAGES_BUILD_ROSDEP_PASS",
     "W03_MODEL_TF_GAZEBO_CONTROL_FUNCTION_JOIN",
-    "W03_TARGETED_TWO_SOURCE_SHUTDOWN_FIXES_AND_GUIDE_COMMAND_RETEST"
+    "W03_TARGETED_TWO_SOURCE_SHUTDOWN_FIXES_AND_GUIDE_COMMAND_RETEST",
+    "W04_FOUR_NATIVE_BUILDS_NINE_ABI_IMPORTS",
+    "W04_IK_MOVEIT_ACTUAL_GUI_AND_JOINT_EXECUTION",
+    "W04_CV_DETECTOR_PROJECTION_G01_FUNCTION_JOIN"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -81,7 +84,10 @@
     "LATER_CHAPTER_VENV_ABI_AND_GAZEBO_RVIZ_GUI_ADMISSION",
     "W03_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
     "W03_MANUAL_GUI_AND_OPTIONAL_GAPS",
-    "W04_WAREHOUSE_ROS_MONGO_ROSDEP_UNRESOLVED"
+    "W04_WAREHOUSE_ROS_MONGO_ROSDEP_UNRESOLVED",
+    "W04_GAZEBO_TERMINATION_RED_NO_RESIDUAL",
+    "W04_CAMERA_AND_THREE_NODE_SHUTDOWN_RETEST",
+    "W04_GRIPPER_AND_FAKE_CARTESIAN_HISTORICAL_SCOPE_ONLY"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -160,7 +166,7 @@
       "target_corrected": "NOT_RUN"
     }
   },
-  "new_runtime_runs": 8,
+  "new_runtime_runs": 10,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
   "reader_repo_modified": false,
@@ -342,13 +348,27 @@
       "rosdep": "FAIL_WAREHOUSE_ROS_MONGO_KEY"
     },
     "runtime": {
-      "status": "RUNNING",
+      "status": "PARTIAL_FUNCTION_PASS_CAMERA_FAIL_TERMINATION_RED",
       "job_id": "job_e8a6ea87b953",
       "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
       "script_commit": "d363e9b6fc05d58868d17650b6bc1b578d0142f0",
       "script_sha256": "84fde95c09981630b8cfe7e997dc5a51ca76837ade6013640909f608e27ee539",
       "actual_bash_n": "PASS",
-      "timeout_s": 1200
+      "timeout_s": 1200,
+      "actual_rc": 1,
+      "duration_s": 155.28,
+      "receipt": "W04_NATIVE_R01_RECEIPT.json",
+      "results": {
+        "ik_error_m": 0.0009602813423853726,
+        "moveit_max_joint_error_rad": 0.041193,
+        "moveit_gui": "PASS",
+        "camera": "FAIL_ZERO_RGB_AND_INFO_TF_PRESENT",
+        "cv": "PASS_FUNCTION_DUPLICATE_SHUTDOWN",
+        "detector": "PASS_FUNCTION_DUPLICATE_SHUTDOWN",
+        "projection": "PASS_2_VALID_7_INVALID",
+        "g01": "PASS_ZERO_GOALS_FULL_PICK_BLOCKED",
+        "shutdown": "RED_NO_RESIDUAL"
+      }
     }
   }
 }

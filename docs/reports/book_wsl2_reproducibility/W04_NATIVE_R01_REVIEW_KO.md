@@ -1,0 +1,8 @@
+# W04 R01 native review
+
+- Actual job job_e8a6ea87b953, rc 1, 155.28s; exact baseline runtime and isolated native builds. Four packages built, nine imports passed. Both unfiltered rosdep checks fail on warehouse_ros_mongo (optional database path not exercised).
+- IK actual FK error 0.0009602813423853726 m. Gazebo/MoveIt OMPL actual execution succeeded; maximum of five joint errors 0.041193 rad, GUI windows observed. MoveItPy destructor not run per upstream witness. Gazebo shutdown escalation RED, no sampled residual.
+- Native camera launch uses empty.sdf despite camera Xacro intentionally omitting Sensors system; package already installs my_world.sdf with exactly one OGRE2 Sensors system. R01 had zero RGB and CameraInfo with optical TF present. Candidate changes only world selection; actual retest required. No GPU changes.
+- CvBridge 3 actual synthetic messages exact, red detector synthetic valid/invalid passed, two depth encodings valid with zero error and seven invalid cases rejected. G01 one ready and candidate, zero arm/gripper goals; full pick BLOCKED. Observed duplicate shutdown in vision_processor/object_detector and uncaught interrupt in joint_splitter; guard only those three. Upstream GUI shutdown separately RED.
+- Do not repeat successful MoveIt, projection or G01. Historical gripper and FakeSystem Cartesian evidence not promoted to local actual.
+- Known venv paths absent (21 checks across 3 named roots), existing Pysical_AI_book directory not modified, expected external IIT sibling absent; not exhaustive home search. Nav2 bringup, SLAM toolbox, robot_localization, python3-venv installed. Later local dependency installs restricted to fresh venv.
