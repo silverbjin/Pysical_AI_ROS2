@@ -5,6 +5,7 @@ on:
     paths:
       - 'Ch12/scripts/verify_ros_integration.py'
       - 'Ch12/scripts/ci_make_shutdown_fixture.py'
+      - 'Ch12/scripts/test_ros_shutdown_lifecycle.py'
       - 'Ch12/ros2_ws/src/quadruped_rl_ros/**'
       - '.github/workflows/ch12-w07-ros-shutdown.yml'
   workflow_dispatch:
@@ -59,9 +60,11 @@ jobs:
             (cd Ch12/ros2_ws && colcon build --symlink-install --executor sequential) > "$OUT/build-ch12.log" 2>&1
             source Ch12/scripts/ros_env.sh
             python -m pytest Ch12/tests/test_ros_core.py -q | tee "$OUT/core.log"
+            timeout 30s python -m pytest Ch12/scripts/test_ros_shutdown_lifecycle.py -q | tee "$OUT/lifecycle.log"
             python Ch12/scripts/ci_make_shutdown_fixture.py /tmp/ch12-ci-fixture
             cp /tmp/ch12-ci-fixture/manifest.json "$OUT/fixture-manifest.json"
             sha256sum /tmp/ch12-ci-fixture/best_model/best_model.zip > "$OUT/fixture.sha256"
+            FAILED=0
             for backend in mujoco gazebo; do
               ros2 node list --no-daemon > "$OUT/$backend-graph-before.txt"
               test ! -s "$OUT/$backend-graph-before.txt"
@@ -69,9 +72,13 @@ jobs:
               python Ch12/scripts/verify_ros_integration.py --backend "$backend" --bundle /tmp/ch12-ci-fixture --output "$OUT/$backend" || rc=$?
               printf "%s\n" "$rc" > "$OUT/$backend-rc.txt"
               ros2 node list --no-daemon > "$OUT/$backend-graph-after.txt"
-              test "$rc" -eq 0
+              if (( rc != 0 )); then
+                FAILED=1
+                if test -f "$OUT/$backend/launch.log"; then cat "$OUT/$backend/launch.log"; fi
+              fi
               test ! -s "$OUT/$backend-graph-after.txt"
             done
+            exit "$FAILED"
           ' 2>&1 | tee ci-results/ch12-w07/console.log
       - name: Preserve evidence
         if: always()

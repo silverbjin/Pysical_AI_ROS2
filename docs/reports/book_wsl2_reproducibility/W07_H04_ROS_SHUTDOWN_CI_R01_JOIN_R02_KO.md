@@ -1,0 +1,5 @@
+# W07 CI R01 failure JOIN — R02 cooperative shutdown
+
+Run 48221598748 at f812508... completed FAILURE. Actual archive SHA256 and all 20 member digests independently verified. ROS Core 4/4; MuJoCo 401 active, sim50Hz, max inference .590ms, command expiry/pause resume PASS. Child KeyboardInterrupt in destroy_node: both exit -2 after group SIGINT and launch forwarding. Graph empty. Gazebo NOT_RUN. Initial WSL2 SIGINT delivery problem not uniquely proven. Preserve R01 and original Owner failure.
+
+R02 shared run_node: one explicit signal owner, SIGINT/SIGTERM request boolean only, SingleThreadedExecutor bounded wait, explicit shutdown and node destruction, unexpected errors propagate. Actual rclpy tests repeat signals during destroy, construction/cleanup error propagation. Run existing MuJoCo/Gazebo checker serially; if a backend fails with empty graph, collect next backend independently; no continuation with residual graph. No user model transmitted, no training. CI not yet executed. WSL2 user script withheld until terminal evidence and exact command admission. No new Remote QA.
