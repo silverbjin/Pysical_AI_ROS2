@@ -5147,16 +5147,16 @@
     }
   },
   "ch10_independent_latest_join": {
-    "head": "68c74e51c61746637b93a4647ec186147fdb4b54",
-    "ledger_blob": "97e51dc0c849a4d1fdd4e4b13cb43a09a260176d",
+    "head": "71517a5c137383bb5785f021fa953615fee73eca",
+    "ledger_blob": "15117c709d20207694a54c8a65c25bb2438a356f",
     "stage": "G06",
-    "status": "G08_REPAIR_PHYSICAL_CI_PENDING",
-    "next": "WAIT_G08_REPAIR_PHYSICAL_CI_TERMINAL_JOIN",
+    "status": "G08_REPAIR_DYNAMIC_SCOPED_PASS_FORCE_READY",
+    "next": "READY_G08_REPAIR_FORCE_DISPATCH",
     "gates": {
       "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
       "L1": "G02_G03_G04_CORE_SCOPED_PASS",
       "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
-      "L3": "FOUNDATION_PASS_WITH_RED_DYNAMIC_FAIL_FORCE_NOT_RUN",
+      "L3": "REPAIRED_FOUNDATION_AND_DYNAMIC_PASS_WITH_RED_FORCE_PENDING",
       "L4": "NOT_RUN"
     },
     "ci_kinematics": {
@@ -5436,7 +5436,64 @@
         "preview": "G06_PREVIEW_PHYSICS_SCOPED_PASS",
         "mission": "G06_MISSION_PHYSICS_SCOPED_PASS"
       }
-    ]
+    ],
+    "repair_owner_dynamic": {
+      "job_id": "job_9f2203c1f1c4",
+      "source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "mode": "dynamic",
+      "timeout_s": 1200,
+      "status": "PHYSICAL_SCOPED_PASS",
+      "workspace": "/home/jinho/book-ch10-native-68c74e51c617",
+      "host_id": "host_adf657dda31d02e0",
+      "join_required": false,
+      "exit_code": 0,
+      "duration_wall_s": 92.55,
+      "manifest_sha256": "579b0523cfe73058fde83fa3dc9e43d7658e753d65e0ad2db5f1b8bd3f52c3b5",
+      "manifest_all_verified_on_host": true,
+      "preview": {
+        "receipt_sha256": "cff5800b650bf4f7eb19219677fe116d6d0538e23afec65b9f148a9b6dddd4ea",
+        "raw_sha256": "6ff2ff2878fc0ea5bea4bc706c092b5c283c042310406ea9bc240513a768f42c",
+        "raw_lines": 14844,
+        "samples": 381,
+        "diagonal_switches": 4,
+        "active_window_s": 2.346,
+        "min_lift_m": 0.025020723342854656,
+        "drift_m": 0.03844408784239805,
+        "max_tilt_deg": 6.023715563997244,
+        "feedback_order_fallbacks": 0,
+        "preview_cancelled": false
+      },
+      "mission": {
+        "receipt_sha256": "a604cef3a962114fbeb0fdd24317fbb4ab30bfa954f90024418b06d18185a1c4",
+        "raw_sha256": "64b2ee40da3852c4c95340a955b44e2cb77f56712462cb33afc1f36ac0f5ead8",
+        "raw_lines": 25371,
+        "samples": 701,
+        "forward_m": 0.17795296756586823,
+        "yaw_rad": 0.45461765784363806,
+        "zero_stop_m_s": 0.006106519674088447,
+        "expiry_stop_m_s": 0.00819298160126602,
+        "zero_stop_rad_s": 0.01074513453498622,
+        "expiry_stop_rad_s": 0.008410058512087065,
+        "zero_stop_contacts_each": 765,
+        "expiry_stop_contacts_each": 715,
+        "max_tilt_deg": 6.140039618985377,
+        "min_base_z_m": 0.3227917393050317,
+        "feedback_order_fallbacks": 5,
+        "feedback_order_deferrals": 0,
+        "forward_fallbacks": 1,
+        "yaw_fallbacks": 2,
+        "command_expired": true,
+        "final_state": "STAND"
+      },
+      "cleanup": {
+        "both_ack": true,
+        "red": false,
+        "residual": false,
+        "graph_domains_91_97_all_empty": true,
+        "active_after_empty": true
+      },
+      "raw_location": "/home/jinho/book-ch10-native-68c74e51c617/evidence-68c74e51c61746637b93a4647ec186147fdb4b54-dynamic"
+    }
   },
   "w07_block_and_w08_w09_preliminary_review": {
     "date_kst": "2026-12-09",
@@ -6229,5 +6286,317 @@
       "remaining": "Wheel assets/source/env/impact evidence JOIN required"
     },
     "sparse_reader_gap": "Current sparse install omitted Ch12/config (guide goal/avoidance/robust config paths). This is QA checkout scope, not missing repository file. Goal config blob 2b1833b674d8faa6f7e110626271cddaa1464d28 verified in repository. Do not claim all guide paths installed. Avoid training; normal reader checkout scope to be resolved before final R0."
+  },
+  "w07_h04_h05_admission_readiness": {
+    "schema_version": 1,
+    "date_kst": "2026-12-09",
+    "kind": "H04_SOURCE_IMPACT_AND_H05_INDEPENDENT_READINESS_AUDIT_NOT_RUNTIME",
+    "source_pin": "54c7ecf8fcb01aa681e0f1ebabc5dde63a82df5f",
+    "actual_install_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+    "install_receipt_blob": "c06eabce411c3c62c6071537bbad21cae6aa1ab3",
+    "install_scope": "REUSE_SCOPED_PASS_16_DIGESTS_3_PACKAGES_EDITABLE_ONLY",
+    "comparison": {
+      "historical_ci_run": 43151284864,
+      "historical_ci_source": "29b2b973df42cc9f9b6813a5767ae81781a5f811",
+      "current_install_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+      "matched_count": 16,
+      "files": [
+        {
+          "path": "Ch12/pyproject.toml",
+          "historical_blob": "b18f194c7b91446cc5d8eb22482feda33ff28409",
+          "current_blob": "b18f194c7b91446cc5d8eb22482feda33ff28409",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_env.py",
+          "historical_blob": "8977c8fda4381b9ee4e0a7ed4a16bf65bd026042",
+          "current_blob": "8977c8fda4381b9ee4e0a7ed4a16bf65bd026042",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_training_env.py",
+          "historical_blob": "f508b484b96a74f28461919a98c334ef712a919e",
+          "current_blob": "f508b484b96a74f28461919a98c334ef712a919e",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_locomotion_env.py",
+          "historical_blob": "57a16114d627d2921fee74884ea4b28f96ecbaa4",
+          "current_blob": "57a16114d627d2921fee74884ea4b28f96ecbaa4",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_goal_env.py",
+          "historical_blob": "126e1d8e15d5a50fac85cc6d1e17da7105716fb8",
+          "current_blob": "126e1d8e15d5a50fac85cc6d1e17da7105716fb8",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_avoidance_env.py",
+          "historical_blob": "4d99fb038c96f03c709869d45b3699697294c8fb",
+          "current_blob": "4d99fb038c96f03c709869d45b3699697294c8fb",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_robust_env.py",
+          "historical_blob": "9ecbc8fff92b5ad95219f99f33f8f8b7cab2bbad",
+          "current_blob": "9ecbc8fff92b5ad95219f99f33f8f8b7cab2bbad",
+          "equal": true
+        },
+        {
+          "path": "Ch12/tests/test_ros_core.py",
+          "historical_blob": "527c5cd0edca21635bfda20fde6df6ae4b799e21",
+          "current_blob": "527c5cd0edca21635bfda20fde6df6ae4b799e21",
+          "equal": true
+        },
+        {
+          "path": "Ch12/src/quadruped_rl/demo.py",
+          "historical_blob": "4f6d00bf3ed25b48c5923bab1612ce23e35143dc",
+          "current_blob": "4f6d00bf3ed25b48c5923bab1612ce23e35143dc",
+          "equal": true
+        },
+        {
+          "path": "Ch12/src/quadruped_rl/goal_demo.py",
+          "historical_blob": "1a279ec64d12038d04b023c9bbc2b04930cdec8d",
+          "current_blob": "1a279ec64d12038d04b023c9bbc2b04930cdec8d",
+          "equal": true
+        },
+        {
+          "path": "Ch12/src/quadruped_rl/ppo.py",
+          "historical_blob": "59cc383b8e0c9373af1f9812e2e545c5a6fbcf",
+          "current_blob": "59cc383b8e0c9373af1f9812e2e545c5a6fbcf",
+          "equal": true
+        },
+        {
+          "path": "Ch12/scripts/verify_viewer_shutdown.py",
+          "historical_blob": "583bb39f21c6f4ea492e413319981efa78597682",
+          "current_blob": "583bb39f21c6f4ea492e413319981efa78597682",
+          "equal": true
+        },
+        {
+          "path": "Ch12/scripts/verify_wheel_viewer.py",
+          "historical_blob": "30a05afdbea09f17e25127e9778beb1855c02f53",
+          "current_blob": "30a05afdbea09f17e25127e9778beb1855c02f53",
+          "equal": true
+        },
+        {
+          "path": "Ch12/scripts/verify_ros_integration.py",
+          "historical_blob": "1dc89b89c75360cfdb593f1d5638c38be4debef2",
+          "current_blob": "1dc89b89c75360cfdb593f1d5638c38be4debef2",
+          "equal": true
+        },
+        {
+          "path": "Ch12/ros2_ws/src/quadruped_rl_ros/quadruped_rl_ros/rl_controller.py",
+          "historical_blob": "bd5fbfa5599c474fc5d1207316bcf71e2e5cd26b",
+          "current_blob": "bd5fbfa5599c474fc5d1207316bcf71e2e5cd26b",
+          "equal": true
+        },
+        {
+          "path": "Ch12/ros2_ws/src/quadruped_rl_ros/launch/rl_simulation.launch.py",
+          "historical_blob": "3fdedf40ea4996fb168b4c1f5d7a488f215d8bda",
+          "current_blob": "3fdedf40ea4996fb168b4c1f5d7a488f215d8bda",
+          "equal": true
+        }
+      ],
+      "whole_compare_returned_files": 300,
+      "cap_possible": true,
+      "observed_ch12_change": "package.xml remove one invalid buildtool dependency",
+      "shared_ch11_changed": [
+        "Ch11/docs/LAB_11_7_GUIDE_KO.md",
+        "Ch11/ros2_ws/src/my_quadruped_bot/my_quadruped_bot/command_odometry_demo.py",
+        "Ch11/ros2_ws/src/my_quadruped_bot/my_quadruped_bot/sim_odometry.py"
+      ],
+      "raw_ci": "MISSING_AT_PRIOR_AUDIT",
+      "decision": "Exact matches confirm selected source/test files, not whole-tree equivalence or historical native execution provenance. No promotion of old CI or runtime."
+    },
+    "config_paths": [
+      {
+        "path": "Ch12/config/section12_3_reward.json",
+        "blob": "318b7de507d329134e51edaadab0f9f3969c6cce",
+        "repository_exists": true,
+        "local_sparse_checkout": "OMITTED_BY_H02_PATTERN",
+        "actual_reader_path": "NOT_RUN"
+      },
+      {
+        "path": "Ch12/config/section12_5_goal.json",
+        "blob": "2b1833b674d8faa6f7e110626271cddaa1464d28",
+        "repository_exists": true,
+        "local_sparse_checkout": "OMITTED_BY_H02_PATTERN",
+        "actual_reader_path": "NOT_RUN"
+      },
+      {
+        "path": "Ch12/config/section12_6_avoidance.json",
+        "blob": "7ac384335f499b44e16ebd727ffcf0f2e338227d",
+        "repository_exists": true,
+        "local_sparse_checkout": "OMITTED_BY_H02_PATTERN",
+        "actual_reader_path": "NOT_RUN"
+      },
+      {
+        "path": "Ch12/config/section12_7_robust.json",
+        "blob": "f328e7ca11373188d6ba0fcfb3c65ebdcac4e4d3",
+        "repository_exists": true,
+        "local_sparse_checkout": "OMITTED_BY_H02_PATTERN",
+        "actual_reader_path": "NOT_RUN"
+      }
+    ],
+    "row_review": [
+      {
+        "section": "12.1",
+        "test_file": "Ch12/tests/test_env.py",
+        "inspected_candidate_test_names": [
+          "test_gym_contract_and_seed_replay",
+          "test_joint_mapping_and_clipped_torques",
+          "test_timeout_differs_from_fall_and_reset_clears_previous_action"
+        ],
+        "remaining": "30/45 observation, .01s, 12 actions, reset; actual human Viewer and close required",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.2",
+        "test_file": "Ch12/tests/test_training_env.py",
+        "inspected_candidate_test_names": [
+          "test_draft_import_profile_and_fifty_hz_step",
+          "test_checker_and_seed_replay_for_training_profile",
+          "test_position_and_torque_models_share_kinematics",
+          "test_section_cli_selects_training_defaults",
+          "test_training_fall_threshold_and_twenty_second_timeout"
+        ],
+        "remaining": "31 observation/.02s/position vs torque; normal CLI and actual Ctrl+C130 required",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.3",
+        "test_file": "Ch12/tests/test_locomotion_env.py",
+        "inspected_candidate_test_names": [
+          "test_section_cli_48d_and_reward_term_totals",
+          "test_gravity_sign_and_45_degree_tilt_termination",
+          "test_contact_filter_ignores_feet_and_penalizes_real_calf_contact",
+          "test_gym_contract_timeout_and_reward_config_override"
+        ],
+        "remaining": "48 obs, reward sum, tilt/contact/truncation; explicit .2m height and default 1000-step evidence still requires JOIN",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.4",
+        "test_file": null,
+        "inspected_candidate_test_names": [],
+        "remaining": "Historical 64 goal transitions and 2048 locomotion transitions separately; exact default guide settings differ; original trusted bundle/evaluation/actual replay pending, no new training",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.5",
+        "test_file": "Ch12/tests/test_goal_env.py",
+        "inspected_candidate_test_names": [
+          "test_goal_frames_and_angle_boundary",
+          "test_arrival_atomic_resample_and_progress",
+          "test_arrival_termination_and_fallen_gate"
+        ],
+        "remaining": "48 observation, sin/cos continuity, evaluated_target vs target and success semantics; explicit heading sign and actual Viewer evidence JOIN",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.6",
+        "test_file": "Ch12/tests/test_avoidance_env.py",
+        "inspected_candidate_test_names": [
+          "test_real_ray_distance_rotation_and_exclusions",
+          "test_noise_is_metres_cached_and_reproducible",
+          "test_32_rays_dropout_and_target_transition_consistency",
+          "test_collision_terminates_without_arrival_and_requires_reset",
+          "test_demo_separates_upright_collision_from_fall"
+        ],
+        "remaining": "64/80 obs, rays/noise/collision; actual Viewer/required reader evidence pending",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.7",
+        "test_file": "Ch12/tests/test_robust_env.py",
+        "inspected_candidate_test_names": [
+          "test_disabled_is_baseline_equivalent",
+          "test_randomization_seed_originals_and_pd_consistency",
+          "test_two_step_action_and_observation_impulses",
+          "test_world_force_is_applied_for_control_interval_then_cleared"
+        ],
+        "remaining": "seed, baseline, delay, cleared force; old actual impulse trace retained; no real_ppo_update",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      },
+      {
+        "section": "12.8",
+        "test_file": "Ch12/tests/test_ros_core.py",
+        "inspected_candidate_test_names": [
+          "test_observation_exactly_matches_training_and_joint_name_order",
+          "test_sensor_faults_and_watchdogs",
+          "test_older_samples_do_not_replace_newer_samples",
+          "test_body_velocity_and_quaternion_conventions"
+        ],
+        "remaining": "historical real transport/active401/334 and 12 policy target values; current dry_run/published0, model trust, actual physical/GUI gap, real mapping/pause, recovery pending",
+        "stage": "ADMISSION_REVIEW_ONLY",
+        "test_run": "NOT_RUN",
+        "r2_r3": "UNCHANGED_NOT_RUN"
+      }
+    ],
+    "training_exclusion": "Exact selected tests only; no broad pytest, test_ppo.py, real_ppo_update or new training. No commands dispatched or newly released.",
+    "models": {
+      "goal": "Historical chapter-level NumPy 2.5.4; exact CLI provenance and compatibility missing; do not load.",
+      "locomotion": "Manifest matches R02 package/NumPy/torch/MuJoCo/Gym/SB3. Historical 2048 transition pipeline evidence; matching manifest not historical ZIP provenance or actual inference. Trust/CRC/replay/rights pending."
+    },
+    "ros_static": {
+      "controller_blob": "bd5fbfa5599c474fc5d1207316bcf71e2e5cd26b",
+      "dry_run": "enabled false returns before policy target publication; status target field alone not publication evidence; inspect published counter and actual topics",
+      "protection": "sensor_timeout .25, max_sensor_skew .1, command_timeout .5, max_inference_seconds .02; existing core tests and history, current actual timing not measured",
+      "gazebo": "Historical raw joint name count13; historical target length12; exact current name mapping and pause not proven. Do not infer all protections from historical PASS."
+    },
+    "host": {
+      "name": "DESKTOP-4B51LPI",
+      "online": true,
+      "initial_active_ch10_job": "job_9f2203c1f1c4",
+      "initial_terminal_observed": {
+        "status": "succeeded",
+        "exit_code": 0,
+        "wall_s": 92.55,
+        "finished_utc": "2026-12-09T01:18:18.323478Z"
+      },
+      "next_active_job_observed": "job_f790e9a15870",
+      "ch10_ledger_head": "71517a5c137383bb5785f021fa953615fee73eca",
+      "ch10_ledger_blob": "15117c709d20207694a54c8a65c25bb2438a356f",
+      "ch10_status": "G08_REPAIR_DYNAMIC_SCOPED_PASS_FORCE_READY",
+      "ch10_next": "READY_G08_REPAIR_FORCE_DISPATCH",
+      "admission": "HOLD_SAME_HOST_SERIAL_RUN; no interference, no concurrent run, no user action requested"
+    },
+    "h05": {
+      "status": "PRELIMINARY_INDEPENDENT_REVIEW_HOLD_NOT_FINAL_ACCEPTANCE",
+      "scoped_r1": 8,
+      "r2_new_pass": 0,
+      "r3_new_pass": 0,
+      "fully_accepted_rows": 0,
+      "remaining": [
+        "Actual functional and GUI evidence",
+        "Wheel-only assets and guide config path resolution",
+        "Trusted bundle provenance and inference",
+        "Actual ROS dry_run/active/hold/expiry and recovery evidence JOIN",
+        "R0 manuscript/guide full join"
+      ],
+      "next": "H04_REQUIRED_RUNTIME_ADMISSION_AFTER_CH10_HOST_RELEASE",
+      "W07_complete": false,
+      "W08_transition": false
+    },
+    "new_remote_upload": 0,
+    "new_remote_exec": 0,
+    "new_ci": 0,
+    "new_training": 0,
+    "new_paid_resources": 0
   }
 }
