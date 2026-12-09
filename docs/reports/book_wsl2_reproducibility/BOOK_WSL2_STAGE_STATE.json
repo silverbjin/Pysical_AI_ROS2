@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_READER_INSTALL_R04_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_READER_INSTALL_R05_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -160,7 +160,8 @@
     "W09_CH14_FULL_TREE_PRELIMINARY_SOURCE_IMPACT",
     "W08_BT_SNAPSHOT_R02_TERMINAL_RAW_JOIN_15_OF_15_FAIL",
     "W09_R01_CH10_RUNTIME_QA_TREE_4_OF_4_STATIC_RECHECK",
-    "W08_R03_TERMINAL_RAW_JOIN_26_OF_26_BUILD_AUDIT_PASS_PIP_CHECK_FAIL"
+    "W08_R03_TERMINAL_RAW_JOIN_26_OF_26_BUILD_AUDIT_PASS_PIP_CHECK_FAIL",
+    "W08_R04_TERMINAL_RAW_JOIN_31_OF_31_PIP_BT_PREFIX_PASS_ROSDEP_FAIL"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1963,7 +1964,7 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "R03_SCOPED_BUILD_AUDIT_PASS_PIP_CHECK_FAIL_R04_PREPARED",
+      "status": "R04_INSTALL_PIP_BT_REGRESSION_PASS_ROSDEP_FAIL_R05_PREPARED",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
@@ -2084,7 +2085,7 @@
         "owner": "NOT_RUN"
       },
       "r04": {
-        "status": "IN_PROGRESS",
+        "status": "FAIL_ROSDEP_AMENT_PYTHON_KEY_AND_MUJOCO_MSGS_MISSING",
         "scope": "R04 typeguard and actual reader installation / rosdep / BT regression",
         "workflow": ".github/workflows/ch13-w08-reader-install.yml",
         "source_pin": "7b09521483a0fec1c183a88fdf57990d264a9db9",
@@ -2092,7 +2093,27 @@
         "job_id": 148067573925,
         "started_utc": "2026-12-09T05:17:54Z",
         "terminal_artifact": "PENDING",
-        "next": "WAIT_W08_READER_INSTALL_R04_CI_TERMINAL_JOIN"
+        "next": "WAIT_W08_READER_INSTALL_R04_CI_TERMINAL_JOIN",
+        "terminal_utc": "2026-12-09T05:22:19Z",
+        "artifact_id": 16251623140,
+        "artifact_bytes": 88645,
+        "archive_sha256": "b2ab5d8ba38e5d6a27c4ba1e92186227603f59b4ce379bd98301c18c58fa8a88",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "31/31",
+        "source_sha_match": true,
+        "bt_exact_pin_and_hash": "PASS_5_OF_5",
+        "external_assets": "PASS_94_OF_94",
+        "eight_package_build": "PASS",
+        "installed_prefix": "PASS_8_OF_8",
+        "pip_check": "PASS_No_broken_requirements_found",
+        "bt_regression": "PASS_14_OF_14",
+        "rosdep": "FAIL_6_ament_python_keys_and_ros_jazzy_mujoco_ros2_control_msgs",
+        "owner": "NOT_RUN"
+      },
+      "r05": {
+        "status": "CANDIDATE_PREPARED",
+        "scope": "exact guide adds declared message package; explicit tool/import proof, skip only non-resolvable ament_python build-type with existing Ch14 precedent; previous BT extraction keys unchanged; all actual rosdep failures remain fatal",
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml"
       }
     }
   },

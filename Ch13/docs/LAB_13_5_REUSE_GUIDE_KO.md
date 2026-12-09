@@ -24,14 +24,19 @@ sudo apt update
 sudo apt install git curl build-essential cmake \
   python3-venv python3-pip python3-colcon-common-extensions python3-pytest \
   libssl-dev libegl1 libgl1-mesa-dri \
-  ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-tf2-tools
+  ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-tf2-tools \
+  ros-jazzy-mujoco-ros2-control-msgs
 
 source /opt/ros/jazzy/setup.bash
 ros2 pkg prefix nav2_bringup
 ros2 pkg prefix nav2_regulated_pure_pursuit_controller
+ros2 pkg prefix mujoco_ros2_control_msgs
+/usr/bin/python3 -c 'from mujoco_ros2_control_msgs.msg import FreeJointStateArray; import setuptools, colcon_core, colcon_ros'
 dpkg-query -W ros-jazzy-nav2-bringup ros-jazzy-nav2-controller \
   ros-jazzy-nav2-velocity-smoother
 ```
+
+`mujoco_ros2_control_msgs`는 재사용한 비전 패키지의 선언된 메시지 의존성이다. 메시지 패키지 설치는 전체 MuJoCo ROS 플러그인 설치를 의미하지 않는다. `ament_python`은 colcon 빌드 유형이며 apt 패키지명이 아니므로, 실제 setuptools/colcon import 및 빌드로 확인한다.
 
 기대 결과는 Ubuntu `24.04`, Python `3.12.x`, ROS 패키지 경로와 설치 버전이다. 이 책의 통과 기록은 Nav2 `1.3.13`이다. [검증 당시 패키지 목록](../evidence/section_13_5_reuse/r5_preflight_20261103_v2/nav2_packages.txt)과 비교한다. apt가 다른 버전을 제공하면 아래 기록을 그대로 재현했다고 표시하지 말고 별도 환경으로 검증한다. ROS2 저장소 미설정으로 `Unable to locate package`가 나오면 위 공식 설치 절차의 저장소 설정부터 확인한다.
 

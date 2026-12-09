@@ -69,13 +69,15 @@ for pkg in "${packages[@]}"; do
   printf '%s %s\n' "$pkg" "$prefix"
 done | tee "$OUT/installed-prefixes.log"
 # BT deps are separately verified by exact deb hashes and actual imports.
+# ament_python is a build type (not a rosdep key); prove tooling and all 8 build prefixes.
+/usr/bin/python3 -c 'import setuptools, colcon_core, colcon_ros; from mujoco_ros2_control_msgs.msg import FreeJointStateArray; print("AMENT_PYTHON_TOOLS_AND_MUJOCO_MSGS_PASS")' | tee "$OUT/build-tool-and-msgs.log"
 if ! command -v rosdep >/dev/null; then apt-get install -y python3-rosdep; fi
 if [ ! -e /etc/ros/rosdep/sources.list.d/20-default.list ]; then rosdep init; fi
 rosdep update --rosdistro jazzy > "$OUT/rosdep-update.log" 2>&1
 dirs=()
 for pkg in "${packages[@]}"; do dirs+=("Ch13/ros2_ws/src/$pkg"); done
 set +e
-rosdep check --from-paths "${dirs[@]}" --ignore-src --rosdistro jazzy --skip-keys 'py_trees py_trees_ros' > "$OUT/rosdep-check.log" 2>&1
+rosdep check --from-paths "${dirs[@]}" --ignore-src --rosdistro jazzy --skip-keys 'ament_python py_trees py_trees_ros' > "$OUT/rosdep-check.log" 2>&1
 rc=$?
 set -e
 printf '%s\n' "$rc" > "$OUT/rosdep-exit.txt"
