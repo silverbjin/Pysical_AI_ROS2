@@ -140,7 +140,9 @@ class GaitObserver(Observer):
                 for i,pair in enumerate(pairs):
                     if all(h[leg]>=.02 and leg not in supported for leg in pair) and all(leg in supported for leg in pairs[1-i]):
                         if not switches or switches[-1][1]!=i:switches.append((t,i))
+            drift=np.asarray(rows[-1]['odom']['p'][:2])-np.asarray(rows[0]['odom']['p'][:2])
             result['stationary_trot']=dict(active_window_s=moving[-1]['t']-moving[0]['t'],lift_m=peaks,
+                actual_xy_displacement_m=drift.tolist(),actual_xy_drift_m=float(np.linalg.norm(drift)),
                 diagonal_switches=switches,baseline_foot_center_z_m=baseline)
             require(len(switches)>=4 and moving[-1]['t']-moving[0]['t']>=1.,'two actual diagonal cycles not demonstrated')
             require(self.state.get('state')=='STAND','preview did not recover to stand')

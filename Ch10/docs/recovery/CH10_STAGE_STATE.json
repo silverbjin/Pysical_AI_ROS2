@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G06",
-  "status": "G06_PREVIEW_STARTUP_CANCEL_FIX_CI_PENDING",
-  "next": "WAIT_G06_RETRY_CI_TERMINAL_JOIN",
+  "status": "G06_GAIT_PROFILE_CANDIDATE_CI_PENDING",
+  "next": "WAIT_G06_PROFILE_CI_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -39,7 +39,10 @@
     "G06_DYNAMIC_GAIT_HARNESS_IMPLEMENTED",
     "G07_EIGHT_GUIDE_RECOVERY_ADDENDA_PREPARED_IN_PARALLEL",
     "G06_ATTEMPT_01_RAW_JOIN",
-    "G06_STARTUP_READINESS_CANCEL_CANDIDATE_FIX"
+    "G06_STARTUP_READINESS_CANCEL_CANDIDATE_FIX",
+    "G06_ATTEMPT_02_RAW_JOIN",
+    "G06_PREVIEW_STARTUP_RECOVERY_OBSERVED",
+    "G07_VIEWER_CANDIDATE_PREPARED_IN_PARALLEL"
   ],
   "pending": [
     "G03_G08",
@@ -413,6 +416,47 @@
       "shutdown_red": false,
       "remaining_owned_groups": false,
       "root_cause": "preview startup cancellation paths treat first nonzero /clock or incomplete graph discovery as an operational fault; exact initiating event was not recorded in original state telemetry; correction + added telemetry must be verified"
+    },
+    {
+      "run_id": 48194077540,
+      "job_id": 147929139089,
+      "source_sha": "7b8ad08c29fd6f44d849460768e7190339534898",
+      "artifact_id": 16232876157,
+      "artifact_sha256": "a4ed7b2ed2396c5d410fffa5a8e721837ec865dd9910c8a370f90abbb1934d80",
+      "raw_sha256": "83102d29e37307940f922b79891b0a811a04b8e5ed9ccd5c754edf6f26a9b3b5",
+      "conclusion": "failure",
+      "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+      "mission": "NOT_RUN",
+      "actual_states": {
+        "STAND_UP": 57,
+        "LOCOMOTION": 28,
+        "RECOVERY": 6,
+        "STAND": 23
+      },
+      "preview_cancelled": false,
+      "active_window_s": 2.38,
+      "diagonal_switches": 2,
+      "peak_lift_m": {
+        "fl": 0.037440229752818854,
+        "fr": 0.03717668908335059,
+        "rl": 0.021472701105959613,
+        "rr": 0.020005929807740463
+      },
+      "max_tilt_deg": 2.7347052274690045,
+      "observed_x_drift_m": -0.40959258621689515,
+      "remaining_owned_groups": false,
+      "shutdown_red": false
     }
-  ]
+  ],
+  "g07_preparation": {
+    "branch": "feat/ch10-g07-viewer-prep",
+    "source_sha": "a63179ebb85d156521b67a00bec83eda93bfbc71",
+    "scope": "educational scripts only, no promotion"
+  },
+  "gait_profile_candidate": {
+    "gait_period_s": 0.8,
+    "frequency_hz": 1.25,
+    "step_height_m": 0.07,
+    "scope": "explicit candidate parameters for G06 only; runtime default unchanged; no acceptance until raw results"
+  }
 }
