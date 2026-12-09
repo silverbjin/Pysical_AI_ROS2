@@ -68,3 +68,11 @@ gz topic -l | grep my_quadruped
 - [ ] 현행 코드만으로 안정적 보행이 입증되지 않았다는 한계 서술
 
 연결 문서: [SECTION_10_8_REPORT_KO.md](SECTION_10_8_REPORT_KO.md)
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- 기립 G05: 실제 자유 동적 모델에서 10.03 simulated s, 0.430deg 최대 tilt, 0.376mm drift, 4발 접촉. 단일 다리 격리 결과도 G05 보고서 참조.
+- 제자리 스텝: 새 Gazebo 세션에서 `trot_gait_preview`만 실행한다. 기립 이후 제한된 3초 preview 및 복귀. 기존 stand_up과 동시에 실행하지 않는다. G06 actual diagonal/lift gate와 전진/회전/zero/expiry 검수 원본으로 최종 수치를 기입한다.
+- 10N/50N 외란은 별도 리셋된 세션에서 0.2 simulated s 측방향 힘 실험. 생존/복구를 가정하지 않고 적용 힘·자세·낙상·안전 중단을 기록한다. G06 외란 검수 전 실행 성공으로 기록하지 않는다.
+- 최종 WSLg 실습 PASS는 G08 사용자 PC 증거 후 판정. 과거 실패, 다른 보행 패턴 NOT_RUN 및 현재 HOLD를 보존한다.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

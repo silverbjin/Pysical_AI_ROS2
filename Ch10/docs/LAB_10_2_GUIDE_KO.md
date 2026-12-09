@@ -31,7 +31,7 @@ python3 -m compileall -q src/my_quadruped_bot/my_quadruped_bot
 ## 3. 절별 따라하기
 
 ```bash
-cd Ch10/ros2_ws
+ # 아래 명령은 Ch10/ros2_ws에서 실행
 PYTHONPATH=src/my_quadruped_bot python3 - <<'PY'
 from my_quadruped_bot.gait_planner import GaitPlanner
 p = GaitPlanner('trot', 0.5)
@@ -67,3 +67,10 @@ PY
 - [ ] Gazebo 관련 주장은 실제 시뮬레이션 실행과 센서/관절 실측 결과를 동반
 
 > 주의: 수학적 궤적 또는 메시지 발행 확인만으로 실제 발 접촉·전진·낙상 방지 능력이 검증되는 것은 아니다.
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- `ros2 run my_quadruped_bot gait_planner`는 실제 phase-table 진입점이다. Python 단독 import 예제도 유지한다.
+- `update(dt)`는 시간만 갱신하며 반환값은 None이다. 반드시 `get_leg_states()`에서 `(phase,is_swing)`을 받는다. 큰 dt는 modulo, 음수·비유한 dt는 거부한다.
+- G03에서 네 gait의 400개 위상 샘플/패턴 및 duty를 확인했다. 접촉은 물리 검수와 분리한다.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

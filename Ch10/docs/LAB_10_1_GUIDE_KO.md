@@ -62,3 +62,10 @@ ros2 node list
 - [ ] Gazebo 관련 주장은 실제 시뮬레이션 실행과 센서/관절 실측 결과를 동반
 
 > 주의: 수학적 궤적 또는 메시지 발행 확인만으로 실제 발 접촉·전진·낙상 방지 능력이 검증되는 것은 아니다.
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- 100Hz `quadruped_controller`와 50Hz `quadruped_controller_ros2`는 공통 FSM/IK 코어를 사용한다. 각각 독립 진입점이며 동시 실행하지 않는다.
+- `/joint_states`는 Gazebo 측정 전용; 12개 `Float64` 목표는 `/model/my_quadruped/joint/<joint_name>/cmd_pos`에 발행한다. G04 CI 실통신 검수 15개 통과, 물리 이동 성공과 구별한다.
+- Gazebo 실행 후 단일 제어기를 시작한다. `ros2 topic info -v /joint_states`, `ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos`, `ros2 node info /quadruped_controller`로 명령/측정 권한을 확인한다. 기존 기구학 불일치는 G00 역사 증거, 수정 정합은 G02 증거 참조.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

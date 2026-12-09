@@ -31,7 +31,7 @@ python3 -m compileall -q src/my_quadruped_bot/my_quadruped_bot
 ## 3. 절별 따라하기
 
 ```bash
-cd Ch10/ros2_ws
+ # 아래 명령은 Ch10/ros2_ws에서 실행
 MPLBACKEND=Agg python3 test_ik.py
 MPLBACKEND=Agg python3 test_ik_interactive.py
 ros2 run xacro xacro src/my_quadruped_bot/urdf/robot.urdf.xacro > /tmp/ch10_robot.urdf
@@ -64,3 +64,18 @@ check_urdf /tmp/ch10_robot.urdf
 - [ ] Gazebo 관련 주장은 실제 시뮬레이션 실행과 센서/관절 실측 결과를 동반
 
 > 주의: 수학적 궤적 또는 메시지 발행 확인만으로 실제 발 접촉·전진·낙상 방지 능력이 검증되는 것은 아니다.
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- 실제 URDF: hip 원점 x=±0.25, y=±0.10m, lateral ±0.05m, thigh/calf 각각 0.25m, pitch origin +1.2/-2.4rad, 축 +X/+Y/+Y. 링크 시각 길이와 joint origin을 혼동하지 않는다.
+- G00 기존 목표 오차 268.821mm, G02 실제 확장 XML 독립 FK 최대 2.55e-14m, 4,064 유효 목표/24 음성 사례 통과. `solve(x,y,z,is_right_leg=False)`는 URDF 명령각 또는 None; clamp로 도달 실패를 숨기지 않는다.
+- 리포지토리 루트에서 다음 독립 검수 실행: 
+
+```bash
+mkdir -p /tmp/ch10-ik-evidence
+xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > /tmp/ch10-ik-evidence/robot.urdf
+check_urdf /tmp/ch10-ik-evidence/robot.urdf
+python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf /tmp/ch10-ik-evidence/robot.urdf --out /tmp/ch10-ik-evidence
+```
+- 기존 교육 시각화의 독립 FK 교정은 G07 소스 작업 및 CI 후 최종 확정한다. 현 시점에 구버전 viewer 출력을 PASS 근거로 사용하지 않는다.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

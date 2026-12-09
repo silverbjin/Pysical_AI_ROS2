@@ -62,3 +62,10 @@ ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos
 - [ ] 현행 코드만으로 안정적 보행이 입증되지 않았다는 한계 서술
 
 연결 문서: [SECTION_10_5_REPORT_KO.md](SECTION_10_5_REPORT_KO.md)
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- 공통 FSM은 measured joint 12개 확인 → 6초 기립 ramp → STAND → LOCOMOTION → RECOVERY → STAND. 실제 물리 기립 G05 통과. 동적 G06은 별도 게이트.
+- `ros2 topic echo /trot_controller/state`로 상태/active gait/amplitude/command freshness 확인. 0.5초 명령 만료가 있으므로 단발 pub은 이동량 시험이 아니다. 동적 검수 승인 이후 별도 터미널에서 `ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.05}}'`를 짧게 사용하고 Ctrl-C 후 만료/실측 정지를 확인한다. 안전 자세를 잃으면 Gazebo 정지.
+- 모델·제어기 하나씩, 시뮬레이션 전용. 정지 수치와 실제 접지/pose는 G06 결과로 확정한다.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

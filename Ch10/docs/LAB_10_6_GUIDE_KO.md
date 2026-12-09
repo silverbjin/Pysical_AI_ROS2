@@ -25,7 +25,7 @@ ros2 pkg executables my_quadruped_bot
 ## 3. 실제 명령 (한 줄씩 실행)
 
 ```bash
-cd Ch10/ros2_ws
+ # 아래 명령은 Ch10/ros2_ws에서 실행
 PYTHONPATH=src/my_quadruped_bot python3 - <<'PY'
 from my_quadruped_bot.generalized_gait_planner import GAIT_LIBRARY,GeneralizedGaitPlanner
 for k,g in GAIT_LIBRARY.items():
@@ -68,3 +68,10 @@ ros2 service list -t | grep set_gait || true
 - [ ] 현행 코드만으로 안정적 보행이 입증되지 않았다는 한계 서술
 
 연결 문서: [SECTION_10_6_REPORT_KO.md](SECTION_10_6_REPORT_KO.md)
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- G03 phase table/neutral transition 수치 PASS, G04 ROS SetGait 서비스 실제 transport PASS. `GeneralizedGaitPlanner.set_gait`는 cycle-boundary scheduler; 실시간 제어기는 별도로 amplitude=0인 중립 자세를 경유한다.
+- Gazebo와 단일 `trot_controllerFSM`를 시작하고 STAND 확인 후 `ros2 service call /set_gait my_robot_interfaces/srv/SetGait "{gait_name: pace}"` 및 `ros2 topic echo /trot_controller/state`로 requested/active를 구분한다. `bound`와 `crawl`도 같은 방법으로 정지 상태에서 구성만 확인한다. 서비스 성공이 실제 물리 동적 보행 PASS는 아니다.
+- 비트롯 동적 보행은 별도 실제 검수 없으면 NOT_RUN으로 유지한다.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

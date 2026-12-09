@@ -65,3 +65,10 @@ ros2 param set /quadruped_controller gait_type pace
 - [ ] 현행 코드만으로 안정적 보행이 입증되지 않았다는 한계 서술
 
 연결 문서: [SECTION_10_7_REPORT_KO.md](SECTION_10_7_REPORT_KO.md)
+
+## 회복 브랜치 적용 사항 (G07 준비)
+- 50Hz 진입점은 실제 12개 Float64 명령을 생성하며 /joint_states에 명령을 발행하지 않는다. `alpha`(0~1, 0 제외), `step_freq`(0.5~3Hz), `gait_type` 및 `step_height`(0~0.08m) 검증/적용. `ros2 topic echo /quadruped_controller/state`로 적용 상태 확인.
+- TF는 odom → base_footprint → base_link. 첫 링크는 명령 적분 추정, 나머지는 RSP와 실제 관절 상태; ground truth와 다르다. `ros2 run tf2_ros tf2_echo odom base_footprint`로 연결 확인. 단일 제어권 유지.
+- G04 50Hz synthetic feedback 실제 ROS transport 검수 통과. G06 실제 동적 보행 및 G08 GUI 독자환경 검수와 구분한다.
+
+> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
