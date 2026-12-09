@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_BT_EXACT_SNAPSHOT_R02_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_READER_INSTALL_R03_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -157,7 +157,9 @@
     "W08_R01_LATEST_HEAD_MATRIX_REGISTRY_AND_AGENT_RECHECK",
     "W08_R01_READER_SPARSE_CONFIG_AND_HELPER_CORRECTION",
     "W08_READER_INSTALL_R01_TERMINAL_RAW_JOIN_12_OF_12_FAIL",
-    "W09_CH14_FULL_TREE_PRELIMINARY_SOURCE_IMPACT"
+    "W09_CH14_FULL_TREE_PRELIMINARY_SOURCE_IMPACT",
+    "W08_BT_SNAPSHOT_R02_TERMINAL_RAW_JOIN_15_OF_15_FAIL",
+    "W09_R01_CH10_RUNTIME_QA_TREE_4_OF_4_STATIC_RECHECK"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1960,7 +1962,7 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "R01_FAIL_R02_EXACT_SNAPSHOT_PROBE_PREPARED",
+      "status": "R02_TLS_FAIL_R03_SAME_UPSTREAM_VERSION_REBUILD_CANDIDATE",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
@@ -1995,10 +1997,64 @@
         "next": "W08_BT_EXACT_SNAPSHOT_PROBE_R02"
       },
       "r02": {
-        "status": "PREPARED",
-        "scope": "exact locked deb retrieval probe only; no frozen files changed; no install or execution",
-        "workflow": ".github/workflows/ch13-w08-bt-exact-probe.yml",
-        "snapshot_candidate": "https://snapshots.ros.org/jazzy/2026-10-05/ubuntu/"
+        "status": "FAIL_TLS_HOSTNAME_VERIFICATION",
+        "run_id": 48232289131,
+        "job_id": 148058836864,
+        "source_pin": "7deeb8e2d3dc1dc2c5f500e69a18429a650a69a2",
+        "started_utc": "2026-12-09T04:57:04Z",
+        "terminal_utc": "2026-12-09T04:58:18Z",
+        "conclusion": "failure",
+        "artifact_id": 16251035160,
+        "artifact_bytes": 6485,
+        "archive_sha256": "0392c4e5c9e73647a28f466cc3b5afa062dddda9c3a9c4e06bdba8d8b716b0c7",
+        "independent_inner_sha256": "15/15",
+        "independent_zip_crc": "PASS",
+        "source_sha_match": true,
+        "old_debs_recovered": 0,
+        "tls_bypass": false,
+        "decision": "official current APT index reports same upstream version, new rebuild suffix; verify exact bytes and API separately",
+        "candidates": [
+          {
+            "package": "ros-jazzy-py-trees-ros",
+            "historical": "2.6.0-1noble.20261006.034533",
+            "historical_sha256": "ad720943b8e008ea4c1bbf5b57926576b2dffd8e046b65875b0a85f41f7b4489",
+            "candidate": "2.6.0-1noble.20261105.102359",
+            "candidate_sha256": "36736d6bb576820532be8f10cf813d90268b3c1ba703c1f342f5eafb02328dbf",
+            "size": 106294
+          },
+          {
+            "package": "ros-jazzy-py-trees-ros-interfaces",
+            "historical": "2.1.2-1noble.20260911.113643",
+            "historical_sha256": "7efb8737c16f719c587c45bf634a673f23eea7375c0bff74c7a0faea28238876",
+            "candidate": "2.1.2-1noble.20261105.060542",
+            "candidate_sha256": "4a35043d37c9bf3a5d90c3d86eeea75ac6e36a19105c1c3ea125677f0fb57708",
+            "size": 583118
+          }
+        ]
+      },
+      "r03": {
+        "status": "CANDIDATE_PREPARED",
+        "pins": [
+          {
+            "package": "ros-jazzy-py-trees-ros",
+            "historical": "2.6.0-1noble.20261006.034533",
+            "historical_sha256": "ad720943b8e008ea4c1bbf5b57926576b2dffd8e046b65875b0a85f41f7b4489",
+            "candidate": "2.6.0-1noble.20261105.102359",
+            "candidate_sha256": "36736d6bb576820532be8f10cf813d90268b3c1ba703c1f342f5eafb02328dbf",
+            "size": 106294
+          },
+          {
+            "package": "ros-jazzy-py-trees-ros-interfaces",
+            "historical": "2.1.2-1noble.20260911.113643",
+            "historical_sha256": "7efb8737c16f719c587c45bf634a673f23eea7375c0bff74c7a0faea28238876",
+            "candidate": "2.1.2-1noble.20261105.060542",
+            "candidate_sha256": "4a35043d37c9bf3a5d90c3d86eeea75ac6e36a19105c1c3ea125677f0fb57708",
+            "size": 583118
+          }
+        ],
+        "scope": "8-package ordinary reader build/install/audit, exact candidate hashes, four existing BT test files; no full mission or WSL2",
+        "frozen_source_change": "only Ch13/scripts/reuse_13_7/prepare_bt_deps.sh from ee8fc6cd4e7e882fe316fba4922593bcba112a0b; old manifests unchanged; current source freeze required",
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml"
       }
     }
   },
@@ -2173,6 +2229,20 @@
       "stage_transition": false,
       "owner_new_run": "NOT_RUN",
       "limitations": "G01 historical absolute semantic FAIL; GUI/native WSL2/full manuscript/rights/general Ctrl-C unresolved; GPU/TRT optional scope review pending"
+    },
+    "ch10_r01_static_recheck": {
+      "status": "RECHECK_STATIC_RUNTIME_QA_TREE_IDENTITY_4_OF_4",
+      "comparison_pin": "7deeb8e2d3dc1dc2c5f500e69a18429a650a69a2",
+      "owner_runtime_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "development_main": "34df56bfec11897bdf667d519347f88450c2994b",
+      "reader_main": "084c967bffa01f4690fc0c78b39ff39f116a0441",
+      "runtime_tree": "962e9435b85f55b2ff5859524cc26532952f3f1a",
+      "qa_tree": "5b22e72a95e6251db4b49a73b70c784465671a0d",
+      "acceptance_receipt_blob": "0662dd18834a4ba448536e58bf749ef641643eb4",
+      "publication_receipt_blob": "3cda4db699b36b9456622af7b47e3abd2fe83a7c",
+      "accepted_labs": 8,
+      "scope": "static only; preserve limitations; independent original raw review and reader command qualification pending",
+      "stage_transition": false
     }
   },
   "ch10_l4_integration": {

@@ -4,16 +4,16 @@
 
 ## 다운로드와 준비
 
-아래 명령은 저장소 루트에서 실행한다. 게시 전에는 로컬 `feat/ch13-section-13-7` 작업본을 사용한다. 원격에 아직 없는 branch를 다운로드할 수 있다고 가정하지 않는다. 게시 여부와 실행 인수는 SECTION_13_7_REPORT_KO.md를 확인한다.
+아래 명령은 저장소 루트에서 실행한다. 현재 독자 소스는 원격 `main`에서 받는다. 과거 13.7 개발 브랜치와 동결 인수는 SECTION_13_7_REPORT_KO.md를 참조한다. 현재 소스의 신규 설치·실행 검수와 과거 인수는 구분한다.
 
-공개 저장소는 https://github.com/silverbjin/Pysical_AI_ROS2 이다. 13.7 branch 게시 후에는 새 폴더에서 다음과 같이 받는다.
+공개 저장소는 https://github.com/silverbjin/Pysical_AI_ROS2 이다. 새 폴더에서 다음과 같이 받는다.
 
 ```bash
-git clone --filter=blob:none --sparse --single-branch --branch feat/ch13-section-13-7 \
+git clone --filter=blob:none --sparse --single-branch --branch main \
  https://github.com/silverbjin/Pysical_AI_ROS2.git Pysical_AI_ROS2_13_7
 cd Pysical_AI_ROS2_13_7
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config \
- Ch13/scripts/reuse_13_5 Ch13/scripts/reuse_13_6 Ch13/scripts/reuse_13_7 \
+ Ch13/scripts Ch13/evidence/section_13_5_reuse/r0-20261102 \
  Ch13/ros2_ws/src/ch13_reuse_wire Ch13/ros2_ws/src/ch13_navigation_reuse \
  Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/ch13_manipulation_reuse \
  Ch13/ros2_ws/src/ch13_piper_moveit_config Ch13/ros2_ws/src/ch13_manipulation_planner \
@@ -21,7 +21,7 @@ git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config \
 git rev-parse HEAD
 ```
 
-[13.6 준비 가이드](LAB_13_6_REUSE_GUIDE_KO.md)와 그 가이드가 참조하는13.5 준비에서 Ubuntu24.04/ROS2 Jazzy, Nav2/MoveIt/TRAC-IK, 기존 시뮬레이터 venv, 원본94자산을 준비한다. 소스는13.7 branch를 사용하고 13.6 build 명령 대신 아래를 사용한다. 자산 위치는 저장소 상위 `upstream-iit-locomanipulation-d010212`다. 모델·가중치는 저장소에서 재배포하지 않는다. `Ch13/config`를 빼면 vision 설치가 실패한다.
+[13.6 준비 가이드](LAB_13_6_REUSE_GUIDE_KO.md)와 그 가이드가 참조하는13.5 준비에서 Ubuntu24.04/ROS2 Jazzy, Nav2/MoveIt/TRAC-IK, 기존 시뮬레이터 venv, 원본94자산을 준비한다. 현재 main 작업 트리를 유지하고 13.6 build 명령 대신 아래를 사용한다. 자산 위치는 저장소 상위 `upstream-iit-locomanipulation-d010212`다. 모델·가중치는 저장소에서 재배포하지 않는다. `Ch13/config`를 빼면 vision 설치가 실패한다.
 
 기존 ROS 환경에 BT 의존성을 더하는 표준 방법은 다음과 같다. 전역 pip3 설치는 하지 않는다.
 
@@ -41,7 +41,14 @@ bash Ch13/scripts/reuse_13_7/build.sh
 
 새 빌드는6개 기존 패키지와 새 `ch13_mission_orchestration`을 설치한다. 기존 R2/R5/13.6 개발·검증 경로 및 realpath가 겹치는 경로는 거절한다. 기존 env.sh의13.6 기본값을 사용하지 않는다. 각 터미널에서 두 export를 동일하게 지정하고 실행은13.7 env.sh로 감싼다. ROS CLI는 시스템 Python, 시뮬레이터는 지정 venv를 사용하며 터미널 전체에 venv를 activate하지 않는다. ROS_DOMAIN_ID135·localhost·CPU 제한은 실행 도구 안에서만 설정한다.
 
-13.7 실행은 해당 명령에만 적용되는 Python startup 경로로 ROS apt Python 의존성을 venv 뒤에서 찾는다. venv의 NumPy/torch/MuJoCo 우선순위와 전역 설정은 보존한다. 시스템 Python에서 import 성공했다고 실제 venv 실행도 성공한다고 가정하지 않는다. 현재 기본 동결은 section_13_7_bt_v7.json이며 과거 동결은 해당 준비/실행 이력이다. 실제 인수의 정확한 소스 범위(v3 정상/저전력, v5 파지 취소/기본 경로)는 결과 보고서를 따른다.
+13.7 실행은 해당 명령에만 적용되는 Python startup 경로로 ROS apt Python 의존성을 venv 뒤에서 찾는다. venv의 NumPy/torch/MuJoCo 우선순위와 전역 설정은 보존한다. 시스템 Python에서 import 성공했다고 실제 venv 실행도 성공한다고 가정하지 않는다. 과거 section_13_7_bt_v7.json은 해당 준비/실행 이력이며 변경하지 않는다. 현재 소스로 실제 사례를 실행할 때는 같은 터미널에서 아래처럼 새 이름의 freeze를 만들고 CH13_REUSE_FREEZE로 지정한다. 실제 인수의 정확한 소스 범위(v3 정상/저전력, v5 파지 취소/기본 경로)는 결과 보고서를 따른다.
+
+현재 소스로 실제 사례를 실행할 때만 아래 명령을 사용한다. 모의 사례에는 필요하지 않다. 기존 파일을 덮어쓰지 않는다.
+
+```bash
+export CH13_REUSE_FREEZE="$PWD/Ch13/dependencies/my_bt_$(date +%Y%m%d_%H%M%S).json"
+bash Ch13/scripts/reuse_13_7/env.sh Ch13/scripts/reuse_13_7/freeze_runtime.py write "$CH13_REUSE_FREEZE"
+```
 
 ## 13.7.1~3: 미션을 트리로 표현하기
 
