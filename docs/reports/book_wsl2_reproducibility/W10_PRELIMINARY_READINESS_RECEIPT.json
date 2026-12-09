@@ -6,7 +6,7 @@
   "gates": {
     "A01": {
       "status": "HOLD",
-      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair."
+      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven."
     },
     "A02": {
       "status": "HOLD",
@@ -14,7 +14,7 @@
     },
     "A03": {
       "status": "HOLD",
-      "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending."
+      "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD."
     },
     "A04": {
       "status": "HOLD",
@@ -59,7 +59,7 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+  "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
   "latest_completed_ci": {
     "status": "PASS_OFFLINE_DIAGNOSTIC_ONLY",
     "run_id": 48249955053,
@@ -104,8 +104,8 @@
     "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
   },
   "blockers": {
-    "W08": "Current Basic physical failure remains; causal repair or verified safe supported scope required, no criterion change",
-    "W09_R01": "Ch10 independent raw archive/command JOIN remains",
+    "W08": "Turn translation / tolerance exit established; unique repair not proven; isolate response before mission retry.",
+    "W09_R01": "4/4 historical job notification results rejoined; independent raw archive/command JOIN remains.",
     "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
     "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
     "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending",
@@ -114,5 +114,11 @@
     "rights": "Existing model provenance and optional scope HOLD retained"
   },
   "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
-  "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json"
+  "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
+  "causal_diagnostic": {
+    "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
+    "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
+    "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+    "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+  }
 }

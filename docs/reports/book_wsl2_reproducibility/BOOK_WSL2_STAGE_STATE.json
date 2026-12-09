@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+  "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -169,7 +169,9 @@
     "W09_R02_WAREHOUSE_READER_R02_TERMINAL_RAW_JOIN_15_OF_15_CH07_PASS_CH06_REUSED",
     "W08_R07_TERMINAL_RAW_JOIN_33_OF_33_INSTALL_CI_SCOPED_PASS",
     "W08_BASIC_R02_TERMINAL_RAW_JOIN_84_OF_84_INSTALL_PASS_PHYSICAL_FAIL",
-    "W08_BASIC_OFFLINE_CONTACT_GEOMETRY_407_SOURCE_94_ASSETS_1175_POSES_JOIN"
+    "W08_BASIC_OFFLINE_CONTACT_GEOMETRY_407_SOURCE_94_ASSETS_1175_POSES_JOIN",
+    "W08_BASIC_R02_CAUSAL_TRAJECTORY_OFFLINE_JOIN",
+    "W09_R01_CH10_4_HISTORICAL_NOTIFICATION_RESULTS_REJOIN"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2214,7 +2216,7 @@
       "workflow": ".github/workflows/ch13-w08-basic-reader.yml",
       "runner": "Ch13/scripts/verify_w08_reader_basic.sh",
       "previous_install_run": 48239895377,
-      "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+      "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
       "run_id": 48240920549,
       "job_id": 148087492082,
       "source_pin": "dd3185ed3746aa38f5301d9f73c661003234cc6f",
@@ -2372,6 +2374,12 @@
         "owner_actual": "NOT_RUN",
         "receipt": "W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_RECEIPT.json",
         "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
+      },
+      "causal_trajectory_review": {
+        "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
+        "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
+        "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+        "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
       }
     }
   },
@@ -3086,6 +3094,13 @@
       "unexpected_missing_literal_path_tokens": 0,
       "limitations": "Regex candidate token subset only. Does not cover all dynamically composed paths, relative working directories, shell continuations, dependency imports, installed ROS entrypoints, required vs optional semantics or manuscript comparison.",
       "receipt": "W09_R05_LITERAL_PATH_CANDIDATE_REVIEW_RECEIPT.json"
+    },
+    "ch10_r01_notification_rejoin": {
+      "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
+      "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
+      "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+      "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
+      "scope": "4/4 historical notification terminal results reaccessed, not raw archive"
     }
   },
   "ch10_l4_integration": {
@@ -3341,7 +3356,7 @@
     "gates": {
       "A01": {
         "status": "HOLD",
-        "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair."
+        "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven."
       },
       "A02": {
         "status": "HOLD",
@@ -3349,7 +3364,7 @@
       },
       "A03": {
         "status": "HOLD",
-        "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending."
+        "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD."
       },
       "A04": {
         "status": "HOLD",
@@ -3394,7 +3409,7 @@
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+    "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
     "latest_completed_ci": {
       "status": "PASS_OFFLINE_DIAGNOSTIC_ONLY",
       "run_id": 48249955053,
@@ -3439,8 +3454,8 @@
       "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
     },
     "blockers": {
-      "W08": "Current Basic physical failure remains; causal repair or verified safe supported scope required, no criterion change",
-      "W09_R01": "Ch10 independent raw archive/command JOIN remains",
+      "W08": "Turn translation / tolerance exit established; unique repair not proven; isolate response before mission retry.",
+      "W09_R01": "4/4 historical job notification results rejoined; independent raw archive/command JOIN remains.",
       "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
       "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
       "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending",
@@ -3449,6 +3464,12 @@
       "rights": "Existing model provenance and optional scope HOLD retained"
     },
     "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
-    "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json"
+    "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
+    "causal_diagnostic": {
+      "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
+      "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
+      "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+      "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+    }
   }
 }

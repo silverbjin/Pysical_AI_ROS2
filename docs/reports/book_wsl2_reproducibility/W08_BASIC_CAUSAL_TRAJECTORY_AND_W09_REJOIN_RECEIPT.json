@@ -1,0 +1,185 @@
+{
+  "kind": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+  "date_kst": "2026-12-09",
+  "parent": "451f11aa51bceb3680d2a78b927e0625ca06a764",
+  "input": {
+    "run_id": 48242271555,
+    "artifact_id": 16255830741,
+    "source_pin": "ad0e75b9830380f19ac06cb76dc0974190cbf7cd",
+    "bytes": 17056083,
+    "sha256": "5fdeece272df0030168fe83b7303bbf478cfabb7014dd6dfc2febf0dfbbb5113",
+    "zip_crc": "PASS",
+    "inner_hashes": "84/84",
+    "engine_samples_after_release": 3272,
+    "bag_messages": 47032
+  },
+  "trajectory": {
+    "closest": {
+      "sim_s": 54.36,
+      "xy_m": 0.003978457929089579,
+      "yaw_rad": 0.23363458904365303,
+      "vx": 0,
+      "wz": -0.097
+    },
+    "leave_xy": {
+      "sim_s": 55.92,
+      "xy_m": 0.01522235706565426,
+      "yaw_rad": 0.06842815879545705,
+      "vx": 0,
+      "wz": -0.1
+    },
+    "positive_vx": {
+      "sim_s": 55.96,
+      "xy_m": 0.015783800333572857,
+      "yaw_rad": 0.0635601700533325,
+      "vx": 0.0036,
+      "wz": -0.094
+    },
+    "first_yaw_ok": {
+      "sim_s": 56,
+      "xy_m": 0.016476024459720035,
+      "yaw_rad": 0.059515379249818944,
+      "vx": 0.0108,
+      "wz": -0.082
+    },
+    "turn": {
+      "start_sim_s": 59,
+      "end_sim_s": 87.28,
+      "consecutive_sampled_vx_zero_wz_nonzero": 1415,
+      "actual_xy_displacement_m": 0.245698273080994
+    },
+    "final": {
+      "sim_s": 95.54,
+      "xy_m": 0.3686463404966802,
+      "yaw_rad": 2.3619799243803126
+    },
+    "tolerances": {
+      "xy_m": 0.015,
+      "yaw_rad": 0.06
+    },
+    "interpretation": "Sampled actual translation during turning exits XY tolerance before yaw converges; positive vx then reappears; prolonged rotation also translates. Mechanism evidenced; unique cause (controller vs policy vs dynamics/transport) and safe repair NOT_PROVEN."
+  },
+  "bag": {
+    "navigation_status_samples": 5998,
+    "safe_cmd_samples": 5998,
+    "odom_samples": 6418,
+    "nearest_status": [
+      {
+        "sim_s": 54.342,
+        "vx": 0,
+        "wz": -0.09456
+      },
+      {
+        "sim_s": 55.922,
+        "vx": 0.015,
+        "wz": -0.075
+      },
+      {
+        "sim_s": 55.96,
+        "vx": 0.03,
+        "wz": -0.05
+      },
+      {
+        "sim_s": 56,
+        "vx": 0.035,
+        "wz": -0.025
+      }
+    ],
+    "limits": "No raw nav_cmd/smoothed_cmd intermediate messages; nearest samples not exact synchronized; safe_cmd payload not decoded."
+  },
+  "geometry": {
+    "method": "sampled 2D SAT measured rectangular footprint vs scenario obstacle rectangles, no costmap padding; broad phase not physical contact",
+    "table_leg_0": {
+      "overlap_samples": 429,
+      "first_sim_s": 59.92,
+      "last_sim_s": 86.04
+    },
+    "table_leg_1": {
+      "overlap_samples": 1374,
+      "first_sim_s": 68.08,
+      "last_sim_s": 95.54
+    },
+    "prior_candidate": "RR_calf/reuse_table_leg_1 positive separation 0.948mm, exact original collision NOT_PROVEN"
+  },
+  "history": {
+    "case": "0831b1ae-8328-4a4d-be22-219778dea20d",
+    "pin": "e16e6886954ad472f65971c4b19502844d0e4d43",
+    "sim_s": 55.43,
+    "xy_m": 0.01070117,
+    "yaw_rad": 0.03289568,
+    "source_identity": "406/407; BT prep difference",
+    "nav2": "1.3.13 historical / 1.3.14 current; relevant RPP checker source same",
+    "raw_archive_sha256": "d8f8465add420eae1e74f957ecd6140899962aacbca5493d493d90f5ea7c3e4a",
+    "raw_archive_reaccess": "NOT_RUN",
+    "note": "Historical PASS preserved; environment difference not proven causal."
+  },
+  "ch10": {
+    "kind": "HISTORICAL_SENTINELX_NOTIFICATION_RESULT_REJOIN_ONLY",
+    "jobs": [
+      {
+        "id": "job_64c848913cbc",
+        "pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+        "duration_s": 103.79,
+        "scope": "foundation",
+        "prior_manifest": "151c2e1cce768e9c40ff7c9ef16dd7adfe42acea900fd6723b99a2d1de7db460",
+        "status": "succeeded",
+        "exit_code": 0,
+        "output_truncated": false
+      },
+      {
+        "id": "job_a8a5f930f360",
+        "pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+        "duration_s": 91.82,
+        "scope": "repair foundation",
+        "prior_manifest": "9535e6ce06ffb4f2309ae072dd94aa867cd85162c5afa16413943451687dc4f9",
+        "status": "succeeded",
+        "exit_code": 0,
+        "output_truncated": false
+      },
+      {
+        "id": "job_9f2203c1f1c4",
+        "pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+        "duration_s": 92.55,
+        "scope": "dynamic",
+        "prior_manifest": "579b0523cfe73058fde83fa3dc9e43d7658e753d65e0ad2db5f1b8bd3f52c3b5",
+        "status": "succeeded",
+        "exit_code": 0,
+        "output_truncated": false
+      },
+      {
+        "id": "job_f790e9a15870",
+        "pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+        "duration_s": 98.04,
+        "scope": "force; 50N posture abort preserved",
+        "prior_manifest": "18e019426a7a9e2ed1239960ab4b80458169770d645975586fb88408c8455543",
+        "status": "succeeded",
+        "exit_code": 0,
+        "output_truncated": false
+      }
+    ],
+    "raw_archive_reaccess": "HOLD_OUTSIDE_ALLOWED_READ_PATH",
+    "prior_l4": "UNCHANGED"
+  },
+  "host": {
+    "online": true,
+    "agent": "0.23.60",
+    "running_jobs": 0,
+    "allowed_commands": 32,
+    "trusted_fetch_hosts": 0,
+    "task_specific_execution": "NOT_ADMITTED",
+    "no_policy_bypass": true
+  },
+  "proof": "ROS-2-_1203_L.pdf exact bytes unavailable; library search no exact result; Dropbox not connected",
+  "ch14": "Historical four CI rehearsal joins preserved; Owner original archive still unavailable",
+  "decision": {
+    "physical": "FAIL_PRESERVED",
+    "repair": "HOLD_NO_PROVEN_SAFE_CORRECTION",
+    "owner_actual": "NOT_RUN",
+    "new_ci": 0,
+    "new_runtime": 0,
+    "new_paid_resources": 0,
+    "no_main_merge": true,
+    "no_reader_publication": true,
+    "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+  }
+}
