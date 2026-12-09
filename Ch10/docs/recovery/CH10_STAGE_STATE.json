@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G08",
-  "status": "G08_REPAIR_FORCE_RUNNING",
-  "next": "WAIT_G08_REPAIR_FORCE_TERMINAL_JOIN",
+  "status": "G08_TECHNICAL_SCOPE_COMPLETE_WITH_DIAGNOSTIC_RED_AWAITING_L4",
+  "next": "READY_L4_USER_ACCEPTANCE",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -84,11 +84,12 @@
     "G08_REPAIR_DYNAMIC_DISPATCH",
     "G08_FOUNDATION_EVIDENCE_MATRIX_INTERIM_JOIN",
     "G08_REPAIR_DYNAMIC_TERMINAL_JOIN",
-    "G08_REPAIR_FORCE_DISPATCH"
+    "G08_REPAIR_FORCE_DISPATCH",
+    "G08_REPAIR_FORCE_TERMINAL_JOIN",
+    "G08_ALL_EIGHT_LAB_TECHNICAL_SCOPE_JOIN",
+    "G08_FINAL_NATIVE_TECHNICAL_REVIEW"
   ],
   "pending": [
-    "G08_WSL2_NATIVE_GUI_FINAL_BATCH",
-    "G08_OWNER_FOUNDATION_DYNAMIC_FORCE_RAW_JOIN",
     "L4_USER_ACCEPTANCE"
   ],
   "historical": {
@@ -103,8 +104,8 @@
     "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
     "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
-    "L3": "REPAIRED_FOUNDATION_AND_DYNAMIC_PASS_WITH_RED_FORCE_PENDING",
-    "L4": "NOT_RUN"
+    "L3": "WSL2_GUI_TECHNICAL_SCOPED_PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
+    "L4": "PENDING_EXPLICIT_USER_ACCEPTANCE"
   },
   "owner_host": {
     "hostname": "DESKTOP-4B51LPI",
@@ -113,35 +114,43 @@
   "labs": [
     {
       "id": "10.1",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.2",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.3",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.4",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.5",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.6",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.7",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     },
     {
       "id": "10.8",
-      "status": "HOLD"
+      "status": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "historical_status": "HOLD"
     }
   ],
   "scope": "Ch10 recovery branch only; original WSL2 ledger immutable; CI-first; G08 local final batch",
@@ -1104,14 +1113,94 @@
     },
     "raw_location": "/home/jinho/book-ch10-native-68c74e51c617/evidence-68c74e51c61746637b93a4647ec186147fdb4b54-dynamic"
   },
-  "active_owner": {
+  "repair_owner_force": {
     "job_id": "job_f790e9a15870",
     "source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
     "mode": "force",
     "timeout_s": 1200,
-    "status": "RUNNING",
+    "status": "FORCE_EXPERIMENT_SCOPED_PASS",
     "workspace": "/home/jinho/book-ch10-native-68c74e51c617",
     "host_id": "host_adf657dda31d02e0",
-    "join_required": true
+    "join_required": false,
+    "exit_code": 0,
+    "duration_wall_s": 98.04,
+    "manifest_sha256": "18e019426a7a9e2ed1239960ab4b80458169770d645975586fb88408c8455543",
+    "manifest_all_verified_on_host": true,
+    "force10": {
+      "receipt_sha256": "5b8b82a3fa24b1fb9aab82128308c78f04769c37e7f5e80dc3327a34afd24171",
+      "raw_sha256": "c35b3f68f3b5bd222cdaab84e7d3288804d0f5d9c1ab13592208d727f3696ed8",
+      "wire_sha256": "1dd0304259b7f0277d4561dec1647e926535fc312a0939ee968c10e7289f30b8",
+      "raw_lines": 22609,
+      "force_N": 10,
+      "duration_sim_s": 0.2,
+      "force_start_sim": 24.256,
+      "force_end_sim": 24.456,
+      "samples": 95,
+      "impulse_samples": 7,
+      "post_samples": 88,
+      "max_tilt_deg": 0.6905350618997029,
+      "lateral_displacement_m": 0.016152428672184162,
+      "min_height_m": 0.42308829919804114,
+      "peak_lateral_speed_m_s": 0.11092160927030867,
+      "outcome": "NO_POSTURE_ABORT_IN_OBSERVED_WINDOW",
+      "feedback_order_fallbacks": 1
+    },
+    "force50": {
+      "receipt_sha256": "ea81721bb075de5821272c8d59ae85aee82ddd009cf70f8a4ca5901edfaf6ced",
+      "raw_sha256": "1fa8c46aae1d853fe6e591308cd0709974cca0c24d13a1fcb2911ed577a70d9c",
+      "wire_sha256": "e7503eb5be120518e7eb14d3748b96f40845af4f80a20afebba669948613d594",
+      "raw_lines": 17626,
+      "force_N": 50,
+      "duration_sim_s": 0.2,
+      "force_start_sim": 24.099,
+      "force_end_sim": 24.299,
+      "samples": 31,
+      "impulse_samples": 7,
+      "post_samples": 24,
+      "max_tilt_deg": 37.8389445527697,
+      "lateral_displacement_m": 0.35804207898585616,
+      "min_height_m": 0.3651650414406206,
+      "peak_lateral_speed_m_s": 0.8055288657764951,
+      "outcome": "POSTURE_ABORT_RESET_REQUIRED",
+      "pause_request_sim": 24.814,
+      "pause_ack_sim": 25.094,
+      "feedback_order_fallbacks": 1
+    },
+    "both": {
+      "native_wire_verified": true,
+      "native_world_steps": 200,
+      "clear_publication": true,
+      "force_sensor_measurement": false,
+      "robustness_claim": false,
+      "server_stop_ack": true,
+      "shutdown_red": false,
+      "residual": false,
+      "active_after_empty": true,
+      "graph_domains_91_97_all_empty": true
+    },
+    "raw_location": "/home/jinho/book-ch10-native-68c74e51c617/evidence-68c74e51c61746637b93a4647ec186147fdb4b54-force"
+  },
+  "final_technical_review": {
+    "scope": "All Ch10 10.1–10.8 required educational scopes at actual WSL2 Ubuntu 24.04 Jazzy Harmonic GUI, with same-pin affected paths revalidated and unchanged prior evidence reused",
+    "final_runtime_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+    "prior_runtime_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+    "technical_hold_rows_remaining": 0,
+    "user_acceptance_pending": true,
+    "chapter_accepted": false,
+    "main_merged": false,
+    "reader_repository_changed": false,
+    "issue_123_open": true,
+    "shutdown_red_preserved": true,
+    "limitations": [
+      "vendor Ruby launch ESRCH exit -2 after server stop ACK; no owned process or ROS graph residual",
+      "50N posture limit exceeded, safety pause observed; not recovery or robustness PASS",
+      "non-trot dynamic locomotion, reverse travel, 50Hz dynamic locomotion and real hardware NOT_RUN",
+      "native new viewer windows observed, manual interactive controls not exhaustively tested; callbacks tested in CI",
+      "native force command and step/pose evidence, not independent force sensor",
+      "actual ordering mitigation observed, exact original R01 trigger not uniquely proven",
+      "current source default gait profile not promoted; explicit qualified trot flags required"
+    ],
+    "repair_native_runtime_total_wall_s": 282.41,
+    "repair_owner_fallbacks_total": 14
   }
 }
