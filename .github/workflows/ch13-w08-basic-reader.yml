@@ -66,7 +66,7 @@ jobs:
           IMAGE=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
           echo "$IMAGE" > ci-results/ch13-w08-install/image.txt
           docker pull "$IMAGE"
-          timeout -k 20s 2050s docker run --rm --init --pull=never --shm-size=1g -v "$PWD":/work -w /work "$IMAGE" bash -c 'set -eo pipefail; bash Ch13/scripts/ci_w08_reader_install.sh; export HOME=/tmp/ch13-w08-reader-home; export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_8_build" CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv" W08_BASIC_OUT=/work/ci-results/ch13-w08-install/basic; timeout -k 20s 850s bash Ch13/scripts/verify_w08_reader_basic.sh' 2>&1 | tee ci-results/ch13-w08-install/console.log
+          timeout -k 20s 2050s docker run --rm --init --pull=never --shm-size=1g -e W08_EXPECTED_SOURCE_SHA="$GITHUB_SHA" -v "$PWD":/work -w /work "$IMAGE" bash -c 'set -eo pipefail; bash Ch13/scripts/ci_w08_reader_install.sh; export HOME=/tmp/ch13-w08-reader-home; git config --global --add safe.directory /work; test "$(git rev-parse HEAD)" = "$W08_EXPECTED_SOURCE_SHA"; export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_8_build" CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv" W08_BASIC_OUT=/work/ci-results/ch13-w08-install/basic; timeout -k 20s 850s bash Ch13/scripts/verify_w08_reader_basic.sh' 2>&1 | tee ci-results/ch13-w08-install/console.log
       - name: Preserve receipts only
         if: always()
         run: |

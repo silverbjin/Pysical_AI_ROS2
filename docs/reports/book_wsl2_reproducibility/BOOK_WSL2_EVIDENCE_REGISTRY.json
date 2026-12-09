@@ -9703,7 +9703,7 @@
     "receipt": "W08_READER_INSTALL_R07_CI_TERMINAL_RECEIPT.json"
   },
   "w08_basic_reader_ci": {
-    "status": "COMPLETED",
+    "status": "FAIL_CI_MOUNT_GIT_OWNERSHIP_BEFORE_BASIC",
     "scope": "ordinary current 13.8 Level2 Basic guide commands, source freeze/staging, before/after residual and independent basic result checks; no full/pick/Level3; same R07 CI install harness required in fresh container; no actual WSL2",
     "workflow": ".github/workflows/ch13-w08-basic-reader.yml",
     "runner": "Ch13/scripts/verify_w08_reader_basic.sh",
@@ -9712,7 +9712,20 @@
     "run_id": 48240920549,
     "job_id": 148087492082,
     "source_pin": "dd3185ed3746aa38f5301d9f73c661003234cc6f",
-    "started_utc": "2026-12-09T06:05:06Z"
+    "started_utc": "2026-12-09T06:05:06Z",
+    "conclusion": "failure",
+    "terminal_utc": "2026-12-09T06:08:41Z",
+    "artifact_id": 16254438725,
+    "artifact_bytes": 89042,
+    "archive_sha256": "50b7305610461523688bf9b539c5942aa5aa322824b419b07d4731fa6564d052",
+    "independent_zip_crc": "PASS",
+    "independent_inner_sha256": "34/34",
+    "source_sha_match": true,
+    "install": "PASS_9_PACKAGES_ASSETS94_BT14_ROSDEP_PIP",
+    "basic": "NOT_RUN",
+    "failure": "git rev-parse HEAD in container /work returned exit128 dubious ownership; checkout UID differs from container root",
+    "repair": "CI ephemeral HOME only: exact safe.directory /work, confirm expected workflow HEAD; no wildcard, no host configuration change",
+    "receipt": "W08_BASIC_READER_CI_R01_TERMINAL_RECEIPT.json"
   },
   "w09_r05_preliminary_guide_inventory": {
     "status": "STATIC_GUIDE_INVENTORY_COMPLETE_INDEX_CI_PENDING",
@@ -9921,5 +9934,30 @@
     "manuscript": "HOLD_3RD_PROOF_LOCATED_BYTES_UNAVAILABLE",
     "next": "W09_R05_GUIDE_INDEX_TERMINAL_JOIN",
     "receipt": "W09_R05_GUIDE_TREE_INVENTORY_RECEIPT.json"
+  },
+  "w09_r05_guide_index_ci": {
+    "status": "PASS_STATIC_INDEX_ONLY",
+    "scope": "110 guide actual bytes, backtick and tilde fence command candidates; no runtime/manuscript semantic PASS",
+    "workflow": ".github/workflows/book-w09-guide-index.yml",
+    "next": "W09_R05_SEMANTIC_AND_RUNTIME_JOIN_PENDING",
+    "run_id": 48241667159,
+    "job_id": 148089958244,
+    "source_pin": "d0237afcc6e32ec2551348d43a1b45b0b5d263a6",
+    "conclusion": "success",
+    "artifact_id": 16253239779,
+    "artifact_bytes": 39352,
+    "archive_sha256": "1323ce22304454218bc12a347d33ce5f9d1354516f20fd80b3afc8d5c18ef812",
+    "independent_zip_crc": "PASS",
+    "independent_inner_sha256": "5/5",
+    "source_sha_match": true,
+    "rows": 110,
+    "changed": 27,
+    "backtick_blocks": 417,
+    "tilde_blocks": 105,
+    "candidate_lines": 1327,
+    "unclosed_rows": [],
+    "matrix_sha256": "5aa47af4f1f7f328d23621073ee80c75d6c513f6846f52bf8d25d5a10c6409cc",
+    "semantic": "NOT_CERTIFIED",
+    "receipt": "W09_R05_GUIDE_INDEX_CI_TERMINAL_RECEIPT.json"
   }
 }
