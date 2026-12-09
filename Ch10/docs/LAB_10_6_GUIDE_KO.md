@@ -4,7 +4,7 @@
 
 ## 1. 학습 성과
 
-trot/pace/bound/crawl의 위상 배열과 duty, frequency를 테이블로 관찰하고 '요청됨'과 '전환 적용됨'을 구별한다. 서비스 방식은 원고에 제안되어 있지만 현재 작동하는 서비스 서버는 확인되지 않는다.
+trot/pace/bound/crawl의 위상 배열과 duty, frequency를 테이블로 관찰하고 '요청됨'과 '전환 적용됨'을 구별한다. G04에서 SetGait 실제 ROS 2 서비스 검수 완료. 동적 비트롯은 NOT_RUN이며 정지 상태에서 요청/적용을 확인한다.
 
 ## 2. 사전 구성 및 안전 게이트
 
@@ -25,7 +25,7 @@ ros2 pkg executables my_quadruped_bot
 ## 3. 실제 명령 (한 줄씩 실행)
 
 ```bash
-cd Ch10/ros2_ws
+ # 아래 명령은 Ch10/ros2_ws에서 실행
 PYTHONPATH=src/my_quadruped_bot python3 - <<'PY'
 from my_quadruped_bot.generalized_gait_planner import GAIT_LIBRARY,GeneralizedGaitPlanner
 for k,g in GAIT_LIBRARY.items():
@@ -46,7 +46,7 @@ ros2 service list -t | grep set_gait || true
 
 1. [ ] **1단계:** 4개 gait의 위상·동시 스윙 다리 조합을 확인한다.
 2. [ ] **2단계:** 전환 요청 직후와 주기 완료 이후 활성 gait가 다른지 확인한다.
-3. [ ] **3단계:** `set_gait` 서비스가 없다면 호출 성공으로 기록하지 않고 미구현으로 표시한다.
+3. [ ] **3단계:** `set_gait` 서비스가 없다면 시작/환경 오류로 기록하고, 존재·요청·적용을 각각 확인한다.
 
 관측 결과에 `PASS / FAIL / NOT RUN` 상태를 구분해 남긴다. FAIL이라면 재현 명령, 예상값·실제값·로그, 변경한 파라미터의 전후를 기술한다. 10.8 이전에 IK-URDF 좌표계 불일치가 해결되지 않은 경우 속도나 힘을 임의로 증대하지 않는다.
 
@@ -68,3 +68,14 @@ ros2 service list -t | grep set_gait || true
 - [ ] 현행 코드만으로 안정적 보행이 입증되지 않았다는 한계 서술
 
 연결 문서: [SECTION_10_6_REPORT_KO.md](SECTION_10_6_REPORT_KO.md)
+
+## 회복 브랜치 적용 사항 (CI 검수 결과)
+- G03 phase table/neutral transition 수치 PASS, G04 ROS SetGait 서비스 실제 transport PASS. `GeneralizedGaitPlanner.set_gait`는 cycle-boundary scheduler; 실시간 제어기는 별도로 amplitude=0인 중립 자세를 경유한다.
+- Gazebo와 단일 `trot_controllerFSM`를 시작하고 STAND 확인 후 `ros2 service call /set_gait my_robot_interfaces/srv/SetGait "{gait_name: pace}"` 및 `ros2 topic echo /trot_controller/state`로 requested/active를 구분한다. `bound`와 `crawl`도 같은 방법으로 정지 상태에서 구성만 확인한다. 서비스 성공이 실제 물리 동적 보행 PASS는 아니다.
+- 비트롯 동적 보행은 별도 실제 검수 없으면 NOT_RUN으로 유지한다.
+
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+> R05의 보정 프로파일은 trot 전용 검증 결과입니다. gait 전환 구성 실습에서는 기본값과 zero Twist를 사용하며 동적 pace/bound/crawl 성공을 주장하지 않습니다.
+
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.

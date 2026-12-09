@@ -1,10 +1,10 @@
 # 10.4절 실습 가이드 — 다리 역운동학 및 FK 교차 검증
 
-> 상태: **교육용 절차 제공**. 현재 저장소를 기준으로 작성했으나 ROS 2/Gazebo 실기동 성공은 미검증. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
+> 상태: **교육용 절차 제공**. 해당 절의 CI 증거는 아래 및 절별 검수 행렬에 기록되어 있으며 독자 WSL2 GUI는 최종 검수 전입니다. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
 
 ## 1. 목표와 배경
 
-원고에서 요구한 FK(IK(P))의 1mm 기준은 '동일한 수학 모델 내부' 검증일 뿐, Gazebo URDF 관절 축 일치성을 자동 증명하지 않는다. IK 단독 수학 검증과 시뮬레이션 물리 검증을 두 단계로 나눈다.
+원고에서 요구한 FK(IK(P))의 1mm 기준은 동일 수학 모델 내부 검증만으로는 부족하므로 실제 Xacro 확장 XML의 독립 FK를 사용한다. IK 단독 수학 검증과 시뮬레이션 물리 검증을 두 단계로 나눈다.
 
 원고와 코드가 다른 경우에는 원고를 무조건 실행하지 말고 소스의 실제 API·출력 타입을 확인한다. 자세한 근거는 [리뷰 보고서](SECTION_10_4_REPORT_KO.md)에 있다.
 
@@ -31,9 +31,9 @@ python3 -m compileall -q src/my_quadruped_bot/my_quadruped_bot
 ## 3. 절별 따라하기
 
 ```bash
-cd Ch10/ros2_ws
-MPLBACKEND=Agg python3 test_ik.py
-MPLBACKEND=Agg python3 test_ik_interactive.py
+ # 아래 명령은 Ch10/ros2_ws에서 실행
+python3 test_ik.py
+python3 test_ik_interactive.py
 ros2 run xacro xacro src/my_quadruped_bot/urdf/robot.urdf.xacro > /tmp/ch10_robot.urdf
 check_urdf /tmp/ch10_robot.urdf
 ```
@@ -64,3 +64,20 @@ check_urdf /tmp/ch10_robot.urdf
 - [ ] Gazebo 관련 주장은 실제 시뮬레이션 실행과 센서/관절 실측 결과를 동반
 
 > 주의: 수학적 궤적 또는 메시지 발행 확인만으로 실제 발 접촉·전진·낙상 방지 능력이 검증되는 것은 아니다.
+
+## 회복 브랜치 적용 사항 (CI 검수 결과)
+- 실제 URDF: hip 원점 x=±0.25, y=±0.10m, lateral ±0.05m, thigh/calf 각각 0.25m, pitch origin +1.2/-2.4rad, 축 +X/+Y/+Y. 링크 시각 길이와 joint origin을 혼동하지 않는다.
+- G00 기존 목표 오차 268.821mm, G02 실제 확장 XML 독립 FK 최대 2.55e-14m, 4,064 유효 목표/24 음성 사례 통과. `solve(x,y,z,is_right_leg=False)`는 URDF 명령각 또는 None; clamp로 도달 실패를 숨기지 않는다.
+- 리포지토리 루트에서 다음 독립 검수 실행: 
+
+```bash
+mkdir -p /tmp/ch10-ik-evidence
+xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > /tmp/ch10-ik-evidence/robot.urdf
+check_urdf /tmp/ch10-ik-evidence/robot.urdf
+python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf /tmp/ch10-ik-evidence/robot.urdf --out /tmp/ch10-ik-evidence
+```
+- G07 headless CI에서 교정된 독립 FK와 실제 URDF 기본 제원, 좌우 leg 선택, 도달 불가, 가상 길이 slider 및 reset callback을 검증했다. 실제 화면에서는 Ch10/ros2_ws에서 `python3 test_ik.py`, `python3 test_ik_interactive.py` 실행. PNG 수집용은 `MPLBACKEND=Agg python3 test_ik_interactive.py --no-show --self-test --save /tmp/ch10-ik-interactive.png`. G08에서 실제 신규 창을 확인했으며 전체 수동 조작은 미검수입니다.
+
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.

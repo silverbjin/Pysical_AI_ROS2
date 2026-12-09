@@ -1,6 +1,6 @@
 # 10.1절 실습 가이드 — 보행 제어 개요와 노드 구조
 
-> 상태: **교육용 절차 제공**. 현재 저장소를 기준으로 작성했으나 ROS 2/Gazebo 실기동 성공은 미검증. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
+> 상태: **교육용 절차 제공**. 해당 절의 CI 증거는 아래 및 절별 검수 행렬에 기록되어 있으며 독자 WSL2 GUI는 최종 검수 전입니다. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
 
 ## 1. 목표와 배경
 
@@ -32,6 +32,7 @@ python3 -m compileall -q src/my_quadruped_bot/my_quadruped_bot
 
 ```bash
 ros2 pkg executables my_quadruped_bot
+# 별도 터미널에서 ros2 launch my_quadruped_bot simulation.launch.py 실행 후 확인
 ros2 topic list -t | grep -E 'cmd_vel|joint/.*/cmd_pos|joint_states'
 ros2 node list
 ```
@@ -49,7 +50,7 @@ ros2 node list
 ## 5. 문제 해결 및 확장 과제
 
 1. **제어기 진입점·실제 메시지 계약이 원고 골격과 다름:** 실습 시작 전에 실제 인터페이스를 도식화하고 `ros2 topic info`로 타입·발행자 수를 확인한다.
-2. **URDF-제어기 기구학 기준 불일치:** 실제 URDF/Xacro FK와 IK를 같은 기하·관절 영점/축으로 통일한다.
+2. **URDF-제어기 기구학 기준 불일치(기존 이력):** 실제 URDF/Xacro FK와 IK를 같은 기하·관절 영점/축으로 통일한다.
 3. **컨트롤러가 여러 개 존재하며 동시에 구동하면 명령 충돌:** 제어권 1개만 활성화하고 나머지는 종료한다.
 4. **패키지 의존성 선언 미비:** rosdep/manifest 의존성 점검 후 환경별 빌드 검증.
 
@@ -62,3 +63,12 @@ ros2 node list
 - [ ] Gazebo 관련 주장은 실제 시뮬레이션 실행과 센서/관절 실측 결과를 동반
 
 > 주의: 수학적 궤적 또는 메시지 발행 확인만으로 실제 발 접촉·전진·낙상 방지 능력이 검증되는 것은 아니다.
+
+## 회복 브랜치 적용 사항 (CI 검수 결과)
+- 100Hz `quadruped_controller`와 50Hz `quadruped_controller_ros2`는 공통 FSM/IK 코어를 사용한다. 각각 독립 진입점이며 동시 실행하지 않는다.
+- `/joint_states`는 Gazebo 측정 전용; 12개 `Float64` 목표는 `/model/my_quadruped/joint/<joint_name>/cmd_pos`에 발행한다. G04 CI 실통신 검수 15개 통과, 물리 이동 성공과 구별한다.
+- Gazebo 실행 후 단일 제어기를 시작한다. `ros2 topic info -v /joint_states`, `ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos`, `ros2 node info /quadruped_controller`로 명령/측정 권한을 확인한다. 기존 기구학 불일치는 G00 역사 증거, 수정 정합은 G02 증거 참조.
+
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.

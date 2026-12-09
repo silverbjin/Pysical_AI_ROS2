@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # 궤적 생성 테스트용 스크립트 (test_trajectory.py)
+import argparse
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -15,7 +17,7 @@ if package_parent_path not in sys.path:
 # 위에서 정의한 TrajectoryGenerator 클래스를 임포트합니다.
 from my_quadruped_bot.trajectory_generator import TrajectoryGenerator
 
-def test_plot() -> None:
+def test_plot(save=None, show=True) -> None:
     # 1. 궤적 생성기 인스턴스화 (10cm 거상 높이 적용)
     gen = TrajectoryGenerator(step_height=0.1)
     
@@ -57,8 +59,14 @@ def test_plot() -> None:
     plt.grid(True, linestyle=':', alpha=0.6)
     plt.axis('equal')  # X축과 Z축의 물리적 스케일 비율을 1:1로 고정
     
-    print("Generating trajectory plot... Close the window to continue.")
-    plt.show()
+    assert np.allclose([x_data[0],y_data[0],z_data[0]],start,atol=1e-9)
+    assert np.allclose([x_data[-1],y_data[-1],z_data[-1]],end,atol=1e-9)
+    assert abs(float(gen.generate_swing(start,end,.5)[2])-(-.2))<=1e-9
+    if save is not None:plt.savefig(save,dpi=120)
+    if show:plt.show()
+    else:plt.close()
+    print('TRAJECTORY_PLOT_PASS')
 
 if __name__ == "__main__":
-    test_plot()
+    parser=argparse.ArgumentParser();parser.add_argument('--save',type=Path);parser.add_argument('--no-show',action='store_true')
+    args=parser.parse_args();test_plot(args.save,not args.no_show)
