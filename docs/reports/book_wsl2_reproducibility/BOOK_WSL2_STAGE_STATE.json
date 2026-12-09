@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "W08_BASIC_CONTACT_GEOMETRY_OFFLINE_DIAGNOSIS",
+  "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -2212,7 +2212,7 @@
       "workflow": ".github/workflows/ch13-w08-basic-reader.yml",
       "runner": "Ch13/scripts/verify_w08_reader_basic.sh",
       "previous_install_run": 48239895377,
-      "next": "W08_BASIC_CONTACT_GEOMETRY_OFFLINE_DIAGNOSIS",
+      "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN",
       "run_id": 48240920549,
       "job_id": 148087492082,
       "source_pin": "dd3185ed3746aa38f5301d9f73c661003234cc6f",
@@ -2327,6 +2327,15 @@
         "historical_level2_pass": "PRESERVE_SCOPED_NOT_CURRENT",
         "next": "W08_BASIC_CONTACT_GEOMETRY_OFFLINE_DIAGNOSIS",
         "receipt": "W08_BASIC_READER_CI_R02_TERMINAL_RECEIPT.json"
+      },
+      "offline_contact_diagnosis": {
+        "status": "CI_ADMISSION_PREPARED",
+        "input_run": 48242271555,
+        "input_artifact": 16255830741,
+        "workflow": ".github/workflows/ch13-w08-contact-diagnosis.yml",
+        "script": "Ch13/scripts/diagnose_w08_archived_contact.py",
+        "scope": "offline archived pose geometry only, no new engine mission, no threshold change; verify 407 source/94 asset hashes and old artifact manifest",
+        "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN"
       }
     }
   },
@@ -3421,6 +3430,6 @@
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "W08_BASIC_CONTACT_GEOMETRY_OFFLINE_DIAGNOSIS"
+    "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN"
   }
 }

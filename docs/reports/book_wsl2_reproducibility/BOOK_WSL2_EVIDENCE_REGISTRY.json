@@ -10166,7 +10166,7 @@
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "W08_BASIC_CONTACT_GEOMETRY_OFFLINE_DIAGNOSIS",
+    "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN",
     "receipt": "W10_PRELIMINARY_READINESS_RECEIPT.json"
   },
   "w09_ch14_historical_rehearsal_raw_rejoin": {
@@ -10308,5 +10308,14 @@
     "unexpected_missing_literal_path_tokens": 0,
     "limitations": "Regex candidate token subset only. Does not cover all dynamically composed paths, relative working directories, shell continuations, dependency imports, installed ROS entrypoints, required vs optional semantics or manuscript comparison.",
     "receipt": "W09_R05_LITERAL_PATH_CANDIDATE_REVIEW_RECEIPT.json"
+  },
+  "w08_basic_contact_diagnosis": {
+    "status": "CI_ADMISSION_PREPARED",
+    "input_run": 48242271555,
+    "input_artifact": 16255830741,
+    "workflow": ".github/workflows/ch13-w08-contact-diagnosis.yml",
+    "script": "Ch13/scripts/diagnose_w08_archived_contact.py",
+    "scope": "offline archived pose geometry only, no new engine mission, no threshold change; verify 407 source/94 asset hashes and old artifact manifest",
+    "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN"
   }
 }

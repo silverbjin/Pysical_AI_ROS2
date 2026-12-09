@@ -1,0 +1,49 @@
+name: W08 Basic archived contact geometry diagnosis
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - '.github/workflows/ch13-w08-contact-diagnosis.yml'
+      - 'Ch13/scripts/diagnose_w08_archived_contact.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archived-geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            Ch13/scripts
+            Ch13/dependencies
+            Ch13/config
+            Ch13/ros2_ws/src
+      - name: Acquire verified prior evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/w08-raw" ci-results/w08-contact
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16255830741 > ci-results/w08-contact/input-artifact.json
+          python3 -c 'import json; a=json.load(open("ci-results/w08-contact/input-artifact.json")); assert a["id"]==16255830741 and a["size_in_bytes"]==17056083 and a["digest"]=="sha256:5fdeece272df0030168fe83b7303bbf478cfabb7014dd6dfc2febf0dfbbb5113" and a["workflow_run"]["id"]==48242271555'
+          gh run download 48242271555 --repo "$GITHUB_REPOSITORY" --name ch13-w08-basic-reader-48242271555 --dir "$RUNNER_TEMP/w08-raw"
+          (cd "$RUNNER_TEMP/w08-raw"; sha256sum -c SHA256SUMS) | tee ci-results/w08-contact/input-hashes.log
+          test "$(wc -l < "$RUNNER_TEMP/w08-raw/SHA256SUMS")" -eq 84
+      - name: Reconstruct contact geometry without simulation stepping
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/geometry-venv"
+          "$RUNNER_TEMP/geometry-venv/bin/python" -m pip install 'mujoco==3.13.0' 'numpy==2.5.4' 'scipy==1.18.1'
+          python3 Ch13/scripts/prepare_locked_upstream.py --report ci-results/w08-contact/assets.json
+          "$RUNNER_TEMP/geometry-venv/bin/python" Ch13/scripts/diagnose_w08_archived_contact.py "$RUNNER_TEMP/w08-raw" ci-results/w08-contact/diagnosis.json
+          git rev-parse HEAD > ci-results/w08-contact/source_sha.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w08-contact-diagnosis-${{ github.run_id }}
+          path: ci-results/w08-contact/
+          retention-days: 14
