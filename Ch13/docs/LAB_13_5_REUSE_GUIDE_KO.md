@@ -3,7 +3,7 @@
 이 가이드는 **소스 다운로드 → 고정 자산 준비 → 빌드 → 여섯 시나리오 → 결과 판독**을 직접 수행하는 실습이다. 각 절의 “구현 위치”에서 코드를 읽고, 바로 아래 명령으로 동작을 확인한다. 제공된 구현을 먼저 재현한 다음 부록의 수정 실습으로 진행한다.
 
 
-> **배포 소스와 과거 인수의 구분 (2026-11-14):** 위 다운로드는 현재 원격 `main` 기준입니다. 기존 Ch13 v53/R5/M4 인수 JSON은 당시 동결 소스·자산의 성공이며, 새 clone의 HEAD에 동일한 합격을 자동 전파하지 않습니다. `git rev-parse HEAD`·94개 외부 자산 해시·설치/실행 로그가 대응되는지 검수해야 합니다. 실제 새 WSL2 설치·GUI·실기 현장 인수는 `MANUAL_REQUIRED`입니다. Ch10 #123은 HOLD이며 재검하지 않습니다.
+> **배포 소스와 과거 인수의 구분 (2026-11-14):** 위 다운로드는 현재 원격 `main` 기준입니다. 기존 Ch13 v53/R5/M4 인수 JSON은 당시 동결 소스·자산의 성공이며, 새 clone의 HEAD에 동일한 합격을 자동 전파하지 않습니다. `git rev-parse HEAD`·94개 외부 자산 해시·설치/실행 로그가 대응되는지 검수해야 합니다. 실제 새 WSL2 설치·GUI·실기 현장 인수는 `MANUAL_REQUIRED`입니다. Ch10 #123은 별도 범위 한정 L4 인수 및 종료가 완료되었습니다. 전체 도서 WSL2 인수·독자 환경 증거 JOIN은 별도이며 자동 승계하지 않습니다.
 
 **실행 환경:** Ubuntu 24.04 또는 WSL2의 Ubuntu 24.04, bash, ROS2 Jazzy. Windows 사용자는 Ubuntu 터미널을 연다. 아래 Linux 명령을 PowerShell에 붙여 넣지 않는다. 검증한 조합은 Python3.12.3·MuJoCo3.13.0·Nav2 1.3.13·CPU 추론이다. 비전 실습은 검증된 **15Hz 처리 선택**을 명시한다.
 
@@ -87,8 +87,11 @@ python3 Ch13/scripts/prepare_locked_upstream.py
 가상환경은 ROS2 시스템 Python과 분리한다. 여기서는 `source .../bin/activate`를 사용하지 않는다. ROS CLI는 시스템 Python을 쓰고, 시뮬레이터·정책 노드는 제공된 `env_r2.sh`가 지정한 Python으로 실행한다.
 
 ```bash
-export CH13_REUSE_VENV="$HOME/physicalai_13_5/venv_reuse"
-python3 -m venv "$CH13_REUSE_VENV"
+export CH13_REUSE_VENV="${CH13_REUSE_VENV:-$HOME/physicalai_13_5/venv_reuse}"
+if [[ ! -e "$CH13_REUSE_VENV" ]]; then
+  python3 -m venv "$CH13_REUSE_VENV"
+fi
+test -x "$CH13_REUSE_VENV/bin/python"
 "$CH13_REUSE_VENV/bin/python" -m pip install \
   --index-url https://download.pytorch.org/whl/cpu 'torch==2.9.0+cpu'
 "$CH13_REUSE_VENV/bin/python" -m pip install \
@@ -103,7 +106,7 @@ print('ONNX Runtime', onnxruntime.__version__)
 PY_VERSIONS
 ```
 
-MuJoCo `3.13.0`, Torch `2.9.0+cpu`를 확인한다. 이 목록은 추론 전용이다. R5 사전 검사의 `pip_freeze.txt`에는 ROS와 로컬 패키지까지 포함되므로 그것을 pip 설치 목록으로 사용하지 않는다. Isaac Lab 학습 환경과 새 정책 학습은 필요하지 않다.
+13.6~13.8에서 이 준비4만 참조할 때는 해당 절이 지정한 `CH13_REUSE_VENV`를 먼저 export한다. 기존에 검증된 동일 환경은 다시 설치하지 않는다. MuJoCo `3.13.0`, Torch `2.9.0+cpu`를 확인한다. 이 목록은 추론 전용이다. R5 사전 검사의 `pip_freeze.txt`에는 ROS와 로컬 패키지까지 포함되므로 그것을 pip 설치 목록으로 사용하지 않는다. Isaac Lab 학습 환경과 새 정책 학습은 필요하지 않다.
 
 ### 준비 5. 모든 터미널에서 사용할 환경 파일
 

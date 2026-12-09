@@ -3,7 +3,7 @@
 최신 실행 소스는 v14다. 입력 손실은 수정된 정식 판정기로 새 실행 PASS를 확인했다. 정상 pick과 다른15개 대표 인수는 v13 이력이며 v14 전체 matrix를 반복한 것으로 해석하지 않는다. [정식 수정 결과](SECTION_13_6_RAW_LOSS_FORMAL_FIX_REPORT_KO.md)를 함께 확인한다. 실제 인수 판정·대표 UUID·제한은 [최종 보고서](SECTION_13_6_REUSE_REPORT_KO.md)를 함께 확인한다.
 
 
-> **배포 소스와 과거 인수의 구분 (2026-11-14):** 위 다운로드는 현재 원격 `main` 기준입니다. 기존 Ch13 v53/R5/M4 인수 JSON은 당시 동결 소스·자산의 성공이며, 새 clone의 HEAD에 동일한 합격을 자동 전파하지 않습니다. `git rev-parse HEAD`·94개 외부 자산 해시·설치/실행 로그가 대응되는지 검수해야 합니다. 실제 새 WSL2 설치·GUI·실기 현장 인수는 `MANUAL_REQUIRED`입니다. Ch10 #123은 HOLD이며 재검하지 않습니다.
+> **배포 소스와 과거 인수의 구분 (2026-11-14):** 위 다운로드는 현재 원격 `main` 기준입니다. 기존 Ch13 v53/R5/M4 인수 JSON은 당시 동결 소스·자산의 성공이며, 새 clone의 HEAD에 동일한 합격을 자동 전파하지 않습니다. `git rev-parse HEAD`·94개 외부 자산 해시·설치/실행 로그가 대응되는지 검수해야 합니다. 실제 새 WSL2 설치·GUI·실기 현장 인수는 `MANUAL_REQUIRED`입니다. Ch10 #123은 별도 범위 한정 L4 인수 및 종료가 완료되었습니다. 전체 도서 WSL2 인수·독자 환경 증거 JOIN은 별도이며 자동 승계하지 않습니다.
 
 설치 후 핵심 재현은 **pick 실행→verify_pick 결과 확인**이다. 한 mission이 접근·정착·계획·파지·들기를 연결하며 앞선 시험의 PASS 파일을 요구하지 않는다. 소절별로 분리해서 배우려면 hold→arm_normal→moveit→pick을 수행한다. 각 명령의 검증 도구가 실제 결과와 종료를 자동 판독한다. 전체 부품 시험과 아래 실패 주입·13.5 회귀는 개발/선택 심화 과정이며 매 실습마다 전부 반복할 필요가 없다. [게이트·검증 비용 점검](SECTION_13_6_REUSE_GATE_REVIEW_KO.md)에 유지/제거 이유를 정리했다.
 
@@ -27,11 +27,12 @@ git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/verificatio
   Ch13/ros2_ws/src/ch13_navigation_reuse Ch13/ros2_ws/src/ch13_reuse_wire \
   Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/ch13_manipulation_reuse \
   Ch13/ros2_ws/src/ch13_piper_moveit_config Ch13/ros2_ws/src/ch13_manipulation_planner \
+  Ch13/evidence/section_13_5_reuse/r0-20261102 \
   Ch13/evidence/section_13_6_reuse/2ece9bb8-1960-44de-b92b-31325ae5dc18
 git rev-parse HEAD
 ```
 
-그다음13.5 준비3의 다운로드 블록을 **이 저장소 루트**에서 실행해 저장소 상위의 `upstream-iit-locomanipulation-d010212`를 준비한다. 기존 폴더가 있으면94개 hash만 검증하며 자동 덮어쓰지 않는다. 준비4의 고정 venv를 만든 뒤 아래 추가 의존성과6개 패키지 build를 진행한다.13.5의3개 패키지용 build만으로는 충분하지 않다.
+그다음13.5 준비3의 다운로드 블록을 **이 저장소 루트**에서 실행해 저장소 상위의 `upstream-iit-locomanipulation-d010212`를 준비한다. 기존 폴더가 있으면94개 hash만 검증하며 자동 덮어쓰지 않는다. 준비4를 실행하기 **전에** `export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"`를 지정한다. 이 경로에 고정 venv를 만든 뒤 아래 추가 의존성과6개 패키지 build를 진행한다.13.5의3개 패키지용 build만으로는 충분하지 않다.
 
 기존 추론 환경은 `/home/jinho/ch13_reuse_iit_d010212_venv`, 이 실습 전용 build는 `/home/jinho/ch13_reuse_13_6_build`다. 다른 경로를 쓰면 모든 터미널에 `CH13_REUSE_VENV`와 `CH13_REUSE_BUILD`를 동일하게 지정한다. R2/R5 build를 덮지 않는다. ROS CLI는 시스템 Python, 시뮬레이터는 지정 venv를 사용한다. 추론 venv를 터미널 전체에 activate하지 않는다.
 
