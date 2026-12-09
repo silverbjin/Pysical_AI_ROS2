@@ -6,6 +6,7 @@ import numpy as np
 import rclpy
 from rclpy.clock import Clock,ClockType
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Imu,JointState
 from nav_msgs.msg import Odometry
@@ -202,7 +203,7 @@ def main(args=None):
     rclpy.init(args=args);node=None
     try:
         node=RLController();rclpy.spin(node)
-    except KeyboardInterrupt:pass
+    except (KeyboardInterrupt, ExternalShutdownException):pass
     finally:
         if node is not None:node.destroy_node()
         if rclpy.ok():rclpy.shutdown()

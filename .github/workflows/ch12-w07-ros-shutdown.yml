@@ -1,0 +1,88 @@
+name: Ch12 W07 targeted ROS shutdown qualification
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch12/scripts/verify_ros_integration.py'
+      - 'Ch12/scripts/ci_make_shutdown_fixture.py'
+      - 'Ch12/ros2_ws/src/quadruped_rl_ros/**'
+      - '.github/workflows/ch12-w07-ros-shutdown.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ch12-w07-ros-shutdown-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  qualified:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: |
+            Ch11/ros2_ws/src
+            Ch12
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Actual ROS integration and shutdown with untrained CI fixture
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p ci-results/ch12-w07
+          git rev-parse HEAD | tee ci-results/ch12-w07/source_sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          IMAGE=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          echo "$IMAGE" > ci-results/ch12-w07/image.txt
+          docker pull "$IMAGE"
+          timeout -k 15s 850s docker run --rm --init --pull=never --shm-size=1g -v "$PWD":/work -w /work "$IMAGE" bash -c '
+            set -eo pipefail
+            export ROS_DOMAIN_ID=89 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1
+            OUT=/work/ci-results/ch12-w07
+            export ROS_LOG_DIR="$OUT/ros-logs"
+            apt-get update -qq
+            apt-get install -y --no-install-recommends python3-venv python3-pip >/dev/null
+            source /opt/ros/jazzy/setup.bash
+            python3 -m venv --system-site-packages /tmp/ch12-ci-venv
+            source /tmp/ch12-ci-venv/bin/activate
+            python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install --disable-pip-version-check -e "./Ch12[ros,train,test]"
+            python -m compileall -q Ch12/scripts/verify_ros_integration.py Ch12/scripts/ci_make_shutdown_fixture.py Ch12/ros2_ws/src
+            (cd Ch11/ros2_ws && colcon build --symlink-install --executor sequential --packages-up-to my_quadruped_bot) > "$OUT/build-ch11.log" 2>&1
+            source Ch11/ros2_ws/install/setup.bash
+            (cd Ch12/ros2_ws && colcon build --symlink-install --executor sequential) > "$OUT/build-ch12.log" 2>&1
+            source Ch12/scripts/ros_env.sh
+            python -m pytest Ch12/tests/test_ros_core.py -q | tee "$OUT/core.log"
+            python Ch12/scripts/ci_make_shutdown_fixture.py /tmp/ch12-ci-fixture
+            cp /tmp/ch12-ci-fixture/manifest.json "$OUT/fixture-manifest.json"
+            sha256sum /tmp/ch12-ci-fixture/best_model/best_model.zip > "$OUT/fixture.sha256"
+            for backend in mujoco gazebo; do
+              ros2 node list --no-daemon > "$OUT/$backend-graph-before.txt"
+              test ! -s "$OUT/$backend-graph-before.txt"
+              rc=0
+              python Ch12/scripts/verify_ros_integration.py --backend "$backend" --bundle /tmp/ch12-ci-fixture --output "$OUT/$backend" || rc=$?
+              printf "%s\n" "$rc" > "$OUT/$backend-rc.txt"
+              ros2 node list --no-daemon > "$OUT/$backend-graph-after.txt"
+              test "$rc" -eq 0
+              test ! -s "$OUT/$backend-graph-after.txt"
+            done
+          ' 2>&1 | tee ci-results/ch12-w07/console.log
+      - name: Preserve evidence
+        if: always()
+        run: |
+          mkdir -p ci-results/ch12-w07
+          cd ci-results/ch12-w07
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch12-w07-shutdown-${{ github.run_id }}
+          path: ci-results/ch12-w07/
+          retention-days: 14
+          if-no-files-found: error

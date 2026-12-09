@@ -37,7 +37,8 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
-    (args.output/'result.json').unlink(missing_ok=True)
+    for name in ('result.json','observation.json','server_stop.log'):
+        (args.output/name).unlink(missing_ok=True)
     env=os.environ.copy()
     env['GZ_PARTITION']='ch12_rl_'+str(os.getpid())
     log=args.output/'launch.log'
@@ -45,9 +46,10 @@ def main():
     process=subprocess.Popen(['ros2','launch','quadruped_rl_ros','rl_simulation.launch.py',
         'backend:='+args.backend,'enabled:=true','bundle_path:='+str(args.bundle.resolve())],
         stdout=handle,stderr=subprocess.STDOUT,start_new_session=True,env=env)
-    rclpy.init();probe=Probe()
+    probe=None
     stop_ack=None;forced=False
     try:
+        rclpy.init();probe=Probe()
         deadline=time.monotonic()+90
         while time.monotonic()<deadline:
             rclpy.spin_once(probe,timeout_sec=.05)
@@ -95,27 +97,47 @@ def main():
             sample=active[-1],limitation='Short smoke model; validates integration, not learned walking proficiency')
         (args.output/'observation.json').write_text(json.dumps(report,indent=2)+'\n')
     finally:
-        probe.destroy_node();rclpy.shutdown()
+        cleanup_errors=[]
+        try:
+            if probe is not None:probe.destroy_node()
+        except Exception as error:
+            cleanup_errors.append(f'probe destroy: {error}')
+        try:
+            if rclpy.ok():rclpy.shutdown()
+        except Exception as error:
+            cleanup_errors.append(f'probe shutdown: {error}')
         if args.backend=='gazebo':
-            stop=subprocess.run(['gz','service','-s','/server_control','--reqtype','gz.msgs.ServerControl',
-                '--reptype','gz.msgs.Boolean','--timeout','8000','--req','stop: true'],
-                env=env,capture_output=True,text=True,timeout=12)
-            (args.output/'server_stop.log').write_text(stop.stdout+stop.stderr)
-            stop_ack='data: true' in stop.stdout
-            time.sleep(2)
-        if process.poll() is None:process.send_signal(signal.SIGINT)
+            stop_ack=False
+            try:
+                stop=subprocess.run(['gz','service','-s','/server_control','--reqtype','gz.msgs.ServerControl',
+                    '--reptype','gz.msgs.Boolean','--timeout','8000','--req','stop: true'],
+                    env=env,capture_output=True,text=True,timeout=12)
+                (args.output/'server_stop.log').write_text(stop.stdout+stop.stderr)
+                stop_ack=stop.returncode==0 and 'data: true' in stop.stdout
+                time.sleep(2)
+            except (OSError,subprocess.TimeoutExpired) as error:
+                (args.output/'server_stop.log').write_text(str(error)+'\n')
+                cleanup_errors.append(f'Gazebo stop: {error}')
+        if process.poll() is None:
+            try:os.killpg(process.pid,signal.SIGINT)
+            except ProcessLookupError:pass
         try:process.wait(timeout=20)
         except subprocess.TimeoutExpired:
-            forced=True;os.killpg(process.pid,signal.SIGTERM)
+            forced=True
+            try:os.killpg(process.pid,signal.SIGTERM)
+            except ProcessLookupError:pass
             try:process.wait(timeout=5)
-            except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait()
+            except subprocess.TimeoutExpired:
+                try:os.killpg(process.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                process.wait(timeout=5)
         handle.close()
         text=log.read_text(errors='replace')
         observation=json.loads((args.output/'observation.json').read_text()) if (args.output/'observation.json').exists() else {}
-        clean=not forced and 'Traceback' not in text and '[ERROR]' not in text and (stop_ack is not False)
+        clean=not forced and not cleanup_errors and process.returncode in (0,130,-2) and 'Traceback' not in text and '[ERROR]' not in text and (stop_ack is not False)
         result=dict(status='PASS' if observation.get('status')=='PASS' and clean else 'FAIL',
             observation=observation,forced_cleanup=forced,shutdown_clean=clean,gazebo_stop_ack=stop_ack,
-            launch_exit=process.returncode)
+            launch_exit=process.returncode,cleanup_errors=cleanup_errors)
         (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n')
     assert result['status']=='PASS',result
     print(json.dumps({k:v for k,v in result.items() if k!='observation'}))
