@@ -1,0 +1,45 @@
+name: W08 isolated SE2 archived evidence review
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch13/scripts/review_w08_isolated_se2_archive.py'
+      - '.github/workflows/ch13-w08-isolated-se2-archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ch13-w08-isolated-se2-archive-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  archive-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Ch13/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: ch13-w08-isolated-se2-48257744252
+          run-id: 48257744252
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original
+      - name: Verify immutable raw and corrected phase boundary
+        run: |
+          set -eo pipefail
+          mkdir -p review
+          git rev-parse HEAD > review/source_sha.txt
+          python3 -m py_compile Ch13/scripts/diagnose_w08_isolated_se2.py Ch13/scripts/review_w08_isolated_se2_archive.py
+          python3 Ch13/scripts/review_w08_isolated_se2_archive.py --root original --out review/result.json | tee review/console.log
+          cd review
+          sha256sum source_sha.txt result.json console.log > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch13-w08-se2-archive-review-${{ github.run_id }}
+          path: review/
+          retention-days: 14
+          if-no-files-found: warn

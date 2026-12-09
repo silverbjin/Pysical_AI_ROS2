@@ -19,7 +19,9 @@ def delta(a,b):
     return math.atan2(math.sin(b-a),math.cos(b-a))
 
 def summarize(rows,start_ns,end_ns):
-    selected=[r for r in rows if start_ns <= round(r['sim_s']*1e9) <= end_ns]
+    # start_ns is the last observed clock BEFORE changing the command.
+    # A sample at that stamp belongs to the preceding phase, not this phase.
+    selected=[r for r in rows if start_ns < round(r['sim_s']*1e9) <= end_ns]
     assert len(selected)>=50, 'insufficient engine samples'
     assert all(b['sim_s']>a['sim_s'] for a,b in zip(selected,selected[1:])), 'nonmonotonic engine'
     assert all(math.isfinite(v) for r in selected for v in [r['vx'],r['wz'],*r['qpos'][:7],*r['qvel'][:6]])
@@ -40,9 +42,10 @@ def summarize(rows,start_ns,end_ns):
 
 def self_test():
     rows=[dict(sim_s=i*.02,vx=0.,wz=.1,mode='ARMED',fault='',qpos=[i*.001,0,.4,1.,0.,0.,0.],qvel=[.05,0,0,0,0,0]) for i in range(151)]
+    rows[0].update(mode='DISARMED',wz=0.)
     r=summarize(rows,0,3_000_000_000)
-    assert r['samples']==151 and abs(r['net_xy_m']-.15)<1e-12
-    for key,val in [('vx',.001),('mode','FAULT'),('fault','test'),('wz',float('nan'))]:
+    assert r['samples']==150 and abs(r['net_xy_m']-.149)<1e-12
+    for key,val in [('vx',.001),('mode','FAULT'),('mode','DISARMED'),('fault','test'),('wz',float('nan'))]:
         bad=[dict(x) for x in rows];bad[70][key]=val
         try:summarize(bad,0,3_000_000_000)
         except AssertionError:pass
@@ -165,6 +168,7 @@ def run(root,out,kind):
             assert until(lambda:state is not None and clocks>2_000_000_000 and gateway.get('ready_for_arm') and platform.get('stationary_ready') and platform.get('counts',{}).get('safe')==1,45,True),'startup admission'
             for name in ['gateway','platform']:
                 assert call(N+'/'+name+'/arm',Trigger.Request()).success,name
+            assert until(lambda:gateway.get('mode')=='ARMED' and platform.get('mode')=='ARMED',5,True),'arm status not observed'
             for target in [-.1,.1]:
                 assert until(lambda:platform.get('stationary_ready'),8,True),'not settled before turn'
                 start_ns=clocks; x0=state.pose.pose.position.x;y0=state.pose.pose.position.y

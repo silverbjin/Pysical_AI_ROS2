@@ -1,0 +1,8 @@
+# W08 격리 SE2 R01 종료 및 오프라인 보완
+- Run 48257744252 / job148143560907 / PIN 8a398d616de85ec61c046bc5196b489ec7df5754. 415초 failure, artifact16262695480 1,035,959 bytes, SHA256 67ce17be50d0a1a2c22bd81ec588b41a506f339c4b7dc80a932a2abd7b1eb840, CRC/52개 내부 hash 및 PIN 확인. R07 설치 절차 PASS. 원래 CI conclusion 및 platform rc1 보존.
+- 설치된 smoother: synthetic clock 5 phase 179 samples, 양/음 0.1rad/s, 모든 vx=0, 실제 GetParameters OPEN_LOOP/scale false/20Hz, child rc0. 해당 fixture 범위에서 전진 생성 원인 배제. 실제 RPP 원본 출력 전체의 증명 아님.
+- free-scene downstream 실제 engine: 5310 physics steps, 531 sampled, 1686 observations, 1274 status, raw/safe/engine vx 0, fault 0, engine COMPLETED, 정상 shutdown ACK/thread join, 4 child rc0, before/between/after lockfree/owned residual0 same boot. RPP와 smoother 미기동.
+- 진단 FAIL 원인은 inclusive start 2.02s 표본 DISARMED 1개. 명령 변경 직전 마지막 clock은 선행 구간으로 정의. (start,end] 동일 경계로 양방향 재계산, 내부 비ARM/fault 제외 금지. -0.1rad/s: 150 samples, net33.585mm, yaw -0.281778rad, settle1.3sim s, settled34.568mm. +0.1: 150 samples, net37.721mm, yaw0.259616rad, settle1.28sim s, settled40.932mm. 15mm 목표 반경보다 큰 관측 변위. 기존 판정 완화 아님.
+- downstream 보행 정책+물리 응답의 회전/병진 결합은 별도 제어기 없이 관측되었다. 정책 출력과 접촉 동역학의 개별 원인 및 Level2 동일 pick model의 안전한 수정은 아직 미입증. 실제 Basic 재실행 없음. 진단 스크립트의 phase boundary 및 arm-status witness만 수정, offline fixture/원본 review CI로 검수. 원래 물리 CI는 수동 dispatch로 변경하여 중복 실행 방지.
+- W09 Ch14 G07 artifact15090667475 원본 2,272,024bytes/SHA c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d, CRC/23 manifest/11 required hashes 재회수 검증. 원래 source, SMOKE_ONLY 2048 transitions, 모델 로드/훈련/재배포 없음. 실제 Owner archive는 별도 HOLD.
+- SentinelX host offline, 실제 WSL2 및 W10 준비 완료 전이 금지. 다음 WAIT_W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_JOIN.
