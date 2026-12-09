@@ -60,7 +60,9 @@ class GaitObserver(Observer):
     def advance(self):
         if self.state is None or self.odom is None or self.sim<=0:return
         if self.phase=='WAIT_STAND':
-            if self.state.get('state')=='STAND' and self.rows:
+            if self.rows and (self.state.get('state')=='STAND' or
+                (self.scenario=='preview' and self.state.get('preview_start_sim_ns') is not None and
+                 self.state.get('state')=='LOCOMOTION')):
                 self.transition('PREVIEW' if self.scenario=='preview' else 'STAND_PRE')
             return
         p=self.odom['p'];r=self.odom['rpy']
@@ -121,7 +123,11 @@ class GaitObserver(Observer):
             rows=self.stage_rows.get('PREVIEW',[])
             moving=[row for row in rows if row['state'].get('state')=='LOCOMOTION' and row['state'].get('amplitude',0)>=.95]
             require(len(moving)>=25,'no fully active stationary trot')
-            baseline={leg:float(np.median([foot_height(row,leg) for row in rows[:min(5,len(rows))]])) for leg in LEGS}
+            # A STAND state can be shorter than the status publication period.
+            # Use the last actual pre-preview samples as the standing reference.
+            prior=self.stage_rows.get('WAIT_STAND',[])
+            reference=prior[-5:] if len(prior)>=5 else rows[:min(5,len(rows))]
+            baseline={leg:float(np.median([foot_height(row,leg) for row in reference])) for leg in LEGS}
             # Foot lift above the measured initial standing sole-centre height.
             pairs=(('fl','rr'),('fr','rl'))
             switches=[];peaks={leg:0. for leg in LEGS}

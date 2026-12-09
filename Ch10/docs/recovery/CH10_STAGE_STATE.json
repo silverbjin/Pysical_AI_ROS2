@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G06",
-  "status": "G06_DYNAMIC_CANDIDATE_CI_PENDING",
-  "next": "WAIT_G06_CI_TERMINAL_JOIN",
+  "status": "G06_PREVIEW_STARTUP_CANCEL_FIX_CI_PENDING",
+  "next": "WAIT_G06_RETRY_CI_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -37,7 +37,9 @@
     "G05_CI_RAW_JOIN",
     "G05_SINGLE_AND_STAND_PHYSICS_SCOPED_PASS",
     "G06_DYNAMIC_GAIT_HARNESS_IMPLEMENTED",
-    "G07_EIGHT_GUIDE_RECOVERY_ADDENDA_PREPARED_IN_PARALLEL"
+    "G07_EIGHT_GUIDE_RECOVERY_ADDENDA_PREPARED_IN_PARALLEL",
+    "G06_ATTEMPT_01_RAW_JOIN",
+    "G06_STARTUP_READINESS_CANCEL_CANDIDATE_FIX"
   ],
   "pending": [
     "G03_G08",
@@ -59,7 +61,7 @@
   "gates": {
     "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-    "L2": "ROS_FIXTURE_AND_G05_PHYSICS_SCOPED_PASS_G06_PENDING",
+    "L2": "G05_PHYSICS_SCOPED_PASS_G06_PREVIEW_FAIL",
     "L3": "NOT_RUN",
     "L4": "NOT_RUN"
   },
@@ -390,11 +392,27 @@
     "scope": "headless Gazebo; test-only instrumentation; single isolated world joint; stand free dynamic original model; no GUI or gait claim",
     "chapter_accepted": false
   },
-  "active_ci": {
-    "run_id": 48193493552,
-    "source_sha": "09a4f7fce6fe6664daa325c8d0fdc48b7ea4c7fe",
-    "status": "IN_PROGRESS_AT_LAST_QUERY",
-    "scope": "G06_PREVIEW_THEN_MISSION",
-    "join_required": true
-  }
+  "ci_dynamic_attempts": [
+    {
+      "run_id": 48193493552,
+      "job_id": 147927118601,
+      "source_sha": "09a4f7fce6fe6664daa325c8d0fdc48b7ea4c7fe",
+      "artifact_id": 16233220601,
+      "artifact_sha256": "d40f1fe2c57da9dd838f83c45926ead371237621e12b67b345b328a83d166dae",
+      "raw_sha256": "d6cb57dfdd66d04c810d12c2d7e91fe8062f0a4553c657bb42748887c9e5d1ea",
+      "conclusion": "failure",
+      "preview": "FAIL_NO_FULLY_ACTIVE_STATIONARY_TROT",
+      "mission": "NOT_RUN",
+      "actual_states": {
+        "STAND_UP": 52,
+        "STAND": 57,
+        "LOCOMOTION": 0
+      },
+      "max_tilt_deg": 0.4295682634512729,
+      "raw_pose_samples": 340,
+      "shutdown_red": false,
+      "remaining_owned_groups": false,
+      "root_cause": "preview startup cancellation paths treat first nonzero /clock or incomplete graph discovery as an operational fault; exact initiating event was not recorded in original state telemetry; correction + added telemetry must be verified"
+    }
+  ]
 }

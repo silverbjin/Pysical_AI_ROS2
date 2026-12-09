@@ -36,6 +36,8 @@ class TrotControllerNode(Node):
         self.preview_seconds=preview_seconds
         self.preview_start=None
         self.preview_cancelled=False
+        self.preview_cancel_reason=''
+        self.ever_admitted=False
         self.controller=TrotController()
         self.alpha_key='alpha' if parameter_style=='ros2' else 'lpf_alpha'
         self.frequency_key='step_freq' if parameter_style=='ros2' else 'gait_period'
@@ -120,9 +122,15 @@ class TrotControllerNode(Node):
         self.last_cmd_wall=None;self.last_cmd_sim=None
         self.controller.request_stop()
 
+    def _cancel_preview(self,reason):
+        if self.preview_seconds and not self.preview_cancelled:
+            self.preview_cancelled=True
+            self.preview_cancel_reason=reason
+            self.get_logger().warn('preview cancelled: '+reason)
+
     def cmd_vel_callback(self,msg):
         # A real velocity command (including zero) cancels the bounded preview.
-        if self.preview_seconds:self.preview_cancelled=True
+        self._cancel_preview('external_command')
         v=np.array([msg.linear.x,msg.linear.y,msg.angular.z])
         now=self.get_clock().now().nanoseconds
         if not self.motion_enabled or self.preview_seconds or not valid_velocity(v) or now<=0:
@@ -157,6 +165,8 @@ class TrotControllerNode(Node):
             requested_gait=self.controller.requested[0],frequency=self.controller.applied[1],
             amplitude=self.controller.amplitude,block=self.block_reason,
             fault=self.controller.fault_reason,command_fresh=self.last_cmd_wall is not None,
+            preview_cancelled=self.preview_cancelled,preview_cancel_reason=self.preview_cancel_reason,
+            preview_start_sim_ns=self.preview_start,admitted=self.ever_admitted,
             odometry='command_integrated_not_ground_truth')
         self.status_pub.publish(String(data=json.dumps(data)))
 
@@ -170,25 +180,36 @@ class TrotControllerNode(Node):
             self._clear_command()
         previous=self.last_sim
         self.last_sim=now
-        if previous is None or now<=0:
+        if previous is None or previous<=0 or now<=0:
+            # Acquiring the first positive simulated clock is not a runtime jump.
+            # Once admitted, a reset to zero is a discontinuity and cancels motion.
+            if now<=0 and previous is not None and previous>0:
+                self._clear_command();self._cancel_preview('clock_reset')
+                self.block_reason='clock_discontinuity'
             self._report(wall);return
         dt=(now-previous)/1e9
         if not 0.<dt<=MAX_DT:
             if dt<0. or dt>MAX_DT:
                 self._clear_command()
-                self.preview_cancelled=True
+                if self.ever_admitted or dt<0.:
+                    self._cancel_preview('clock_discontinuity')
                 self.block_reason='clock_discontinuity'
             self._report(wall);return
         if not self._ownership_ok():
             if self.block_reason!='ownership':
+                # Missing endpoints during discovery are readiness, not a conflict.
+                # A genuine duplicate publisher, even before admission, cancels preview.
+                duplicate=(self.count_publishers('/joint_states')>1 or any(
+                    self.count_publishers(pub.topic_name)>1 for pub in self.joint_publishers.values()))
+                if self.ever_admitted or duplicate:self._cancel_preview('ownership')
                 self.controller.reset();self._clear_command()
-                self.preview_cancelled=True
             self.block_reason='ownership'
             self._report(wall);return
         fresh=(self.feedback is not None and wall-self.feedback_wall<=FEEDBACK_TIMEOUT and
                self.feedback_stamp is not None and 0<=now-self.feedback_stamp<=int(FEEDBACK_TIMEOUT*1e9))
         if not fresh:
             if self.block_reason!='feedback':
+                if self.ever_admitted:self._cancel_preview('feedback_loss')
                 self.controller.reset();self._clear_command()
             self.block_reason='feedback'
             self._report(wall);return
@@ -196,6 +217,7 @@ class TrotControllerNode(Node):
         if self.controller.state==RobotState.IDLE:
             if not self.controller.initialize(self.feedback):
                 self._report(wall);return
+            self.ever_admitted=True
         active=self.last_cmd_wall is not None and (math.hypot(*self.target[:2])>.01 or abs(self.target[2])>.01)
         if active:
             self.filtered+=self.alpha*(self.target-self.filtered)
