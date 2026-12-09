@@ -1,0 +1,89 @@
+{
+  "status": "HISTORICAL_OWNER_MANIFEST_MATCH_94_OF_94_SCOPE_ONLY",
+  "source_pin": "482287abe168327b36446684d2c8253612a3f188",
+  "method": "Read existing SHA256SUMS through allowed SentinelX workspace; execute only allowed WSL2 /usr/bin/sha256sum with explicitly enumerated paths; compare all returned digests with manifest; no simulator execution or source change",
+  "groups": [
+    {
+      "name": "W03",
+      "pin": "6197a979209c564a84dbe885d9b843c8424e5c11",
+      "dir": "w03-retest.S8xxsv45",
+      "count": 29,
+      "matched": 29,
+      "manifest_sha256": "4c71c26f0a7915e8f50d6a1470e15859baa62e135bd5f546e3d574b04f60ac69",
+      "scope": "Gazebo teardown and actual arm control/TF; 0.49999798893314207 rad, 21 wave commands, vendor SIGTERM -15 preserved, prior active and graph files empty"
+    },
+    {
+      "name": "W04",
+      "pin": "dc46aff214e5be5da7d1d8585a1ef0a25368b987",
+      "dir": "w04-fix.D9Pe7grh",
+      "count": 27,
+      "matched": 27,
+      "manifest_sha256": "b7437bdd34fc17d320f185e2f51860878e62622e201c1ca04fdcf00b9ba937f5",
+      "scope": "actual RGB3 CameraInfo4/GUI/optical TF, CV3, detector one/two/empty, Gazebo SIGTERM -15 and joint_state_publisher_gui SIGINT -2 preserved; graph/active files empty"
+    },
+    {
+      "name": "W07",
+      "pin": "9a51f23c691da635a5bc692819a129f16d2fff7c",
+      "dir": "w07-reader-ros-final.oi315Gwn",
+      "count": 38,
+      "matched": 38,
+      "manifest_sha256": "da4d64509f479f23892d38aa6d83868e6e0f765b9b10199d58df6fe7089942e5",
+      "scope": "MuJoCo actual ROS PASS and pause watchdog; Gazebo observation PASS 387 samples 50Hz, command timeout PASS, server stop ACK true, vendor exit139; strict FAIL retained; GUI not inferred for headless Gazebo"
+    }
+  ],
+  "limitations": "Hash match is original on-host file verification, not independent archive download or new runtime. PID start-time, transport/windows baseline and representative current GUI->next lab are still missing. All existing verdicts remain.",
+  "ch13_historical_summary": [
+    {
+      "lab": "13.2",
+      "blobs": [
+        "07dd68eee43056288b60e7f08ce410fd0475e246",
+        "e1e2f3f3b9c24a92c7765f515eb6cd7bdf0b540f"
+      ],
+      "scope": "20 joints, four active controllers both, arm joint2 0.0763985/0.0869349 rad; historical summaries only; raw finite samples/current independent model source contract pending"
+    },
+    {
+      "lab": "13.3",
+      "blobs": [
+        "87a604014403abd292a8232f541881d3a5552a63",
+        "b99239847e70c4329746993d64b0d3754081a396",
+        "8b14be54d6a4bb92276d7f5d19d38b61b57f1b4b"
+      ],
+      "scope": "historical 29 pytest /18 colcon tests, both startup/command/goal rejection/cancel/stale pair/shutdown PASS; current contract source JOIN pending"
+    },
+    {
+      "lab": "13.4",
+      "blobs": [
+        "c3015e79f2fd8332f1c1562d1ec543945be78aa9"
+      ],
+      "scope": "historical overall FAIL: geometry MuJoCo delay FAIL, legacy Gazebo FAIL, safety images Gazebo shutdown FAIL; retain scope, later accepted evidence/raw and current camera contract must be joined"
+    },
+    {
+      "lab": "13.5",
+      "blobs": [
+        "11ff8e4de1a8f7641b1e856e21b13c1c6853ca34"
+      ],
+      "scope": "six R5 cases and post-cleanup exit0 historical; raw exact freeze join pending"
+    },
+    {
+      "lab": "13.7",
+      "blobs": [
+        "e8f4a5ce68046ec71cfde6a78f8aed4df5f4ba05"
+      ],
+      "scope": "243 PASS suite, historical normal/low battery/held cancel/legacy free, exact original freeze varies; no rerun/no claim current Basic PASS"
+    }
+  ],
+  "host": {
+    "status": "ONLINE",
+    "connected_utc": "2026-12-09T09:22:31.722979+00:00",
+    "new_native_runtime": 0
+  },
+  "active_ci": {
+    "run_id": 48273994452,
+    "job_id": 148198853745,
+    "source_pin": "482287abe168327b36446684d2c8253612a3f188",
+    "status": "IN_PROGRESS",
+    "static_fixture": "PASS",
+    "terminal": "PENDING"
+  },
+  "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN"
+}

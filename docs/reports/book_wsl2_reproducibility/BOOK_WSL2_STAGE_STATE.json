@@ -177,7 +177,9 @@
     "W08_ISOLATED_SE2_R01_TERMINAL_RAW_JOIN_52_OF_52",
     "W09_CH14_G07_ORIGINAL_REUSE_23_OF_23_11_OF_11",
     "W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_52_INPUT_3_OUTPUT_SHA_JOIN",
-    "W08_D01_REUSE_AND_PINNED_POLICY_BOUNDARY_REVIEW"
+    "W08_D01_REUSE_AND_PINNED_POLICY_BOUNDARY_REVIEW",
+    "W09_R04_OWNER_MANIFEST_REJOIN_94_OF_94",
+    "W09_CH13_HISTORICAL_SUMMARY_PARTIAL_JOIN"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2425,7 +2427,7 @@
         }
       },
       "policy_contact": {
-        "status": "D01_REUSE_REVIEW_COMPLETE_D02_CANDIDATE",
+        "status": "D02_CI_IN_PROGRESS_STATIC_PASS",
         "source_pin": "2a2616b22c3a9e934554ce03bf875f28bebc3ca2",
         "prior_runs": [
           48257744252,
@@ -2462,7 +2464,15 @@
           "no_training": true,
           "no_paid_resources": true
         },
-        "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN"
+        "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
+        "active_ci": {
+          "run_id": 48273994452,
+          "job_id": 148198853745,
+          "source_pin": "482287abe168327b36446684d2c8253612a3f188",
+          "status": "IN_PROGRESS",
+          "static_fixture": "PASS",
+          "terminal": "PENDING"
+        }
       }
     }
   },
@@ -2648,6 +2658,11 @@
         ],
         "limitations": "read-only reaccessed selected JSONs and file metadata; no new full archive digest verification; current ordinary reader representative sequence with boot/transport/window/owned process evidence still required",
         "stage_transition": false
+      },
+      "owner_manifest_rejoin": {
+        "receipt": "W09_R04_HISTORICAL_OWNER_MANIFEST_REJOIN_RECEIPT.json",
+        "report": "W09_R04_OWNER_MANIFEST_AND_CH13_HISTORICAL_SCOPE_KO.md",
+        "status": "HISTORICAL_OWNER_MANIFEST_MATCH_94_OF_94_SCOPE_ONLY"
       }
     },
     "current_source_impact_preliminary": {
@@ -3201,6 +3216,11 @@
       "status": "ORIGINAL_COMPONENT_CI_FAIL_PRESERVED_DIAGNOSTIC_DATA_REJOIN",
       "next": "WAIT_W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_JOIN",
       "scope": "23/23 manifest, 11/11 required payloads; not Owner original"
+    },
+    "ch13_historical_summary_rejoin": {
+      "receipt": "W09_R04_HISTORICAL_OWNER_MANIFEST_REJOIN_RECEIPT.json",
+      "report": "W09_R04_OWNER_MANIFEST_AND_CH13_HISTORICAL_SCOPE_KO.md",
+      "status": "HISTORICAL_SUMMARY_ONLY_NOT_RAW_OR_NATIVE"
     }
   },
   "ch10_l4_integration": {
@@ -3464,11 +3484,11 @@
       },
       "A03": {
         "status": "HOLD",
-        "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD. Ch10 8/8 static command scope and Ch14 runtime tree identity reviewed; original owner archive joins pending."
+        "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD. Ch10 8/8 static command scope and Ch14 runtime tree identity reviewed; original owner archive joins pending. W03/W04/W07 original on-host SHA256 manifests 94/94 matched, historical scope only."
       },
       "A04": {
         "status": "HOLD",
-        "evidence": "existing W03/W04 selected result JSON reaccessed; vendor RED preserved, representative current reader GUI→safe closure→next lab and independent residual check not run W08 CI owned residual 0 and lock free; engine ERROR during required mission, not post-function vendor RED; native GUI/next lab still NOT_RUN."
+        "evidence": "existing W03/W04 selected result JSON reaccessed; vendor RED preserved, representative current reader GUI→safe closure→next lab and independent residual check not run W08 CI owned residual 0 and lock free; engine ERROR during required mission, not post-function vendor RED; native GUI/next lab still NOT_RUN. Existing W03/W04/W07 on-host manifests 94/94 matched; required representative current recovery remains NOT_RUN."
       },
       "A05": {
         "status": "PRESERVED_NOT_FINAL_AUDIT",
@@ -3504,7 +3524,14 @@
       },
       "note": "reader difference includes 62 Ch10 docs/recovery entries and guide revisions; existing scoped Ch10 publication not repeated; internal receipts/recovery materials and CI-only scripts not automatically published; check actual diff and scope again after final PIN; no raw model/proof/log archive distribution without rights/approval"
     },
-    "active_ci": null,
+    "active_ci": {
+      "run_id": 48273994452,
+      "job_id": 148198853745,
+      "source_pin": "482287abe168327b36446684d2c8253612a3f188",
+      "status": "IN_PROGRESS",
+      "static_fixture": "PASS",
+      "terminal": "PENDING"
+    },
     "owner_acceptance": false,
     "developer_main_changed": false,
     "reader_changed": false,
@@ -3588,7 +3615,7 @@
       "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
       "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
       "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
-      "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending; SentinelX host offline, no native job.",
+      "W09_R04": "Historical 94/94 owner manifest verified, current representative GUI recovery and supported exact runtime admission still pending. Host online.",
       "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
       "Ch14": "12/15 unchanged runtime/support children; fixed bootstrap hash pre-exec guide gap; existing four Linux artifacts reused; Owner original archive HOLD. G07 original artifact 23/23 and 11/11 required payload rejoined, no training.",
       "rights": "Existing model provenance and optional scope HOLD retained"
