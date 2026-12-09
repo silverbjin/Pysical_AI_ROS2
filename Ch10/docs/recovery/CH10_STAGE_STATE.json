@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G08",
-  "status": "G08_REPAIR_FOUNDATION_RUNNING",
-  "next": "WAIT_G08_REPAIR_FOUNDATION_TERMINAL_JOIN",
+  "status": "G08_REPAIR_FOUNDATION_SCOPED_PASS_WITH_RED",
+  "next": "READY_G08_REPAIR_DYNAMIC_DISPATCH",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -79,7 +79,8 @@
     "G08_REPAIR_NATIVE_UPLOAD_AND_HASH_ADMISSION",
     "G08_REPAIR_FOUNDATION_DISPATCH",
     "G08_REPAIR_PHYSICAL_CI_INDEPENDENT_RAW_RECOMPUTE",
-    "G08_FEEDBACK_DIAGNOSTIC_GUIDE_ADDENDUM"
+    "G08_FEEDBACK_DIAGNOSTIC_GUIDE_ADDENDUM",
+    "G08_REPAIR_FOUNDATION_TERMINAL_JOIN"
   ],
   "pending": [
     "G08_WSL2_NATIVE_GUI_FINAL_BATCH",
@@ -98,7 +99,7 @@
     "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
     "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
-    "L3": "FOUNDATION_PASS_WITH_RED_DYNAMIC_FAIL_FORCE_NOT_RUN",
+    "L3": "REPAIRED_FOUNDATION_PASS_WITH_RED_DYNAMIC_FORCE_PENDING",
     "L4": "NOT_RUN"
   },
   "owner_host": {
@@ -1004,14 +1005,42 @@
     "workspace": "/home/jinho/book-ch10-native-68c74e51c617",
     "prior_workspace_preserved": true
   },
-  "active_owner": {
+  "repair_owner_foundation": {
     "job_id": "job_a8a5f930f360",
     "source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
     "mode": "repair_foundation",
     "timeout_s": 1200,
-    "status": "RUNNING",
+    "status": "PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
     "workspace": "/home/jinho/book-ch10-native-68c74e51c617",
     "host_id": "host_adf657dda31d02e0",
-    "join_required": true
+    "join_required": false,
+    "exit_code": 0,
+    "duration_wall_s": 91.82,
+    "manifest_sha256": "9535e6ce06ffb4f2309ae072dd94aa867cd85162c5afa16413943451687dc4f9",
+    "manifest_all_verified_on_host": true,
+    "original_gui_receipt_sha256": "8a48c5e8ae43ce33c6892971efde3ab6e0b55312a3a0798bc199f3f0feb06444",
+    "original_gui_checks": 12,
+    "original_gui_fallbacks": 1,
+    "stand": {
+      "receipt_sha256": "1714910f94549ebc5b0ac74d89592c7b964ad5edf4d436235124032c551f72cb",
+      "raw_sha256": "92efebe0243bd2036c48d1f2b6a63ba1cc3c2cb52ebb020a29477cd961eb586b",
+      "raw_lines": 16365,
+      "samples": 458,
+      "window_sim_s": 10.03,
+      "min_base_z_m": 0.4232935222145305,
+      "max_tilt_deg": 0.4298336126749786,
+      "drift_m": 0.0003690703532913782,
+      "contacts_each": 3911,
+      "feedback_order_fallbacks": 6,
+      "feedback_order_deferrals": 0
+    },
+    "cleanup": {
+      "both_server_stop_ack": true,
+      "original_launch_red": true,
+      "stand_red": false,
+      "graph_domains_91_97_all_empty": true,
+      "active_after_empty": true
+    },
+    "raw_location": "/home/jinho/book-ch10-native-68c74e51c617/evidence-68c74e51c61746637b93a4647ec186147fdb4b54-repair_foundation"
   }
 }
