@@ -5776,5 +5776,110 @@
       "S04": "HOLD_REMOTE_UPLOAD_BLOCK_UNRESOLVED",
       "S05": "NOT_RUN"
     }
+  },
+  "w07_h01_h02_reader_install": {
+    "schema_version": 1,
+    "source_pin": "8760e776203830c28eae8b6534c6aeba824bafbf",
+    "manual_install_block_sha256": "e19fd83851b98feee8b408be1e6f5dcd721f2a9c0e320d6e13507ab38f40db17",
+    "scope": "Normal reader-owned manual install only, not remote execution runner; no blocked upload replay.",
+    "source_audit": [
+      {
+        "path": "Ch12/docs/LAB_12_8_GUIDE_KO.md",
+        "blob": "65ea4f1d6fb71cbd57e60872fe1345a50505ed77"
+      },
+      {
+        "path": "Ch12/pyproject.toml",
+        "blob": "b18f194c7b91446cc5d8eb22482feda33ff28409"
+      },
+      {
+        "path": "Ch11/docs/LAB_11_1_GUIDE_KO.md",
+        "blob": "daaf18e351e3ea1cc86e152ecd0c7066053afa74"
+      },
+      {
+        "path": "Ch12/scripts/ros_env.sh",
+        "blob": "2bbe064635be37f3c3ae0c5c3c20b328b56921d2"
+      },
+      {
+        "path": "Ch12/ros2_ws/src/quadruped_rl_ros/package.xml",
+        "blob": "631f3dfd7807a2cfb75d02ba45e8108f3719bf50"
+      }
+    ],
+    "pre_release": {
+      "bash_n": "PASS",
+      "embedded_python_compile": "PASS",
+      "fixture_method": "Fixture-only environment paths and stub commands substituted; actual network/venv/colcon/ABI not executed.",
+      "cases": [
+        {
+          "name": "normal",
+          "actual_rc": 0,
+          "exit_record": "0",
+          "completed_marker": true,
+          "status": "PASS"
+        },
+        {
+          "name": "bad_sha",
+          "actual_rc": 1,
+          "exit_record": "1",
+          "completed_marker": false,
+          "status": "PASS"
+        },
+        {
+          "name": "rosdep_fail",
+          "actual_rc": 3,
+          "exit_record": "3",
+          "completed_marker": false,
+          "status": "PASS"
+        },
+        {
+          "name": "pip_fail",
+          "actual_rc": 4,
+          "exit_record": "4",
+          "completed_marker": false,
+          "status": "PASS"
+        },
+        {
+          "name": "build_fail",
+          "actual_rc": 6,
+          "exit_record": "6",
+          "completed_marker": false,
+          "status": "PASS"
+        },
+        {
+          "name": "prefix_fail",
+          "actual_rc": 1,
+          "exit_record": "1",
+          "completed_marker": false,
+          "status": "PASS"
+        },
+        {
+          "name": "abi_fail",
+          "actual_rc": 5,
+          "exit_record": "5",
+          "completed_marker": false,
+          "status": "PASS"
+        }
+      ],
+      "fixture_passed": 7,
+      "fixture_failed": 0,
+      "actual_wsl2_install": "NOT_RUN",
+      "real_product_abi": "NOT_RUN",
+      "manual_gui": "NOT_RUN",
+      "fresh_os": "NOT_RUN"
+    },
+    "sentinelx": {
+      "host": "DESKTOP-4B51LPI",
+      "read_only_evidence_directory": "VERIFIED_EXISTING_LISTABLE",
+      "existing_entries": 14,
+      "running_jobs_at_check": 0,
+      "remote_upload": "NOT_ATTEMPTED",
+      "new_remote_exec": "NOT_RUN"
+    },
+    "manual_scope": {
+      "user_action": "One paste into WSL2 Ubuntu terminal, using existing reader install commands with logs. Do not run concurrently with other simulator or build jobs. No sudo or system mutation; rosdep check fails closed.",
+      "result_dir_pattern": "w07-reader-install.*",
+      "work_dir_pattern": "$HOME/book-w07-reader.*",
+      "release_status": "STATIC_AND_MOCK_VALIDATED_OWNER_INSTALL_PENDING",
+      "next": "Read existing permitted evidence directory; inspect actual log/prefix/version/exit before W07-04 decision. Do not repeat entire successful installation."
+    }
   }
 }
