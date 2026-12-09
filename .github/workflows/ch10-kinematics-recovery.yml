@@ -2,7 +2,7 @@ name: Ch10 recovery — isolated kinematics
 on:
   push:
     branches:
-      - feat/ch10-kinematics-gait-recovery
+      - feat/ch10-g06-force-prep
     paths:
       - '.github/workflows/ch10-kinematics-recovery.yml'
       - 'Ch10/qa/recovery/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   kinematics:
-    if: github.ref == 'refs/heads/feat/ch10-kinematics-gait-recovery'
+    if: github.ref == 'refs/heads/feat/ch10-g06-force-prep'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G06 actual Gazebo gait and stop verification
+      - name: G06 independent disturbance experiment
         shell: bash
         run: |
           set -euo pipefail
@@ -52,12 +52,11 @@ jobs:
               OUT=/work/ci-results/ch10
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
-              python3 Ch10/ros2_ws/test_gait_fsm.py | tee "$OUT/g06_core_regression.log"
               cd /work/Ch10/ros2_ws
               timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
               cd /work
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
+              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_disturbance.sh force10
+              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_disturbance.sh force50
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
