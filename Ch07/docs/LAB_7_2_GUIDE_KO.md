@@ -2,6 +2,8 @@
 
 **기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
 
+Ch07의 MoveIt 설정이 참조하는 `my_robot_description`은 저장소 Ch06에 있다. Ch07 workspace에서 그 소스 한 패키지만 함께 빌드하며, Ch06 전체 install overlay를 source하지 않는다. sparse checkout을 사용하는 경우 해당 Ch06 소스 경로도 받아야 한다.
+
 > 기준: ROS 2 Jazzy, Gazebo Harmonic, `vision_basics`의 **실제 원본 RGB-D 모델**. 2026-11-13 공개 CI에서 이미지·CameraInfo·Optical TF·정상 종료를 검증했다. 이 가이드는 **Headless 실측 재현**을 다루며, 아래 2026-10-20 미수행·BLOCKED 기록은 원문 역사로 남겨둔다.
 
 ## 문제를 해결한 이유
@@ -79,8 +81,8 @@ source /opt/ros/jazzy/setup.bash
 cd Pysical_AI_ROS2/Ch07/ros2_ws
 echo "$ROS_DISTRO"
 printenv AMENT_PREFIX_PATH | tr ':' '\n' | head -20
-rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
-colcon build --symlink-install --event-handlers console_direct+
+rosdep install --from-paths src ../../Ch06/ros2_ws/src/my_robot_description --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
+colcon build --symlink-install --event-handlers console_direct+ --base-paths src ../../Ch06/ros2_ws/src/my_robot_description
 source install/setup.bash
 ros2 pkg prefix vision_basics
 ~~~

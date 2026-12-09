@@ -3,7 +3,7 @@
 # No changes to historical reuse runtime or global ROS.
 set -eo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-: "${CH13_REUSE_BUILD:?set the reader guide's separate build directory first}"
+: "${CH13_REUSE_BUILD:?set the separate reader build directory first}"
 build="$(realpath -m "$CH13_REUSE_BUILD")"
 home="$(realpath "$HOME")"
 case "$build" in "$home"/*) ;; *) echo 'build must be in the reader home' >&2; exit 2;; esac

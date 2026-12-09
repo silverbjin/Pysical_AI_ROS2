@@ -32,6 +32,9 @@ for name,block in [
     ('05-build-audit',get(g8,'bash Ch13/scripts/reuse_13_8/build.sh'))]:
     (out/(name+'.sh')).write_text('set -eo pipefail\n'+block.replace('sudo apt update','apt-get update').replace('sudo apt install','apt-get install -y'))
 PY
+# Parse every new helper and extracted block before any expensive installation.
+bash -n Ch13/scripts/prepare_reuse_interfaces.sh
+for phase in 01-os 02-moveit 03-assets 04-venv 05-build-audit; do bash -n "$OUT/$phase.sh"; done
 # Fail early on unavailable exact BT pins rather than download a large venv first.
 apt-get update 2>&1 | tee "$OUT/apt-update.log"
 python3 - "$OUT" <<'PY'

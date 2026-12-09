@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_READER_INSTALL_R06_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_READER_INSTALL_R07_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -163,7 +163,9 @@
     "W08_R03_TERMINAL_RAW_JOIN_26_OF_26_BUILD_AUDIT_PASS_PIP_CHECK_FAIL",
     "W08_R04_TERMINAL_RAW_JOIN_31_OF_31_PIP_BT_PREFIX_PASS_ROSDEP_FAIL",
     "W08_R05_TERMINAL_RAW_JOIN_32_OF_32_EXTERNAL_DEPS_PASS_INTERNAL_INTERFACE_FAIL",
-    "W09_R02_WAREHOUSE_PROBE_TERMINAL_RAW_JOIN_14_OF_14"
+    "W09_R02_WAREHOUSE_PROBE_TERMINAL_RAW_JOIN_14_OF_14",
+    "W08_R06_TERMINAL_RAW_JOIN_17_OF_17_HELPER_PARSE_FAIL",
+    "W09_R02_READER_COMMAND_R01_TERMINAL_RAW_JOIN_12_OF_12_CH06_PASS_CH07_FAIL"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1966,7 +1968,7 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "R05_EXTERNAL_DEPS_PASS_INTERNAL_INTERFACE_FAIL_R06_PREPARED",
+      "status": "R06_HELPER_PARSE_FAIL_R07_PREPARED",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
@@ -2141,7 +2143,7 @@
         "owner": "NOT_RUN"
       },
       "r06": {
-        "status": "IN_PROGRESS",
+        "status": "FAIL_HELPER_BASH_PARSE",
         "scope": "local declared interface package build in same overlay prior to unchanged eight execution packages; 9 prefixes, actual ROSIDL import, rosdep with interface source, same BT and asset checks; no historic freeze changes",
         "workflow": ".github/workflows/ch13-w08-reader-install.yml",
         "run_id": 48236676633,
@@ -2149,7 +2151,27 @@
         "source_pin": "07cf2ca353d78af3d3f802cf9bbec9882f3ce054",
         "started_utc": "2026-12-09T05:31:33Z",
         "terminal_artifact": "PENDING",
-        "next": "WAIT_W08_READER_INSTALL_R06_CI_TERMINAL_JOIN"
+        "next": "WAIT_W08_READER_INSTALL_R06_CI_TERMINAL_JOIN",
+        "terminal_utc": "2026-12-09T05:35:15Z",
+        "artifact_id": 16252318661,
+        "artifact_bytes": 53787,
+        "archive_sha256": "b0adc37ab6f992793b54a93f1b939bfbc154fca216f36929002219b4085e8d30",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "17/17",
+        "source_sha_match": true,
+        "bt_index": "PASS_5_OF_5",
+        "external_assets": "PASS_94_OF_94",
+        "pip_check": "PASS",
+        "helper": "FAIL unexpected EOF while looking for matching single quote",
+        "interface_build": "NOT_RUN",
+        "execution8_build": "NOT_RUN",
+        "rosdep": "NOT_RUN",
+        "owner": "NOT_RUN"
+      },
+      "r07": {
+        "status": "PREPARED",
+        "scope": "remove apostrophe from parameter expansion diagnostic only; bash -n nested helper before installs; same reader build and dependencies",
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml"
       }
     }
   },
@@ -2388,7 +2410,7 @@
         "rosdep_exit": 1
       },
       "warehouse_reader_command": {
-        "status": "IN_PROGRESS",
+        "status": "FAIL_CH07_LOCAL_DESCRIPTION_MISSING_FROM_SOURCE_SET_CH06_PASS",
         "scope": "nine Ch06/07 guide install commands, skip only proven optional DB; all other dependency errors fatal; no physical execution, source package declarations unchanged",
         "guide_paths": [
           "Ch06/docs/LAB_6_2_GUIDE_KO.md",
@@ -2407,7 +2429,25 @@
         "run_id": 48237078250,
         "job_id": 148074709616,
         "source_pin": "323870da77b8649d6d89b807dc42f683fd715e6f",
-        "started_utc": "2026-12-09T05:34:44Z"
+        "started_utc": "2026-12-09T05:34:44Z",
+        "terminal_utc": "2026-12-09T05:36:36Z",
+        "artifact_id": 16252642486,
+        "artifact_bytes": 24773,
+        "archive_sha256": "354f6099cfb76d55f3b9abe07c1affb709d5582acc69f78b94c56739741d4136",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "12/12",
+        "source_sha_match": true,
+        "ch06_install": "PASS",
+        "ch06_check": "PASS All system dependencies have been satisfied",
+        "ch07_install": "FAIL my_robot_moveit_config: Cannot locate rosdep definition for my_robot_description",
+        "ch07_check": "NOT_RUN",
+        "owner": "NOT_RUN"
+      },
+      "warehouse_reader_command_r02": {
+        "status": "PREPARED",
+        "scope": "Ch07 exact dependency install/check/build with Ch06 my_robot_description source only; reuse previous Ch06 install/check PASS",
+        "workflow": ".github/workflows/book-w09-warehouse-reader.yml",
+        "next": "W09_R02_WAREHOUSE_READER_COMMAND_R02_TERMINAL_JOIN"
       }
     }
   },

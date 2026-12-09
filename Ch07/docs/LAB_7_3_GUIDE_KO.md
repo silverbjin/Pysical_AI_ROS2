@@ -2,6 +2,8 @@
 
 **기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
 
+Ch07의 MoveIt 설정이 참조하는 `my_robot_description`은 저장소 Ch06에 있다. Ch07 workspace에서 그 소스 한 패키지만 함께 빌드하며, Ch06 전체 install overlay를 source하지 않는다. sparse checkout을 사용하는 경우 해당 Ch06 소스 경로도 받아야 한다.
+
 > ROS 2 Jazzy / Ubuntu 24.04. Ch07 §7.2 RGB-D 카메라는 OGRE2 SIGABRT 두 번으로 Issue #127 BLOCKED. 이번 절은 카메라 대신 **합성 ROS Image**를 사용하며, 카메라 기능 성공을 주장하지 않는다.
 
 ## 학습 목표
@@ -14,8 +16,8 @@
 source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
 sudo apt-get install -y ros-jazzy-cv-bridge python3-opencv python3-numpy
-rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
-colcon build --symlink-install --packages-select vision_basics
+rosdep install --from-paths src ../../Ch06/ros2_ws/src/my_robot_description --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
+colcon build --symlink-install --base-paths src ../../Ch06/ros2_ws/src/my_robot_description --packages-select vision_basics
 source install/setup.bash
 ros2 pkg prefix vision_basics
 ros2 pkg executables vision_basics | grep vision_processor
