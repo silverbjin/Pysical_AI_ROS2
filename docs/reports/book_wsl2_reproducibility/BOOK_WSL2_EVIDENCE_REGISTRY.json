@@ -8352,16 +8352,94 @@
     "gazebo": "NOT_RUN",
     "confirmed": "KeyboardInterrupt in destroy_node while launch sends SIGINT following group SIGINT; original WSL2 first signal delivery issue not uniquely established",
     "r02": {
-      "status": "in_progress",
+      "status": "completed",
       "scope": "actual rclpy lifecycle tests, zero-action CI fixture and both ROS integration backends; no owner model upload; no new learning",
       "manual_release": "HOLD",
       "run_id": 48222578804,
       "source_pin": "5994aa6efe0ff74847c92b59ed09b763379e9fa1",
-      "conclusion": null,
+      "conclusion": "success",
       "url": "https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/48222578804",
-      "next": "WAIT_W07_ROS_SHUTDOWN_R02_CI_TERMINAL_JOIN"
+      "next": "WAIT_W07_ROS_SHUTDOWN_R02_CI_TERMINAL_JOIN",
+      "terminal_receipt": "W07_H04_ROS_SHUTDOWN_CI_R02_RECEIPT.json"
     },
     "owner_acceptance": false,
     "remote_dispatch": "HOLD"
+  },
+  "w07_h04_ros_shutdown_ci_r02": {
+    "receipt": "W07_H04_ROS_SHUTDOWN_CI_R02_RECEIPT.json",
+    "report": "W07_H04_ROS_SHUTDOWN_CI_R02_AND_READER_QUALIFICATION_KO.md",
+    "schema_version": 1,
+    "date_kst": "2026-12-09",
+    "kind": "CI_R02_TERMINAL_SUCCESS_INDEPENDENT_RAW_JOIN",
+    "source_pin": "5994aa6efe0ff74847c92b59ed09b763379e9fa1",
+    "run_id": 48222578804,
+    "job_id": 148026220130,
+    "created_utc": "2026-12-09T03:39:54Z",
+    "finished_utc": "2026-12-09T03:42:34Z",
+    "wall_s": 160,
+    "artifact_id": 16246901623,
+    "artifact_bytes": 19051,
+    "artifact_sha256": "2753083c09ff0e59c74e1cec158ba3e127c879a4a6402a5058f367f0f6e4327f",
+    "manifest_sha256": "336d150bf973d54ff02461e01450b9be6b162f1ec19b44be49f4d7288fccb34a",
+    "raw_manifest_count": 40,
+    "verified": 40,
+    "independent_verifier": "downloaded ZIP bytes; hashlib SHA256 of ZIP, manifest and every listed member; parsed both result JSONs",
+    "core_pass": 4,
+    "lifecycle_pass": 4,
+    "fixture": "zero_action_untrained",
+    "training_transitions": 0,
+    "mujoco": {
+      "status": "PASS",
+      "active_samples": 401,
+      "sim_hz": 49.999999999999986,
+      "wall_hz": 50.12338063261469,
+      "min_height": 0.37852952516614835,
+      "max_inference_s": 0.0005964309999910711,
+      "pause_resume": true,
+      "command_expiry": "PASS",
+      "joint_name_counts": [
+        12
+      ],
+      "forced_cleanup": false,
+      "shutdown_clean": true,
+      "launch_exit": 0,
+      "graph_after_bytes": 0
+    },
+    "gazebo": {
+      "status": "PASS",
+      "active_samples": 401,
+      "sim_hz": 50,
+      "wall_hz": 50.11772386499635,
+      "min_height": 0.25379417251526626,
+      "max_inference_s": 0.0007854419999944184,
+      "pause_resume": "NOT_RUN",
+      "command_expiry": "PASS",
+      "joint_name_counts": [
+        13
+      ],
+      "forced_cleanup": false,
+      "shutdown_clean": true,
+      "stop_ack": true,
+      "launch_exit": 0,
+      "graph_after_bytes": 0
+    },
+    "limitations": [
+      "CI headless fixture, not actual owner checkpoint or WSLg",
+      "Gazebo pause not tested",
+      "Gazebo raw feedback 13 names; policy target length 12; independent exact active wire mapping not proven",
+      "Original Owner first SIGINT delivery failure not uniquely established"
+    ],
+    "owner_run": "NOT_RUN",
+    "remote_dispatch": "HOLD",
+    "criteria_unchanged": true
+  },
+  "ci_execution_policy": {
+    "user_instruction": "CI expected <=60 minutes: remain in same work sequence to check terminal result before proceeding when current execution permits; use independent work while running",
+    "threshold_minutes": 60,
+    "terminal_join_required": true,
+    "no_background_claim": true,
+    "execution_limit": "Conversation and tool execution ceilings remain; if unable to reach terminal, persist exact run ID, state and resume gate; do not claim success or promise async continuation",
+    "no_duplicate_ci": true,
+    "script_release": "CI_FIRST_EXACT_READER_COMMAND_QUALIFICATION"
   }
 }

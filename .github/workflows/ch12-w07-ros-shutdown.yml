@@ -6,6 +6,7 @@ on:
       - 'Ch12/scripts/verify_ros_integration.py'
       - 'Ch12/scripts/ci_make_shutdown_fixture.py'
       - 'Ch12/scripts/test_ros_shutdown_lifecycle.py'
+      - 'Ch12/scripts/verify_reader_ros.sh'
       - 'Ch12/ros2_ws/src/quadruped_rl_ros/**'
       - '.github/workflows/ch12-w07-ros-shutdown.yml'
   workflow_dispatch:
@@ -57,35 +58,30 @@ jobs:
             python -m compileall -q Ch12/scripts/verify_ros_integration.py Ch12/scripts/ci_make_shutdown_fixture.py Ch12/ros2_ws/src
             (cd Ch11/ros2_ws && colcon build --symlink-install --executor sequential --packages-up-to my_quadruped_bot) > "$OUT/build-ch11.log" 2>&1
             source Ch11/ros2_ws/install/setup.bash
-            (cd Ch12/ros2_ws && colcon build --symlink-install --executor sequential) > "$OUT/build-ch12.log" 2>&1
-            source Ch12/scripts/ros_env.sh
-            python -m pytest Ch12/tests/test_ros_core.py -q | tee "$OUT/core.log"
-            timeout 30s python -m pytest Ch12/scripts/test_ros_shutdown_lifecycle.py -q | tee "$OUT/lifecycle.log"
+            export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/work
+            PIN=$(cat "$OUT/source_sha.txt")
+            bash -n Ch12/scripts/verify_reader_ros.sh
             python Ch12/scripts/ci_make_shutdown_fixture.py /tmp/ch12-ci-fixture
             cp /tmp/ch12-ci-fixture/manifest.json "$OUT/fixture-manifest.json"
             sha256sum /tmp/ch12-ci-fixture/best_model/best_model.zip > "$OUT/fixture.sha256"
-            FAILED=0
-            for backend in mujoco gazebo; do
-              ros2 node list --no-daemon > "$OUT/$backend-graph-before.txt"
-              test ! -s "$OUT/$backend-graph-before.txt"
-              rc=0
-              python Ch12/scripts/verify_ros_integration.py --backend "$backend" --bundle /tmp/ch12-ci-fixture --output "$OUT/$backend" || rc=$?
-              printf "%s\n" "$rc" > "$OUT/$backend-rc.txt"
-              ros2 node list --no-daemon > "$OUT/$backend-graph-after.txt"
-              if (( rc != 0 )); then
-                FAILED=1
-                if test -f "$OUT/$backend/launch.log"; then cat "$OUT/$backend/launch.log"; fi
-              fi
-              test ! -s "$OUT/$backend-graph-after.txt"
-            done
-            exit "$FAILED"
+            MH=$(sha256sum /tmp/ch12-ci-fixture/manifest.json); MH=${MH%% *}
+            BH=$(sha256sum /tmp/ch12-ci-fixture/best_model/best_model.zip); BH=${BH%% *}
+            mkdir "$OUT/wrong-pin" "$OUT/wrong-hash" "$OUT/reader"
+            if bash Ch12/scripts/verify_reader_ros.sh /work 0000000000000000000000000000000000000000 /tmp/ch12-ci-venv /tmp/ch12-ci-fixture "$OUT/wrong-pin" "$MH" "$BH"; then exit 1; fi
+            test ! -e "$OUT/wrong-pin/build-ch12.log"
+            if bash Ch12/scripts/verify_reader_ros.sh /work "$PIN" /tmp/ch12-ci-venv /tmp/ch12-ci-fixture "$OUT/wrong-hash" "$MH" 0000000000000000000000000000000000000000000000000000000000000000; then exit 1; fi
+            test ! -e "$OUT/wrong-hash/build-ch12.log"
+            echo READER_NEGATIVE_GATES_PASS | tee "$OUT/negative.log"
+            bash Ch12/scripts/verify_reader_ros.sh /work "$PIN" /tmp/ch12-ci-venv /tmp/ch12-ci-fixture "$OUT/reader" "$MH" "$BH"
+            (cd "$OUT/reader" && sha256sum -c SHA256SUMS) > "$OUT/reader-manifest-check.log"
+            sha256sum Ch12/scripts/verify_reader_ros.sh > "$OUT/reader-script.sha256"
           ' 2>&1 | tee ci-results/ch12-w07/console.log
       - name: Preserve evidence
         if: always()
         run: |
           mkdir -p ci-results/ch12-w07
           cd ci-results/ch12-w07
-          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
