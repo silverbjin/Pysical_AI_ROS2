@@ -1,0 +1,165 @@
+{
+  "status": "BOOKQA_FRESH_ROS_CORE_AND_WSLG_SCOPED_PASS_REQUIRED_SIM_AND_RAW_HOLD",
+  "date_kst": "2026-12-10",
+  "prior_head": "b31438a62e2c7df16681b8f2f372e58e95ae7419",
+  "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+  "distro": "Ubuntu-24.04-BookQA",
+  "user": "bookqa",
+  "uid": 1000,
+  "installation": {
+    "ros_jazzy_desktop": "0.11.0-1noble.20261105.164848",
+    "ros_dev_tools": "1.0.3",
+    "ros2_apt_source": "1.3.0~noble",
+    "rclpy_import": true,
+    "colcon": true,
+    "rosdep_init": true,
+    "rosdep_cache": true,
+    "owner_install_log": "NOT_RETRIEVED",
+    "independent_install_state": "PASS",
+    "sudo_noninteractive": "AUTHENTICATION_REQUIRED"
+  },
+  "build": {
+    "path": "/home/bookqa/bookqa-w09-core.UDhskR",
+    "packages": [
+      "examples_rclpy_minimal_publisher",
+      "my_robot_controller",
+      "my_robot_interfaces",
+      "my_robot_system"
+    ],
+    "rosdep_check": "PASS",
+    "generated_types": [
+      "HardwareStatus",
+      "ComputeRectangleArea",
+      "CountUntil"
+    ],
+    "rc": 0,
+    "duration_s": 28.79
+  },
+  "runtime": {
+    "domain": 181,
+    "discovery": "LOCALHOST",
+    "duration_s": 14.92,
+    "rc": 0,
+    "chatter": [
+      "Hello World: 1",
+      "Hello World: 2",
+      "Hello World: 3"
+    ],
+    "topic": [
+      "Hello World: 0",
+      "Hello World: 1",
+      "Hello World: 2"
+    ],
+    "hardware_status": [
+      101,
+      false,
+      "All Systems Nominal"
+    ],
+    "hardware_count": 3,
+    "listener_count": 5,
+    "heartbeat": true,
+    "action": {
+      "status": 4,
+      "reached": 3,
+      "feedback": [
+        1,
+        2,
+        3
+      ],
+      "invalid_goal_rejected": true,
+      "cancel_status": 5
+    },
+    "all_6_owned_process_groups_gone": true,
+    "all_6_rc_zero": true,
+    "graph_restored": true,
+    "host_rehash_count": 16,
+    "manifest_sha256": "e8a0052081ff0ce5c8aebbfbdc6ca4123d31aac64a56831d61c6b66f885ffe39",
+    "raw_offhost_export": "NOT_RUN"
+  },
+  "gui": {
+    "domain": 182,
+    "r01": {
+      "path": "/home/bookqa/bookqa-w09-gui.JuZynt",
+      "rc": 1,
+      "reason": "QA expected rviz2 node but actual /rviz; turtlesim pose and visible window passed; both owned processes exited 0",
+      "turtle_samples": 104,
+      "turtle_displacement_sim_units": 0.6079998016357422,
+      "raw_count": 6
+    },
+    "r02": {
+      "path": "/home/bookqa/bookqa-w09-rviz-r02.XdGoq7",
+      "rc": 0,
+      "duration_s": 8,
+      "rviz_window": "RViz",
+      "node": "rviz",
+      "graph_restored": true,
+      "owned_window_gone": true,
+      "owned_group_gone": true,
+      "manifest_sha256": "5e60012475f1563c65e13d5f4f45bf0f54c6740a56fa8cdcf62d00821cd4176f",
+      "raw_count": 6,
+      "prior_r01_rehash": 6
+    },
+    "scope": "turtlesim movement plus RViz window/graph start and owned exit; not RViz model/TF display or Gazebo functional acceptance"
+  },
+  "failures_preserved": [
+    {
+      "id": "PREFLIGHT_R01",
+      "rc": 2,
+      "reason": "PowerShell multiline CRLF / quote argument transport; fixed LF base64 transport; no product changes"
+    },
+    {
+      "id": "CORE_RAW_JOIN_R01",
+      "rc": 1,
+      "reason": "manifest included itself; original manifest preserved, filtered 9 build files rehashed, runtime manifest excludes manifests"
+    },
+    {
+      "id": "GUI_R01",
+      "rc": 1,
+      "reason": "incorrect rviz2 graph node expectation; R02 corrected to rviz; turtle evidence reused"
+    }
+  ],
+  "proof": {
+    "prior_targeted": 10,
+    "new_targeted": 3,
+    "total_targeted": 13,
+    "pending": 97,
+    "findings": [
+      {
+        "id": "Ch01/1.5",
+        "printed": "19–24",
+        "pdf": "45–50",
+        "status": "CLI_ERRATUM",
+        "correction": "Printed --node_name -> Jazzy --node-name; actual BookQA generation confirmed five expected files and simple_controller entry point; current completed package test_node is separate.",
+        "actual": "PKG_CREATE_CONTRACT_PASS",
+        "evidence": "/home/bookqa/bookqa-w09-pkg-create.Z427a7"
+      },
+      {
+        "id": "Ch02/2.5",
+        "printed": "51–56",
+        "pdf": "77–82",
+        "status": "SCOPED_INTERFACE_MATCH_WITH_SCOPE_NOTE",
+        "correction": "Actual three-field HardwareStatus, generated area service and CountUntil action in repository. Area service type exists, not an implemented area server; actual publisher received 3 samples."
+      },
+      {
+        "id": "Ch02/2.6",
+        "printed": "56–61",
+        "pdf": "82–87",
+        "status": "CANCELLATION_AND_TIMEOUT_ERRATUM",
+        "correction": "Printed server relies on MultiThreadedExecutor without explicit callback group; actual uses ReentrantCallbackGroup and 2 threads; client uses wait_for_server timeout 5 s, unlike printed indefinite wait. Goal range and cancellation terminal result distinguished; actual valid/invalid/cancel scope verified."
+      }
+    ]
+  },
+  "remaining": {
+    "gazebo": "NOT_INSTALLED; apt simulation succeeds, admin authentication needed",
+    "xacro_ros2_control": "NOT_INSTALLED",
+    "mujoco": "NOT_INSTALLED; ensurepip absent, python3-venv required",
+    "raw_read_roots": 0,
+    "raw_read": "PATH_NOT_ALLOWED",
+    "ch10_ch14_originals": "HOLD",
+    "full_proof_semantics": "HOLD",
+    "w10": "NOT_READY"
+  },
+  "no_main_merge": true,
+  "owner_acceptance": false,
+  "next": "W09_BOOKQA_SIM_DEPENDENCY_INSTALL_AND_OWNER_READONLY_EXPORT_JOIN"
+}
