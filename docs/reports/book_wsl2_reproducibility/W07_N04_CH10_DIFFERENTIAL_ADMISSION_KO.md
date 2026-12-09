@@ -23,3 +23,10 @@ Ch10 첫 qualification CI 48199198130 / 2a40d156... 실제 API completed success
 ## 원장
 
 110행 Matrix blob bd9eb86c0945af5fa73d7a6991c20f2a7d7cd368 유지. A01~A08, 과거 FAIL/HOLD/RED/NOT_RUN, 기존 Ch10 L4/배포 및 Issue #123 종료 보존. main/reader 변경 없음. 새로운 실제 runtime PASS 없음. 기술적 준비 상태와 외부 지원 판정의 경계를 분리한다.
+
+## 공식 공개 지원 지침 확인 (2026-12-09)
+
+- [OpenAI — Troubleshooting plugins and apps in ChatGPT](https://help.openai.com/en/articles/20001497-troubleshooting-plugins-and-apps-in-chatgpt): 명시적 안전 차단은 앱 권한 변경, 재연결 또는 저장된 승인으로 해제되지 않는다. 반복적인 권한 변경을 중지하고 정확한 오류 및 표시된 진단 ID를 포함해 지원 문의한다.
+- [OpenAI — How can I contact support?](https://help.openai.com/en/articles/6614161-how-can-i-contact-support): 공식 Help Center 채팅을 이용하며 실제 오류, 시각/시간대, 환경, 요청 ID(표시된 경우), 민감정보가 제거된 진단 자료를 제공한다.
+- 기존 문의는 사용자가 제출했다고 보고했으나 Case ID 및 해당 W07 실행 범위에 대한 구체적인 지원 절차/해결 회신은 확인되지 않았다. 공개 지침 확인은 개별 실행 승인 또는 차단 해소가 아니다. 기존 문의에 필요시 차등 분석 근거를 추가한다. 이번에는 문의 재발송, 차단 재현, 권한 수정, CI dispatch, 신규 runner, 실제 실행 없음.
+- 기술 준비 자산 재사용 → N04 지원되는 실행 범위 확인 → Wheel → trusted locomotion Replay → ROS → H05 순서를 유지한다. 추가 인프라 동결 및 기존 A01~A08/110행/기술 이력 보존.
