@@ -2111,9 +2111,15 @@
         "owner": "NOT_RUN"
       },
       "r05": {
-        "status": "CANDIDATE_PREPARED",
+        "status": "IN_PROGRESS",
         "scope": "exact guide adds declared message package; explicit tool/import proof, skip only non-resolvable ament_python build-type with existing Ch14 precedent; previous BT extraction keys unchanged; all actual rosdep failures remain fatal",
-        "workflow": ".github/workflows/ch13-w08-reader-install.yml"
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml",
+        "run_id": 48235688585,
+        "job_id": 148070080092,
+        "source_pin": "e51e492423946e4d07f917ac2ac275a35ae47a1d",
+        "started_utc": "2026-12-09T05:23:48Z",
+        "terminal_artifact": "PENDING",
+        "next": "WAIT_W08_READER_INSTALL_R05_CI_TERMINAL_JOIN"
       }
     }
   },
@@ -2310,7 +2316,15 @@
         "package_blob": "3085ca66b3ee177a86c4782b15b59cdc0490c10a",
         "warehouse_launch_blob": "10fd3b0c659395c2ea7b496f70edf0ccf9364e82",
         "finding": "package declares unconditional warehouse_ros_mongo; separate warehouse_db launch exists; mandatory versus optional path and exact current dependency availability not yet proven",
-        "decision": "do not remove dependency or skip rosdep before guide/launch contract and actual CI review"
+        "decision": "do not remove dependency or skip rosdep before guide/launch contract and actual CI review",
+        "upstream_demo_contract": {
+          "source": "https://github.com/moveit/moveit2/blob/2.12.4/moveit_configs_utils/moveit_configs_utils/launches.py",
+          "installed_version_from_w08_r04": "2.12.4-1noble.20261105.125911",
+          "default_db": false,
+          "warehouse_include": "IfCondition(LaunchConfiguration('db'))",
+          "guide_paths": "6.2~6.6 mandatory install, 6.3 demo no db argument",
+          "decision": "static evidence supports optional DB distinction; no dependency deletion/skip yet; confirm exact actual package and default demo launch contract in minimal CI before guide amendment"
+        }
       },
       "manuscript": {
         "status": "HOLD_NOT_LOCATED",
