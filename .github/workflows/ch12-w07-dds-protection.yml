@@ -1,0 +1,76 @@
+name: Ch12 W07 targeted DDS protection gap
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch12/scripts/test_ros_wire_protection.py'
+      - '.github/workflows/ch12-w07-dds-protection.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ch12-w07-dds-protection-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  wire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: Ch12
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Real ROS DDS fixture, no repeated simulator or training
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p ci-results/ch12-wire
+          git rev-parse HEAD > ci-results/ch12-wire/source_sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          IMAGE=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          echo "$IMAGE" > ci-results/ch12-wire/image.txt
+          docker pull "$IMAGE"
+          timeout -k 15s 600s docker run --rm --init --pull=never --shm-size=1g -v "$PWD":/work -w /work "$IMAGE" bash -c '
+            set -eo pipefail
+            OUT=/work/ci-results/ch12-wire
+            export ROS_DOMAIN_ID=93 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 ROS_LOG_DIR="$OUT/ros-logs"
+            apt-get update -qq
+            apt-get install -y --no-install-recommends python3-venv python3-pip >/dev/null
+            source /opt/ros/jazzy/setup.bash
+            python3 -m venv --system-site-packages /tmp/ch12-ci-venv
+            source /tmp/ch12-ci-venv/bin/activate
+            python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install --disable-pip-version-check -e "./Ch12[ros,train,test]"
+            (cd Ch12/ros2_ws && colcon build --symlink-install --executor sequential --packages-select quadruped_rl_ros) > "$OUT/build.log" 2>&1
+            source Ch12/scripts/ros_env.sh
+            ros2 node list --no-daemon > "$OUT/graph-before.txt"
+            test ! -s "$OUT/graph-before.txt"
+            python -m compileall -q Ch12/scripts/test_ros_wire_protection.py
+            rc=0
+            timeout 90s python -m pytest -q -s Ch12/scripts/test_ros_wire_protection.py --junitxml="$OUT/wire.xml" 2>&1 | tee "$OUT/wire.log" || rc=$?
+            printf "%s\n" "$rc" > "$OUT/exit_code.txt"
+            ros2 node list --no-daemon > "$OUT/graph-after.txt"
+            test ! -s "$OUT/graph-after.txt"
+            exit "$rc"
+          ' 2>&1 | tee ci-results/ch12-wire/console.log
+      - name: Preserve evidence
+        if: always()
+        run: |
+          mkdir -p ci-results/ch12-wire
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" ci-results/ch12-wire
+          cd ci-results/ch12-wire
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch12-w07-wire-${{ github.run_id }}
+          path: ci-results/ch12-wire/
+          retention-days: 14
+          if-no-files-found: error
