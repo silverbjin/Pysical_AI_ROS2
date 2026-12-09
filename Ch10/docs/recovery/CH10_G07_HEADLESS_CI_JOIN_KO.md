@@ -1,2 +1,4 @@
 # G07 parallel headless viewer evidence
 Run 48194699742 / source 400bdcf524c76545711a3138317ba2214106ab61 / artifact 16233136213. Raw ZIP SHA256 a1cdc1aae96a640d7029a0d530f7285c7c270beca41d710a98fab78b02f839e1 matches API. Actual Xacro, 400 deterministic targets max error 2.70302151652e-14m, no failure, interactive callbacks (right leg, unreachable, hypothetical length/reset), trajectory plot endpoint/height, installed gait_planner CLI four phase rows; all PASS. Three PNGs hash recorded. Matplotlib 3.6.3 NumPy 1.26.4; real GUI NOT_RUN. Runtime dependency blobs compared to authority branch (see JSON); carry exact three scripts only, not staging workflow. No repeated passed CI, no G07 final acceptance while G06 and G08 pending. Guide 10.4 updated to actual viewer CLI.
+
+Three actual CI PNG files visually inspected: readable axes, target/FK skeleton, leg/length controls and trajectory endpoint; no GUI acceptance implied.
