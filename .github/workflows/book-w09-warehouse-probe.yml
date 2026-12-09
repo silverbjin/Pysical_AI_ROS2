@@ -1,0 +1,55 @@
+name: Book W09-R02 warehouse dependency probe
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'ci/book_w09_warehouse_probe.sh'
+      - '.github/workflows/book-w09-warehouse-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+            Ch06/ros2_ws/src
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify package and installed optional DB launch contract
+        shell: bash
+        run: |
+          set -eo pipefail
+          OUT=ci-results/ch06-warehouse-probe
+          mkdir -p "$OUT"
+          git rev-parse HEAD > "$OUT/source_sha.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash -n ci/book_w09_warehouse_probe.sh
+          sha256sum ci/book_w09_warehouse_probe.sh > "$OUT/script.sha256"
+          IMAGE=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          echo "$IMAGE" > "$OUT/image.txt"
+          docker pull "$IMAGE"
+          timeout -k 15s 390s docker run --rm --init --pull=never -v "$PWD":/work -w /work "$IMAGE" bash ci/book_w09_warehouse_probe.sh 2>&1 | tee "$OUT/console.log"
+      - name: Preserve receipts
+        if: always()
+        run: |
+          mkdir -p ci-results/ch06-warehouse-probe
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" ci-results/ch06-warehouse-probe
+          cd ci-results/ch06-warehouse-probe
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: book-w09-warehouse-probe-${{ github.run_id }}
+          path: ci-results/ch06-warehouse-probe/
+          retention-days: 14
+          if-no-files-found: error
