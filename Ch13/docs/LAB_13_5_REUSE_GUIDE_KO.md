@@ -46,7 +46,7 @@ git clone --filter=blob:none --sparse --depth 1 --single-branch \
   --branch main \
   https://github.com/silverbjin/Pysical_AI_ROS2.git Pysical_AI_ROS2
 cd Pysical_AI_ROS2
-git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/scripts/reuse_13_5 \
+git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/scripts \
   Ch13/ros2_ws/src/ch13_navigation_reuse Ch13/ros2_ws/src/ch13_reuse_wire \
   Ch13/ros2_ws/src/integrated_robot_vision Ch13/evidence/section_13_5_reuse
 git rev-parse HEAD

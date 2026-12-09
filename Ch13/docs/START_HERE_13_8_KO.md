@@ -13,10 +13,15 @@
 git clone --filter=blob:none --sparse --single-branch --branch main \
   https://github.com/silverbjin/Pysical_AI_ROS2.git Pysical_AI_ROS2_13_8
 cd Pysical_AI_ROS2_13_8
-git sparse-checkout set Ch13
+git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/scripts \
+  Ch13/verification Ch13/ros2_ws/src \
+  Ch13/evidence/section_13_5_reuse/r0-20261102 \
+  Ch13/evidence/section_13_5_reuse/r5_preflight_20261103_v2
 export ROOT="$PWD"
 git rev-parse HEAD
 ```
+
+위 sparse 범위는 기본 실행·빌드·검수에 필요한 코드와 준비 기록만 받는다. 과거 대용량 원본 evidence는 실행에 필요하지 않으며 필요한 보고서의 원격 경로에서 별도로 확인한다.
 
 OS/ROS2 Jazzy/Nav2·원본94자산·시뮬레이터venv는 [13.5 준비1·3·4](LAB_13_5_REUSE_GUIDE_KO.md)를, MoveIt/TRAC-IK 등 기존 패키지 build 의존성은 [13.6 준비](LAB_13_6_REUSE_GUIDE_KO.md)를 따른다. **준비4를 실행하기 전에** `export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"`를 지정하여 아래 13.8 build/audit와 동일한 venv를 사용한다. 13.5/13.6의 별도 build를 반복하지 않는다. **최신 원격 main**에 병합된 13.8 코드를 사용합니다. 13.5/13.6 가이드가 과거 feat 브랜치를 예시로 들더라도 이 작업 트리에서는 체크아웃하지 않습니다. 기본 모드에서는 MoveIt 서버를 실행하지 않지만 기존 통합 패키지의 build 의존성은 남아 있다. 외부 자산은 `$ROOT/../upstream-iit-locomanipulation-d010212`에 두며 모델·정책 가중치를 저장소가 재배포하지 않는다.
 
