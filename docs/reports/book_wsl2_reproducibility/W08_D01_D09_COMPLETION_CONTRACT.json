@@ -1,0 +1,40 @@
+{
+  "status": "D01_REUSE_REVIEW_COMPLETE_D02_CANDIDATE",
+  "source_pin": "2a2616b22c3a9e934554ce03bf875f28bebc3ca2",
+  "prior_runs": [
+    48257744252,
+    48259548111
+  ],
+  "host": {
+    "status": "ONLINE",
+    "connected_utc": "2026-12-09T09:22:31.722979+00:00",
+    "jobs": 0,
+    "script_run": "DISABLED",
+    "native_admission": "PENDING"
+  },
+  "steps": {
+    "D01": "REUSE_COMPLETE",
+    "D02": "CI_CANDIDATE",
+    "D03": "HOLD_CAUSE_NOT_PROVEN",
+    "D04": "NOT_RUN",
+    "D05": "NOT_RUN",
+    "D06": "R02_FUNCTIONAL_FAIL_PRESERVED",
+    "D07": "IN_PROGRESS",
+    "D08": "NOT_RUN",
+    "D09": "HOLD"
+  },
+  "diagnostic": {
+    "scope": "same free scene original gateway/platform/controller, zero and +/-0.1 rad/s; read-only actor and mj_step wrapper",
+    "capture": "50Hz exact 300 input and 12 output; desired leg targets; 500Hz pre/post qpos qvel, ctrl, actuator force, contact solver raw force",
+    "limits": "Contact forces are solver evaluation not recomputed after integration. Descriptive join not causal proof. No Nav2 re-run, no product or model change. New trace has overhead; compare same compiled model and response to archived baseline before attribution."
+  },
+  "criteria": {
+    "diagnostic_settled_xy_m_recommended": 0.015,
+    "baseline_negative_m": 0.034567941273731695,
+    "baseline_positive_m": 0.040931980000839634,
+    "mandatory": "unchanged Basic existing 10 checks, navigate/find/finish, safety and stop, actual native before W10",
+    "no_training": true,
+    "no_paid_resources": true
+  },
+  "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN"
+}

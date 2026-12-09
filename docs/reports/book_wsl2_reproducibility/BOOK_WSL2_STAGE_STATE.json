@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
+  "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -176,7 +176,8 @@
     "W09_CH14_BOOTSTRAP_GUIDE_HASH_GAP_REPAIRED_STATIC",
     "W08_ISOLATED_SE2_R01_TERMINAL_RAW_JOIN_52_OF_52",
     "W09_CH14_G07_ORIGINAL_REUSE_23_OF_23_11_OF_11",
-    "W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_52_INPUT_3_OUTPUT_SHA_JOIN"
+    "W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_52_INPUT_3_OUTPUT_SHA_JOIN",
+    "W08_D01_REUSE_AND_PINNED_POLICY_BOUNDARY_REVIEW"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2221,7 +2222,7 @@
       "workflow": ".github/workflows/ch13-w08-basic-reader.yml",
       "runner": "Ch13/scripts/verify_w08_reader_basic.sh",
       "previous_install_run": 48239895377,
-      "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
+      "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
       "run_id": 48240920549,
       "job_id": 148087492082,
       "source_pin": "dd3185ed3746aa38f5301d9f73c661003234cc6f",
@@ -2422,6 +2423,46 @@
           "status": "PASS_OFFLINE_REANALYSIS_ONLY",
           "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
         }
+      },
+      "policy_contact": {
+        "status": "D01_REUSE_REVIEW_COMPLETE_D02_CANDIDATE",
+        "source_pin": "2a2616b22c3a9e934554ce03bf875f28bebc3ca2",
+        "prior_runs": [
+          48257744252,
+          48259548111
+        ],
+        "host": {
+          "status": "ONLINE",
+          "connected_utc": "2026-12-09T09:22:31.722979+00:00",
+          "jobs": 0,
+          "script_run": "DISABLED",
+          "native_admission": "PENDING"
+        },
+        "steps": {
+          "D01": "REUSE_COMPLETE",
+          "D02": "CI_CANDIDATE",
+          "D03": "HOLD_CAUSE_NOT_PROVEN",
+          "D04": "NOT_RUN",
+          "D05": "NOT_RUN",
+          "D06": "R02_FUNCTIONAL_FAIL_PRESERVED",
+          "D07": "IN_PROGRESS",
+          "D08": "NOT_RUN",
+          "D09": "HOLD"
+        },
+        "diagnostic": {
+          "scope": "same free scene original gateway/platform/controller, zero and +/-0.1 rad/s; read-only actor and mj_step wrapper",
+          "capture": "50Hz exact 300 input and 12 output; desired leg targets; 500Hz pre/post qpos qvel, ctrl, actuator force, contact solver raw force",
+          "limits": "Contact forces are solver evaluation not recomputed after integration. Descriptive join not causal proof. No Nav2 re-run, no product or model change. New trace has overhead; compare same compiled model and response to archived baseline before attribution."
+        },
+        "criteria": {
+          "diagnostic_settled_xy_m_recommended": 0.015,
+          "baseline_negative_m": 0.034567941273731695,
+          "baseline_positive_m": 0.040931980000839634,
+          "mandatory": "unchanged Basic existing 10 checks, navigate/find/finish, safety and stop, actual native before W10",
+          "no_training": true,
+          "no_paid_resources": true
+        },
+        "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN"
       }
     }
   },
@@ -3468,7 +3509,7 @@
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
+    "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
     "latest_completed_ci": {
       "status": "PASS_OFFLINE_REANALYSIS_ONLY",
       "run_id": 48259548111,
@@ -3605,14 +3646,14 @@
       "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
     },
     "native_actual_required_before_final_preparation": {
-      "status": "HOLD_HOST_OFFLINE_AND_CAUSAL_REPAIR_NOT_PROVEN",
+      "status": "HOLD_CAUSAL_REPAIR_AND_NATIVE_ADMISSION_PENDING",
       "host": {
-        "status": "OFFLINE",
-        "last_disconnect_utc": "2026-12-09T08:00:57.706695+00:00",
-        "reason": "connection_lost",
-        "jobs": 0
-      },
-      "order": "causal component diagnosis -> proven minimal repair and CI -> actual native WSL2 and required evidence joins -> W10 final preparation -> separate user acceptance"
+        "status": "ONLINE",
+        "connected_utc": "2026-12-09T09:22:31.722979+00:00",
+        "jobs": 0,
+        "script_run": "DISABLED",
+        "native_admission": "PENDING"
+      }
     }
   }
 }

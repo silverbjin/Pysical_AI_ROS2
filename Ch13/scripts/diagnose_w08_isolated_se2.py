@@ -152,7 +152,10 @@ def run(root,out,kind):
             # Free scene (not Level2 pick scene) intentionally separates response.
             spawn('ingress',[str(Path(get_package_prefix('ch13_reuse_wire'))/'lib/ch13_reuse_wire/ingress'),'--navigation-only'])
             spawn('gateway',[sys.executable,'-m','ch13_navigation_reuse.command_gateway'])
-            engine=spawn('platform',[sys.executable,'-m','ch13_navigation_reuse.platform_adapter','--repo-root',str(root),'--scene','free','--max-sim-s','35','--report',str(out/'engine.json')])
+            engine_cmd=[sys.executable,'-m','ch13_navigation_reuse.platform_adapter']
+            if os.environ.get('W08_POLICY_CONTACT_TRACE')=='1':
+                engine_cmd=[sys.executable,str(root/'Ch13/scripts/diagnose_w08_policy_contact_trace.py')]
+            engine=spawn('platform',engine_cmd+['--repo-root',str(root),'--scene','free','--max-sim-s','35','--report',str(out/'engine.json')])
             node.create_subscription(Clock,'/clock',on_clock,1)
             node.create_subscription(Odometry,N+'/odometry',on_state,1)
             node.create_subscription(String,N+'/gateway/status',lambda m:on_status(m,'gateway'),1)
