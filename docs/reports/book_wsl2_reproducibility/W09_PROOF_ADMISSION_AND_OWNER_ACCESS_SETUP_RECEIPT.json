@@ -1,0 +1,93 @@
+{
+  "status": "MANUSCRIPT_BYTES_ADMITTED_PARTIAL_SEMANTIC_REVIEW_OWNER_ACTION_REQUIRED",
+  "review_head": "07e656da9e664b3b4d0598fc502d2fc87c96059a",
+  "proof": {
+    "filename": "ROS 2로 구현하는 지능형 로봇 시스템_1203_L.pdf",
+    "sha256": "9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c",
+    "bytes": 9574688,
+    "pdf_pages": 552,
+    "text_nonempty_pages": 547,
+    "source": "user supplied proof, local read-only inspection with PyMuPDF",
+    "distribution": "PRIVATE; do not commit PDF or full extracts",
+    "toc_printed_numbered_sections": 105,
+    "guide_numbered": 107,
+    "guide_support": 3,
+    "semantic_review": "7 targeted rows; NOT full review",
+    "findings": [
+      {
+        "id": "Ch01/1.2",
+        "printed": "6-9",
+        "pdf": "32-35",
+        "status": "SCOPED_SEMANTIC_MATCH_INSTALL_CORE_FRESH_OS_PENDING",
+        "note": "Ubuntu24.04/Jazzy/desktop/dev-tools/talker-listener same; guide handles API JSON and curl failure; book WSL2 all simulation assurance not supported by current acceptance."
+      },
+      {
+        "id": "Ch01/1.4",
+        "printed": "16-19",
+        "pdf": "42-45",
+        "status": "SCOPED_SEMANTIC_MATCH_GUIDE_ISOLATED_SNAPSHOT",
+        "note": "Book upstream examples and robot_ws; guide repository snapshot one package and isolated workspace, rosdep init/update recovery; same publisher and workspace concept."
+      },
+      {
+        "id": "Ch10/10.4",
+        "printed": "339-342",
+        "pdf": "365-368",
+        "status": "MATERIAL_MANUSCRIPT_CORRECTION_REQUIRED",
+        "note": "Proof l2/l3=.20m, clamp outside reach and assumed joint origin; current guide actual URDF .25/.25m, +1.2/-2.4rad and None failure, independent FK 4064 valid/24 negatives. Book numerical example should not be run unchanged; existing accepted code retained."
+      },
+      {
+        "id": "Ch13/13.8",
+        "printed": "473-475",
+        "pdf": "499-501",
+        "status": "FULL_MISSION_SCOPE_MISMATCH_ERRATA_REQUIRED",
+        "note": "Proof full pick/return/place and 10-run 90%, 120s benchmark; current guide Basic navigate/find/finish without arm command, one actual R02 pass, 163.836s wall; cannot certify full mission or rate."
+      },
+      {
+        "id": "Ch14/14.7",
+        "printed": "506-514",
+        "pdf": "532-540",
+        "status": "NUMBERING_AND_RUNTIME_SCOPE_MISMATCH",
+        "note": "Proof 14.7 RL deployment/TensorRT and hardware discussion; guide 14.7 CPU Docker T14-T16; 14.8 corresponds to proof RL portion and 14.9 supplemental acceptance."
+      },
+      {
+        "id": "Ch14/14.8",
+        "printed": "508-513",
+        "pdf": "534-539",
+        "status": "SUPPLEMENTARY_GUIDE_MAP_AND_OBSERVATION_CONTRACT_MISMATCH",
+        "note": "Proof illustrative obs list 41 dimensions plus omitted fields, suggests zero fill; guide exact 48/12 named semantics, no arbitrary zero fill, SMOKE_ONLY Shadow and later G08."
+      },
+      {
+        "id": "Ch14/14.9",
+        "printed": "none (supplemental)",
+        "pdf": "20 TOC",
+        "status": "SUPPLEMENTAL_NOT_PRINTED_SECTION",
+        "note": "Proof TOC ends 14.7; 14.9 CPU headless owner supplemental evidence, no native/GUI/GPU/HW promotion."
+      }
+    ]
+  },
+  "access": {
+    "ch10": {
+      "manifest_count": 4,
+      "local_owner_export_script_sha256": "cfbd496c0d492539053f962c80b87302cde19ad47da0c831386b454efb5e488b",
+      "test": "Python compile and synthetic copy/reuse/corrupt rejection PASS",
+      "destination": "separate owner evidence directory, user configured read-only file_ops access",
+      "state": "OWNER_LOCAL_EXPORT_PENDING"
+    },
+    "ch14": {
+      "archive_sha256": "ff05c8c7c83808ecd24709d6c766c2abbff48ba0fd70f43d33243a40bd342568",
+      "bytes": 3155152,
+      "state": "EXACT_ARCHIVE_LOCATION_UNKNOWN_OWNER_LOCAL_HASH_SEARCH_PENDING"
+    },
+    "fresh": {
+      "name": "Ubuntu-24.04-BookQA",
+      "user": "bookqa",
+      "wsl_version": "3.0.1.0",
+      "route": "official local owner wsl --install Ubuntu-24.04 --name Ubuntu-24.04-BookQA; existing Windows agent, no new host slot",
+      "current_free_slots": 0,
+      "playbooks_available": 0,
+      "state": "OWNER_INSTALL_AND_EXACT_ADMISSION_PENDING",
+      "policy": "no broad permissions, no root remote, no security bypass or overwrite; existing distro untouched"
+    }
+  },
+  "next": "W09_OWNER_READONLY_EXPORT_AND_NAMED_WSL2_ADMISSION_JOIN"
+}
