@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "receipt_id": "CH10_L4_20261209_SCOPED",
+  "date_kst": "2026-12-09",
+  "approval_source": "Explicit user message in current conversation",
+  "approval_text": "Ch10 G00~G08의 기술 검수 결과에 대한 범위 한정 최종 사용자 인수를 승인한다.\n기존 FAIL·HOLD·RED·NOT_RUN 이력과 최종 검수 보고서에 명시된 제한 사항을 보존한다.\nL4 최종 인수 Receipt와 종료 원장을 작성하고, 기존 도서 WSL2 재현성 검수 브랜치와의 정합성 및 병합 충돌 여부를 확인한 뒤 통합 작업을 진행하라.",
+  "status": "L4_USER_ACCEPTED_SCOPED_WITH_DIAGNOSTIC_RED",
+  "technical_snapshot_sha": "9a49843f7e9c7c8fbc30fa204972f483d359a405",
+  "technical_report": {
+    "path": "Ch10/docs/recovery/G08_FINAL_TECHNICAL_ACCEPTANCE_KO.md",
+    "blob": "e67183208b807964916bfb9d592dd07d4314a26c"
+  },
+  "technical_ledger": {
+    "path": "Ch10/docs/recovery/CH10_STAGE_STATE.json",
+    "blob": "15abc744bd726ae14d1ba5ba8ae7ed72fb63c0dc"
+  },
+  "technical_matrix": {
+    "path": "Ch10/docs/recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json",
+    "blob": "06603728059351bc3e9c3c176e86b53830c3e44d"
+  },
+  "final_runtime_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+  "prior_runtime_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+  "accepted_labs": [
+    {
+      "lab": "10.1",
+      "scope": "installed entrypoints/12 topics/authority",
+      "ci": "G04 ROS fixture + G06 actual",
+      "native": "original_gui",
+      "owner_wsl2_gui": "PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_a8a5f930f360",
+      "owner_source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "limitations": "original launch vendor shutdown ESRCH, no residual",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.2",
+      "scope": "four phase tables and CLI",
+      "ci": "G03/G07",
+      "native": "installed CLI in foundation",
+      "owner_wsl2_gui": "SCOPED_PASS_REUSED_IDENTICAL_BLOBS",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_64c848913cbc",
+      "owner_source_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+      "limitations": "installed CLI representative trot; all four numerical phase tables CI",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.3",
+      "scope": "trajectory endpoint/height/render",
+      "ci": "G03/G07",
+      "native": "actual trajectory window",
+      "owner_wsl2_gui": "SCOPED_PASS_REUSED_IDENTICAL_BLOBS",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_64c848913cbc",
+      "owner_source_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+      "limitations": "actual new trajectory window; numerical/callback CI, not manual interaction",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.4",
+      "scope": "actual URDF independent FK/IK, viewer",
+      "ci": "G02 4064 + G07 400",
+      "native": "actual IK viewer windows",
+      "owner_wsl2_gui": "SCOPED_PASS_REUSED_IDENTICAL_BLOBS",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_64c848913cbc",
+      "owner_source_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+      "limitations": "expanded URDF digest identical; two actual IK windows; interactive callbacks CI, not manual operation",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.5",
+      "scope": "representative trot physical FSM",
+      "ci": "G05/G06 R05",
+      "native": "preview/mission",
+      "owner_wsl2_gui": "SCOPED_PASS",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_9f2203c1f1c4",
+      "owner_source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "limitations": "qualified explicit trot profile; other physical gaits and reverse NOT_RUN",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.6",
+      "scope": "gait phase and service transition while standing",
+      "ci": "G03/G04",
+      "native": "original GUI service; non-trot physical locomotion NOT_RUN",
+      "owner_wsl2_gui": "PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_a8a5f930f360",
+      "owner_source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "limitations": "all four stationary SetGait transitions; non-trot dynamic NOT_RUN",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.7",
+      "scope": "50Hz real joint feedback, param, odom/TF",
+      "ci": "G04 fixture; G06 100Hz",
+      "native": "original GUI 50Hz; dynamic 50Hz NOT_RUN",
+      "owner_wsl2_gui": "PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_a8a5f930f360",
+      "owner_source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "limitations": "actual installed 50Hz stand/TF/odom/param and 1 causal fallback; 50Hz dynamic motion NOT_RUN",
+      "historical_status": "HOLD"
+    },
+    {
+      "lab": "10.8",
+      "scope": "single, stand, trot, forward, yaw, stop, expiry, 10/50N",
+      "ci": "G05/G06 R05 and force",
+      "native": "foundation/dynamic/force; 50N survival not claimed",
+      "owner_wsl2_gui": "SCOPED_PASS_EXPERIMENT_50N_ABORT_PRESERVED",
+      "final": "TECHNICAL_SCOPE_PASS_L4_PENDING",
+      "owner_job": "job_a8a5f930f360",
+      "owner_source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "prior_single_job": "job_64c848913cbc",
+      "prior_single_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+      "dynamic_owner_job": "job_9f2203c1f1c4",
+      "force_owner_job": "job_f790e9a15870",
+      "limitations": "10N response and 50N safety abort; no 50N recovery claim, no force sensor",
+      "historical_status": "HOLD"
+    }
+  ],
+  "limitations": [
+    "vendor Ruby launch ESRCH exit -2 after server stop ACK; no owned process or ROS graph residual",
+    "50N posture limit exceeded, safety pause observed; not recovery or robustness PASS",
+    "non-trot dynamic locomotion, reverse travel, 50Hz dynamic locomotion and real hardware NOT_RUN",
+    "native new viewer windows observed, manual interactive controls not exhaustively tested; callbacks tested in CI",
+    "native force command and step/pose evidence, not independent force sensor",
+    "actual ordering mitigation observed, exact original R01 trigger not uniquely proven",
+    "current source default gait profile not promoted; explicit qualified trot flags required"
+  ],
+  "historical_statuses_preserved": [
+    "FAIL",
+    "HOLD",
+    "RED",
+    "NOT_RUN"
+  ],
+  "technical_hold_rows_remaining": 0,
+  "scope_exclusions": [
+    "whole-book W10/R4 acceptance",
+    "fresh reader OS and full manual GUI operation",
+    "main merge",
+    "reader repository publication",
+    "Issue #123 closure"
+  ],
+  "owner_evidence_jobs": [
+    "job_64c848913cbc",
+    "job_a8a5f930f360",
+    "job_9f2203c1f1c4",
+    "job_f790e9a15870"
+  ],
+  "integration_target": "feat/book-ch01-ch14-wsl2-reproducibility",
+  "new_runtime_runs": 0,
+  "new_paid_resources": 0
+}
