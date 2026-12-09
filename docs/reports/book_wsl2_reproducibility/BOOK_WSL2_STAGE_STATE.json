@@ -132,7 +132,8 @@
     "W07_R03_WHEEL_REPLAY_ROS_CONTACT_STATIC_COVERAGE_REVIEW",
     "W08_R03_STATIC_407_PATH_GIT_BLOB_IDENTITY_94_ASSET_RECORD_JOIN",
     "W09_R03_STATIC_CHAPTER_AND_19_VENDOR_BLOB_JOIN",
-    "W07_N04_CH10_DIFFERENTIAL_ADMISSION_EVIDENCE_AND_EXISTING_SOURCE_JOIN"
+    "W07_N04_CH10_DIFFERENTIAL_ADMISSION_EVIDENCE_AND_EXISTING_SOURCE_JOIN",
+    "W07_H04_MANUAL_READER_RESUME_POLICY_AND_LOCAL_COMMAND_FIXTURE_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1289,8 +1290,63 @@
       "actual_config_restore": "PASS_4_OF_4",
       "actual_function_receipt": "W07_H04_READER_FUNCTION_ACTUAL_RECEIPT.json",
       "wheel_replay_admission": "W07_H04_WHEEL_REPLAY_ADMISSION_RECEIPT.json",
-      "manual_wheel_replay": "PAUSED_BY_USER_NATIVE_QA_REVIEW",
-      "native_qa_next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD"
+      "manual_wheel_replay": "RESUMED_BY_USER_PENDING_ACTUAL",
+      "native_qa_next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD",
+      "w07_only_manual_resume": {
+        "report": "W07_H04_MANUAL_READER_RESUME_POLICY_KO.md",
+        "date_kst": "2026-12-09",
+        "source_pin": "b15f35f6c91150c6c99504434950f9949f8194f7",
+        "reader_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+        "user_instruction": "W07 only minimum manual ordinary reader verification; reconsider SentinelX for W08 onward under separately supported admission",
+        "manual_scope": "Normal local reader wheel build/install and owner-trusted locomotion replay; no rejected remote core runner or substitute remote transport",
+        "manual_wheel_replay": "RESUMED_BY_USER_PENDING_ACTUAL",
+        "manual_action": "one paste of ordinary reader commands",
+        "prior_fixture_receipt": "261cf7ceeff9f50e60f76e92e9cb3ffbfd1b7d79",
+        "new_reader_command_text": {
+          "sha256": "24d0818ec0064b85bbd569d9d4b1b3ac04af47c5d118437069894f17f746a454",
+          "bytes": 4776,
+          "bash_n": "PASS",
+          "python_ast": "3/3 PASS",
+          "local_fixture": {
+            "scope": "synthetic Git source, real offline pip wheel/install, mock environments and CLI, synthetic archive hash/CRC, actual evidence manifest; WSL/root guard omitted for fixture only",
+            "cases": [
+              {
+                "id": "normal",
+                "rc": 0,
+                "manifest_verified": true
+              },
+              {
+                "id": "wrong_pin",
+                "rc": 1,
+                "manifest_verified": null
+              },
+              {
+                "id": "bad_hash",
+                "rc": 1,
+                "manifest_verified": true
+              }
+            ],
+            "passed": 3,
+            "actual_mujoco_sb3_ros": "NOT_RUN"
+          },
+          "not_exact_prior_block": true
+        },
+        "evidence_folder_read_only": "Existing H03 workspace.txt verified; no wheel/replay result directory at last query",
+        "manual_next": "H04_OWNER_WHEEL_REPLAY_EVIDENCE_JOIN",
+        "remote_next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD",
+        "remote_dispatch": "HOLD",
+        "w08_policy": "Separate task-specific admission; historical Ch10 approval does not transfer, no alternate route for blocked W07 request",
+        "ros_next": "Only after trusted replay and minimal ROS gap admission",
+        "h05": "HOLD",
+        "A01_A08_unchanged": true,
+        "new_runtime": 0,
+        "new_remote_exec": 0,
+        "new_remote_upload": 0,
+        "new_ci_dispatched": 0,
+        "new_training": 0,
+        "new_paid_resources": 0,
+        "owner_acceptance": false
+      }
     },
     "h04_preliminary": {
       "status": "ADDITIONAL_STATIC_EVIDENCE_JOIN_NOT_CURRENT_RUNTIME",
@@ -1411,7 +1467,7 @@
       "contract": "BOOK_WSL2_NATIVE_QA_ADMISSION_CONTRACT.json",
       "receipt": "BOOK_WSL2_NATIVE_QA_ADMISSION_STATIC_RECEIPT.json",
       "next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD",
-      "manual_wheel_replay": "PAUSED",
+      "manual_wheel_replay": "RESUMED_BY_USER_PENDING_ACTUAL",
       "actual_runtime": "NOT_RUN",
       "no_bypass": true,
       "r03_recheck": {
@@ -1443,7 +1499,9 @@
         "case_id": "NOT_AVAILABLE",
         "supported_route": null,
         "actual_runtime": "NOT_RUN"
-      }
+      },
+      "manual_reader_next": "H04_OWNER_WHEEL_REPLAY_EVIDENCE_JOIN",
+      "remote_next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD"
     }
   },
   "w08": {
@@ -1548,6 +1606,11 @@
       "source_pin": "392ac80c47f53397a73d3cefccc127729881db6a",
       "status": "407_OF_407_GIT_BLOB_IDENTITY_94_OF_94_ASSET_RECORDS_MATCH_ACTUAL_BYTES_PENDING",
       "stage_transition": false
+    },
+    "manual_to_sentinelx_policy": {
+      "status": "RECONSIDER_SEPARATE_SUPPORTED_ADMISSION_AFTER_W07",
+      "report": "W07_H04_MANUAL_READER_RESUME_POLICY_KO.md",
+      "remote_dispatch_not_automatically_approved": true
     }
   },
   "w09": {
