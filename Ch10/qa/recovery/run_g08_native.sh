@@ -2,9 +2,9 @@
 # Final fixed-SHA native WSL2. No install/sudo/global changes. Existing agent upload path only.
 set -Eeuo pipefail
 PIN="${1:?exact accepted source SHA required}"
-MODE="${2:?foundation|dynamic|force required}"
+MODE="${2:?foundation|repair_foundation|dynamic|force required}"
 BASE="${3:?dedicated absolute workspace root required}"
-[[ "$PIN" =~ ^[0-9a-f]{40}$ && "$BASE" == /* && "$MODE" =~ ^(foundation|dynamic|force)$ ]]
+[[ "$PIN" =~ ^[0-9a-f]{40}$ && "$BASE" == /* && "$MODE" =~ ^(foundation|repair_foundation|dynamic|force)$ ]]
 export LC_ALL=C GIT_TERMINAL_PROMPT=0 PYTHONDONTWRITEBYTECODE=1
 unset AMENT_PREFIX_PATH COLCON_PREFIX_PATH CMAKE_PREFIX_PATH PYTHONPATH LD_LIBRARY_PATH ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION ROS_LOCALHOST_ONLY ROS_STATIC_PEERS MPLBACKEND
 set +u; source /opt/ros/jazzy/setup.bash; set -u
@@ -29,7 +29,7 @@ finish(){
   fi
   # Preserve partial raw scenario files even when the first case fails.
   case "$MODE" in
-    foundation) [[ ! -d "$ROOT/ci-results/ch10/g05" ]] || cp -a "$ROOT/ci-results/ch10/g05" "$EVID/" ;;
+    foundation|repair_foundation) [[ ! -d "$ROOT/ci-results/ch10/g05" ]] || cp -a "$ROOT/ci-results/ch10/g05" "$EVID/" ;;
     dynamic) for case_name in preview mission;do
         [[ ! -d "$ROOT/ci-results/ch10/g06/$case_name" ]] || cp -a "$ROOT/ci-results/ch10/g06/$case_name" "$EVID/"
       done ;;
@@ -37,6 +37,11 @@ finish(){
         [[ ! -d "$ROOT/ci-results/ch10/g06/$case_name" ]] || cp -a "$ROOT/ci-results/ch10/g06/$case_name" "$EVID/"
       done ;;
   esac
+  # Record all relevant ROS domains even on an early scenario failure.
+  for domain in 91 92 93 94 95 96 97;do
+    if ! ROS_DOMAIN_ID="$domain" timeout 8s ros2 node list --no-daemon > "$EVID/graph_after_domain_$domain.txt" 2>&1;then rc=75;fi
+    if [[ -s "$EVID/graph_after_domain_$domain.txt" ]];then rc=75;fi
+  done
   active > "$EVID/active_after.txt"
   if [[ -s "$EVID/active_after.txt" ]];then rc=75;fi
   (cd "$EVID";find . -type f ! -name SHA256SUMS ! -name console.log -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
@@ -52,7 +57,7 @@ gz sim --version > "$EVID/gz_version.txt" 2>&1
 printf 'ROS_DISTRO=%s\nDISPLAY=%s\nWAYLAND_DISPLAY=%s\n' "$ROS_DISTRO" "$DISPLAY" "${WAYLAND_DISPLAY:-}" > "$EVID/env.txt"
 timeout 10s xwininfo -root -tree > "$EVID/windows_before.txt"
 ! grep -qi Gazebo "$EVID/windows_before.txt"
-if [[ "$MODE" == foundation ]];then
+if [[ "$MODE" == foundation || "$MODE" == repair_foundation ]];then
   test ! -e "$ROOT";mkdir "$ROOT";cd "$ROOT"
   git init -q;git remote add origin https://github.com/silverbjin/Pysical_AI_ROS2.git
   git sparse-checkout init --no-cone;git sparse-checkout set '/Ch10/'
@@ -79,6 +84,12 @@ ros2 pkg executables my_quadruped_bot > "$EVID/entrypoints.txt"
 sha256sum "$ROOT/ci-results/ch10/robot.urdf" > "$EVID/urdf.sha256"
 cd "$ROOT"
 case "$MODE" in
+ repair_foundation)
+   # The single-leg node, viewers, geometry and phase CLI are unchanged.
+   # The shared feedback adapter affects original 50Hz and stand only.
+   timeout -k 15s 210s python3 Ch10/qa/recovery/verify_native_gui.py --out "$EVID/original_gui"
+   timeout --signal=TERM --kill-after=15s 200s bash Ch10/qa/recovery/run_g05_physics.sh stand
+   ;;
  foundation)
    timeout -k 15s 210s python3 Ch10/qa/recovery/verify_native_gui.py --out "$EVID/original_gui"
    timeout 15s ros2 run my_quadruped_bot gait_planner | tee "$EVID/gait_cli.log"

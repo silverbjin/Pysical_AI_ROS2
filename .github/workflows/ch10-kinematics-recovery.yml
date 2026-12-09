@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G08 feedback ordering and ROS transport regression
+      - name: G08 repair physical regression and targeted runner admission
         shell: bash
         run: |
           set -euo pipefail
@@ -77,7 +77,10 @@ jobs:
               source install/setup.bash
               set -u
               cd /work
-              timeout 120s python3 Ch10/qa/recovery/verify_ros_contract.py --out "$OUT"
+              # ROS transport regression already independently joined at identical adapter blob.
+              grep -Fq repair_foundation Ch10/qa/recovery/run_g08_native.sh
+              timeout -k 15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
+              timeout -k 15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
