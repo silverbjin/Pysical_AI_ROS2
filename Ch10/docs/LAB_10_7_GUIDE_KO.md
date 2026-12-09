@@ -72,3 +72,5 @@ ros2 param set /quadruped_controller gait_type pace
 - G04 50Hz synthetic feedback 실제 ROS transport 검수 통과. G06 실제 동적 보행 및 G08 GUI 독자환경 검수와 구분한다.
 
 > 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+> R05 물리 미션은 100Hz FSM 엔트리포인트로 수행했습니다. 50Hz 교육 진입점은 G04 ROS fixture 검수 범위이며 실제 50Hz 동적 운동 성능은 미검수입니다. 신규 `locomotion_crouch`(0~0.08m), `locomotion_x_bias`(0~0.15m/s)는 궤적 전용 보정입니다.

@@ -35,8 +35,8 @@ ros2 topic info -v /model/my_quadruped/joint/fr_thigh_joint/cmd_pos
 ros2 topic echo /clock --once
 gz topic -l | grep my_quadruped
 # STAND 종료 후 별도 시나리오에만 다음을 실행:
-# ros2 run my_quadruped_bot trot_gait_preview
-# ros2 run my_quadruped_bot trot_controllerFSM
+# ros2 run my_quadruped_bot trot_gait_preview --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06 -p locomotion_x_bias:=0.15
+# ros2 run my_quadruped_bot trot_controllerFSM --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06 -p locomotion_x_bias:=0.15
 ```
 
 **주의:** 터미널마다 Jazzy 및 해당 Ch10 설치 환경을 source해야 한다. 예제에서 설명하는 노드의 publisher가 실제 존재하는지 `ros2 node info`, `ros2 topic info -v`로 검증한다. `ros2 topic pub -1` 단발 명령은 메시지 도착 후 velocity 상태가 갱신되는지 확인할 때만 사용하며 정지 watchdog이 없으면 실제 하드웨어에는 사용하지 않는다.
@@ -71,8 +71,15 @@ gz topic -l | grep my_quadruped
 
 ## 회복 브랜치 적용 사항 (G07 준비)
 - 기립 G05: 실제 자유 동적 모델에서 10.03 simulated s, 0.430deg 최대 tilt, 0.376mm drift, 4발 접촉. 단일 다리 격리 결과도 G05 보고서 참조.
-- 제자리 스텝: 새 Gazebo 세션에서 `trot_gait_preview`만 실행한다. 기립 이후 제한된 3초 preview 및 복귀. 기존 stand_up과 동시에 실행하지 않는다. G06 actual diagonal/lift gate와 전진/회전/zero/expiry 검수 원본으로 최종 수치를 기입한다.
+- 제자리 스텝: 새 Gazebo 세션에서 `trot_gait_preview`만 실행한다. 기립 이후 제한된 3초 preview 및 복귀. 기존 stand_up과 동시에 실행하지 않는다. G06-R05 actual diagonal/lift 및 전진/회전/zero/expiry 결과는 아래 증거를 참조한다.
 - 10N/50N 외란은 별도 리셋된 세션에서 0.2 simulated s 측방향 힘 실험. 생존/복구를 가정하지 않고 적용 힘·자세·낙상·안전 중단을 기록한다. G06 외란 검수 전 실행 성공으로 기록하지 않는다.
 - 최종 WSLg 실습 PASS는 G08 사용자 PC 증거 후 판정. 과거 실패, 다른 보행 패턴 NOT_RUN 및 현재 HOLD를 보존한다.
 
 > 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+## G06-R05 검증된 대표 trot 프로파일 (Headless CI)
+`gait_period=0.8s`(1.25Hz), `step_height=0.07m`, `locomotion_crouch=0.06m`, `locomotion_x_bias=0.15m/s`. 이 네 설정을 함께 명시해야 실제 검수 프로파일과 일치한다. 기존 기본값은 미조정 상태이므로 bare entrypoint를 동적 보행 성공 근거로 사용하지 않는다. X bias는 해당 시뮬레이터에서 관측된 후퇴 편차를 보상하는 궤적 내부 보정이며 /cmd_vel 및 명령 적분 odom에는 더하지 않는다. 다른 보행 패턴·역방향·실물 성능은 미검수.
+
+R05 실제 CI: 대각선 교대 5회, 후방 최소 거상 25.22mm, 4 sim s 전진 162.50mm, 회전 0.4421rad, 정지 최대 0.00724m/s, 만료 0.00963m/s, 최대 tilt 6.10deg, 정지/만료 tail 각 발 접촉 1973개. 제자리 이동 편차 43.3mm, 완전한 정지 자세 보장 아님. [R05 증거](recovery/CH10_G06_R05_CI_JOIN_KO.md). WSLg 검수 및 10.8 외란은 별도.
+
+대표 동적 검수의 입력은 0.15m/s 전진 4 sim s → zero Twist 4 sim s → +0.2rad/s yaw 4 sim s → 명령 발행 중단 4 sim s. CLI 수동 실습은 wall time과 sim time을 혼동하지 말고 /clock을 관찰한다. 최종 원본 재현은 검수 실행기에서 시뮬레이션 시간을 기준으로 자동 기록한다.

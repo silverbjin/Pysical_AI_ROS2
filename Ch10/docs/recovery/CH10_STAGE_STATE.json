@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G06",
-  "status": "G06_SAGITTAL_FEEDFORWARD_CANDIDATE_CI_PENDING",
-  "next": "WAIT_G06_X_FEEDFORWARD_CI_TERMINAL_JOIN",
+  "status": "G06_DYNAMIC_PHYSICS_SCOPED_PASS_FORCE_PENDING",
+  "next": "WAIT_G06_FORCE_CI_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -51,14 +51,16 @@
     "G07_THREE_CI_RENDERED_PNG_VISUAL_REVIEW",
     "G06_ATTEMPT_04_RAW_JOIN",
     "G06_PREVIEW_DIAGONAL_PHYSICS_SCOPED_PASS",
-    "G06_SAGITTAL_FEEDFORWARD_CANDIDATE_IMPLEMENTED"
+    "G06_SAGITTAL_FEEDFORWARD_CANDIDATE_IMPLEMENTED",
+    "G06_ATTEMPT_05_RAW_JOIN",
+    "G06_PREVIEW_AND_MISSION_PHYSICS_SCOPED_PASS",
+    "G07_QUALIFIED_PROFILE_GUIDE_COMMANDS"
   ],
   "pending": [
     "G03_G08",
     "EDUCATIONAL_VIEWER_FK_ADAPTATION",
     "FSM_AND_OTHER_CALLERS",
     "G06_ACTUAL_PHYSICS",
-    "G06_CI_RAW_JOIN",
     "G06_PERTURBATION_10N_50N",
     "G07_FINAL_GUIDE_PHYSICAL_EVIDENCE_JOIN",
     "G07_ACTUAL_GUI_G08"
@@ -74,7 +76,7 @@
   "gates": {
     "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-    "L2": "G05_PASS_G06_PREVIEW_SCOPED_PASS_MISSION_FORWARD_FAIL",
+    "L2": "G05_AND_G06_DYNAMIC_PHYSICS_SCOPED_PASS_FORCE_PENDING",
     "L3": "NOT_RUN",
     "L4": "NOT_RUN"
   },
@@ -510,6 +512,16 @@
       "mission_max_tilt_deg": 5.975816083969702,
       "remaining_owned_groups": false,
       "shutdown_red": false
+    },
+    {
+      "run_id": 48196633656,
+      "job_id": 147938031460,
+      "source_sha": "f5d6664878c80468ce3abb7395eeddb548089a57",
+      "artifact_id": 16233137941,
+      "artifact_sha256": "8d55c98bfa30db5cdae231f866271d38b05eb501b894dbf0e5d2ae76957e749d",
+      "conclusion": "success",
+      "preview": "G06_PREVIEW_PHYSICS_SCOPED_PASS",
+      "mission": "G06_MISSION_PHYSICS_SCOPED_PASS"
     }
   ],
   "g07_preparation": {
@@ -556,5 +568,82 @@
     "locomotion_crouch_m": 0.06,
     "locomotion_x_bias_m_s": 0.15,
     "scope": "bounded simulation-only candidate; bias influences foot trajectory only; not added to command odometry; zero default until qualification"
+  },
+  "ci_dynamic": {
+    "run_id": 48196633656,
+    "job_id": 147938031460,
+    "source_sha": "f5d6664878c80468ce3abb7395eeddb548089a57",
+    "artifact_id": 16233137941,
+    "artifact_sha256": "8d55c98bfa30db5cdae231f866271d38b05eb501b894dbf0e5d2ae76957e749d",
+    "scope": "actual Gazebo headless preview and mission with explicit simulation profile",
+    "profile": {
+      "gait_period_s": 0.8,
+      "frequency_hz": 1.25,
+      "step_height_m": 0.07,
+      "locomotion_crouch_m": 0.06,
+      "locomotion_x_bias_m_s": 0.15
+    },
+    "preview": {
+      "status": "G06_PREVIEW_PHYSICS_SCOPED_PASS",
+      "samples": 356,
+      "receipt_sha256": "2aee6f1396ab570e3e1e4b38c323d7ad06256decc212d80194abeaa2a9df4622",
+      "raw_sha256": "5951b650a749afe9f8fce78604e3132082af89d5e39b83214aa7d59c1a109903",
+      "diagonal_switches": 5,
+      "active_window_s": 2.312,
+      "lift_m": {
+        "fl": 0.05085117568405517,
+        "fr": 0.05949596908716509,
+        "rl": 0.025627257779744006,
+        "rr": 0.025218586546686128
+      },
+      "xy_drift_m": 0.0433046365149342,
+      "max_tilt_deg": 5.93021905787581,
+      "max_foot_fk_error_m": 0.005965732495930129
+    },
+    "mission": {
+      "status": "G06_MISSION_PHYSICS_SCOPED_PASS",
+      "samples": 667,
+      "receipt_sha256": "4d19559e31db192dd5f4566797d8449ed796f0046805f9643aa3192a21c2294a",
+      "raw_sha256": "71fac5a5b3f2be5457865073ee2e6447b0e43e7f21fd2c1ef3e45d74d1495f1e",
+      "forward_m": 0.16249923248277665,
+      "yaw_rad": 0.44210025534321823,
+      "yaw_signed_forward_m": -0.02894586780902134,
+      "zero_stop_max_m_s": 0.007236493373721944,
+      "zero_stop_max_rad_s": 0.012534961209615439,
+      "expiry_stop_max_m_s": 0.0096327244444666,
+      "expiry_stop_max_rad_s": 0.009072365108452014,
+      "stop_tail_contacts_each": 1973,
+      "min_base_z_m": 0.322656596814755,
+      "max_tilt_deg": 6.099722222041856,
+      "max_foot_fk_error_m": 0.0012446948604151334,
+      "command_expired": true
+    },
+    "core_regression": [
+      "G04_CORE_FSM_PASS",
+      "G06_CROUCH_CORE_CONTRACT_PASS",
+      "G06_X_FEEDFORWARD_CORE_CONTRACT_PASS"
+    ],
+    "shutdown": {
+      "both_server_stop_ack": true,
+      "remaining_owned_groups": false,
+      "diagnostic_red": false
+    },
+    "chapter_accepted": false
+  },
+  "gait_profile_qualified": {
+    "gait_period_s": 0.8,
+    "frequency_hz": 1.25,
+    "step_height_m": 0.07,
+    "locomotion_crouch_m": 0.06,
+    "locomotion_x_bias_m_s": 0.15
+  },
+  "active_ci": {
+    "run_id": 48197008803,
+    "job_id": 147939318141,
+    "source_sha": "761ffc90be6801d6b52a877d493e2231e2e08063",
+    "branch": "feat/ch10-g06-force-prep",
+    "status": "IN_PROGRESS_AT_LAST_QUERY",
+    "scope": "G06_INDEPENDENT_10N_50N_STANDING_DISTURBANCE",
+    "join_required": true
   }
 }

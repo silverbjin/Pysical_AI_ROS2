@@ -4,7 +4,7 @@
 
 ## 1. 학습 성과
 
-FL/RR과 FR/RL의 대각선 대칭 궤적, 기립→정지→보행→감속/복구 FSM, 선속도/요속도의 발끝 변환을 연결한다. 현행 `trot_controllerFSM` 엔트리포인트는 존재하지만 움직임 성공은 검증되지 않았다.
+FL/RR과 FR/RL의 대각선 대칭 궤적, 기립→정지→보행→감속/복구 FSM, 선속도/요속도의 발끝 변환을 연결한다. 현행 `trot_controllerFSM`은 G06-R05의 명시적 trot 프로파일에서 실제 headless Gazebo 동적 검수를 통과했다. WSLg는 별도 최종 게이트.
 
 ## 2. 사전 구성 및 안전 게이트
 
@@ -28,9 +28,11 @@ ros2 pkg executables my_quadruped_bot
 # 터미널 A: Gazebo (Ch10/ros2_ws/install/setup.bash source 후)
 ros2 launch my_quadruped_bot simulation.launch.py
 # 터미널 B: 하나의 제어기만 실행 (기존 stand_up 등 종료)
-ros2 run my_quadruped_bot trot_controllerFSM
+ros2 run my_quadruped_bot trot_controllerFSM --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06 -p locomotion_x_bias:=0.15
 # 터미널 C: 짧은 저속 명령으로 초기 점검
-ros2 topic pub -1 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.05}}"
+ros2 topic echo /trot_controller/state
+# STAND 확인 후 별도 터미널에서 20Hz로 4초간 전진 명령, Ctrl-C 후 만료 정지 확인
+ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.15}}"
 ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos
 ```
 
@@ -65,7 +67,12 @@ ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos
 
 ## 회복 브랜치 적용 사항 (G07 준비)
 - 공통 FSM은 measured joint 12개 확인 → 6초 기립 ramp → STAND → LOCOMOTION → RECOVERY → STAND. 실제 물리 기립 G05 통과. 동적 G06은 별도 게이트.
-- `ros2 topic echo /trot_controller/state`로 상태/active gait/amplitude/command freshness 확인. 0.5초 명령 만료가 있으므로 단발 pub은 이동량 시험이 아니다. 동적 검수 승인 이후 별도 터미널에서 `ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.05}}'`를 짧게 사용하고 Ctrl-C 후 만료/실측 정지를 확인한다. 안전 자세를 잃으면 Gazebo 정지.
-- 모델·제어기 하나씩, 시뮬레이션 전용. 정지 수치와 실제 접지/pose는 G06 결과로 확정한다.
+- `ros2 topic echo /trot_controller/state`로 상태/active gait/amplitude/command freshness 확인. 0.5초 명령 만료가 있으므로 단발 pub은 이동량 시험이 아니다. STAND 확인 후 별도 터미널에서 `ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.05}}'`를 짧게 사용하고 Ctrl-C 후 만료/실측 정지를 확인한다. 안전 자세를 잃으면 Gazebo 정지.
+- 모델·제어기 하나씩, 시뮬레이션 전용. 정지 수치와 실제 접지/pose는 아래 R05 증거를 참조한다.
 
 > 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+## G06-R05 검증된 대표 trot 프로파일 (Headless CI)
+`gait_period=0.8s`(1.25Hz), `step_height=0.07m`, `locomotion_crouch=0.06m`, `locomotion_x_bias=0.15m/s`. 이 네 설정을 함께 명시해야 실제 검수 프로파일과 일치한다. 기존 기본값은 미조정 상태이므로 bare entrypoint를 동적 보행 성공 근거로 사용하지 않는다. X bias는 해당 시뮬레이터에서 관측된 후퇴 편차를 보상하는 궤적 내부 보정이며 /cmd_vel 및 명령 적분 odom에는 더하지 않는다. 다른 보행 패턴·역방향·실물 성능은 미검수.
+
+R05 실제 CI: 대각선 교대 5회, 후방 최소 거상 25.22mm, 4 sim s 전진 162.50mm, 회전 0.4421rad, 정지 최대 0.00724m/s, 만료 0.00963m/s, 최대 tilt 6.10deg, 정지/만료 tail 각 발 접촉 1973개. 제자리 이동 편차 43.3mm, 완전한 정지 자세 보장 아님. [R05 증거](recovery/CH10_G06_R05_CI_JOIN_KO.md). WSLg 검수 및 10.8 외란은 별도.

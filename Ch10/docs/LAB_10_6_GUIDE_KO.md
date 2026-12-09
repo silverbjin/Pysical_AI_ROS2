@@ -4,7 +4,7 @@
 
 ## 1. 학습 성과
 
-trot/pace/bound/crawl의 위상 배열과 duty, frequency를 테이블로 관찰하고 '요청됨'과 '전환 적용됨'을 구별한다. 서비스 방식은 원고에 제안되어 있지만 현재 작동하는 서비스 서버는 확인되지 않는다.
+trot/pace/bound/crawl의 위상 배열과 duty, frequency를 테이블로 관찰하고 '요청됨'과 '전환 적용됨'을 구별한다. G04에서 SetGait 실제 ROS 2 서비스 검수 완료. 동적 비트롯은 NOT_RUN이며 정지 상태에서 요청/적용을 확인한다.
 
 ## 2. 사전 구성 및 안전 게이트
 
@@ -75,3 +75,5 @@ ros2 service list -t | grep set_gait || true
 - 비트롯 동적 보행은 별도 실제 검수 없으면 NOT_RUN으로 유지한다.
 
 > 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+> R05의 보정 프로파일은 trot 전용 검증 결과입니다. gait 전환 구성 실습에서는 기본값과 zero Twist를 사용하며 동적 pace/bound/crawl 성공을 주장하지 않습니다.
