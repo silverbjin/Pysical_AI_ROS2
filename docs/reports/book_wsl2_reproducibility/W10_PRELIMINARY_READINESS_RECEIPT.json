@@ -10,7 +10,7 @@
     },
     "A02": {
       "status": "HOLD",
-      "evidence": "110/110 guide paths, 522 fenced blocks, 1327 candidates; third proof located but bytes unavailable, full manuscript comparison NOT_RUN Ch14.9 pre-execution bootstrap checksum guide corrected; manuscript semantic comparison remains NOT_RUN. | UPDATE: Actual proof PDF SHA256 9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c, 552 pages, seven targeted rows reviewed; full audit HOLD. | UPDATE: Indexed proof TOC pages 5–20 reaccessed and 110/110 structural rows mapped, three new targeted semantic mismatches (Ch07/7.7, Ch08/8.4, Ch11/11.7). Ten targeted rows total; full semantic audit HOLD; original PDF rehash not repeated. | UPDATE: 13/110 targeted rows including new 1.5 CLI, 2.5 interface and 2.6 Action errata. 97 pending; structural 110/110 unchanged."
+      "evidence": "110/110 guide paths, 522 fenced blocks, 1327 candidates; third proof located but bytes unavailable, full manuscript comparison NOT_RUN Ch14.9 pre-execution bootstrap checksum guide corrected; manuscript semantic comparison remains NOT_RUN. | UPDATE: Actual proof PDF SHA256 9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c, 552 pages, seven targeted rows reviewed; full audit HOLD. | UPDATE: Indexed proof TOC pages 5–20 reaccessed and 110/110 structural rows mapped, three new targeted semantic mismatches (Ch07/7.7, Ch08/8.4, Ch11/11.7). Ten targeted rows total; full semantic audit HOLD; original PDF rehash not repeated. | UPDATE: 13/110 targeted rows including new 1.5 CLI, 2.5 interface and 2.6 Action errata. 97 pending; structural 110/110 unchanged. | UPDATE: Six more targeted rows Ch03/3.3,3.4,3.6 Ch04/4.2,4.7 Ch05/5.2; total 19/110, 91 pending. Indexed proof only, no new PDF byte hash."
     },
     "A03": {
       "status": "HOLD",
@@ -30,7 +30,7 @@
     },
     "A07": {
       "status": "NOT_RUN_HOLD",
-      "evidence": "fresh or approved isolated WSL2 OS install+representative actual GUI not run; container CI or isolated workspace is not OS evidence | UPDATE: supported distro listing finds no separate Ubuntu 24.04; no permitted creation/new-distro run route. | UPDATE: Owner reports installation and settings completed. Agent reconnected but zero allowed commands and read roots; named distro not independently verified. No gate promotion. | UPDATE: Owner-approved official script_run PowerShell actual RC0; named Ubuntu-24.04-BookQA WSL2 boot and nonroot bookqa uid1000 verified. ROS Jazzy/colcon absent, noninteractive sudo unavailable; no fresh OS functional acceptance. | UPDATE: BookQA fixed-source sparse Ch01/02 checkout clean, official Noble ros2-apt-source 1.3.0 staged and SHA256 matches release digest; noninteractive sudo remains unavailable after owner authorization. Actual OS/ROS functional acceptance NOT_RUN. | UPDATE: Actual BookQA ROS installed state, rclpy, rosdep, 4/4 package builds, 3 generated types, DDS/Action scoped pass, 6 owned groups rc0, independent host rehash16/16. Turtlesim actual movement and RViz window/graph scoped recovery pass; GUI R01 checker FAIL preserved. Gazebo/MuJoCo and full reader acceptance not run."
+      "evidence": "fresh or approved isolated WSL2 OS install+representative actual GUI not run; container CI or isolated workspace is not OS evidence | UPDATE: supported distro listing finds no separate Ubuntu 24.04; no permitted creation/new-distro run route. | UPDATE: Owner reports installation and settings completed. Agent reconnected but zero allowed commands and read roots; named distro not independently verified. No gate promotion. | UPDATE: Owner-approved official script_run PowerShell actual RC0; named Ubuntu-24.04-BookQA WSL2 boot and nonroot bookqa uid1000 verified. ROS Jazzy/colcon absent, noninteractive sudo unavailable; no fresh OS functional acceptance. | UPDATE: BookQA fixed-source sparse Ch01/02 checkout clean, official Noble ros2-apt-source 1.3.0 staged and SHA256 matches release digest; noninteractive sudo remains unavailable after owner authorization. Actual OS/ROS functional acceptance NOT_RUN. | UPDATE: Actual BookQA ROS installed state, rclpy, rosdep, 4/4 package builds, 3 generated types, DDS/Action scoped pass, 6 owned groups rc0, independent host rehash16/16. Turtlesim actual movement and RViz window/graph scoped recovery pass; GUI R01 checker FAIL preserved. Gazebo/MuJoCo and full reader acceptance not run. | UPDATE: Fresh Ch04 independent my_robot_tf build and late join static TF exact vector/quaternion PASS; owned process rc0 and graph restored, 5/5 raw host rehash. Cumulative five packages. Eight-package apt simulation success, actual installation NOT_RUN."
     },
     "A08": {
       "status": "NOT_RUN",
@@ -188,12 +188,12 @@
     "W08": "Actual scoped Basic PASS; process-only guide recovery note added, all 7 command fences unchanged; D07/D09 mandatory evidence gaps remain.",
     "W09_R01": "Owner authorization recorded; official file_ops read root still absent; local Agent configuration required.",
     "W09_R02": "Ch06 and Ch07 current chapter trees exact match to respective admitted CI pins; scoped shared dependencies linked to 14 rows, native/fresh OS mandatory gaps remain.",
-    "W09_R03": "13 targeted semantic rows, 97 pending; full manuscript audit and publication correction approval HOLD.",
+    "W09_R03": "19 targeted semantic rows, 91 pending; full audit and correction approval HOLD.",
     "W09_R04": "Representative WSLg automatic startup/function/recovery scoped PASS (R02 Gazebo+R03 RViz same boot); joint_state_publisher_gui -2 RED and manual collision review NOT_RUN preserved; whole A04 remains HOLD.",
     "W09_R05": "Proof title/numbering admitted; material Ch10, Ch13, Ch14 scope differences, full 110-row comparison remains HOLD.",
     "Ch14": "Exact owner archive size/hash known; owner local copy pending.",
     "rights": "Existing model provenance and optional scope HOLD retained",
-    "A07": "Fresh core and representative WSLg scoped evidence pass; Gazebo and python3-venv dependencies absent, interactive admin installation needed; full fresh reader verification remains HOLD."
+    "A07": "Fresh core/TF/GUI scoped PASS; actual simulation packages still missing and local sudo needed; apt plan 264 new, seven dependency upgrades, zero removals."
   },
   "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
   "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
@@ -1038,5 +1038,18 @@
     "proof_targeted": "13/110",
     "proof_structural": "110/110",
     "no_gate_promotion": true
+  },
+  "bookqa_static_tf_dependency_proof_join": {
+    "receipt": "W09_BOOKQA_STATIC_TF_DEPENDENCY_AND_PROOF_JOIN_RECEIPT.json",
+    "receipt_commit": "f50d3a912c34c64006f225ae9f7b3fa8530a4b4c",
+    "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "fresh_tf": "SCOPED_PASS_SINGLE_STATIC_TRANSIENT_LOCAL_5_RAW_HOST_REHASH",
+    "fresh_packages_cumulative": "5/5",
+    "proof_targeted": "19/110",
+    "proof_remaining": 91,
+    "apt_plan": "PASS_SIMULATION_ONLY_264_NEW_7_DEPENDENCY_UPGRADES_0_REMOVALS",
+    "actual_admin_install": "HOLD",
+    "official_raw_access": "HOLD",
+    "gate_promotion": false
   }
 }
