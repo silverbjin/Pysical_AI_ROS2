@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP",
+  "next": "H05_NON_SHUTDOWN_REQUIRED_SCOPE_EVIDENCE_REVIEW",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -144,7 +144,9 @@
     "W07_READER_CI_R04_SUCCESS_RAW_53_INNER_39_JOIN",
     "W07_REPAIRED_READER_SCRIPT_LOCAL_USER_ADMISSION",
     "W07_H04_REPAIRED_WSL2_ROS_RAW_38_JOIN_MUJOCO_PASS_GAZEBO_RED",
-    "W07_H05_PARTIAL_INDEPENDENT_JOIN_HOLD"
+    "W07_H05_PARTIAL_INDEPENDENT_JOIN_HOLD",
+    "BOOK_GAZEBO_VENDOR_POST_FUNCTION_SHUTDOWN_GATE_NARROW_REVISION_25_ROWS",
+    "W07_GAZEBO_VENDOR_RED_DISPOSITION_LINKED_W09_R04"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -179,7 +181,8 @@
     "W07_H05_FINAL_W07_INDEPENDENT_JOIN_PENDING_ACTUAL_EVIDENCE",
     "W07_H04_REMAINING_FUNCTION_WHEEL_CONFIG_MODEL_ROS_AND_RESIDUAL_JOIN",
     "W07_H04_OWNER_WHEEL_REPLAY_EVIDENCE_JOIN",
-    "W07_N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD"
+    "W07_N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD",
+    "W09_R04_CONSOLIDATED_OWNED_RESIDUAL_AND_NEXT_READER_LAB_RECOVERY_EVIDENCE"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -595,21 +598,23 @@
       "W09-R01": "Ch10 독립 복구 및 8행 JOIN",
       "W09-R02": "필수 의존성·동적 경로·최초 설치",
       "W09-R03": "Ch07/Ch11 원고/정상 실습 경로 정합",
-      "W09-R04": "공통 종료·복구·대표 수동 GUI",
+      "W09-R04": "공통 종료·복구·잔류·대표 다음 실습/수동 GUI 검수; Gazebo 자체 종료 RED는 조건부 진단 전용",
       "W09-R05": "110행 통합 영향·증거 감사"
     },
     "gates": {
       "A01": "필수 설치·빌드·실행 차단 결함 0; Ch10 8개 포함",
       "A02": "원고·코드·명령 불일치 0; 110행; 원고 전문 없으면 HOLD",
       "A03": "필수 R0~R3 증거 누락 0; source/env/scope/impact/digest JOIN",
-      "A04": "실제 독자 명령 종료·복구·잔류 및 대표 다음 실습 성공",
+      "A04": "실제 독자 명령의 필수 기능·결과 저장 완료, 안전한 종료 경계, 잔류·복구 및 대표 다음 실습 성공. 정상 실습 결과 확보 이후 Gazebo vendor 자체의 종료 오류/비정상 종료 코드/소유 범위 종료 신호 격상은 단독 필수 실패 Gate에서 제외하고 RED 진단으로 보존. 실행 중 crash, 필수 결과 손실, 제품 노드 종료 실패, 미확인 안전 경계, 잔류 및 다음 실습 차단은 계속 FAIL/HOLD.",
       "A05": "교육용 FAIL과 기능 성공 명확히 분리; 필수 결함 사후 재분류 금지",
       "A06": "선택/미검수 명시; 필수 범위 축소는 사용자 승인 및 원고 변경",
       "A07": "승인된 신규/격리 OS부터 설치 및 대표 필수 실행·GUI; 기존 workspace와 구분",
       "A08": "A01~A07 충족 후 R4 사용자 인수, 별도 배포 승인 전 main/독자 저장소 변경 금지"
     },
-    "status": "APPLIED_NOT_PASSED",
-    "priority_override": "Only necessary mandatory blockers; Ch10 separate branch and shared host serial; W09-R03 guide CLI correction advanced"
+    "status": "APPLIED_NARROW_A04_REVISION_NOT_PASSED",
+    "priority_override": "Only necessary mandatory blockers; Ch10 separate branch and shared host serial; W09-R03 guide CLI correction advanced",
+    "original_A04": "실제 독자 명령 종료·복구·잔류 및 대표 다음 실습 성공",
+    "gazebo_vendor_teardown_revision": "BOOK_GAZEBO_SHUTDOWN_GATE_REVISION_RECEIPT.json"
   },
   "w07": {
     "status": "HOST_ONLINE_OWNER_MODEL_FILES_FOUND_CORE_RUNNER_UPLOAD_BLOCKED",
@@ -1279,10 +1284,10 @@
       "manual_guide": "W07_H01_H02_READER_INSTALL_KO.md",
       "receipt": "W07_H02_READER_INSTALL_STATIC_RECEIPT.json",
       "body_sha256": "e19fd83851b98feee8b408be1e6f5dcd721f2a9c0e320d6e13507ab38f40db17",
-      "user_action": "NONE_PENDING_H05_SCOPE_AND_COMMON_SHUTDOWN_REVIEW",
+      "user_action": "NONE_PENDING_NON_SHUTDOWN_H05_REVIEW",
       "remote_dispatch": "HOLD_NO_BYPASS",
       "support_status": "USER_RELAYED_GUIDANCE_NO_TECHNICAL_RESOLUTION_OR_CASE_ID",
-      "next": "H05_REQUIRED_SCOPE_AND_COMMON_SHUTDOWN_DISPOSITION",
+      "next": "H05_NON_SHUTDOWN_REQUIRED_SCOPE_EVIDENCE_REVIEW",
       "actual_install": "PASS_SCOPED_READER_EDITABLE_INSTALL_ROSDEP_BUILD_ABI",
       "owner_install_attempts": 2,
       "actual_receipt": "W07_H03_READER_INSTALL_R02_RECEIPT.json",
@@ -1513,14 +1518,14 @@
         "supported_route": null,
         "actual_runtime": "NOT_RUN"
       },
-      "manual_reader_next": "H05_REQUIRED_SCOPE_AND_COMMON_SHUTDOWN_DISPOSITION",
+      "manual_reader_next": "H05_NON_SHUTDOWN_REQUIRED_SCOPE_EVIDENCE_REVIEW",
       "remote_next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD"
     },
     "h04_ros_reader": {
       "status": "ROS_SHUTDOWN_REPAIR_CONFIRMED_ACTUAL_GAZEBO_VENDOR_SHUTDOWN_RED_PRESERVED",
       "receipt": "W07_H04_READER_WHEEL_REPLAY_ACTUAL_RECEIPT.json",
       "report": "W07_H04_READER_WHEEL_REPLAY_ACTUAL_AND_ROS_ADMISSION_KO.md",
-      "next": "H05_REQUIRED_SCOPE_AND_COMMON_SHUTDOWN_DISPOSITION",
+      "next": "H05_NON_SHUTDOWN_REQUIRED_SCOPE_EVIDENCE_REVIEW",
       "actual_receipt": "W07_H04_READER_ROS_R01_ACTUAL_RECEIPT.json",
       "repair_report": "W07_H04_ROS_SHUTDOWN_CI_FIRST_KO.md",
       "repair_ci": {
@@ -1599,14 +1604,20 @@
       "actual_repaired_receipt": "W07_H04_READER_ROS_R02_ACTUAL_RECEIPT.json"
     },
     "h05_actual_join": {
-      "status": "PARTIAL_INDEPENDENT_JOIN_HOLD",
+      "status": "PARTIAL_JOIN_GAZEBO_VENDOR_GATE_REMOVED_OTHER_REQUIRED_SCOPE_HOLD",
       "r4": 0,
       "criteria_unchanged": true,
       "w09_r04_link": "Common shutdown and residual/recovery review; no presumption same root cause, no waiver of A04",
-      "next": "H05_REQUIRED_SCOPE_AND_COMMON_SHUTDOWN_DISPOSITION",
+      "next": "H05_NON_SHUTDOWN_REQUIRED_SCOPE_EVIDENCE_REVIEW",
       "w08_transition": false,
       "receipt": "W07_H04_READER_ROS_R02_ACTUAL_RECEIPT.json",
-      "report": "W07_H05_ACTUAL_EVIDENCE_JOIN_AND_COMMON_SHUTDOWN_RED_KO.md"
+      "report": "W07_H05_ACTUAL_EVIDENCE_JOIN_AND_COMMON_SHUTDOWN_RED_KO.md",
+      "gazebo_vendor_teardown_disposition": {
+        "receipt": "BOOK_GAZEBO_SHUTDOWN_GATE_REVISION_RECEIPT.json",
+        "status": "STANDALONE_GATE_REMOVED_DIAGNOSTIC_RED_PRESERVED",
+        "recovery": "W09_R04_PENDING",
+        "raw_exit_code": 1
+      }
     }
   },
   "w08": {
@@ -1849,6 +1860,25 @@
       "source_pin": "392ac80c47f53397a73d3cefccc127729881db6a",
       "status": "12_OF_15_CHAPTER_CHILDREN_IDENTICAL_19_OF_19_VENDOR_AND_CURRENT_SOURCE_MATCH_RAW_PENDING",
       "stage_transition": false
+    },
+    "common_shutdown_recovery": {
+      "receipt": "BOOK_GAZEBO_SHUTDOWN_GATE_REVISION_RECEIPT.json",
+      "report": "BOOK_W09_R04_GAZEBO_SHUTDOWN_GATE_DISPOSITION_KO.md",
+      "status": "REQUIRED_CONSOLIDATED_RECOVERY_CHECK_PENDING",
+      "objective": "Verify ordinary reader end-to-end closure and ability to continue, not repair every Gazebo vendor shutdown defect",
+      "reuse_first": true,
+      "execution": "Review existing raw evidence and source/env impact first; only missing independent owned residual/recovery/representative GUI gap receives bounded serial actual WSL2 check; CI prequalify any new reader command; separate supported SentinelX admission; no blocked payload replay",
+      "representative_sequence": [
+        "Choose existing ordinary required Gazebo GUI lab and next ordinary lab from verified reader guide, record exact PIN and env; no simultaneous same host runs",
+        "Record pre-run existing PIDs/start-times and relevant ROS graph, own launch process/group, simulator partition and window baseline",
+        "Perform only required function witness; flush and validate mandatory outputs before normal stop",
+        "Capture raw server/launch/child exit, stop ACK if supported, owned PID/start-time and process group absence, relevant ROS graph and simulator window/transport residue; do not kill unrelated processes",
+        "Run representative next lab in ordinary reader conditions on same host without reboot/reinstall/global kill; verify startup, required function and bounded cleanup",
+        "Record function, vendor diagnostic, recovery and acceptance separately; if residual/next lab fails, investigate only causal gap"
+      ],
+      "no_repeat_full_25_rows": true,
+      "actual": "NOT_RUN",
+      "gate": "HOLD_PENDING_EVIDENCE"
     }
   },
   "ch10_l4_integration": {
@@ -1952,5 +1982,148 @@
     "execution_limit": "Conversation and tool execution ceilings remain; if unable to reach terminal, persist exact run ID, state and resume gate; do not claim success or promise async continuation",
     "no_duplicate_ci": true,
     "script_release": "CI_FIRST_EXACT_READER_COMMAND_QUALIFICATION"
+  },
+  "gazebo_vendor_teardown_policy": {
+    "receipt": "BOOK_GAZEBO_SHUTDOWN_GATE_REVISION_RECEIPT.json",
+    "report": "BOOK_W09_R04_GAZEBO_SHUTDOWN_GATE_DISPOSITION_KO.md",
+    "schema_version": 1,
+    "date_kst": "2026-12-09",
+    "kind": "USER_CONDITIONALLY_APPROVED_NARROW_GAZEBO_VENDOR_TEARDOWN_GATE_CHANGE",
+    "source_pin": "b4b8bb74c9f7cec2483eb685402e6d0e4ac0fe8b",
+    "user_authority": "Gazebo 종료 오류가 필수 독자 실습에 미치는 영향, 기존 증거의 재사용 범위 및 W09-R04 통합 검수 가능성을 최종 검토하라. 큰 무리가 없으면 gate에서 삭제한다.",
+    "decision": "REMOVE_POST_FUNCTION_GAZEBO_VENDOR_TEARDOWN_ERROR_AS_STANDALONE_REQUIRED_GATE_ONLY",
+    "previous_A04": "실제 독자 명령 종료·복구·잔류 및 대표 다음 실습 성공",
+    "revised_A04": "실제 독자 명령의 필수 기능·결과 저장 완료, 안전한 종료 경계, 잔류·복구 및 대표 다음 실습 성공. 정상 실습 결과 확보 이후 Gazebo vendor 자체의 종료 오류/비정상 종료 코드/소유 범위 종료 신호 격상은 단독 필수 실패 Gate에서 제외하고 RED 진단으로 보존. 실행 중 crash, 필수 결과 손실, 제품 노드 종료 실패, 미확인 안전 경계, 잔류 및 다음 실습 차단은 계속 FAIL/HOLD.",
+    "apply_scope": "Book W01-W10 acceptance only; not a change to Ch10 independent acceptance, product safety, or raw verifier result semantics",
+    "candidate_rows": [
+      "Ch03/3.4",
+      "Ch03/3.5",
+      "Ch03/3.6",
+      "Ch03/3.7",
+      "Ch03/3.8",
+      "Ch03/3.9",
+      "Ch04/4.6",
+      "Ch04/4.7",
+      "Ch05/5.2",
+      "Ch05/5.3",
+      "Ch05/5.4",
+      "Ch05/5.5",
+      "Ch05/5.6",
+      "Ch06/6.6",
+      "Ch07/7.2",
+      "Ch09/9.4",
+      "Ch09/9.5",
+      "Ch09/9.6",
+      "Ch11/11.2",
+      "Ch11/11.3",
+      "Ch11/11.4",
+      "Ch11/11.5",
+      "Ch11/11.6",
+      "Ch11/11.7",
+      "Ch12/12.8"
+    ],
+    "candidate_row_count": 25,
+    "by_stage": {
+      "W03": 13,
+      "W04": 2,
+      "W05": 3,
+      "W06": 6,
+      "W07": 1
+    },
+    "not_a_blanket_pass": true,
+    "raw_verdict_unchanged": true,
+    "other_A01_A03_A05_A08_unchanged": true,
+    "functional_criteria_unchanged": true,
+    "classification_conditions": [
+      "Required lab functional criteria and output files completed before termination request; distinguish expected educational FAIL from real functional failure.",
+      "Attributable vendor teardown only, stop request and bounded shutdown boundary documented; ACK when supported or independently witnessed ordinary termination; do not infer vendor-only from a generic ERROR.",
+      "No unresolved safety/command issue; required application/ROS node failures not waived.",
+      "No loss/corruption of required outputs; full original log, child and wrapper exit codes preserved.",
+      "Independent residual/recovery and representative subsequent ordinary lab run at W09-R04; unknown residual is HOLD, not PASS."
+    ],
+    "mandatory_failure_conditions": [
+      "Unexpected Gazebo exit before end-of-functional evidence or during exercise",
+      "Missing/corrupt required output, failed map save or incomplete control",
+      "Unresolved ROS/product node shutdown or safety failure",
+      "Unproven attribution or unsafe/unowned cleanup",
+      "Owned OS process/ROS graph/transport/window residual that blocks subsequent exercise",
+      "Failure to restart or run next representative exercise"
+    ],
+    "verdict_model": {
+      "functional": "PASS/FAIL/HOLD/NOT_RUN at original scope",
+      "vendor_teardown": "PASS/RED/NOT_RUN",
+      "recovery": "PASS/FAIL/HOLD/NOT_RUN",
+      "gate": "PASS_SCOPED_WITH_DIAGNOSTIC_RED only if functional, safe stop, result integrity, and recovery all verified; otherwise FAIL/HOLD remains",
+      "original_verifier": "strict raw FAIL retained; no blanket ignore ERROR/Traceback or exit-code rewrite"
+    },
+    "evidence_review": {
+      "W03": {
+        "receipt": "W03_NATIVE_R02_RECEIPT.json",
+        "function": "scoped control motion/wave PASS, Gazebo/RViz window PASS",
+        "termination": "forced escalation and launch child RED; residual false in sampled owned boundary",
+        "reuse": "scoped function and sampled cleanup only; prove vendor attribution if needed"
+      },
+      "W04": {
+        "receipt": "W04_NATIVE_R02_RECEIPT.json",
+        "function": "camera RGB3/info4 and actual GUI, cv/detector exit0, joint splitter traceback false",
+        "termination": "RED_NO_RESIDUAL in ledger",
+        "reuse": "only corrected scope; retain warehouse_ros_mongo, original camera failure, historical gripper/fake Cartesian and other unresolved gaps"
+      },
+      "W05": {
+        "receipt": "W05_NATIVE_RECEIPT.json",
+        "function": "stand exit0, 1548 joint samples, 59 commands/joint, Viewer and guard pass",
+        "termination": "forced launch child RED, residual false",
+        "reuse": "scoped native functions, not historical PPO performance failure or new training"
+      },
+      "W06": {
+        "receipt": "W06_NATIVE_R01_RECEIPT.json",
+        "function": "SLAM active, map 68x68 1705 known cells, map_saver_cli rc0",
+        "termination": "forced launch child RED; traceback also present, residual false",
+        "reuse": "do not waive application traceback or original SLAM service failure; R03 scoped PASS separate"
+      },
+      "W07": {
+        "receipt": "W07_H04_READER_ROS_R02_ACTUAL_RECEIPT.json",
+        "function": "actual owner model, MuJoCo401 and Gazebo387 active at50Hz, command expiry PASS; MuJoCo pause/resume and clean exit",
+        "termination": "Gazebo stop ACK true, vendor exit139, ROS controller/bridge/RSP clean, graph empty; OS residual independent proof absent",
+        "reuse": "qualified vendor diagnostic RED, no independent OS recovery PASS; exact original root cause not established"
+      }
+    },
+    "W09_R04": {
+      "status": "REQUIRED_CONSOLIDATED_RECOVERY_CHECK_PENDING",
+      "objective": "Verify ordinary reader end-to-end closure and ability to continue, not repair every Gazebo vendor shutdown defect",
+      "reuse_first": true,
+      "execution": "Review existing raw evidence and source/env impact first; only missing independent owned residual/recovery/representative GUI gap receives bounded serial actual WSL2 check; CI prequalify any new reader command; separate supported SentinelX admission; no blocked payload replay",
+      "representative_sequence": [
+        "Choose existing ordinary required Gazebo GUI lab and next ordinary lab from verified reader guide, record exact PIN and env; no simultaneous same host runs",
+        "Record pre-run existing PIDs/start-times and relevant ROS graph, own launch process/group, simulator partition and window baseline",
+        "Perform only required function witness; flush and validate mandatory outputs before normal stop",
+        "Capture raw server/launch/child exit, stop ACK if supported, owned PID/start-time and process group absence, relevant ROS graph and simulator window/transport residue; do not kill unrelated processes",
+        "Run representative next lab in ordinary reader conditions on same host without reboot/reinstall/global kill; verify startup, required function and bounded cleanup",
+        "Record function, vendor diagnostic, recovery and acceptance separately; if residual/next lab fails, investigate only causal gap"
+      ],
+      "no_repeat_full_25_rows": true,
+      "actual": "NOT_RUN",
+      "gate": "HOLD_PENDING_EVIDENCE"
+    },
+    "limitations": [
+      "Prior shutdown RED events do not establish identical vendor root cause.",
+      "Current W07 ROS Graph empty is not independent OS residual proof.",
+      "Manuscript full unavailable; W09-R03/A02 reconcile termination wording before W10; no claim manuscript amended.",
+      "R4 final owner acceptance and main/reader publication unchanged; remote execution HOLD."
+    ],
+    "other_W07_H05_remaining": [
+      "12.3 manuscript contact termination wording",
+      "12.4 goal checkpoint NumPy provenance and original training/default evidence",
+      "Model distribution rights",
+      "12.8 exact active target mapping and actual protection coverage gaps",
+      "R0-R3 scope and evidence review"
+    ],
+    "new_ci": 0,
+    "new_runtime": 0,
+    "new_training": 0,
+    "new_paid_resources": 0,
+    "owner_acceptance": false,
+    "remote_dispatch": "HOLD",
+    "main_reader_modified": false
   }
 }
