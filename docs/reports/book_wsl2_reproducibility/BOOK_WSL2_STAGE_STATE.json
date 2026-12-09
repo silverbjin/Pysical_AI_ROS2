@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -179,7 +179,8 @@
     "W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_52_INPUT_3_OUTPUT_SHA_JOIN",
     "W08_D01_REUSE_AND_PINNED_POLICY_BOUNDARY_REVIEW",
     "W09_R04_OWNER_MANIFEST_REJOIN_94_OF_94",
-    "W09_CH13_HISTORICAL_SUMMARY_PARTIAL_JOIN"
+    "W09_CH13_HISTORICAL_SUMMARY_PARTIAL_JOIN",
+    "W08_D02_TRACE_CI_TERMINAL_50_OF_50_TIME_JOIN"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2224,7 +2225,7 @@
       "workflow": ".github/workflows/ch13-w08-basic-reader.yml",
       "runner": "Ch13/scripts/verify_w08_reader_basic.sh",
       "previous_install_run": 48239895377,
-      "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
+      "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN",
       "run_id": 48240920549,
       "job_id": 148087492082,
       "source_pin": "dd3185ed3746aa38f5301d9f73c661003234cc6f",
@@ -2427,7 +2428,7 @@
         }
       },
       "policy_contact": {
-        "status": "D02_CI_IN_PROGRESS_STATIC_PASS",
+        "status": "D02_PASS_D03_PAIRED_ATTRIBUTION_PENDING",
         "source_pin": "2a2616b22c3a9e934554ce03bf875f28bebc3ca2",
         "prior_runs": [
           48257744252,
@@ -2465,13 +2466,19 @@
           "no_paid_resources": true
         },
         "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
-        "active_ci": {
-          "run_id": 48273994452,
-          "job_id": 148198853745,
-          "source_pin": "482287abe168327b36446684d2c8253612a3f188",
-          "status": "IN_PROGRESS",
-          "static_fixture": "PASS",
-          "terminal": "PENDING"
+        "active_ci": null,
+        "terminal": {
+          "receipt": "W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_RECEIPT.json",
+          "report": "W08_D02_D03_POLICY_CONTACT_RESPONSE_KO.md",
+          "status": "PASS_TIME_JOIN_DESCRIPTIVE_ONLY",
+          "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN"
+        },
+        "counterfactual": {
+          "status": "CANDIDATE_NOT_RUN",
+          "script": "Ch13/scripts/review_w08_policy_counterfactual.py",
+          "workflow": ".github/workflows/ch13-w08-policy-counterfactual.yml",
+          "scope": "one offline CPU exact-actor replay of 528 recorded inputs plus paired 300 yaw-frame/clock changes; no physical execution and no policy change",
+          "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN"
         }
       }
     }
@@ -3476,7 +3483,7 @@
     "gates": {
       "A01": {
         "status": "HOLD",
-        "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open."
+        "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open. D02 independent trace 528 policy/5285 physics steps, 50/50 hash, same model; physical acceptance not claimed."
       },
       "A02": {
         "status": "HOLD",
@@ -3524,20 +3531,117 @@
       },
       "note": "reader difference includes 62 Ch10 docs/recovery entries and guide revisions; existing scoped Ch10 publication not repeated; internal receipts/recovery materials and CI-only scripts not automatically published; check actual diff and scope again after final PIN; no raw model/proof/log archive distribution without rights/approval"
     },
-    "active_ci": {
-      "run_id": 48273994452,
-      "job_id": 148198853745,
-      "source_pin": "482287abe168327b36446684d2c8253612a3f188",
-      "status": "IN_PROGRESS",
-      "static_fixture": "PASS",
-      "terminal": "PENDING"
-    },
+    "active_ci": null,
     "owner_acceptance": false,
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
+    "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN",
     "latest_completed_ci": {
+      "status": "PASS_TIME_JOIN_DESCRIPTIVE_ONLY",
+      "run_id": 48273994452,
+      "job_id": 148198853745,
+      "source_pin": "482287abe168327b36446684d2c8253612a3f188",
+      "started_utc": "2026-12-09T09:45:14Z",
+      "terminal_utc": "2026-12-09T09:51:37Z",
+      "duration_s": 383,
+      "conclusion": "success",
+      "artifact_id": 16270090080,
+      "bytes": 7496192,
+      "sha256": "068e47138f9d644800ca914f2fec0e13594baa6e088573eeedfe1788b382a698",
+      "crc": "PASS",
+      "manifest": "50/50",
+      "compiled_model_sha256": "1936d675a726d20b57539ca447248ecf370b107db8ee7f4eaf8e804012eb0093",
+      "same_model_as_prior": true,
+      "policy_ticks": 528,
+      "physics_steps": 5285,
+      "zero_reference_ticks": 102,
+      "unconsumed": 0,
+      "all_policy_ref_vxy_zero": true,
+      "physics": {
+        "max_force_cap_ratio": 1,
+        "max_native_joint_violation_rad": 0.0005216359600212889,
+        "final_fault": "",
+        "normal_shutdown": true,
+        "all_3_children_exit_zero": true,
+        "owned_residual_zero": true
+      },
+      "independent_analysis": {
+        "zero": {
+          "start_s": 1,
+          "end_s": 2.04,
+          "steps": 520,
+          "ticks": 52,
+          "displacement_m": 0.00057305,
+          "all_feet_support": true,
+          "action_delta_rms": 0.0002860667013872054
+        },
+        "negative": {
+          "steps": 1500,
+          "ticks": 150,
+          "net_xy_m": 0.03382661281742545,
+          "settled_xy_m": 0.034605218944811396,
+          "delta_xy_m": [
+            0.03057582,
+            -0.01446923
+          ],
+          "action_delta_rms": 0.25696916826212246,
+          "ground_impulse_xy_Ns": [
+            -0.00700589426,
+            -0.35617555
+          ],
+          "onset_s": 2.078,
+          "onset_ref": -0.014000000432133675,
+          "previous_ref": -0.004000000189989805,
+          "action_transition_l2": 1.719642701297907,
+          "next_tick_body_xy_speed": 0.0078721206962851
+        },
+        "positive": {
+          "steps": 1500,
+          "ticks": 150,
+          "net_xy_m": 0.03725279815492875,
+          "settled_xy_m": 0.03943652140127346,
+          "delta_xy_m": [
+            0.03214005,
+            -0.01883582
+          ],
+          "action_delta_rms": 0.2566915463166819,
+          "ground_impulse_xy_Ns": [
+            0.21582769,
+            -0.193709729
+          ],
+          "onset_s": 6.358,
+          "onset_ref": 0.009999999776482582,
+          "previous_ref": 0.00800000037997961,
+          "action_transition_l2": 1.9694698260124188,
+          "next_tick_body_xy_speed": 0.013907483121699265
+        },
+        "constraint_force_xy_equals_world_foot_contact_xy_all_steps_in_review": true,
+        "limitations": "Foot contact force transformed by recorded contact frame; generalized root XY not whole-system COM measurement; sequential phases not randomized; pre/post step data captures solver evaluation. Original near-goal contact not reproduced."
+      },
+      "conclusion_scope": "Yaw-only command activates existing gait clock and large policy action change; subsequent foot-contact impulse and body translation observed in both turn directions, no raw linear reference. Paired actor inference needed to isolate clock vs yaw input; unique safe product repair NOT_PROVEN. Existing joint limit metric nonzero recorded, do not promote to zero violation or acceptance.",
+      "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN"
+    },
+    "blockers": {
+      "W08": "D02 same model trace PASS. Yaw-only activates gait clock and action changes followed by contact/XY drift; paired actor attribution pending. Safe minimal repair and actual Basic still HOLD.",
+      "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
+      "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
+      "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
+      "W09_R04": "Historical 94/94 owner manifest verified, current representative GUI recovery and supported exact runtime admission still pending. Host online.",
+      "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
+      "Ch14": "12/15 unchanged runtime/support children; fixed bootstrap hash pre-exec guide gap; existing four Linux artifacts reused; Owner original archive HOLD. G07 original artifact 23/23 and 11/11 required payload rejoined, no training.",
+      "rights": "Existing model provenance and optional scope HOLD retained"
+    },
+    "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
+    "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
+    "causal_diagnostic": {
+      "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
+      "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
+      "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+      "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+    },
+    "owner_native_sequence": "REQUIRED_BEFORE_W10_FINAL_PREPARATION",
+    "prior_latest_completed_ci": {
       "status": "PASS_OFFLINE_REANALYSIS_ONLY",
       "run_id": 48259548111,
       "job_id": 148149647436,
@@ -3609,68 +3713,6 @@
       "owner_native_sequence": "REQUIRED_BEFORE_W10_FINAL_PREPARATION",
       "receipt": "W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_RECEIPT.json",
       "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
-    },
-    "blockers": {
-      "W08": "Offline reanalysis PASS, original R01 diagnostic FAIL and R02 functional FAIL preserved. Isolate policy action and physics contact response with exact locked inputs; no causal safe product repair proven.",
-      "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
-      "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
-      "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
-      "W09_R04": "Historical 94/94 owner manifest verified, current representative GUI recovery and supported exact runtime admission still pending. Host online.",
-      "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
-      "Ch14": "12/15 unchanged runtime/support children; fixed bootstrap hash pre-exec guide gap; existing four Linux artifacts reused; Owner original archive HOLD. G07 original artifact 23/23 and 11/11 required payload rejoined, no training.",
-      "rights": "Existing model provenance and optional scope HOLD retained"
-    },
-    "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
-    "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
-    "causal_diagnostic": {
-      "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
-      "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
-      "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
-      "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
-    },
-    "owner_native_sequence": "REQUIRED_BEFORE_W10_FINAL_PREPARATION",
-    "prior_latest_completed_ci": {
-      "status": "PASS_OFFLINE_DIAGNOSTIC_ONLY",
-      "run_id": 48249955053,
-      "source_pin": "8a5d01dfa70b73cad10e246eee6e3fc60b22b573",
-      "started_utc": "2026-12-09T07:11:55Z",
-      "terminal_utc": "2026-12-09T07:12:30Z",
-      "conclusion": "success",
-      "artifact_id": 16258800404,
-      "artifact_bytes": 10850,
-      "archive_sha256": "83ea27a753b960e1496bacc91bd5a326471e6523a9d5140801a27681070b2c67",
-      "independent_zip_crc": "PASS",
-      "archive_sha_match": true,
-      "member_sha256": {
-        "assets.json": "2c6fd197ea314b4032fc2f185000c7fcee5a0bbaf50924dd715a95dbcbd807e3",
-        "diagnosis.json": "1be24e210946a9107d0140d515296bac7c316a3c4ac9d74914e3585b66950de3",
-        "input-artifact.json": "c521faddfdce3e961954f2e4de3f0c2247d05423a8e529c5dab3598a5303c67e",
-        "input-hashes.log": "5bae8b2a08f9e602c735c668368952f0fd8bc9eb2e95118a5a5b2169e2730823",
-        "source_sha.txt": "e8d34a58e160319a73a0a31c9b1f634a5f2f3809033b0e954b4b9618923a7685"
-      },
-      "input_run": 48242271555,
-      "input_artifact": 16255830741,
-      "input_hash_lines": 84,
-      "source_verified": 407,
-      "asset_verified": 94,
-      "samples": 1175,
-      "first_sim_s": 93.20199999996419,
-      "last_sim_s": 95.54999999995871,
-      "candidate": {
-        "robot_body": "RR_calf",
-        "world_geom": "reuse_table_leg_1",
-        "contacts": 1,
-        "robot_geom_id": 77,
-        "world_geom_id": 8,
-        "distance_m": 0.0009480669819860511
-      },
-      "limitations": "positive contact distance; not penetration. Geometry-only reconstruction of saved poses; original actuator PD and exact failure-step state not reproduced.",
-      "exact_original_contact": "NOT_PROVEN",
-      "mission_reexecuted": false,
-      "physical_acceptance": "FAIL_PRESERVED",
-      "owner_actual": "NOT_RUN",
-      "receipt": "W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_RECEIPT.json",
-      "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
     },
     "native_actual_required_before_final_preparation": {
       "status": "HOLD_CAUSAL_REPAIR_AND_NATIVE_ADMISSION_PENDING",

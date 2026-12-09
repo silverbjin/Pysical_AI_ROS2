@@ -1,0 +1,57 @@
+name: W08 paired actor input attribution
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch13/scripts/review_w08_policy_counterfactual.py'
+      - '.github/workflows/ch13-w08-policy-counterfactual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ch13-w08-actor-attribution-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  actor-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Ch13/scripts
+            Ch13/dependencies
+      - uses: actions/download-artifact@v4
+        with:
+          name: ch13-w08-policy-contact-48273994452
+          run-id: 48273994452
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original
+      - name: Exact actor bytes and CPU inference environment
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/w08-actor"
+          curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 15 --max-time 90 \
+            https://raw.githubusercontent.com/iit-DLSLab/locomanipulation-teleop-isaaclab/d010212c3f5c9e6e5542ada61cfdacc19b00f775/tested_policies/arm_moving_clock/exported/policy.onnx \
+            -o "$RUNNER_TEMP/w08-actor/policy.onnx"
+          echo "4ad160d24357827db896d1106f643cd89b9657e1ab97c013504e3e3e5af71a48  $RUNNER_TEMP/w08-actor/policy.onnx" | sha256sum -c -
+          python3 -m venv "$RUNNER_TEMP/w08-actor/venv"
+          "$RUNNER_TEMP/w08-actor/venv/bin/python" -m pip install --disable-pip-version-check numpy==2.5.4 onnxruntime==1.31.1
+      - name: Replay original inputs then change only reference or clock observations
+        shell: bash
+        run: |
+          set -eo pipefail
+          "$RUNNER_TEMP/w08-actor/venv/bin/python" Ch13/scripts/review_w08_policy_counterfactual.py --original original --actor "$RUNNER_TEMP/w08-actor/policy.onnx" --out review
+          git rev-parse HEAD > review/source_sha.txt
+          cd review
+          sha256sum result.json counterfactual_rows.jsonl source_sha.txt > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch13-w08-policy-actor-attribution-${{ github.run_id }}
+          path: review/
+          retention-days: 14
+          if-no-files-found: warn

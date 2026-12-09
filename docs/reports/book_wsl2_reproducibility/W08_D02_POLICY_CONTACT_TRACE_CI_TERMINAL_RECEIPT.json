@@ -1,0 +1,85 @@
+{
+  "status": "PASS_TIME_JOIN_DESCRIPTIVE_ONLY",
+  "run_id": 48273994452,
+  "job_id": 148198853745,
+  "source_pin": "482287abe168327b36446684d2c8253612a3f188",
+  "started_utc": "2026-12-09T09:45:14Z",
+  "terminal_utc": "2026-12-09T09:51:37Z",
+  "duration_s": 383,
+  "conclusion": "success",
+  "artifact_id": 16270090080,
+  "bytes": 7496192,
+  "sha256": "068e47138f9d644800ca914f2fec0e13594baa6e088573eeedfe1788b382a698",
+  "crc": "PASS",
+  "manifest": "50/50",
+  "compiled_model_sha256": "1936d675a726d20b57539ca447248ecf370b107db8ee7f4eaf8e804012eb0093",
+  "same_model_as_prior": true,
+  "policy_ticks": 528,
+  "physics_steps": 5285,
+  "zero_reference_ticks": 102,
+  "unconsumed": 0,
+  "all_policy_ref_vxy_zero": true,
+  "physics": {
+    "max_force_cap_ratio": 1,
+    "max_native_joint_violation_rad": 0.0005216359600212889,
+    "final_fault": "",
+    "normal_shutdown": true,
+    "all_3_children_exit_zero": true,
+    "owned_residual_zero": true
+  },
+  "independent_analysis": {
+    "zero": {
+      "start_s": 1,
+      "end_s": 2.04,
+      "steps": 520,
+      "ticks": 52,
+      "displacement_m": 0.00057305,
+      "all_feet_support": true,
+      "action_delta_rms": 0.0002860667013872054
+    },
+    "negative": {
+      "steps": 1500,
+      "ticks": 150,
+      "net_xy_m": 0.03382661281742545,
+      "settled_xy_m": 0.034605218944811396,
+      "delta_xy_m": [
+        0.03057582,
+        -0.01446923
+      ],
+      "action_delta_rms": 0.25696916826212246,
+      "ground_impulse_xy_Ns": [
+        -0.00700589426,
+        -0.35617555
+      ],
+      "onset_s": 2.078,
+      "onset_ref": -0.014000000432133675,
+      "previous_ref": -0.004000000189989805,
+      "action_transition_l2": 1.719642701297907,
+      "next_tick_body_xy_speed": 0.0078721206962851
+    },
+    "positive": {
+      "steps": 1500,
+      "ticks": 150,
+      "net_xy_m": 0.03725279815492875,
+      "settled_xy_m": 0.03943652140127346,
+      "delta_xy_m": [
+        0.03214005,
+        -0.01883582
+      ],
+      "action_delta_rms": 0.2566915463166819,
+      "ground_impulse_xy_Ns": [
+        0.21582769,
+        -0.193709729
+      ],
+      "onset_s": 6.358,
+      "onset_ref": 0.009999999776482582,
+      "previous_ref": 0.00800000037997961,
+      "action_transition_l2": 1.9694698260124188,
+      "next_tick_body_xy_speed": 0.013907483121699265
+    },
+    "constraint_force_xy_equals_world_foot_contact_xy_all_steps_in_review": true,
+    "limitations": "Foot contact force transformed by recorded contact frame; generalized root XY not whole-system COM measurement; sequential phases not randomized; pre/post step data captures solver evaluation. Original near-goal contact not reproduced."
+  },
+  "conclusion_scope": "Yaw-only command activates existing gait clock and large policy action change; subsequent foot-contact impulse and body translation observed in both turn directions, no raw linear reference. Paired actor inference needed to isolate clock vs yaw input; unique safe product repair NOT_PROVEN. Existing joint limit metric nonzero recorded, do not promote to zero violation or acceptance.",
+  "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN"
+}
