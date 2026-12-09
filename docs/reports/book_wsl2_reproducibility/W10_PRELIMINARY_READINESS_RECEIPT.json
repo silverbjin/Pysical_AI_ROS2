@@ -10,7 +10,7 @@
     },
     "A02": {
       "status": "HOLD",
-      "evidence": "110/110 guide paths, 522 fenced blocks, 1327 candidates; third proof located but bytes unavailable, full manuscript comparison NOT_RUN Ch14.9 pre-execution bootstrap checksum guide corrected; manuscript semantic comparison remains NOT_RUN. | UPDATE: Actual proof PDF SHA256 9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c, 552 pages, seven targeted rows reviewed; full audit HOLD. | UPDATE: Indexed proof TOC pages 5–20 reaccessed and 110/110 structural rows mapped, three new targeted semantic mismatches (Ch07/7.7, Ch08/8.4, Ch11/11.7). Ten targeted rows total; full semantic audit HOLD; original PDF rehash not repeated."
+      "evidence": "110/110 guide paths, 522 fenced blocks, 1327 candidates; third proof located but bytes unavailable, full manuscript comparison NOT_RUN Ch14.9 pre-execution bootstrap checksum guide corrected; manuscript semantic comparison remains NOT_RUN. | UPDATE: Actual proof PDF SHA256 9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c, 552 pages, seven targeted rows reviewed; full audit HOLD. | UPDATE: Indexed proof TOC pages 5–20 reaccessed and 110/110 structural rows mapped, three new targeted semantic mismatches (Ch07/7.7, Ch08/8.4, Ch11/11.7). Ten targeted rows total; full semantic audit HOLD; original PDF rehash not repeated. | UPDATE: 13/110 targeted rows including new 1.5 CLI, 2.5 interface and 2.6 Action errata. 97 pending; structural 110/110 unchanged."
     },
     "A03": {
       "status": "HOLD",
@@ -30,7 +30,7 @@
     },
     "A07": {
       "status": "NOT_RUN_HOLD",
-      "evidence": "fresh or approved isolated WSL2 OS install+representative actual GUI not run; container CI or isolated workspace is not OS evidence | UPDATE: supported distro listing finds no separate Ubuntu 24.04; no permitted creation/new-distro run route. | UPDATE: Owner reports installation and settings completed. Agent reconnected but zero allowed commands and read roots; named distro not independently verified. No gate promotion. | UPDATE: Owner-approved official script_run PowerShell actual RC0; named Ubuntu-24.04-BookQA WSL2 boot and nonroot bookqa uid1000 verified. ROS Jazzy/colcon absent, noninteractive sudo unavailable; no fresh OS functional acceptance. | UPDATE: BookQA fixed-source sparse Ch01/02 checkout clean, official Noble ros2-apt-source 1.3.0 staged and SHA256 matches release digest; noninteractive sudo remains unavailable after owner authorization. Actual OS/ROS functional acceptance NOT_RUN."
+      "evidence": "fresh or approved isolated WSL2 OS install+representative actual GUI not run; container CI or isolated workspace is not OS evidence | UPDATE: supported distro listing finds no separate Ubuntu 24.04; no permitted creation/new-distro run route. | UPDATE: Owner reports installation and settings completed. Agent reconnected but zero allowed commands and read roots; named distro not independently verified. No gate promotion. | UPDATE: Owner-approved official script_run PowerShell actual RC0; named Ubuntu-24.04-BookQA WSL2 boot and nonroot bookqa uid1000 verified. ROS Jazzy/colcon absent, noninteractive sudo unavailable; no fresh OS functional acceptance. | UPDATE: BookQA fixed-source sparse Ch01/02 checkout clean, official Noble ros2-apt-source 1.3.0 staged and SHA256 matches release digest; noninteractive sudo remains unavailable after owner authorization. Actual OS/ROS functional acceptance NOT_RUN. | UPDATE: Actual BookQA ROS installed state, rclpy, rosdep, 4/4 package builds, 3 generated types, DDS/Action scoped pass, 6 owned groups rc0, independent host rehash16/16. Turtlesim actual movement and RViz window/graph scoped recovery pass; GUI R01 checker FAIL preserved. Gazebo/MuJoCo and full reader acceptance not run."
     },
     "A08": {
       "status": "NOT_RUN",
@@ -59,7 +59,7 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "W09_BOOKQA_READER_ROS_INSTALL_ADMISSION_AND_OWNER_READONLY_EXPORT_JOIN",
+  "next": "W09_BOOKQA_SIM_DEPENDENCY_INSTALL_AND_OWNER_READONLY_EXPORT_JOIN",
   "latest_completed_ci": {
     "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
     "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -188,12 +188,12 @@
     "W08": "Actual scoped Basic PASS; process-only guide recovery note added, all 7 command fences unchanged; D07/D09 mandatory evidence gaps remain.",
     "W09_R01": "Owner authorization recorded; official file_ops read root still absent; local Agent configuration required.",
     "W09_R02": "Ch06 and Ch07 current chapter trees exact match to respective admitted CI pins; scoped shared dependencies linked to 14 rows, native/fresh OS mandatory gaps remain.",
-    "W09_R03": "110/110 structural TOC joins, 10 targeted semantic rows; 100 remaining and publication approval HOLD.",
+    "W09_R03": "13 targeted semantic rows, 97 pending; full manuscript audit and publication correction approval HOLD.",
     "W09_R04": "Representative WSLg automatic startup/function/recovery scoped PASS (R02 Gazebo+R03 RViz same boot); joint_state_publisher_gui -2 RED and manual collision review NOT_RUN preserved; whole A04 remains HOLD.",
     "W09_R05": "Proof title/numbering admitted; material Ch10, Ch13, Ch14 scope differences, full 110-row comparison remains HOLD.",
     "Ch14": "Exact owner archive size/hash known; owner local copy pending.",
     "rights": "Existing model provenance and optional scope HOLD retained",
-    "A07": "Owner authorization recorded; actual interactive sudo authentication needed. Verified APT package and source already staged."
+    "A07": "Fresh core and representative WSLg scoped evidence pass; Gazebo and python3-venv dependencies absent, interactive admin installation needed; full fresh reader verification remains HOLD."
   },
   "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
   "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
@@ -1020,6 +1020,23 @@
     "isolated_source_checkout": true,
     "ros_install": "NOT_RUN_AUTHENTICATION_REQUIRED",
     "raw_read": "HOLD_PATH_NOT_ALLOWED",
+    "no_gate_promotion": true
+  },
+  "bookqa_fresh_core_gui": {
+    "receipt": "W09_BOOKQA_FRESH_CORE_GUI_AND_PROOF_JOIN_RECEIPT.json",
+    "receipt_commit": "6cde7826c493433442b9e0805eadbb01861c69b0",
+    "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "ros_install": "PRESENT_INDEPENDENT_STATE_VERIFIED",
+    "packages": "4/4",
+    "generated_types": "3/3",
+    "core": "SCOPED_ACTUAL_PASS",
+    "runtime_raw_host_rehash": "16/16",
+    "gui": "TURTLESIM_MOVEMENT_RVIZ_WINDOW_AND_OWNED_RECOVERY_SCOPED_PASS",
+    "gui_raw_host_rehash": "6+6",
+    "full_fresh_os_acceptance": "HOLD",
+    "originals": "HOLD_OFFICIAL_ROOT_ABSENT",
+    "proof_targeted": "13/110",
+    "proof_structural": "110/110",
     "no_gate_promotion": true
   }
 }
