@@ -1,0 +1,175 @@
+{
+  "receipt": "W08_D08_NATIVE_BASIC_R02_SOFTWARE_TERMINAL_RECEIPT.json",
+  "report": "W08_D08_NATIVE_BASIC_R02_SOFTWARE_TERMINAL_KO.md",
+  "status": "PASS_SCOPED_ACTUAL_WSL2_LEVEL2_BASIC_SOFTWARE_PROFILE_RAW_JOIN",
+  "source_pin": "e32391299dac032120ddf31e45ae29d2cbdc9e65",
+  "review_head": "5046015ad9b70143fa4069e53cea4485d26cc85a",
+  "job": {
+    "id": "job_9023675db96b",
+    "exit": 0,
+    "duration_s": 194.43,
+    "terminal_utc": "2026-12-09T14:15:49.933603Z",
+    "evidence": "w08-native-basic-r02.POY0qk",
+    "wrapper_sha256": "a8e0cb17b4c9ae7d0ac6f5eab90cd713d965fefc98c2a4fb10796d5faeeebb5e"
+  },
+  "raw": {
+    "count": "63/63",
+    "bytes": 81759437,
+    "manifest_sha256": "c5401180635969d342b478e8745b661b86e5d64c15980cef916e91600e440557",
+    "unlisted": 0,
+    "independent_host_audit_sha256": "453b60fb369330f434750eaededf4f9acbdbe193fdd1df02ce0e5087a8ed8dcf",
+    "audit_exit": 0,
+    "external_archive": "NOT_EXPORTED",
+    "case_uuid": "c2162feb-034a-4ada-95b2-1ac2d1b4c0a4",
+    "source_manifest_sha256": "59c95ffb3f380cca126e8a27b07c60ccb62f3a1a75de7b7db84080e5e48409fe",
+    "scenario_sha256": "46de368012c0baec68c11bc26a8c2a8151a142c59cb3e9fbc719990468b4b2b5",
+    "guide_commands_sha256": "d89b516e55235f39568670af6b99fe5070c54ed04632c4fc057c60f13d77d2a4",
+    "compiled_model_sha256": "6ab165146bd617a8d99e6e71109bd140a7c9d56d30ddc91b3cf98e66914d25ff"
+  },
+  "profile": {
+    "variable": "LIBGL_ALWAYS_SOFTWARE=true",
+    "scope": "inherited by exact Basic wrapper only, no global setting; actual run backend not directly queried in mission, separate EGL probe confirmed llvmpipe",
+    "static_pose_p50_ms": {
+      "intel": [
+        35.01,
+        32.72,
+        31.974
+      ],
+      "nvidia": [
+        53.805,
+        62.515,
+        92.832
+      ],
+      "llvmpipe": [
+        5.424,
+        6.048,
+        5.845
+      ]
+    },
+    "static_scope": "30 samples each at 3 poses, no ROS/physics mission",
+    "probe_hashes": [
+      "378020696f1f000de7eec78d6411ca9b55ad84e877bb5be73e09ee94cd310a85",
+      "51413aa923620716438d51c1f9f44b3e0d7247bc0da84d13cb3a889bdbc96535",
+      "5feec30ce1d0d91c7f5fd1ad4a8ddc9a5f47e768c30696fcbbdc3f95e9d83dfa"
+    ],
+    "component": {
+      "job": "job_60c727c0f395",
+      "result": "15/15 PASS",
+      "raw": "8/8",
+      "manifest": "a4ad3f88e082bec9446bcb0c4ebfd20d410221af46969df84e62b233ced8e817",
+      "script": "b8a2d501db705ca0c9dfcb915d26904bc2f376d019cad4e4257683d56f5e9c2e",
+      "previous": "job_41e73d8122ce FAIL before tests due to two generated evidence paths; preserved"
+    }
+  },
+  "timing_ms": {
+    "r01": {
+      "render": [
+        53.609,
+        101.796,
+        139.097,
+        191.27
+      ],
+      "queue": [
+        6.654,
+        53.531,
+        69.748,
+        105.469
+      ],
+      "capture_to_health": [
+        69.577,
+        154.744,
+        210.287,
+        265.788
+      ],
+      "health_gap": [
+        72.422,
+        110.941,
+        146.111,
+        222.35
+      ],
+      "render_n": 2058,
+      "health_n": 2019
+    },
+    "r02": {
+      "render": [
+        11.284,
+        21.091,
+        30.096,
+        52.503
+      ],
+      "queue": [
+        5.998,
+        12.135,
+        18.401,
+        35.142
+      ],
+      "capture_to_health": [
+        23.977,
+        44.455,
+        60.558,
+        94.837
+      ],
+      "health_gap": [
+        70.342,
+        85.808,
+        98.974,
+        366.876
+      ],
+      "render_n": 2332,
+      "health_n": 2296
+    },
+    "order": "p50,p95,p99,max; empirical floor quantile; entire unequal-duration runs, not randomized paired trials"
+  },
+  "functional": {
+    "checks": "10/10",
+    "bt": "SUCCESS",
+    "tasks": [
+      "navigate",
+      "find",
+      "finish"
+    ],
+    "nav_terminal": 4,
+    "position_error_m": 0.012218118950912415,
+    "yaw_error_rad": 0.02643955846626843,
+    "max_tilt_rad": 0.06562470743032528,
+    "cpu_percent": 43.99133822701735,
+    "sim_s": 59.836,
+    "wall_s": 163.836449933,
+    "settled_wall_s": 1.734074413,
+    "ramp_contact_N": 222.6535141038341,
+    "fresh_find": true,
+    "params": "11/11 exact",
+    "vision_matched": 9328,
+    "vision_pending": 0,
+    "engine_observation_rows": 3095,
+    "engine_fault_rows": 0,
+    "full_mission_success": false
+  },
+  "shutdown": {
+    "engine": "COMPLETED",
+    "normal": true,
+    "camera_joined": true,
+    "rx_joined": true,
+    "upstream_joined": true,
+    "arm_events": 0,
+    "owned_residual": 0,
+    "lock_free": true,
+    "domain_before_after_empty": true,
+    "bag_closed": true,
+    "mcap_magic": "PASS",
+    "telemetry_errors": 0,
+    "stop_tail_samples": 209,
+    "stop_tail_span_s": 0.994311048,
+    "tail_all_zero": true,
+    "max_xy_speed_m_s": 0.007788266740720895,
+    "max_yaw_rate_rad_s": 0.08077489715579218,
+    "xy_drift_m": 0.0018520828548324669
+  },
+  "limitations": [
+    "One actual successful run under process-scoped profile; no universal guarantee or full mission PASS",
+    "Entire health gap max 366.876ms; not continuous 300ms guarantee. No fault in sampled engine state; no complete per-step contact-pair or independent footprint clearance stream.",
+    "Historical R01 failure and pick_physics incomplete baseline/hold remain; no new safety threshold.",
+    "External raw export, full manuscript, representative GUI recovery, fresh OS and Ch10/14 raw still pending."
+  ],
+  "next": "W08_D09_SCOPED_READER_PROFILE_AND_W09_REQUIRED_GAP_JOIN"
+}
