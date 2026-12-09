@@ -167,7 +167,9 @@ def test_default_book_reuses_verified_forward_controllers_and_checker_policy(mon
     ('level2_obstacles', False, True), ('level2_obstacles', True, False),
     ('level1_floor', False, False), ('level3_house', False, False),
     ('development', False, False)])
-def test_goal_extension_is_scoped_to_default_level2_rpp(monkeypatch, scenario, experimental, enabled):
+@pytest.mark.parametrize('basic',[False,True])
+def test_goal_extension_is_scoped_to_default_level2_rpp(monkeypatch, scenario, experimental, enabled, basic):
+    monkeypatch.setenv('CH13_VALIDATION_OBSERVATION_ONLY','1' if basic else '0')
     monkeypatch.setenv('CH13_VALIDATION_PROFILE', 'carry_v1')
     monkeypatch.setenv('CH13_VALIDATION_SCENARIO', scenario)
     monkeypatch.setenv('CH13_EXPERIMENTAL_SE2', '1' if experimental else '0')
@@ -188,9 +190,9 @@ def test_goal_extension_is_scoped_to_default_level2_rpp(monkeypatch, scenario, e
     try:
         node = rclpy.create_node('controller_server', context=context, use_global_arguments=False,
             cli_args=args, automatically_declare_parameters_from_overrides=True)
-        for key in ('use_fixed_curvature_lookahead', 'interpolate_curvature_after_goal'):
+        for key,expected in (('use_fixed_curvature_lookahead',enabled),('interpolate_curvature_after_goal',enabled and not basic)):
             name = 'FollowPath.'+key
-            assert (node.get_parameter(name).value if node.has_parameter(name) else False) is enabled
+            assert (node.get_parameter(name).value if node.has_parameter(name) else False) is expected
         if enabled:
             assert node.get_parameter('FollowPath.curvature_lookahead_dist').value == .25
             assert node.get_parameter('FollowPath.lookahead_dist').value == .45

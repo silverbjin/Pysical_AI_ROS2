@@ -62,7 +62,10 @@ def generate_launch_description():
   if (name=='controller_server' and os.environ.get('CH13_VALIDATION_PROFILE')=='carry_v1'
       and os.environ.get('CH13_VALIDATION_SCENARIO')=='level2_obstacles'
       and os.environ.get('CH13_EXPERIMENTAL_SE2')!='1'):
-   parameter_files.append(str(share/'config/level2_goal_approach.yaml'))
+   # Only the explicit Basic observation-only session selects the qualified
+   # no-extrapolation candidate. Full and legacy profiles retain v51 behavior.
+   approach='level2_basic_goal_approach.yaml' if os.environ.get('CH13_VALIDATION_OBSERVATION_ONLY')=='1' else 'level2_goal_approach.yaml'
+   parameter_files.append(str(share/'config'/approach))
   if (name=='controller_server' and os.environ.get('CH13_VALIDATION_PROFILE')=='carry_v1'
       and os.environ.get('CH13_VALIDATION_SCENARIO') in ('level2_obstacles','level3_house')):
    parameter_files.append(str(share/'config/survey_navigation.yaml'))

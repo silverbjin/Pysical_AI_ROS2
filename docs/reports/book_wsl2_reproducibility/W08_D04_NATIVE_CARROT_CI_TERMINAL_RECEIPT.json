@@ -1,0 +1,41 @@
+{
+  "status": "PASS_RECONSTRUCTED_NATIVE_CARROT_DISCRIMINATION_ONLY",
+  "run_id": 48295229147,
+  "job_id": 148272753526,
+  "source_pin": "e723e7de521dde69d8c6f8ad97fd3205dd36295c",
+  "started_utc": "2026-12-09T11:49:05Z",
+  "terminal_utc": "2026-12-09T11:50:23Z",
+  "duration_s": 78,
+  "conclusion": "success",
+  "artifact_id": 16279273559,
+  "artifact_bytes": 8488,
+  "archive_sha256": "50391b0fb1e11e906fe0672ad375543edb1bd73fca7a29ae308084a81eae2613",
+  "crc": "PASS",
+  "members": "8/8",
+  "source_sha_match": true,
+  "original_members": "84/84",
+  "rpp_package": "1.3.14-1noble.20261109.090520",
+  "sample_count": 10,
+  "discriminating_samples": 5,
+  "first_positive_vx_sample": {
+    "sim_s": 55.96,
+    "goal_local_x_m": -0.015779494239883778,
+    "actual_vx": 0.0036,
+    "actual_wz": -0.094,
+    "ordinary_carrot_x_m": -0.015779546737157243,
+    "extension_carrot_x_m": 0.2495922510769672,
+    "heading_no_extension_rad": -3.118235408554357,
+    "heading_extension_rad": 0.057121611372362685,
+    "rotate_path_threshold_rad": 0.35
+  },
+  "scope": "Exact installed getLookAheadPoint applied to reconstructed saved two-point path tails, not live RPP computeVelocityCommands/closed-loop. Extension explains forward-facing direction decision in reconstructed overshoot samples. Initial turn drift remains.",
+  "candidate": {
+    "status": "D04_CAUSALLY_TARGETED_CANDIDATE_NOT_YET_ACCEPTED",
+    "change": "Only Basic Level2 forward-DUBIN RPP overlay interpolate_curvature_after_goal true -> false. Keep fixed lookahead .25 and ordinary .45, no threshold or policy changes, preserve full/legacy/SE2.",
+    "effective_admission": "Read actual controller parameter types and values before motion",
+    "workflow": ".github/workflows/ch13-w08-basic-terminal-repair.yml",
+    "admission": "existing native geometry PASS, affected parser and Basic regression first, then one Basic mission only; failure retained; no automatic repeat",
+    "diagnostic_goal": "15 mm isolated drift target remains unmet; this repair targets downstream amplification, not gait optimization. Basic success still mandatory."
+  },
+  "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_TERMINAL_JOIN"
+}

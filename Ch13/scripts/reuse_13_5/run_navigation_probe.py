@@ -26,7 +26,11 @@ def main(argv=None,handoff=None,planning=False,pick_scene=False,startup_only=Fal
  S={'result':'FAIL','case':args.case,'events':[]};node=None;launch=None;log=None;goal_handle=None;result_future=None;clock_ns=0;state=None;gateway={};platform={};boundary={};poses=[];plans=[];clients={};observation=None;joints=None;grid=None;vision_status={};arm_model=None;vision_record=None;paused_pid=None
  try:
   (out/'boot_id.txt').write_text(Path('/proc/sys/kernel/random/boot_id').read_text());log=(out/'launch.log').open('w')
-  launch=subprocess.Popen(['/usr/bin/python3','/opt/ros/jazzy/bin/ros2','launch','ch13_navigation_reuse','navigation.launch.py','repo_root:='+str(root),'report:='+str(out/'engine.json'),'scene:='+scene,'vision_inference_hz:='+str(args.vision_hz),'manipulation:='+('true' if handoff is not None else 'false'),'planning:='+('true' if planning else 'false'),'pick_scene:='+('true' if pick_scene else 'false'),'max_sim_s:='+str(getattr(orchestration,'engine_budget_sim_s',360 if planning else 120))],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  observation_only=getattr(orchestration,'observation_only',False) is True
+  launch_env=dict(os.environ,CH13_VALIDATION_OBSERVATION_ONLY='1' if observation_only else '0')
+  basic_terminal_candidate=(observation_only and args.case=='vision' and os.environ.get('CH13_VALIDATION_PROFILE')=='carry_v1'
+      and os.environ.get('CH13_VALIDATION_SCENARIO')=='level2_obstacles' and os.environ.get('CH13_EXPERIMENTAL_SE2')!='1')
+  launch=subprocess.Popen(['/usr/bin/python3','/opt/ros/jazzy/bin/ros2','launch','ch13_navigation_reuse','navigation.launch.py','repo_root:='+str(root),'report:='+str(out/'engine.json'),'scene:='+scene,'vision_inference_hz:='+str(args.vision_hz),'manipulation:='+('true' if handoff is not None else 'false'),'planning:='+('true' if planning else 'false'),'pick_scene:='+('true' if pick_scene else 'false'),'max_sim_s:='+str(getattr(orchestration,'engine_budget_sim_s',360 if planning else 120))],stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=launch_env)
   rclpy.init();node=Node('ch13_reuse_navigation_probe');action=ActionClient(node,NavigateToPose,'/navigate_to_pose')
   def on_clock(m):
    nonlocal clock_ns
@@ -110,6 +114,25 @@ def main(argv=None,handoff=None,planning=False,pick_scene=False,startup_only=Fal
     if response.current_state.id==3:break
     assert time.monotonic()<end,'Nav2 lifecycle not ACTIVE: '+name
     until(lambda:False,.1)
+  if basic_terminal_candidate:
+   # Admit only the effective, installed parameter values before enabling any motion.
+   from rcl_interfaces.srv import GetParameters
+   from rcl_interfaces.msg import ParameterType
+   expected={'FollowPath.use_fixed_curvature_lookahead':True,'FollowPath.curvature_lookahead_dist':.25,
+       'FollowPath.interpolate_curvature_after_goal':False,'FollowPath.lookahead_dist':.45,
+       'FollowPath.use_collision_detection':True,'FollowPath.allow_reversing':False,
+       'FollowPath.use_rotate_to_heading':True,'FollowPath.stateful':False,
+       'goal_checker.stateful':False,'goal_checker.xy_goal_tolerance':.015,'goal_checker.yaw_goal_tolerance':.06}
+   response=service_call(node,'/controller_server/get_parameters',GetParameters.Request(names=list(expected)),until,clients,GetParameters,timeout=3.)
+   assert len(response.values)==len(expected),'incomplete terminal parameter readback'
+   actual={}
+   for (key,value),param in zip(expected.items(),response.values):
+    if type(value) is bool:
+     assert param.type==ParameterType.PARAMETER_BOOL,key;actual[key]=param.bool_value
+    else:
+     assert param.type==ParameterType.PARAMETER_DOUBLE,key;actual[key]=param.double_value
+   S['terminal_approach_parameter_admission']={'expected':expected,'actual':actual,'scope':'Basic Level2 only; before motion'}
+   assert actual==expected,('terminal approach effective parameters mismatch',actual)
   for name in ['navigation/enable','navigation/require_vision','navigation/release','navigation/idle','platform/arm','gateway/arm','platform/shutdown']:
    full=N+'/'+name;client=node.create_client(Trigger,full);clients[full]=client;assert until(client.service_is_ready,3),'missing admission service '+full
   snapshot=lambda:{'observation':observation,'state':state,'joints':joints,'clock_ns':clock_ns,'platform':platform,'boundary':boundary,'gateway':gateway}
