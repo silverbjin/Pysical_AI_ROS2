@@ -54,16 +54,16 @@
     "G06_SAGITTAL_FEEDFORWARD_CANDIDATE_IMPLEMENTED",
     "G06_ATTEMPT_05_RAW_JOIN",
     "G06_PREVIEW_AND_MISSION_PHYSICS_SCOPED_PASS",
-    "G07_QUALIFIED_PROFILE_GUIDE_COMMANDS"
+    "G07_QUALIFIED_PROFILE_GUIDE_COMMANDS",
+    "G06_FORCE_ATTEMPT_01_02_RAW_JOIN",
+    "G08_NATIVE_CANDIDATE_PREPARED_IN_PARALLEL"
   ],
   "pending": [
     "G03_G08",
-    "EDUCATIONAL_VIEWER_FK_ADAPTATION",
-    "FSM_AND_OTHER_CALLERS",
-    "G06_ACTUAL_PHYSICS",
     "G06_PERTURBATION_10N_50N",
     "G07_FINAL_GUIDE_PHYSICAL_EVIDENCE_JOIN",
-    "G07_ACTUAL_GUI_G08"
+    "G07_ACTUAL_GUI_G08",
+    "G08_NATIVE_STATIC_ADMISSION_AND_FINAL_SOURCE_JOIN"
   ],
   "historical": {
     "hold_rows": 8,
@@ -638,12 +638,50 @@
     "locomotion_x_bias_m_s": 0.15
   },
   "active_ci": {
-    "run_id": 48197008803,
-    "job_id": 147939318141,
-    "source_sha": "761ffc90be6801d6b52a877d493e2231e2e08063",
+    "run_id": 48198034917,
+    "source_sha": "6f136785e332b4e60c60d1c8b052d619d74c5542",
     "branch": "feat/ch10-g06-force-prep",
     "status": "IN_PROGRESS_AT_LAST_QUERY",
-    "scope": "G06_INDEPENDENT_10N_50N_STANDING_DISTURBANCE",
+    "scope": "G06_FORCE_10N_50N_GENERIC_SUBSCRIBER_READY_FIX",
+    "join_required": true
+  },
+  "ci_force_attempts": [
+    {
+      "run_id": 48197008803,
+      "job_id": 147939318141,
+      "source_sha": "761ffc90be6801d6b52a877d493e2231e2e08063",
+      "artifact_id": 16233898595,
+      "artifact_sha256": "cd0a88878b0e54ecd86a0594488dfef5213dc409d3abe12710b299a607739726",
+      "receipt_sha256": "fdbff8c83c4713665afe6627ee20293fbcab6ffee61c8a62052b272ea79fc3b7",
+      "raw_sha256": "15fc8b0a37c1674e7fc67a1bac74ac1299ac5002fae61f24b110c1c82cd8ab5b",
+      "failure": "native force wire echo not observed",
+      "physics_steps": "NOT_RUN",
+      "force50": "NOT_RUN",
+      "cleanup_ack": true,
+      "remaining_owned_groups": false,
+      "shutdown_red": false
+    },
+    {
+      "run_id": 48197525035,
+      "source_sha": "0d68b303128291c08bbb2642a42b431ffb9c9a57",
+      "artifact_id": 16233453493,
+      "artifact_sha256": "293c0fc8f1cbc7cfc5bc926d9a6bd29810fdf1a261bce4da09daa5070d6aec03",
+      "receipt_sha256": "a3f796244fd49b5550bdf38d3fe81f11292c03a873a8b3472919042b9379ab56",
+      "raw_sha256": "baa4d14c103fc7257bade67c37b3ef04c79b851240fea625fb4bd14a6c9ae374",
+      "failure": "monitor is generic protobuf, parser only counted typed endpoints",
+      "physics_steps": "NOT_RUN",
+      "force50": "NOT_RUN",
+      "cleanup_ack": true,
+      "remaining_owned_groups": false,
+      "shutdown_red": false
+    }
+  ],
+  "g08_preparation": {
+    "branch": "feat/ch10-g08-native-prep",
+    "source_sha": "c2b94068a6d7615b817f36b86d560606c73b0a01",
+    "run_id": 48198197977,
+    "status": "STATIC_CI_IN_PROGRESS",
+    "scope": "native batch source preparation only; actual SentinelX not run",
     "join_required": true
   }
 }
