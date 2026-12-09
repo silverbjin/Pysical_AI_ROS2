@@ -147,5 +147,165 @@
     "prior_ch10_publication_preserved": true,
     "owner_acceptance": false,
     "main_or_reader_change": false
+  },
+  "ch10_differential_review": {
+    "kind": "CH10_W07_DIFFERENTIAL_ADMISSION_EVIDENCE_NOT_AUTHORIZATION",
+    "date_kst": "2026-12-09",
+    "source_pin": "826cf20f5b304b868d685bb2002cd859a103ff5a",
+    "ch10": {
+      "ledger_path": "Ch10/docs/recovery/CH10_STAGE_STATE.json",
+      "ledger_blob": "45e2fe120dad1a344e1daba44513436d4ba850a5",
+      "host": "DESKTOP-4B51LPI",
+      "agent": "0.23.60",
+      "allowlist": 32,
+      "script_run_disabled": true,
+      "plan": "Free",
+      "initial": {
+        "pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+        "ci": 48199198130,
+        "ci_status": "success",
+        "ci_scope": "G07/G08 static admission shell AST XID fixture invalid PIN",
+        "runner_bytes": 6509,
+        "runner_sha256": "65db72149b1f61251467f2b6b63aa66007f51d7ad07a9f301ca7ca27e7af929c",
+        "upload_host_digest_match": true,
+        "host_bash_n_rc": 0
+      },
+      "repair": {
+        "pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+        "ci": 48202359197,
+        "ci_status": "success",
+        "ci_scope": "physical regression headless not proof of native order trigger",
+        "runner_path": "Ch10/qa/recovery/run_g08_native.sh",
+        "runner_blob": "453b3e1a390220fa0d76bfc12dd0a22e341dadd7",
+        "runner_bytes": 7273,
+        "runner_sha256": "f74722d654115a78d422954f08910080b09eedd852a5b897f8390fd413483414",
+        "upload_host_digest_match": true,
+        "host_bash_n_rc": 0,
+        "terminal": [
+          {
+            "job": "job_a8a5f930f360",
+            "seconds": 91.82,
+            "status": "PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED"
+          },
+          {
+            "job": "job_9f2203c1f1c4",
+            "seconds": 92.55,
+            "status": "PHYSICAL_SCOPED_PASS"
+          },
+          {
+            "job": "job_f790e9a15870",
+            "seconds": 98.04,
+            "status": "FORCE_EXPERIMENT_SCOPED_PASS"
+          }
+        ]
+      },
+      "limits_note": "historical ledger declares 1200s requested ceiling; latest observed actual regular exec maximum 600s; cannot infer historical effective limit"
+    },
+    "w07": {
+      "preflight_receipt_blob": "ddab185826fc25d4f5e9ac808fb486da448ba1b0",
+      "same_host_agent_allowlist": true,
+      "successful_preflight": {
+        "bytes": 1506,
+        "sha256": "beb12c022b5bb782983d49ef6236f53ccf85ee90fa9bca9cfa520af319172039",
+        "upload_host_digest_match": true,
+        "bash_n_rc": 0,
+        "exit": 0,
+        "seconds": 1.9
+      },
+      "core_candidate": {
+        "sha256": "723d5e81ea48a24377f864b67adef9834ab3a3819a83b62cf66f1e5254018ad9",
+        "local_bash_n": "PASS",
+        "embedded_python_ast": "PASS",
+        "remote_upload": "BLOCKED_BY_SAFETY_CHECK",
+        "execution": "NOT_RUN",
+        "exact_payload_recovered": false,
+        "exact_request_id": null,
+        "exact_request_timestamp": null,
+        "exact_candidate_git_path": null,
+        "cause": "UNKNOWN",
+        "support_resolution": "NOT_CONFIRMED"
+      },
+      "source_identity": {
+        "old_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+        "current_pin": "826cf20f5b304b868d685bb2002cd859a103ff5a",
+        "files": [
+          {
+            "path": "Ch12/pyproject.toml",
+            "blob": "b18f194c7b91446cc5d8eb22482feda33ff28409"
+          },
+          {
+            "path": "Ch12/src/quadruped_rl/ppo.py",
+            "blob": "59cc383b8e8e0c9373af1f9812e2e545c5a6fbcf"
+          },
+          {
+            "path": "Ch12/scripts/verify_ros_integration.py",
+            "blob": "1dc89b89c75360cfdb593f1d5638c38be4debef2"
+          },
+          {
+            "path": "Ch12/scripts/ros_env.sh",
+            "blob": "2bbe064635be37f3c3ae0c5c3c20b328b56921d2"
+          },
+          {
+            "path": "Ch12/ros2_ws/src/quadruped_rl_ros/launch/rl_simulation.launch.py",
+            "blob": "3fdedf40ea4996fb168b4c1f5d7a488f215d8bda"
+          },
+          {
+            "path": "Ch12/ros2_ws/src/quadruped_rl_ros/package.xml",
+            "blob": "9ffbe46de0266d7483d25ce188e5d8727f23353a"
+          }
+        ],
+        "matched": 6,
+        "total": 6,
+        "scope": "selected files only; not whole runtime equality or blocked payload identity"
+      },
+      "wheel_replay_prior_fixture": {
+        "receipt_blob": "261cf7ceeff9f50e60f76e92e9cb3ffbfd1b7d79",
+        "passed": 5,
+        "total": 5,
+        "scope": "synthetic offline fixture; actual NOT_RUN; manual PAUSED"
+      }
+    },
+    "causality": {
+      "confirmed": "request-specific OpenAI safety rejection at upload; not SentinelX host-wide failure",
+      "not_proven": [
+        "specific filter rule",
+        "content length",
+        "shell/AST complexity",
+        "PPO or subprocess content",
+        "CI-first difference as causal remedy",
+        "same Ch10 approval transferable"
+      ],
+      "counterexample": "W07 preflight upload succeeded; Ch10 subsequent uploads succeeded on same host; previous W03/W05 larger scripts executed"
+    },
+    "application": {
+      "reuse": [
+        "source and scope identity before any dispatch",
+        "existing qualification evidence at exact source",
+        "individual admission evidence separate from runtime result",
+        "serial effective timeout and independent receipt join"
+      ],
+      "remaining_technical_scope": [
+        "wheel actual installed import and XML bytes",
+        "trusted original locomotion replay after provenance admission",
+        "ROS transport coverage gaps and H05"
+      ],
+      "new_runner": false,
+      "new_remote_upload": false,
+      "new_remote_execution": false,
+      "blocked_payload_replay": false,
+      "alternate_transport": false,
+      "manual_wheel_replay": "PAUSED",
+      "next_gate": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD",
+      "required_external_resolution": "Confirm through official support or documented supported execution guidance whether the specific legitimate W07 scope and request are permitted; retrieve request ID, timestamp and exact original request only if available for diagnosis; record authoritative scope and approval reference before changing dispatch. Ch10 receipt and local static qualification alone are not clearance.",
+      "support_case_data_minimal": [
+        "W07 error literal",
+        "candidate SHA256",
+        "successful same-host W07 preflight receipt and Ch10 admission source references",
+        "exact requested legitimate simulator test scope",
+        "ask for supported procedure and clarification; no bypass"
+      ],
+      "new_ci_dispatched": 0,
+      "new_paid_resources": 0
+    }
   }
 }
