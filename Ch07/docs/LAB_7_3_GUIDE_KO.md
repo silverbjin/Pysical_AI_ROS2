@@ -1,5 +1,7 @@
 # Ch07 §7.3 — 실제 ROS Image, cv_bridge 및 OpenCV Canny 실습
 
+**기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
+
 > ROS 2 Jazzy / Ubuntu 24.04. Ch07 §7.2 RGB-D 카메라는 OGRE2 SIGABRT 두 번으로 Issue #127 BLOCKED. 이번 절은 카메라 대신 **합성 ROS Image**를 사용하며, 카메라 기능 성공을 주장하지 않는다.
 
 ## 학습 목표
@@ -12,7 +14,7 @@
 source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
 sudo apt-get install -y ros-jazzy-cv-bridge python3-opencv python3-numpy
-rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 colcon build --symlink-install --packages-select vision_basics
 source install/setup.bash
 ros2 pkg prefix vision_basics

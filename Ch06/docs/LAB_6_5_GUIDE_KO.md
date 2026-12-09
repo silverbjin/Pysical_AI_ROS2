@@ -1,5 +1,7 @@
 # Ch06 §6.5 — Pilz LIN: 사각형 직선 경로의 실제 실행과 검수
 
+**기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
+
 > ROS 2 Jazzy / Ubuntu 24.04 / MoveItPy / ros2_control 가상 하드웨어.
 > 기존 Ch06 §6.4의 named ready와 Pose IK PASS는 보존하고 재실행하지 않는다.
 
@@ -27,7 +29,7 @@
 ~~~bash
 source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
-rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 sudo apt-get install -y ros-jazzy-pilz-industrial-motion-planner
 
 colcon build --symlink-install --packages-select \

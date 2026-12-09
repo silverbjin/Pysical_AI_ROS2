@@ -1,5 +1,7 @@
 # Ch06 §6.6 — Gazebo Harmonic × ros2_control × MoveIt 통합 전 단계 검수
 
+**기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
+
 > Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic. 이 실습은 시뮬레이션 전용이다. 실제 로봇 하드웨어에서는 실행하지 않는다.
 > 앞서 검수한 §6.4 및 §6.5는 보존하며 재검하지 않는다.
 
@@ -21,7 +23,7 @@
 ~~~bash
 source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
-rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 colcon build --symlink-install --packages-select \
   my_robot_description my_robot_moveit_config my_robot_control
 source install/setup.bash

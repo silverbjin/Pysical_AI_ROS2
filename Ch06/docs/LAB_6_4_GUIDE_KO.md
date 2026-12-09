@@ -1,5 +1,7 @@
 # Ch06 §6.4 — MoveItPy 경로 계획과 실제 컨트롤러 실행
 
+**기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
+
 > 대상: ROS 2 Jazzy / Ubuntu 24.04. 최초 구현에는 MoveItPy가 존재하지 않는 `my_robot_moveit_config/urdf/my_robot.urdf`를 읽는 차단 결함이 있었다. 이번 최소 수정은 기존 RViz Launch와 동일한 `my_robot_description/urdf/my_robot.ros2_control_rviz.urdf.xacro`를 사용한다. **Headless fake ros2_control 실행은 Gazebo 물리/실물 로봇 실행이 아니다.**
 
 ## 실습 목표와 성공 기준
@@ -19,7 +21,7 @@
 ```bash
 source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
-rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 colcon build --symlink-install --packages-select \
   my_robot_description my_robot_moveit_config my_robot_control
 source install/setup.bash

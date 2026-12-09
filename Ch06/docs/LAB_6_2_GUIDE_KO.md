@@ -1,5 +1,7 @@
 # 6.2절 실습 가이드 — KDL과 플래너를 분리해서 검사하기
 
+**기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
+
 > 기준: 2026-10-20 KST · GitHub main 1b9e8215e213 · 원고 6.2절 · ROS 2 Jazzy / Ubuntu 24.04 기준
 > 범위: 저장소 소스 및 원고 정적 검토. 현재 세션에 ROS 2/Gazebo 실행 환경이 없으므로 실제 빌드·GUI·물리 시뮬레이션 결과는 **미검증**이다. 성공·PASS를 추정하지 않는다.
 > 검토 대상: https://github.com/silverbjin/Pysical_AI_ROS2/tree/1b9e8215e2130c492969bb0da52a82e707c3a16f/Ch06
@@ -11,7 +13,7 @@ MoveIt의 `move_group`, 로봇 모델/Planning Scene, IK 플러그인, OMPL 경�
 ```bash
 source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 colcon build --symlink-install
 source install/setup.bash
 ros2 pkg prefix my_robot_moveit_config

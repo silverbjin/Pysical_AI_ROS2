@@ -1,5 +1,7 @@
 # LAB_7_7_GUIDE_KO — 7.7절 인식 기반 pick-and-place 전체 파이프라인 구축
 
+**기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
+
 > 대상: Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic, Ch07 단독 실습
 > **현재 main 기준 재점검:** 이전 2026-10-20 원본 코드 리뷰 결과를 이력으로 유지하면서 2026-11-14의 기통과 CI·Artifact를 연결함. 현재 기준 소스에는 G01 목표 수용 단계가 반영되어 있으나, 실제 계획·파지·배치 통합은 미완료.
 > 판정: **BLOCKED — 목표 수용 G01과 실제 계획·물리 파지·배치 통합의 경계 (7.2~7.6의 개별 SCOPED PASS와 별개)**
@@ -34,7 +36,7 @@
 source /opt/ros/jazzy/setup.bash
 cd Pysical_AI_ROS2/Ch07/ros2_ws
 printenv AMENT_PREFIX_PATH | tr ':' '\n' | head -20
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 colcon build --symlink-install --event-handlers console_direct+
 source install/setup.bash
 
