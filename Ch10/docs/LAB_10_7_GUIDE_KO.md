@@ -73,6 +73,9 @@ ros2 param set /quadruped_controller gait_type pace
 
 > 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
-> R05 물리 미션은 100Hz FSM 엔트리포인트로 수행했습니다. 50Hz 교육 진입점은 G04 ROS fixture 검수 범위이며 실제 50Hz 동적 운동 성능은 미검수입니다. 신규 `locomotion_crouch`(0~0.08m), `locomotion_x_bias`(0~0.15m/s)는 궤적 전용 보정입니다.
+> R05 물리 미션은 100Hz FSM 엔트리포인트로 수행했습니다. 50Hz 교육 진입점은 G04 ROS fixture 및 기존 G08 실제 GUI 정지/기립·TF·서비스 범위의 증거가 있습니다. 변경된 공유 어댑터에 대한 재검수 상태는 개발 원장을 확인하며, 50Hz 자체 동적 운동 성능은 미검수입니다. 신규 `locomotion_crouch`(0~0.08m), `locomotion_x_bias`(0~0.15m/s)는 궤적 전용 보정입니다.
 
 > CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
+
+## WSL2에서 관절 피드백과 시뮬레이션 시간 읽기
+`/clock`과 `/joint_states`는 독립 DDS 경로로 전달된다. 두 메시지의 도착 순서가 곧 생성 순서는 아니다. 공유 제어기의 `~/state`에서 `feedback_detail`, `feedback_order_fallbacks`, `feedback_order_deferrals`, `block`, `preview_cancel_reason`를 함께 관찰한다. `causal_fallback`은 최대 20ms 앞선 최신 stamp 대신 100ms 이내의 과거 유효 관절 프레임을 사용한 경우이며, `future_deferred_no_publish`는 해당 과거 프레임도 없어 최대 50ms 동안 새 명령 발행을 보류한 경우이다. 미래 프레임을 직접 사용하지 않는다. 큰 시각 불연속, 유효하지 않은 프레임 또는 실제 500ms 피드백 만료는 기존 fail-closed 절차를 유지한다. 예고 없이 preview가 취소되면 새 명령을 추가하기 전에 상태·controller log·clock/joint stamp와 실제 Gazebo 자세를 기록한다. CI의 합성 피드백 회귀 및 실제 headless 보행 통과는 [개선 검수](recovery/G08_FEEDBACK_ORDER_CI_JOIN_KO.md)와 [물리 회귀](recovery/G08_REPAIR_PHYSICAL_CI_JOIN_KO.md)에 기록되었다. 실제 WSL2 재검수 상태는 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따른다.
