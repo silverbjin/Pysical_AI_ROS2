@@ -1,0 +1,5 @@
+# H04 독자 Wheel 및 기존 Locomotion 재생 준비 (2026-12-09)
+
+9231903f524b08775832239b931babf9aa7abd3b: 실제 33/33 기능 및 4/4 config 성공 재사용. 별도의 정상 독자 패키징/재생 검수 범위만 선택. 기존 GUI/설치/기능/학습 반복 금지. Source PIN f114714ec66b3bfdb3676512e39b8f849207eba7. 고정 원본에서 offline wheel build, target install 및 5 XML 원본 바이트/5 클래스 reset·step 검사. 기존 author-owned checkpoint 6개 파일 fresh hash 검증, ZIP CRC와 system_info text만 확인. Goal 모델은 호환성 미확정으로 load 금지. Locomotion은 기록된 버전 일치 시 기존 quadruped-play 200 step 정상 독자 replay. 실제 추론 결과 미확정. 
+
+Bash 및 3개 Python 블록 구문 PASS; 실제 local synthetic Git/pip wheel/install/ZIP/sha256sum, mock env 및 replay CLI. 첫 fixture Python symlink로 시스템 Python을 선택해 setuptools backend unavailable; fixture wrapper 수정 후 정상, wrong PIN, missing asset, bad model hash, wrong replay count 5/5 PASS. 실제 MuJoCo/SB3 실행 아님. Script body SHA256 6908b8ba61acafc70a731508a28462df9f37bb34df330138a8d656c110ba6e3e. 정상 독자 실행 블록은 대화로 제공하고 기존 차단 runner 전송/원격 실행/재시도 없음. 신규 CI/학습/유료/원격 dispatch 0. R0~R4 및 110행 기준/판정 유지. H05 HOLD, W08 미전이. 실제 WSL2 wheel/replay, ROS 실제 통합 및 종료·복구, 원고 JOIN 잔여.
