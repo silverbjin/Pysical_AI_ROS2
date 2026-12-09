@@ -10579,12 +10579,42 @@
       "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_TERMINAL_JOIN"
     },
     "basic_terminal_repair": {
-      "status": "CI_IN_PROGRESS_STATIC_PASS",
+      "status": "R01_BUILD_FAIL_PRESERVED_R02_CI_ONLY_FIX",
       "change": "Only Basic Level2 forward-DUBIN RPP overlay interpolate_curvature_after_goal true -> false. Keep fixed lookahead .25 and ordinary .45, no threshold or policy changes, preserve full/legacy/SE2.",
       "effective_admission": "Read actual controller parameter types and values before motion",
       "workflow": ".github/workflows/ch13-w08-basic-terminal-repair.yml",
       "admission": "existing native geometry PASS, affected parser and Basic regression first, then one Basic mission only; failure retained; no automatic repeat",
-      "diagnostic_goal": "15 mm isolated drift target remains unmet; this repair targets downstream amplification, not gait optimization. Basic success still mandatory."
+      "diagnostic_goal": "15 mm isolated drift target remains unmet; this repair targets downstream amplification, not gait optimization. Basic success still mandatory.",
+      "r01": {
+        "receipt": "W08_D05_BASIC_TERMINAL_CI_R01_TERMINAL_RECEIPT.json",
+        "report": "W08_D05_BASIC_TERMINAL_CI_R01_BUILD_FAILURE_KO.md",
+        "status": "FAIL_CI_PREBUILD_BYTECODE_POLLUTION_BEFORE_REGRESSION_OR_MOTION",
+        "run_id": 48296359063,
+        "job_id": 148276693283,
+        "source_pin": "bc436c291d3994f037c16cddc4c91b01332ae14d",
+        "started_utc": "2026-12-09T11:55:48Z",
+        "terminal_utc": "2026-12-09T12:00:55Z",
+        "duration_s": 307,
+        "conclusion": "failure",
+        "artifact_id": 16280931305,
+        "artifact_bytes": 61987,
+        "archive_sha256": "c2dcf437db93896d8bf7b10ff34206fb6dd687db7f44ee85ec9de4beddd50097",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "17/17",
+        "source_sha_match": true,
+        "first_failure": "error: can't copy 'launch/__pycache__': doesn't exist or not a regular file",
+        "cause": "Agent-added py_compile writes launch/__pycache__; unchanged setuptools launch/* glob collects directory.",
+        "repair": "In-memory compile with no filesystem bytecode, assert launch/__pycache__ absent. No product code change.",
+        "affected_regression": "NOT_RUN",
+        "basic_mission": "NOT_RUN",
+        "physical_acceptance": false,
+        "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_R02_TERMINAL_JOIN"
+      },
+      "active_ci": {
+        "status": "R02_DISPATCH_PENDING",
+        "scope": "Same product candidate, repair only CI syntax-check side effect; one required Basic only after install and affected regression",
+        "prior_failure": "W08_D05_BASIC_TERMINAL_CI_R01_TERMINAL_RECEIPT.json"
+      }
     }
   },
   "w09_owner_manifest_rejoin": {
@@ -10651,5 +10681,30 @@
     "fresh_os": "NOT_RUN",
     "proof_pdf_search": "No exact proof filename returned from conversation/library search; bytes unavailable",
     "note": "No promotion of per-row R1/R2/R3; shared dependency evidence only. Chapter trees include source and guide bytes. No new runtime."
+  },
+  "w08_d05_basic_terminal_ci_r01": {
+    "receipt": "W08_D05_BASIC_TERMINAL_CI_R01_TERMINAL_RECEIPT.json",
+    "report": "W08_D05_BASIC_TERMINAL_CI_R01_BUILD_FAILURE_KO.md",
+    "status": "FAIL_CI_PREBUILD_BYTECODE_POLLUTION_BEFORE_REGRESSION_OR_MOTION",
+    "run_id": 48296359063,
+    "job_id": 148276693283,
+    "source_pin": "bc436c291d3994f037c16cddc4c91b01332ae14d",
+    "started_utc": "2026-12-09T11:55:48Z",
+    "terminal_utc": "2026-12-09T12:00:55Z",
+    "duration_s": 307,
+    "conclusion": "failure",
+    "artifact_id": 16280931305,
+    "artifact_bytes": 61987,
+    "archive_sha256": "c2dcf437db93896d8bf7b10ff34206fb6dd687db7f44ee85ec9de4beddd50097",
+    "independent_zip_crc": "PASS",
+    "independent_inner_sha256": "17/17",
+    "source_sha_match": true,
+    "first_failure": "error: can't copy 'launch/__pycache__': doesn't exist or not a regular file",
+    "cause": "Agent-added py_compile writes launch/__pycache__; unchanged setuptools launch/* glob collects directory.",
+    "repair": "In-memory compile with no filesystem bytecode, assert launch/__pycache__ absent. No product code change.",
+    "affected_regression": "NOT_RUN",
+    "basic_mission": "NOT_RUN",
+    "physical_acceptance": false,
+    "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_R02_TERMINAL_JOIN"
   }
 }

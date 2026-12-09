@@ -41,7 +41,18 @@ jobs:
           git sparse-checkout list > "$OUT/sparse.txt"
           bash -n Ch13/scripts/ci_w08_reader_install.sh
           bash -n Ch13/scripts/verify_w08_reader_basic.sh
-          python3 -m py_compile Ch13/ros2_ws/src/ch13_navigation_reuse/launch/navigation.launch.py Ch13/scripts/reuse_13_5/run_navigation_probe.py Ch13/ros2_ws/src/ch13_system_validation/test/test_navigation_parameters.py
+          python3 - <<'PY'
+          from pathlib import Path
+          files = [
+              'Ch13/ros2_ws/src/ch13_navigation_reuse/launch/navigation.launch.py',
+              'Ch13/scripts/reuse_13_5/run_navigation_probe.py',
+              'Ch13/ros2_ws/src/ch13_system_validation/test/test_navigation_parameters.py',
+          ]
+          for name in files:
+              compile(Path(name).read_bytes(), name, 'exec')
+          assert not (Path(files[0]).parent / '__pycache__').exists()
+          print('SYNTAX_PASS_NO_BYTECODE')
+          PY
           test -f Ch13/scripts/prepare_locked_upstream.py
           test -f Ch13/config/vision_assets.json
           test -f Ch13/evidence/section_13_5_reuse/r0-20261102/pip-freeze.txt
