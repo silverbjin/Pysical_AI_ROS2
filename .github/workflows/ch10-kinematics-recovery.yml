@@ -2,7 +2,7 @@ name: Ch10 recovery — isolated kinematics
 on:
   push:
     branches:
-      - feat/ch10-kinematics-gait-recovery
+      - feat/ch10-g08-native-prep
     paths:
       - '.github/workflows/ch10-kinematics-recovery.yml'
       - 'Ch10/qa/recovery/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   kinematics:
-    if: github.ref == 'refs/heads/feat/ch10-kinematics-gait-recovery'
+    if: github.ref == 'refs/heads/feat/ch10-g08-native-prep'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G06 actual Gazebo gait and stop verification
+      - name: G08 native runner static admission (no GUI claim)
         shell: bash
         run: |
           set -euo pipefail
@@ -53,11 +53,15 @@ jobs:
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
               python3 Ch10/ros2_ws/test_gait_fsm.py | tee "$OUT/g06_core_regression.log"
-              cd /work/Ch10/ros2_ws
-              timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
-              cd /work
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
+              for f in Ch10/qa/recovery/run_g05_physics.sh Ch10/qa/recovery/run_g06_gait.sh Ch10/qa/recovery/run_g08_native.sh; do bash -n "$f"; done
+              python3 -m compileall -q Ch10/qa/recovery Ch10/ros2_ws/src
+              grep -Fq "CH10_ROOT" Ch10/qa/recovery/run_g05_physics.sh
+              grep -Fq "CH10_GUI" Ch10/qa/recovery/run_g06_gait.sh
+              grep -Fq "GAZEBO_GUI" Ch10/qa/recovery/verify_g06_gait.py
+              grep -Fq "new_window" Ch10/qa/recovery/run_g08_native.sh
+              if bash Ch10/qa/recovery/run_g08_native.sh invalid foundation /tmp/ch10-invalid; then exit 1; fi
+              test ! -e /tmp/ch10-invalid
+              echo G08_NATIVE_STATIC_ADMISSION_PASS | tee "$OUT/g08_static.log"
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()

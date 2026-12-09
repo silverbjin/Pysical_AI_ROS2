@@ -19,9 +19,24 @@ test ! -e "$EVID"; mkdir "$EVID"
 exec > >(tee "$EVID/console.log") 2>&1
 export CH10_ROOT="$ROOT"
 export CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2
+viewer_pid=""
 active(){ ps -eo comm= | awk 'tolower($0) ~ /gazebo|^gz$|gz-sim|rviz|turtlesim|mujoco|move_group|nav2|slam_toolbox/ {print}'; }
 finish(){
   rc=$?;trap - EXIT;set +e
+  if [[ -n "$viewer_pid" ]];then
+    kill -TERM -- "-$viewer_pid" 2>/dev/null
+    wait "$viewer_pid" 2>/dev/null
+  fi
+  # Preserve partial raw scenario files even when the first case fails.
+  case "$MODE" in
+    foundation) [[ ! -d "$ROOT/ci-results/ch10/g05" ]] || cp -a "$ROOT/ci-results/ch10/g05" "$EVID/" ;;
+    dynamic) for case_name in preview mission;do
+        [[ ! -d "$ROOT/ci-results/ch10/g06/$case_name" ]] || cp -a "$ROOT/ci-results/ch10/g06/$case_name" "$EVID/"
+      done ;;
+    force) for case_name in force10 force50;do
+        [[ ! -d "$ROOT/ci-results/ch10/g06/$case_name" ]] || cp -a "$ROOT/ci-results/ch10/g06/$case_name" "$EVID/"
+      done ;;
+  esac
   active > "$EVID/active_after.txt"
   if [[ -s "$EVID/active_after.txt" ]];then rc=75;fi
   (cd "$EVID";find . -type f ! -name SHA256SUMS ! -name console.log -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
@@ -71,32 +86,38 @@ case "$MODE" in
    cd "$ROOT/Ch10/ros2_ws"
    for script in test_ik.py test_ik_interactive.py test_trajectory.py;do
      output="$EVID/${script%.py}_gui.log"
-     setsid python3 "$script" > "$output" 2>&1 & pid=$!
+     timeout 5s xwininfo -root -tree > "$EVID/${script%.py}_before_windows.txt"
+     setsid python3 "$script" > "$output" 2>&1 & pid=$!;viewer_pid="$pid"
      found=0
      for _ in $(seq 1 20);do
        kill -0 "$pid" 2>/dev/null || break
        timeout 5s xwininfo -root -tree > "$EVID/${script%.py}_windows.txt"
-       if grep -Eqi 'Figure [0-9]|Actual URDF|Trajectory|Hip-local' "$EVID/${script%.py}_windows.txt";then found=1;break;fi
+       # Only a new window relative to the pre-launch snapshot counts.
+       if diff -u "$EVID/${script%.py}_before_windows.txt" "$EVID/${script%.py}_windows.txt" | grep -Ei '^\+[^+].*(Figure [0-9]|Actual URDF|Trajectory|Hip-local)' > "$EVID/${script%.py}_new_window.txt";then
+         found=1;break
+       fi
        sleep .3
      done
      kill -TERM -- "-$pid" 2>/dev/null || true
      wait "$pid" || true
+     if ps -eo pgid=,stat= | awk -v g="$pid" '$1==g && $2 !~ /^Z/ {a=1} END {exit !a}';then
+       kill -KILL -- "-$pid" 2>/dev/null || true
+       exit 75
+     fi
+     viewer_pid=""
      test "$found" = 1
    done
    cd "$ROOT"
    timeout --signal=TERM --kill-after=15s 200s bash Ch10/qa/recovery/run_g05_physics.sh single
    timeout --signal=TERM --kill-after=15s 200s bash Ch10/qa/recovery/run_g05_physics.sh stand
-   cp -a ci-results/ch10/g05 "$EVID/"
    ;;
  dynamic)
    timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
    timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
-   cp -a ci-results/ch10/g06/preview ci-results/ch10/g06/mission "$EVID/"
    ;;
  force)
    timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_disturbance.sh force10
    timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_disturbance.sh force50
-   cp -a ci-results/ch10/g06/force10 ci-results/ch10/g06/force50 "$EVID/"
    ;;
 esac
 timeout 15s ros2 node list --no-daemon > "$EVID/graph_after.txt" 2>&1

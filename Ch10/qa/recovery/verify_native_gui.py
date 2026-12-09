@@ -13,6 +13,7 @@ import time
 import rclpy
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.parameter import Parameter
+from rclpy.time import Time
 from rcl_interfaces.srv import SetParameters
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
@@ -83,7 +84,7 @@ def main():
         require(window(),'actual Gazebo GUI window missing')
         require(node.count_publishers('/joint_states')==1,'joint state authority')
         require(all(n in data['joint'][-1] and math.isfinite(data['joint'][-1][n]) for n in JOINT_NAMES),'real joint feedback missing')
-        spin_until(lambda:buf.can_transform('base_footprint','base_link',rclpy.time.Time()),15,'RSP static TF missing')
+        spin_until(lambda:buf.can_transform('base_footprint','base_link',Time()),15,'RSP static TF missing')
         result['checks']+=['original_launch_clock_joints','gazebo_gui_window','rsp_base_tf']
         start('controller_50hz',['ros2','run','my_quadruped_bot','quadruped_controller_ros2'])
         spin_until(lambda:data['state'] and data['state'][-1]['state']=='STAND' and len(counts)==12 and data['odom'],90,'50Hz measured-feedback stand not ready')
@@ -91,7 +92,7 @@ def main():
         require(all(node.count_publishers(f'/model/my_quadruped/joint/{n}/cmd_pos')==1 for n in JOINT_NAMES),'joint command authority')
         require(node.count_publishers('/joint_states')==1 and node.count_publishers('/odom')==1,'measurement/odom authority')
         require(data['odom'][-1]=={'frame':'odom','child':'base_footprint'},'odom frame contract')
-        spin_until(lambda:buf.can_transform('odom','base_link',rclpy.time.Time()),15,'odom -> base link chain missing')
+        spin_until(lambda:buf.can_transform('odom','base_link',Time()),15,'odom -> base link chain missing')
         result['checks']+=['installed_50hz_actual_stand','12_command_topics','one_odom_authority','odom_tf_chain']
         req=SetParameters.Request()
         req.parameters=[Parameter('alpha',value=.2).to_parameter_msg(),Parameter('step_freq',value=1.5).to_parameter_msg()]
