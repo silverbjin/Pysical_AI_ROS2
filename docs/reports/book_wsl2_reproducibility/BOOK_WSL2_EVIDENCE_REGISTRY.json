@@ -5881,5 +5881,38 @@
       "release_status": "STATIC_AND_MOCK_VALIDATED_OWNER_INSTALL_PENDING",
       "next": "Read existing permitted evidence directory; inspect actual log/prefix/version/exit before W07-04 decision. Do not repeat entire successful installation."
     }
+  },
+  "w07_h03_reader_r01": {
+    "schema_version": 1,
+    "date_kst": "2026-12-09",
+    "kind": "ACTUAL_OWNER_MANUAL_INSTALL_READ_ONLY_LOG_JOIN",
+    "source_pin": "8760e776203830c28eae8b6534c6aeba824bafbf",
+    "release_commit": "23515f11fb60bd37f615297a634ae88b171be0e3",
+    "evidence_id": "w07-reader-install.jBzWgpv5",
+    "host": "DESKTOP-4B51LPI",
+    "log_count": 7,
+    "source_sha_match": true,
+    "exit_code": 2,
+    "finished_utc": "2026-12-09T00:46:51Z",
+    "rosdep_log": "ERROR[quadruped_rl_ros]: Cannot locate rosdep definition for [ament_python]\n\trosdep key : ament_python\n\tOS name    : ubuntu\n\tOS version : noble\n\tData:\n<no data>\nAll system dependencies have been satisfied\n",
+    "stages": {
+      "source": "PASS",
+      "rosdep": "FAIL_UNRESOLVED_AMENT_PYTHON",
+      "venv": "NOT_RUN",
+      "pip": "NOT_RUN",
+      "build": "NOT_RUN",
+      "abi": "NOT_RUN"
+    },
+    "raw_hashes": "NOT_CAPTURED_IN_INITIAL_GUIDE",
+    "fix": {
+      "path": "Ch12/ros2_ws/src/quadruped_rl_ros/package.xml",
+      "original_blob": "631f3dfd7807a2cfb75d02ba45e8108f3719bf50",
+      "action": "Remove invalid buildtool_depend ament_python only; preserve export build type and all 12 exec_depend entries.",
+      "reference": "https://github.com/ros2/examples/blob/jazzy/rclpy/topics/minimal_publisher/package.xml",
+      "reference_blob": "a89680793c388c2f069ffe38dbd64ef173fb0097",
+      "validation": "Actual container Python XML parsing and static regression: original rejects, correction accepts, all 12 runtime dependencies and package name/version/build type unchanged.",
+      "actual_rosdep_retest": "NOT_RUN"
+    },
+    "decision": "Preserve original failure, reuse existing fresh workspace, actual reader installation remains HOLD. No ignore key or system changes. Remote upload block remains unresolved; no remote execution."
   }
 }
