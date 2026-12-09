@@ -77,6 +77,6 @@ PY
 - G03: 3,360개 목표 actual expanded URDF independent FK 검수, endpoint/height/불변성 및 neutral amplitude 전환 통과. 이 결과는 힘·접지·실제 보행 검증이 아니다.
 - 화면 실습은 `MPLBACKEND=Agg`를 지정하지 않고 `python3 test_trajectory.py`를 실행한다. Agg는 headless 수치/렌더 경로 확인용이다.
 
-> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
-> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.

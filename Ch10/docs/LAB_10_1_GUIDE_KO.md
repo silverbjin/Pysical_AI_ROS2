@@ -69,6 +69,6 @@ ros2 node list
 - `/joint_states`는 Gazebo 측정 전용; 12개 `Float64` 목표는 `/model/my_quadruped/joint/<joint_name>/cmd_pos`에 발행한다. G04 CI 실통신 검수 15개 통과, 물리 이동 성공과 구별한다.
 - Gazebo 실행 후 단일 제어기를 시작한다. `ros2 topic info -v /joint_states`, `ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos`, `ros2 node info /quadruped_controller`로 명령/측정 권한을 확인한다. 기존 기구학 불일치는 G00 역사 증거, 수정 정합은 G02 증거 참조.
 
-> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
-> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.

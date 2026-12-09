@@ -76,8 +76,8 @@ xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > /tmp/ch10-ik-evi
 check_urdf /tmp/ch10-ik-evidence/robot.urdf
 python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf /tmp/ch10-ik-evidence/robot.urdf --out /tmp/ch10-ik-evidence
 ```
-- G07 headless CI에서 교정된 독립 FK와 실제 URDF 기본 제원, 좌우 leg 선택, 도달 불가, 가상 길이 slider 및 reset callback을 검증했다. 실제 화면에서는 Ch10/ros2_ws에서 `python3 test_ik.py`, `python3 test_ik_interactive.py` 실행. PNG 수집용은 `MPLBACKEND=Agg python3 test_ik_interactive.py --no-show --self-test --save /tmp/ch10-ik-interactive.png`. WSLg 실제 창 검수는 G08.
+- G07 headless CI에서 교정된 독립 FK와 실제 URDF 기본 제원, 좌우 leg 선택, 도달 불가, 가상 길이 slider 및 reset callback을 검증했다. 실제 화면에서는 Ch10/ros2_ws에서 `python3 test_ik.py`, `python3 test_ik_interactive.py` 실행. PNG 수집용은 `MPLBACKEND=Agg python3 test_ik_interactive.py --no-show --self-test --save /tmp/ch10-ik-interactive.png`. G08에서 실제 신규 창을 확인했으며 전체 수동 조작은 미검수입니다.
 
-> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
-> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.
