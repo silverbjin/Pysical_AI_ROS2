@@ -1,0 +1,153 @@
+{
+  "date_kst": "2026-12-10",
+  "prior_head": "667010b32a840d4dc740cf904a517a73e1b058a6",
+  "status": "BOOKQA_STATIC_TF_SCOPED_PASS_SIM_ADMIN_AND_ORIGINAL_ROOT_HOLD",
+  "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+  "preflight": {
+    "agent": "0.23.60",
+    "script_run": "PASS",
+    "running_jobs": 0,
+    "ci_push_runs_at_prior_head": 0,
+    "official_read_roots": 0,
+    "original_list": "path_not_allowed",
+    "sudo_noninteractive": "AUTHENTICATION_REQUIRED",
+    "simulation_dependencies": "ABSENT",
+    "ensurepip": false
+  },
+  "tf": {
+    "distro": "Ubuntu-24.04-BookQA",
+    "user": "bookqa",
+    "uid": 1000,
+    "domain": 183,
+    "discovery": "LOCALHOST",
+    "source_checkout": "/home/bookqa/bookqa-w09-source.RjKJxm",
+    "sparse_added": "Ch04",
+    "clean_tree": true,
+    "package": "my_robot_tf",
+    "rosdep_check": "PASS",
+    "build": "PASS",
+    "parent": "base_link",
+    "child": "lidar_sensor_link",
+    "translation": [
+      0.1,
+      0,
+      0.2
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "late_join_transient_local_received": 1,
+    "stop_rc": 0,
+    "owned_group_gone": true,
+    "graph_restored": true,
+    "rc": 0,
+    "duration_s": 15.32,
+    "raw_path": "/home/bookqa/bookqa-w09-tf.3VSFq5",
+    "manifest_sha256": "95b0f7f3b4861d70b4015ddf48dade4203232ad8e628c564a6f51e43415ea4ad",
+    "independent_host_rehash": "5/5",
+    "offhost_raw_export": "NOT_RUN",
+    "scope": "Ch04 4.1 lookup and 4.2 single static broadcaster only; multi-static launch, RViz model/manual GUI, dynamic TF not newly tested"
+  },
+  "apt": {
+    "mode": "apt-get -s install; no mutation",
+    "path": "/home/bookqa/bookqa-w09-deps.VUoFvj/apt-plan.log",
+    "sha256": "6bbd86d20836b82ecffe467005c7075286390bbddbb4ca7ed144fa105f1bcae2",
+    "rc": 0,
+    "upgraded_dependencies": 7,
+    "new_packages": 264,
+    "removed": 0,
+    "not_upgraded": 60,
+    "packages": [
+      "ros-jazzy-ros-gz",
+      "ros-jazzy-xacro",
+      "ros-jazzy-ros2-control",
+      "ros-jazzy-ros2-controllers",
+      "ros-jazzy-gz-ros2-control",
+      "ros-jazzy-joint-state-publisher-gui",
+      "liburdfdom-tools",
+      "python3-venv"
+    ],
+    "rationale": "Explicit gz_ros2_control, GUI joint publisher and check_urdf tools required by Ch03/05 guide/source. Not installed; local administrator authentication remains required. No blanket system upgrade."
+  },
+  "proof": {
+    "previous_targeted": 13,
+    "new_targeted": 6,
+    "total": 19,
+    "pending": 91,
+    "structural": 110,
+    "scope": "targeted semantic review; not exhaustive code/command audit; indexed proof text, no new raw rehash",
+    "findings": [
+      {
+        "id": "Ch03/3.3",
+        "printed": "79–83",
+        "pdf": "105–109",
+        "guide_blob": "1248974dced13dac25de29f107dc769312e06235",
+        "source_blob": "b8d971dcfbfe646ed7d26b3d74b11fd723a7d1f8",
+        "classification": "E3",
+        "correction": "Printed Xacro excerpts omit portions of arm macro and cylinder macro; use complete repository source. Actual model includes COM offset h/2 and fixed end-effector link. Do not present abbreviated excerpt as standalone runnable file. Fresh Xacro execution pending."
+      },
+      {
+        "id": "Ch03/3.4",
+        "printed": "84–86",
+        "pdf": "110–112",
+        "guide_blob": "fc64d4177aac2ade12151884db7594fd7a2e13d3",
+        "source_blob": "f4a2644bb33e3b8078ea743dc9f4facb1cd37b95",
+        "classification": "SCOPED_MATCH",
+        "correction": "Same ROS Jazzy ros-gz install and SDF world learning objective; guide uses exact Ch03 path, SDF validation and running -r. Real GUI and clock on fresh OS pending, existing native proof reused."
+      },
+      {
+        "id": "Ch03/3.6",
+        "printed": "90–94",
+        "pdf": "116–120",
+        "guide_blob": "50ad42bee5c29ef5189dd9ffa4972ee9bef34f57",
+        "source_blob": "2ebacc0a14debf1671392db7402f4bff263610e8",
+        "classification": "E3/E5",
+        "correction": "Printed bidirectional /clock and /tf example must not be applied to current arm. Use GZ_TO_ROS clock, RSP-generated TF, actual named joint bridges. cmd_vel illustrative only; no cmd_vel drive plugin for 2DOF arm."
+      },
+      {
+        "id": "Ch04/4.2",
+        "printed": "112–116",
+        "pdf": "138–142",
+        "guide_blob": "a86796b5efc16ec9bc26817d7200cc8aff1d340d",
+        "source_blob": "a3f31d91fdc18f9bf50ed5cf3b0c6384ec20ae74",
+        "classification": "E1/E3",
+        "correction": "Printed code lidar_link conflicts with printed observation lidar_sensor_link; actual source uses latter. Single broadcaster Fixed Frame base_link; multi-static launch uses world/lidar separately. Fresh actual late-join TF exact translation and quaternion verified."
+      },
+      {
+        "id": "Ch04/4.7",
+        "printed": "136–139",
+        "pdf": "162–165",
+        "guide_blob": "634e294b4c90ddb4ca5391563789db1b40dbc439",
+        "source_blob": "6174b5f630280a7f736efbef84770d9f7a3a21f9",
+        "classification": "E1/E4",
+        "correction": "Printed my_robot_tf joint_position_cli is not registered; guide reuses Ch03 my_robot_description joint_control_cli for joint2. Printed joint1 Gazebo topic includes extra /joint segment unlike actual plugin. Distinguish scope; do not claim joint1 reader execution from joint2 evidence."
+      },
+      {
+        "id": "Ch05/5.2",
+        "printed": "148–152",
+        "pdf": "174–178",
+        "guide_blob": "d3e8a0c8b47d8cfc595f53e3f085e4dc032b38ba",
+        "source_blob": "5b40754fc6a7479e4638b293d93055171ceed665",
+        "classification": "E2/E3/E5",
+        "correction": "Printed spawner OnProcessExit chain differs from actual JSB OnProcessStart + 2s TimerAction. A fixed delay is not proof of active controller. Verify both controllers active, clock and named joints. Explicitly install gz_ros2_control plugin dependency, not merely ros2_control."
+      }
+    ]
+  },
+  "remaining": {
+    "F01": "HOLD_ACTUAL_ADMIN_INSTALL",
+    "F02": "HOLD_OFFICIAL_READ_ROOT_ABSENT",
+    "F03": "SCOPED_TF_ADDED_SIM_PENDING",
+    "F04": "19_OF_110_TARGETED",
+    "F05": "SIM_PENDING",
+    "F06": "NOT_FINAL",
+    "F07": "HOLD",
+    "W10": "NOT_READY"
+  },
+  "next": "W09_BOOKQA_SIM_DEPENDENCY_INSTALL_AND_OWNER_READONLY_EXPORT_JOIN",
+  "no_gate_relaxation": true,
+  "no_new_ci": true,
+  "owner_acceptance": false
+}
