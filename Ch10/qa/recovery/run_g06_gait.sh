@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # G06 actual dynamic gait; one scenario per process, existing pinned image, owned groups only.
 set -Eeuo pipefail
-ROOT=/work
+ROOT="${CH10_ROOT:-/work}"
 SCENARIO="$1"
 OUT="$ROOT/ci-results/ch10/g06/$SCENARIO"
 mkdir -p "$OUT"
 case "$SCENARIO" in preview) export ROS_DOMAIN_ID=93 ;; mission) export ROS_DOMAIN_ID=94 ;; *) exit 2 ;; esac
-export ROS_LOCALHOST_ONLY=1 GZ_IP=127.0.0.1 QT_QPA_PLATFORM=offscreen LIBGL_ALWAYS_SOFTWARE=1
+export GZ_IP=127.0.0.1
+if [[ "${CH10_GUI:-0}" == 1 ]];then
+  unset ROS_LOCALHOST_ONLY ROS_STATIC_PEERS
+  export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST QT_QPA_PLATFORM=xcb
+  test -n "${DISPLAY:-}"
+else
+  export ROS_LOCALHOST_ONLY=1 QT_QPA_PLATFORM=offscreen LIBGL_ALWAYS_SOFTWARE=1
+fi
 export GZ_PARTITION="ch10_g06_${GITHUB_RUN_ID:-local}_${SCENARIO}_$$"
 WS="$ROOT/Ch10/ros2_ws"
 PKG="$WS/src/my_quadruped_bot"
@@ -53,13 +60,27 @@ python3 "$ROOT/Ch10/qa/recovery/prepare_physics_fixture.py" --urdf "$ROOT/ci-res
 MODEL="$(cat "$OUT/model_path.txt")"
 Z=.5
 stage START_GAZEBO
-start gazebo gz sim -s -r -v 2 "$OUT/measurement_world.sdf"
+if [[ "${CH10_GUI:-0}" == 1 ]];then
+  start gazebo gz sim -r -v 2 "$OUT/measurement_world.sdf"
+else
+  start gazebo gz sim -s -r -v 2 "$OUT/measurement_world.sdf"
+fi
 ready=0
 for _ in $(seq 1 35);do
   if timeout 4s gz service -l | grep -Fxq /world/my_empty_world/create;then ready=1;break;fi
   sleep .3
 done
 test "$ready" = 1
+if [[ "${CH10_GUI:-0}" == 1 ]];then
+  stage GUI_WINDOW
+  window_ready=0
+  for _ in $(seq 1 30);do
+    timeout 5s xwininfo -root -tree > "$OUT/gui_windows.txt" 2>&1 || true
+    if grep -qi 'Gazebo' "$OUT/gui_windows.txt";then window_ready=1;break;fi
+    sleep .4
+  done
+  test "$window_ready" = 1
+fi
 stage SPAWN
 timeout 40s ros2 run ros_gz_sim create -world my_empty_world -name my_quadruped -file "$MODEL" -z "$Z" 2>&1 | tee "$OUT/spawn.log"
 grep -q 'Entity creation successful' "$OUT/spawn.log"

@@ -151,7 +151,7 @@ def main():
     p.add_argument('--urdf',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
     result=dict(stage='G05',scenario=a.scenario,source_sha=os.environ.get('RUN_SOURCE_SHA'),
-                physical_runtime='GAZEBO_HEADLESS',chapter_accepted=False,errors=[])
+                physical_runtime='GAZEBO_GUI' if os.environ.get('CH10_GUI')=='1' else 'GAZEBO_HEADLESS',chapter_accepted=False,errors=[])
     rclpy.init();node=None
     try:
         with (a.out/'raw_observations.jsonl').open('w') as raw:

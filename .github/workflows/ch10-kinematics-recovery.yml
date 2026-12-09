@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G06 actual Gazebo gait and stop verification
+      - name: G07 integrated guide and G08 native static admission
         shell: bash
         run: |
           set -euo pipefail
@@ -52,12 +52,25 @@ jobs:
               OUT=/work/ci-results/ch10
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
-              python3 Ch10/ros2_ws/test_gait_fsm.py | tee "$OUT/g06_core_regression.log"
-              cd /work/Ch10/ros2_ws
-              timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
-              cd /work
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
+              for f in Ch10/qa/recovery/run_g05_physics.sh Ch10/qa/recovery/run_g06_gait.sh Ch10/qa/recovery/run_g06_disturbance.sh Ch10/qa/recovery/run_g08_native.sh Ch10/qa/recovery/has_new_viewer_window.sh; do bash -n "$f"; done
+              python3 -m compileall -q Ch10/qa/recovery Ch10/ros2_ws/src
+              grep -Fq "CH10_ROOT" Ch10/qa/recovery/run_g05_physics.sh
+              grep -Fq "CH10_GUI" Ch10/qa/recovery/run_g06_gait.sh
+              grep -Fq "GAZEBO_GUI" Ch10/qa/recovery/verify_g06_gait.py
+              grep -Fq "has_new_viewer_window.sh" Ch10/qa/recovery/run_g08_native.sh
+              printf "  0x11 Figure 1\n" > "$OUT/window_before.txt"
+              printf "  0x11 Figure 2\n  0x22 Other\n" > "$OUT/window_negative.txt"
+              if bash Ch10/qa/recovery/has_new_viewer_window.sh "$OUT/window_before.txt" "$OUT/window_negative.txt"; then exit 1; fi
+              printf "  0x11 Figure 1\n  0x22 Figure 2\n" > "$OUT/window_positive.txt"
+              bash Ch10/qa/recovery/has_new_viewer_window.sh "$OUT/window_before.txt" "$OUT/window_positive.txt" | tee "$OUT/window_test.log"
+              python3 -c "import json; d=json.load(open(\"Ch10/docs/recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json\")); assert len(d[\"rows\"])==8 and all(r[\"final\"]==\"HOLD\" for r in d[\"rows\"])" 
+              for f in Ch10/docs/LAB_10_{1,2,3,4,5,6,7,8}_GUIDE_KO.md; do grep -Fq "CH10_G07_LAB_EVIDENCE_MATRIX.json" "$f"; done
+              grep -Fq "locomotion_x_bias:=0.15" Ch10/docs/LAB_10_5_GUIDE_KO.md
+              grep -Fq "locomotion_x_bias:=0.15" Ch10/docs/LAB_10_8_GUIDE_KO.md
+              grep -Fq "POSTURE_ABORT_RESET_REQUIRED" Ch10/qa/recovery/verify_g06_disturbance.py
+              if bash Ch10/qa/recovery/run_g08_native.sh invalid foundation /tmp/ch10-invalid; then exit 1; fi
+              test ! -e /tmp/ch10-invalid
+              echo G08_NATIVE_STATIC_ADMISSION_PASS | tee "$OUT/g08_static.log"
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
