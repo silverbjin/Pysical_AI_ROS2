@@ -5576,5 +5576,205 @@
       },
       "decision": "Reuse existing CPU headless scope, no blanket repeat; preserve GUI NOT_RUN, rights HOLD, locomotion NOT_ACCEPTED, missing feedback and Gazebo pause not verified."
     }
+  },
+  "w07_s00_s03_contract_review": {
+    "contract": "W07_EXECUTION_REUSE_CONTRACT.json",
+    "static_check": "W07_EXECUTION_REUSE_CONTRACT_STATIC_CHECK.json",
+    "scope": "Pure JSON contract check with synthetic mutation fixtures; not a Bash/Python runner test, not WSL2 execution, not source runtime test.",
+    "models": [
+      {
+        "task": "goal",
+        "schema": "goal-polar-sincos-v1-48",
+        "manifest_blob": "2befe7bd7a8322e7ef31f1af5b548c74323e4ee9",
+        "manifest_sha256": "449873f0046bce4b7bfc376fbc1bc78a62843a91217e32a3a98adeacf2717985",
+        "best": {
+          "bytes": 1951100,
+          "sha256": "1967a55edc801e005a312ad4261ace9f4f3c527caea75b9691b9b49196dde325"
+        },
+        "final": {
+          "bytes": 1951100,
+          "sha256": "1967a55edc801e005a312ad4261ace9f4f3c527caea75b9691b9b49196dde325"
+        },
+        "package": "0.5.0",
+        "numpy": null,
+        "result_blob": "680d9e64e10fa288f8ea0ae812aeee28a54ef777",
+        "transitions": 64,
+        "parameter_delta": 0.22689102590084076,
+        "success_rate": 0,
+        "decision": "Historical goal pipeline only; NumPy provenance gap; not 12.4 default locomotion or 12.8 actor."
+      },
+      {
+        "task": "locomotion",
+        "schema": "locomotion-v1-48",
+        "manifest_blob": "7779d717451bfd84512d94b0a4e8e01188a4f3c0",
+        "manifest_sha256": "f019c67de3aad30e4b020538546fc10154aabf5fb3d5bbb0d453a7512cbbe7a9",
+        "best": {
+          "bytes": 1950661,
+          "sha256": "bb481a07720ce91140f77cf09afcd181e2598e581d28f34556bfe7dfdfad054b"
+        },
+        "final": {
+          "bytes": 1950900,
+          "sha256": "44ec505d17c5c6c26a865abe66a30c487fcdbaeb31544439a80ce585b47a535c"
+        },
+        "package": "0.8.0",
+        "numpy": "1.26.4",
+        "result_blob": "ede6960610c11bd4c19b9fcd20763ad873b6d9e6",
+        "transitions": 2048,
+        "parameter_delta": 1.3754912614822388,
+        "success_rate": null,
+        "decision": "Shared 12.4 locomotion pipeline candidate and 12.8 actor; original run 2048/n_steps128/eval_every512/eval_episodes2 differs from guide; no new training, no runtime claim."
+      }
+    ],
+    "legacy_assets": [
+      {
+        "stage": "W01",
+        "path": "docs/reports/book_wsl2_reproducibility/scripts/book_w01_preflight.sh",
+        "pin": "dd548b930efc886b422bdccc25915536be775760",
+        "blob": "4cef68d57b64b92f5c09c596d82bf0cb131f1628",
+        "source_characters": 2935,
+        "scope": "environment facts only",
+        "decision": "REUSE_CONTRACT_AND_EXISTING_RECEIPT_NOT_REEXECUTE"
+      },
+      {
+        "stage": "W02",
+        "path": "docs/reports/book_wsl2_reproducibility/scripts/book_w02_smoke.sh",
+        "pin": "90b194ac96548456f77b5a3eed6c05df2016d83e",
+        "blob": "5b845f9888c10394e493c9c5dae0dc645b4cdccb",
+        "source_characters": 5741,
+        "scope": "isolated domain, owned lifecycle, evidence hashes",
+        "decision": "REUSE_CONTRACT_AND_EXISTING_RECEIPT_NOT_REEXECUTE"
+      },
+      {
+        "stage": "W03",
+        "path": "docs/reports/book_wsl2_reproducibility/scripts/book_w03_native.sh",
+        "pin": "9ca61cb38dd01f261c2266968b8999a35f2b4c33",
+        "blob": "ca199b8c06088b1745c003587d3ccc336573fbb2",
+        "source_characters": 17428,
+        "scope": "fixed source, sparse worktree, build, owned lifecycle; original RED preserved",
+        "decision": "REUSE_CONTRACT_AND_EXISTING_RECEIPT_NOT_REEXECUTE"
+      },
+      {
+        "stage": "W04",
+        "path": "docs/reports/book_wsl2_reproducibility/scripts/book_w04_native_admit.sh",
+        "pin": "683fae406f933beb26ec20985e4921fd6ca7379d",
+        "blob": "93bfcf6264952f16657efd6a4a47b1f2dc3ab743",
+        "source_characters": 3987,
+        "scope": "build and ABI admission, separate from physical runtime",
+        "decision": "REUSE_CONTRACT_AND_EXISTING_RECEIPT_NOT_REEXECUTE"
+      },
+      {
+        "stage": "W05",
+        "path": "docs/reports/book_wsl2_reproducibility/scripts/book_w05_native.sh",
+        "pin": "83421fc81f56d2ff970033d0480188d33033fbb9",
+        "blob": "f4bca1ac6caa1e4b2340c1da002fe8b340c77cb2",
+        "source_characters": 11378,
+        "scope": "private venv, actual Viewer, hashes; incompatible NumPy/Gym versions for Ch12 ROS",
+        "decision": "REUSE_CONTRACT_AND_EXISTING_RECEIPT_NOT_REEXECUTE"
+      },
+      {
+        "stage": "W06",
+        "path": "docs/reports/book_wsl2_reproducibility/scripts/book_w06_native.sh",
+        "pin": "c6ad768ffe4583c9722798bdd8fcdd78341569da",
+        "blob": "431ec2eed8a054d7606b387547ded39f8c4fbfa4",
+        "source_characters": 11221,
+        "scope": "isolated ROS overlay, logs, actual map evidence; separate targeted lifecycle regression",
+        "decision": "REUSE_CONTRACT_AND_EXISTING_RECEIPT_NOT_REEXECUTE"
+      }
+    ],
+    "ch12_assets": [
+      {
+        "path": "Ch12/pyproject.toml",
+        "blob": "b18f194c7b91446cc5d8eb22482feda33ff28409",
+        "role": "install"
+      },
+      {
+        "path": "Ch12/scripts/ros_env.sh",
+        "blob": "2bbe064635be37f3c3ae0c5c3c20b328b56921d2",
+        "role": "install"
+      },
+      {
+        "path": "Ch12/tests/test_env.py",
+        "blob": "8977c8fda4381b9ee4e0a7ed4a16bf65bd026042",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/tests/test_training_env.py",
+        "blob": "f508b484b96a74f28461919a98c334ef712a919e",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/tests/test_locomotion_env.py",
+        "blob": "57a16114d627d2921fee74884ea4b28f96ecbaa4",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/tests/test_goal_env.py",
+        "blob": "126e1d8e15d5a50fac85cc6d1e17da7105716fb8",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/tests/test_avoidance_env.py",
+        "blob": "4d99fb038c96f03c709869d45b3699697294c8fb",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/tests/test_robust_env.py",
+        "blob": "9ecbc8fff92b5ad95219f99f33f8f8b7cab2bbad",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/tests/test_ros_core.py",
+        "blob": "527c5cd0edca21635bfda20fde6df6ae4b799e21",
+        "role": "ROS_core"
+      },
+      {
+        "path": "Ch12/scripts/verify_mujoco.py",
+        "blob": "2f258e9b67d7d383dc049c038163c1cc2fa51374",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/scripts/verify_training_env.py",
+        "blob": "ef86c71a57d73bea6f031134ebc2b9a666ebbfdf",
+        "role": "function"
+      },
+      {
+        "path": "Ch12/scripts/verify_viewer_shutdown.py",
+        "blob": "583bb39f21c6f4ea492e413319981efa78597682",
+        "role": "viewer"
+      },
+      {
+        "path": "Ch12/scripts/verify_wheel_viewer.py",
+        "blob": "30a05afdbea09f17e25127e9778beb1855c02f53",
+        "role": "wheel_viewer"
+      },
+      {
+        "path": "Ch12/scripts/verify_ros_integration.py",
+        "blob": "1dc89b89c75360cfdb593f1d5638c38be4debef2",
+        "role": "ROS_integration"
+      },
+      {
+        "path": "Ch12/src/quadruped_rl/ppo.py",
+        "blob": "59cc383b8e8e0c9373af1f9812e2e545c5a6fbcf",
+        "role": "bundle"
+      },
+      {
+        "path": "Ch12/tests/test_ppo.py",
+        "blob": "053ed697914af704b4bbe5592b3f8d5aeae213d0",
+        "role": "training_not_selected"
+      },
+      {
+        "path": "Ch12/ros2_ws/src/quadruped_rl_ros/launch/rl_simulation.launch.py",
+        "blob": "3fdedf40ea4996fb168b4c1f5d7a488f215d8bda",
+        "role": "ROS_integration"
+      }
+    ],
+    "stage_status": {
+      "S00": "STATIC_AUDIT_COMPLETE_CAUSE_UNKNOWN",
+      "S01": "USER_REPORTED_SUPPORT_REQUEST_SUBMITTED_RESPONSE_PENDING",
+      "S02": "STATIC_EXISTING_ASSET_AUDIT_COMPLETE",
+      "S03": "DRAFT_TECHNICAL_CONTRACT_FROZEN_PENDING_SUPPORTED_EXECUTION_CONFIRMATION",
+      "S04": "HOLD_REMOTE_UPLOAD_BLOCK_UNRESOLVED",
+      "S05": "NOT_RUN"
+    }
   }
 }

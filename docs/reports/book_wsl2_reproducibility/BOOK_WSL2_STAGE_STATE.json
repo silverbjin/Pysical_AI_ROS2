@@ -91,7 +91,11 @@
     "W09_R01_CH10_G06_LATEST_AUTHORITY_JOIN",
     "W07_SAFETY_BLOCK_SCOPE_CLARIFIED_NO_PERMISSION_EXPANSION",
     "W08_W09_PRELIMINARY_HISTORICAL_EVIDENCE_REVIEW",
-    "W09_R01_CH10_G06_DYNAMIC_FAILURE_EVIDENCE_JOIN"
+    "W09_R01_CH10_G06_DYNAMIC_FAILURE_EVIDENCE_JOIN",
+    "W07_S00_BLOCK_RECORD_AND_LIMITS_AUDIT",
+    "W07_S01_USER_REPORTED_SUPPORT_REQUEST_SUBMITTED",
+    "W07_S02_SIX_EXISTING_RUNNERS_AND_17_CH12_ASSETS_STATIC_REVIEW",
+    "W07_S03_MINIMAL_REUSE_CONTRACT_STATIC_10_OF_10"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -116,7 +120,11 @@
     "W07_CURRENT_EXECUTION_LOCK_AND_CORE_INSTALL_VIEWER_ACTUAL",
     "W07_FROZEN_BUNDLE_TRUST_SCHEMA_INFERENCE_REVIEW_AND_DISTRIBUTION_RIGHTS",
     "W08_407_SOURCE_MANIFEST_AND_94_ASSET_ACTUAL_JOIN",
-    "W09_CH14_SHARED_INPUT_AND_RAW_ARCHIVE_JOIN"
+    "W09_CH14_SHARED_INPUT_AND_RAW_ARCHIVE_JOIN",
+    "W07_S01_SUPPORT_RESPONSE_PENDING",
+    "W07_S04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD",
+    "W07_GOAL_BUNDLE_NUMPY_PROVENANCE_MISSING",
+    "W07_LOC_DEFAULT_TRAINING_EVIDENCE_JOIN"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -716,15 +724,15 @@
       ]
     },
     "latest_ch10_join": {
-      "head": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
-      "ledger_blob": "3a71b15bd9d24988e43e2a1dce10abf60b15281c",
+      "head": "097ef99f60b6bd3103433e4c38fb4d83fb7237f9",
+      "ledger_blob": "cab821e376adf92daaf465a9d1c48971646631e6",
       "stage": "G06",
-      "status": "G06_GAIT_PROFILE_CANDIDATE_CI_PENDING",
-      "next": "WAIT_G06_PROFILE_CI_TERMINAL_JOIN",
+      "status": "G06_DYNAMIC_CROUCH_CANDIDATE_CI_PENDING",
+      "next": "WAIT_G06_CROUCH_CI_TERMINAL_JOIN",
       "gates": {
         "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
         "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-        "L2": "G05_PHYSICS_SCOPED_PASS_G06_PREVIEW_FAIL",
+        "L2": "G05_PHYSICS_SCOPED_PASS_G06_DYNAMIC_FAIL",
         "L3": "NOT_RUN",
         "L4": "NOT_RUN"
       },
@@ -882,10 +890,11 @@
         "chapter_accepted": false
       },
       "active_ci": {
-        "run_id": 48193493552,
-        "source_sha": "09a4f7fce6fe6664daa325c8d0fdc48b7ea4c7fe",
-        "status": "IN_PROGRESS_AT_LAST_QUERY",
-        "scope": "G06_PREVIEW_THEN_MISSION",
+        "run_id": 48195449408,
+        "job_id": 147933906267,
+        "source_sha": "de789e88d687c6bd71792b45084fd6d97318e19b",
+        "status": "in_progress",
+        "scope": "G06_CROUCH_60MM_PREVIEW_THEN_MISSION",
         "join_required": true
       },
       "decision": "Independent branch evidence only; keep all 8 WSL2 HOLD rows until physical and local integration gates are satisfied; no duplicate CI or source changes",
@@ -940,6 +949,31 @@
           "observed_x_drift_m": -0.40959258621689515,
           "remaining_owned_groups": false,
           "shutdown_red": false
+        },
+        {
+          "run_id": 48194618840,
+          "job_id": 147931018461,
+          "source_sha": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
+          "artifact_id": 16233840890,
+          "artifact_sha256": "636c1ed6b521ad94d43bccbc74038240330ff0d9cf0ff2a8e387f45b4dd4251e",
+          "raw_sha256": "6e72f494bddc3c48d25a604f3d9949df6f60c721a8c52fd08e7a1f345ffd3761",
+          "conclusion": "failure",
+          "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+          "mission": "NOT_RUN",
+          "frequency_hz": 1.25,
+          "step_height_m": 0.07,
+          "active_window_s": 2.312,
+          "diagonal_switches": 1,
+          "peak_lift_m": {
+            "fl": 0.06731931033422967,
+            "fr": 0.06712653404495728,
+            "rl": 0.023214833291023973,
+            "rr": 0.014792932716196916
+          },
+          "max_tilt_deg": 7.344850595558749,
+          "xy_drift_m": 0.18364490305502318,
+          "remaining_owned_groups": false,
+          "shutdown_red": false
         }
       ]
     },
@@ -958,6 +992,22 @@
       "owner_permission_expansion": "NOT_REQUIRED",
       "approval_override": "NOT_AVAILABLE",
       "decision": "Do not retry blocked upload, route same execution through another tool or relax security. Preserve actual preflight and model manifest matches. W07 core R1-R3 NOT_RUN."
+    },
+    "support_recovery_roadmap": {
+      "status": "S00_S02_STATIC_COMPLETE_S03_TECHNICAL_CONTRACT_READY_S04_HOLD",
+      "contract": "W07_EXECUTION_REUSE_CONTRACT.json",
+      "static_review": "W07_EXECUTION_REUSE_CONTRACT_STATIC_CHECK.json",
+      "roadmap": {
+        "S00": "STATIC_AUDIT_COMPLETE_CAUSE_UNKNOWN",
+        "S01": "USER_REPORTED_SUPPORT_REQUEST_SUBMITTED_RESPONSE_PENDING",
+        "S02": "STATIC_EXISTING_ASSET_AUDIT_COMPLETE",
+        "S03": "DRAFT_TECHNICAL_CONTRACT_FROZEN_PENDING_SUPPORTED_EXECUTION_CONFIRMATION",
+        "S04": "HOLD_REMOTE_UPLOAD_BLOCK_UNRESOLVED",
+        "S05": "NOT_RUN"
+      },
+      "support": "USER_REPORTED_REQUEST_SUBMITTED_RESPONSE_PENDING",
+      "dispatch": "HOLD_NO_BYPASS",
+      "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP"
     }
   },
   "w08": {

@@ -1,0 +1,186 @@
+{
+  "kind": "STATIC_CONTRACT_FIXTURE_CHECK_ONLY",
+  "source_pin": "23d66b5fae81811780435cf0bf34b15802763cff",
+  "checks": [
+    {
+      "name": "baseline",
+      "expected": null,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "dispatch_without_confirmation",
+      "expected": "dispatch_safety",
+      "errors": [
+        "dispatch_safety"
+      ],
+      "pass": true
+    },
+    {
+      "name": "new_training",
+      "expected": "scope",
+      "errors": [
+        "scope"
+      ],
+      "pass": true
+    },
+    {
+      "name": "same_dimension_wrong_task",
+      "expected": "model_semantics",
+      "errors": [
+        "model_semantics"
+      ],
+      "pass": true
+    },
+    {
+      "name": "goal_numpy_assumption",
+      "expected": "model_semantics",
+      "errors": [
+        "model_semantics"
+      ],
+      "pass": true
+    },
+    {
+      "name": "model_digest_corruption",
+      "expected": "digest",
+      "errors": [
+        "digest"
+      ],
+      "pass": true
+    },
+    {
+      "name": "false_runtime_pass",
+      "expected": "runtime_promotion",
+      "errors": [
+        "runtime_promotion"
+      ],
+      "pass": true
+    },
+    {
+      "name": "missing_dependency",
+      "expected": "dependency_order:W07-04",
+      "errors": [
+        "dependency_order:W07-04"
+      ],
+      "pass": true
+    },
+    {
+      "name": "missing_training_exclusion",
+      "expected": "train_exclusion",
+      "errors": [
+        "train_exclusion"
+      ],
+      "pass": true
+    },
+    {
+      "name": "removed_acceptance_gate",
+      "expected": "acceptance",
+      "errors": [
+        "acceptance"
+      ],
+      "pass": true
+    }
+  ],
+  "passed": 10,
+  "failed": 0,
+  "scope": "Pure JSON contract check with synthetic mutation fixtures; not a Bash/Python runner test, not WSL2 execution, not source runtime test.",
+  "ch10": {
+    "head": "097ef99f60b6bd3103433e4c38fb4d83fb7237f9",
+    "ledger_blob": "cab821e376adf92daaf465a9d1c48971646631e6",
+    "status": "G06_DYNAMIC_CROUCH_CANDIDATE_CI_PENDING",
+    "next": "WAIT_G06_CROUCH_CI_TERMINAL_JOIN",
+    "active_ci": {
+      "run_id": 48195449408,
+      "job_id": 147933906267,
+      "source_sha": "de789e88d687c6bd71792b45084fd6d97318e19b",
+      "status": "in_progress",
+      "scope": "G06_CROUCH_60MM_PREVIEW_THEN_MISSION",
+      "join_required": true
+    },
+    "gates": {
+      "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
+      "L1": "G02_G03_G04_CORE_SCOPED_PASS",
+      "L2": "G05_PHYSICS_SCOPED_PASS_G06_DYNAMIC_FAIL",
+      "L3": "NOT_RUN",
+      "L4": "NOT_RUN"
+    },
+    "dynamic_attempts": [
+      {
+        "run_id": 48193493552,
+        "job_id": 147927118601,
+        "source_sha": "09a4f7fce6fe6664daa325c8d0fdc48b7ea4c7fe",
+        "artifact_id": 16233220601,
+        "artifact_sha256": "d40f1fe2c57da9dd838f83c45926ead371237621e12b67b345b328a83d166dae",
+        "raw_sha256": "d6cb57dfdd66d04c810d12c2d7e91fe8062f0a4553c657bb42748887c9e5d1ea",
+        "conclusion": "failure",
+        "preview": "FAIL_NO_FULLY_ACTIVE_STATIONARY_TROT",
+        "mission": "NOT_RUN",
+        "actual_states": {
+          "STAND_UP": 52,
+          "STAND": 57,
+          "LOCOMOTION": 0
+        },
+        "max_tilt_deg": 0.4295682634512729,
+        "raw_pose_samples": 340,
+        "shutdown_red": false,
+        "remaining_owned_groups": false,
+        "root_cause": "preview startup cancellation paths treat first nonzero /clock or incomplete graph discovery as an operational fault; exact initiating event was not recorded in original state telemetry; correction + added telemetry must be verified"
+      },
+      {
+        "run_id": 48194077540,
+        "job_id": 147929139089,
+        "source_sha": "7b8ad08c29fd6f44d849460768e7190339534898",
+        "artifact_id": 16232876157,
+        "artifact_sha256": "a4ed7b2ed2396c5d410fffa5a8e721837ec865dd9910c8a370f90abbb1934d80",
+        "raw_sha256": "83102d29e37307940f922b79891b0a811a04b8e5ed9ccd5c754edf6f26a9b3b5",
+        "conclusion": "failure",
+        "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+        "mission": "NOT_RUN",
+        "actual_states": {
+          "STAND_UP": 57,
+          "LOCOMOTION": 28,
+          "RECOVERY": 6,
+          "STAND": 23
+        },
+        "preview_cancelled": false,
+        "active_window_s": 2.38,
+        "diagonal_switches": 2,
+        "peak_lift_m": {
+          "fl": 0.037440229752818854,
+          "fr": 0.03717668908335059,
+          "rl": 0.021472701105959613,
+          "rr": 0.020005929807740463
+        },
+        "max_tilt_deg": 2.7347052274690045,
+        "observed_x_drift_m": -0.40959258621689515,
+        "remaining_owned_groups": false,
+        "shutdown_red": false
+      },
+      {
+        "run_id": 48194618840,
+        "job_id": 147931018461,
+        "source_sha": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
+        "artifact_id": 16233840890,
+        "artifact_sha256": "636c1ed6b521ad94d43bccbc74038240330ff0d9cf0ff2a8e387f45b4dd4251e",
+        "raw_sha256": "6e72f494bddc3c48d25a604f3d9949df6f60c721a8c52fd08e7a1f345ffd3761",
+        "conclusion": "failure",
+        "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+        "mission": "NOT_RUN",
+        "frequency_hz": 1.25,
+        "step_height_m": 0.07,
+        "active_window_s": 2.312,
+        "diagonal_switches": 1,
+        "peak_lift_m": {
+          "fl": 0.06731931033422967,
+          "fr": 0.06712653404495728,
+          "rl": 0.023214833291023973,
+          "rr": 0.014792932716196916
+        },
+        "max_tilt_deg": 7.344850595558749,
+        "xy_drift_m": 0.18364490305502318,
+        "remaining_owned_groups": false,
+        "shutdown_red": false
+      }
+    ]
+  }
+}
