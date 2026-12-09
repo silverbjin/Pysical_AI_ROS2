@@ -1,0 +1,6 @@
+# G03 CI result — scoped numeric PASS
+Run 48188779631, source 52017e1f6b0922e65e2a3a1154cca4c6d6695f7b, raw ZIP 16230551433; SHA256 406d10b5ee63db91c17493c4f3b32265a86696d64c84d9f39e0c7ee4d6c7583a verified against API. G03 receipt SHA256 c99394ee91b19de9baef5243dc5ddf8ff9a863258568003e1a2b4c0378078097. Actual expanded URDF digest unchanged; same-container G02 regression PASS.
+- Trot/Pace/Bound each 200/400 stance samples per leg; Crawl 300/400. Four phase patterns and duty pass, invalid dt and multi-cycle wrapping/instance separation pass.
+- 840 workspace targets per gait, 3360/3360 total. Max FK error 1.7772239894833365e-16m; no error. Swing/stance endpoint, height, yaw tangent, no mutation and neutral amplitude switch pass.
+- Actual FSM must consume this contract in G04; phase pattern switch alone is not physically continuous. No Gazebo/physical/GUI or full chapter acceptance. All eight lab HOLD preserved.
+- G04 reuse: Ch09 stand_up.py prior measured initial feedback six-second smoothstep to [0,-.6,1.2] is preferable to unverified immediate fixed pose. Keep one shared 12-command ROS adapter across existing 100/50Hz entrypoints and avoid /joint_states publishing. G05 must verify actual same-source physics before standing PASS.

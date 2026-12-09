@@ -1,0 +1,7 @@
+# G00 CI 종료 JOIN 및 G01 인계
+- 원격 CI 48187439258, job 147906104525, source 9a5b986ed741655f742f7170f37d7c260d8b32a3, success. 실제 Xacro/check_urdf 및 기존 Python IK 직접 import 완료. BASELINE_DEFECT_REPRODUCED [] 확인. 
+- Artifact 16228659382 raw ZIP 4520 bytes, SHA256 2f853bcb52fb4108cba3d1860cece4797b4c5d59bc5c72a6b08e5ea596735c7e (API digest 일치). 실제 ZIP 7개 파일, receipt SHA256 1372f465a26d37d767b6acd71357ab2e1ef52bc04bdec17b00dc7d9b4be5ef55, expanded URDF SHA256 2b062f03a5e7648916442620f2908dfe099b459a13fd6acaf4ba5a97e4454518, original IK SHA256 cd2045590055b592035443eef59970f1f28733b32dcb2b0d79ce512b09dd7085. Raw receipt 및 expanded XML hash를 독립 확인했다. Artifact retention 2026-12-22; 기존 역사 Artifact 13928841318 404 보존.
+- 네 다리 FL FR RL RR 모두 기존 결과 약 [0,0,0], 발끝 z=-0.1811788772383368m, 목표 z=-0.45m, 위치오차 268.8211227616632mm. Witness q=[0,-0.7489731882037376,1.4979463764074752], 오차 6.938893903907228e-17m, joint limits true. Geometry mismatch confirmed; not gait pass.
+- 교육용 핵심: actual Xacro expansion + 독립 URDF transform이 같은 가정을 공유하는 FK/IK round-trip의 허점을 검출했다. 실제 물리 검수 전 모델 고정. Ch10 8행 HOLD 유지.
+- G01 후보 개발 전후 비교 준비: 별도 Python 환경에서 소스 기반 fixture 2024점 통과, 이어 실제 회수한 expanded URDF XML 기반 4048점(각 다리 1012) 예비 검수 통과. 첫 별도 harness 실행의 NumPy size 인자 shape 오류는 harness 오류로 수정 후 재실행했다; 제품 실패와 혼동 금지. 실제 XML 기반 최대 오차 2.5542388917920064e-14m. 이 계산은 아직 GitHub 후보 CI가 아니므로 G02 PASS 아님.
+- G00 pre-run gates와 Ch09/Ch12 재사용 경계는 권위 명세 개정 부분 참조. 사용자 변경대로 G08에만 SentinelX. G01/G02 후보 CI 준비로 전이.

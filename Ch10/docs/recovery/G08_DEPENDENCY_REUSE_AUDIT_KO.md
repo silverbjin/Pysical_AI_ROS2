@@ -1,0 +1,5 @@
+# G08 dependency-limited revalidation
+
+Compare 2a40d1565a40c86abd770d871922201f0c6dba76...68c74e51c61746637b93a4647ec186147fdb4b54: exactly one changed product runtime file, trot_controllerFSM.py. Both complete recursive tree results (not truncated) confirm identical 18 selected dependencies: standalone single-leg, core/IK/phase/trajectory, setup, bridge, all six Xacro files, three viewers, force verifier. CI physical replay pending 48202359197. Reuse G08 original single/CLI/viewers and original CI numerics; do not repeat them. Recheck only affected 50Hz and stand in new clean build (repair_foundation), then dynamic and force. All raw old PIN evidence remains separate. No user approval or other-branch modifications.
+
+New runner collects graph_after per domains 91–97 from EXIT trap, including early failures; a nonempty graph or failed query blocks the runner. Same physical thresholds and profile; no cost increase requested. Other WSL branch at f114714ec66b3bfdb3676512e39b8f849207eba7 with no explicit active claim in ledger; actual host job/process preflight required before launch.

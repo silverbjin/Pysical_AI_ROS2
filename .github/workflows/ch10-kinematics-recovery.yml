@@ -1,0 +1,91 @@
+name: Ch10 recovery — isolated kinematics
+on:
+  push:
+    branches:
+      - feat/ch10-kinematics-gait-recovery
+    paths:
+      - '.github/workflows/ch10-kinematics-recovery.yml'
+      - 'Ch10/qa/recovery/**'
+      - 'Ch10/ros2_ws/src/**'
+      - 'Ch10/ros2_ws/test_*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ch10-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  kinematics:
+    if: github.ref == 'refs/heads/feat/ch10-kinematics-gait-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            Ch10
+      - name: Record immutable source and established environment
+        run: |
+          mkdir -p ci-results/ch10
+          git rev-parse HEAD | tee ci-results/ch10/source_sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo 'ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f' | tee ci-results/ch10/image_digest.txt
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: G08 repair physical regression and targeted runner admission
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="$(cat ci-results/ch10/image_digest.txt)"
+          timeout 480s docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{.Id}}' | tee ci-results/ch10/image_id.txt
+          timeout --signal=TERM --kill-after=10s 800s docker run --rm --pull=never \
+            -e RUN_SOURCE_SHA="$GITHUB_SHA" -e GITHUB_RUN_ID="$GITHUB_RUN_ID" -v "$PWD":/work -w /work "$IMAGE" bash -c '
+              set -eo pipefail
+              source /opt/ros/jazzy/setup.bash
+              set -u
+              OUT=/work/ci-results/ch10
+              xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
+              check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
+              for f in Ch10/qa/recovery/run_g05_physics.sh Ch10/qa/recovery/run_g06_gait.sh Ch10/qa/recovery/run_g06_disturbance.sh Ch10/qa/recovery/run_g08_native.sh Ch10/qa/recovery/has_new_viewer_window.sh; do bash -n "$f"; done
+              python3 -m compileall -q Ch10/qa/recovery Ch10/ros2_ws/src
+              grep -Fq "CH10_ROOT" Ch10/qa/recovery/run_g05_physics.sh
+              grep -Fq "CH10_GUI" Ch10/qa/recovery/run_g06_gait.sh
+              grep -Fq "GAZEBO_GUI" Ch10/qa/recovery/verify_g06_gait.py
+              grep -Fq "has_new_viewer_window.sh" Ch10/qa/recovery/run_g08_native.sh
+              printf "  0x11 Figure 1\n" > "$OUT/window_before.txt"
+              printf "  0x11 Figure 2\n  0x22 Other\n" > "$OUT/window_negative.txt"
+              if bash Ch10/qa/recovery/has_new_viewer_window.sh "$OUT/window_before.txt" "$OUT/window_negative.txt"; then exit 1; fi
+              printf "  0x11 Figure 1\n  0x22 Figure 2\n" > "$OUT/window_positive.txt"
+              bash Ch10/qa/recovery/has_new_viewer_window.sh "$OUT/window_before.txt" "$OUT/window_positive.txt" | tee "$OUT/window_test.log"
+              python3 -c "import json; d=json.load(open(\"Ch10/docs/recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json\")); assert len(d[\"rows\"])==8 and all(r[\"final\"]==\"HOLD\" for r in d[\"rows\"])" 
+              for f in Ch10/docs/LAB_10_{1,2,3,4,5,6,7,8}_GUIDE_KO.md; do grep -Fq "CH10_G07_LAB_EVIDENCE_MATRIX.json" "$f"; done
+              grep -Fq "locomotion_x_bias:=0.15" Ch10/docs/LAB_10_5_GUIDE_KO.md
+              grep -Fq "locomotion_x_bias:=0.15" Ch10/docs/LAB_10_8_GUIDE_KO.md
+              grep -Fq "POSTURE_ABORT_RESET_REQUIRED" Ch10/qa/recovery/verify_g06_disturbance.py
+              if bash Ch10/qa/recovery/run_g08_native.sh invalid foundation /tmp/ch10-invalid; then exit 1; fi
+              test ! -e /tmp/ch10-invalid
+              echo G08_NATIVE_STATIC_ADMISSION_PASS | tee "$OUT/g08_static.log"
+              cd /work/Ch10/ros2_ws
+              colcon build --symlink-install --packages-select my_robot_interfaces my_quadruped_bot > "$OUT/build.log" 2>&1
+              set +u
+              source install/setup.bash
+              set -u
+              cd /work
+              # ROS transport regression already independently joined at identical adapter blob.
+              grep -Fq repair_foundation Ch10/qa/recovery/run_g08_native.sh
+              timeout -k 15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
+              timeout -k 15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
+            ' 2>&1 | tee ci-results/ch10/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch10-recovery-${{ github.run_id }}
+          path: ci-results/ch10
+          retention-days: 14
+          if-no-files-found: error

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import math
 import numpy as np
+from my_quadruped_bot.inverse_kinematics import hip_origin, LATERAL_OFFSET
 
 class TrajectoryGenerator:
     """
@@ -13,17 +15,19 @@ class TrajectoryGenerator:
             step_height (float): 발을 들어 올릴 목표 클리어런스 높이 (m)
             stance_depth (float): 기준 기립 높이 (m, 일반적으로 음수값)
         """
+        if not math.isfinite(step_height) or step_height < 0 or not math.isfinite(stance_depth) or stance_depth >= 0:
+            raise ValueError('invalid step_height or stance_depth')
         self.step_height: float = step_height 
         self.stance_depth: float = stance_depth # [추가] 클래스 내부에서 전역 관리할 기립 깊이
         
         # [추가] 로봇 몸체 중심(Body Frame) 기준 각 다리의 기본 기립 원점 좌표 (X, Y, Z)
         # 로봇 제원에 맞게 간격(배치)을 설정합니다. (Z는 stance_depth 사용)
-        self.nominal_positions = {
-            'FR': np.array([ 0.12, -0.05, self.stance_depth]),
-            'FL': np.array([ 0.12,  0.05, self.stance_depth]),
-            'RR': np.array([-0.12, -0.05, self.stance_depth]),
-            'RL': np.array([-0.12,  0.05, self.stance_depth])
-        }
+        self.nominal_positions = {}
+        for leg in ('FL','FR','RL','RR'):
+            p = hip_origin(leg)
+            p[1] += (1 if leg.endswith('L') else -1) * (LATERAL_OFFSET + .04)
+            p[2] = stance_depth
+            self.nominal_positions[leg] = p
 
     def generate_swing(self, start_pos: np.ndarray, end_pos: np.ndarray, swing_phase: float) -> np.ndarray:
         """
@@ -99,27 +103,28 @@ class TrajectoryGenerator:
     # =========================================================================
     # 🌟 [핵심 추가] quadruped_controller.py와 맞물리는 고수준 통합 인터페이스
     # =========================================================================
-    def generate(self, leg_id: str, phase: float, is_swing: bool, velocity: np.ndarray) -> np.ndarray:
+    def generate(self, leg_id: str, phase: float, is_swing: bool, velocity: np.ndarray,
+                 T_cycle: float = .5, duty_factor: float = .5,
+                 nominal_pos=None, amplitude: float = 1.) -> np.ndarray:
+        """Body-frame foot target; velocity is [vx, vy, yaw_rate].
+        amplitude=0 gives the same neutral target for any gait/phase.
+        Ramp amplitude continuously to/from zero before changing gait.
         """
-        컨트롤러 노드에서 호출하는 메인 오케스트레이터 함수.
-        다리의 상태(is_swing)에 따라 적절한 궤적 생성 로직을 분기 실행한다.
-        """
-        # 하드코딩 환경 변수 연동 (Trot 보행 표준 주기설정 정보 매핑)
-        T_cycle = 0.5
-        duty_factor = 0.5
-        T_stance = T_cycle * duty_factor
-        
-        # 현재 제어 대상 다리의 기준 원점 로드
-        nominal_pos = self.nominal_positions[leg_id].copy()
-        
+        vel=np.asarray(velocity,dtype=float)
+        nominal=np.array(self.nominal_positions[leg_id] if nominal_pos is None else nominal_pos,dtype=float)
+        if (vel.shape!=(3,) or nominal.shape!=(3,) or
+            not np.all(np.isfinite(vel)) or not np.all(np.isfinite(nominal)) or
+            not math.isfinite(phase) or not 0<=phase<=1 or
+            not math.isfinite(T_cycle) or T_cycle<=0 or
+            not math.isfinite(duty_factor) or not 0<duty_factor<1 or
+            not math.isfinite(amplitude) or not 0<=amplitude<=1 or
+            not math.isfinite(self.step_height) or self.step_height<0):
+            raise ValueError('invalid trajectory inputs')
+        # Body rotational velocity is omega cross r; do not treat yaw as Z velocity.
+        tangent=np.array([vel[0]-vel[2]*nominal[1],vel[1]+vel[2]*nominal[0],0.])
+        half_stride=.5*T_cycle*duty_factor*tangent
         if is_swing:
-            # [유각기] 스탠스가 끝나는 지점(-stroke/2)에서 시작하여 Raibert 착지점 지점으로 이동
-            stroke = velocity * T_stance
-            start_pos = nominal_pos - 0.5 * stroke
-            end_pos = self.calculate_foothold(nominal_pos, velocity, T_stance)
-            
-            # 수직 사이클로이드가 포함된 스윙 좌표 반환
-            return self.generate_swing(start_pos, end_pos, phase)
+            target=self.generate_swing(nominal-half_stride,nominal+half_stride,phase)
         else:
-            # [입각기] 절대 중심 트래킹 기법 기반 스탠스 좌표 반환
-            return self.generate_stance(nominal_pos, velocity, phase, T_cycle, duty_factor)
+            target=nominal+(1.-2.*phase)*half_stride
+        return nominal+amplitude*(target-nominal)
