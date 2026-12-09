@@ -88,7 +88,10 @@
     "W07_MANIFEST_AND_GITIGNORE_CHECKPOINT_GAP_CONFIRMED",
     "W07_HOST_RECONNECTED_EXISTING_ALLOWLIST_READONLY_PREFLIGHT",
     "W07_OWNER_CHECKPOINT_FILES_FOUND_SHA256_RECORDED",
-    "W09_R01_CH10_G06_LATEST_AUTHORITY_JOIN"
+    "W09_R01_CH10_G06_LATEST_AUTHORITY_JOIN",
+    "W07_SAFETY_BLOCK_SCOPE_CLARIFIED_NO_PERMISSION_EXPANSION",
+    "W08_W09_PRELIMINARY_HISTORICAL_EVIDENCE_REVIEW",
+    "W09_R01_CH10_G06_DYNAMIC_FAILURE_EVIDENCE_JOIN"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -111,7 +114,9 @@
     "W09_R05_FINAL_110_ROW_EVIDENCE_JOIN",
     "W07_CORE_RUNNER_UPLOAD_SAFETY_BLOCKED",
     "W07_CURRENT_EXECUTION_LOCK_AND_CORE_INSTALL_VIEWER_ACTUAL",
-    "W07_FROZEN_BUNDLE_TRUST_SCHEMA_INFERENCE_REVIEW_AND_DISTRIBUTION_RIGHTS"
+    "W07_FROZEN_BUNDLE_TRUST_SCHEMA_INFERENCE_REVIEW_AND_DISTRIBUTION_RIGHTS",
+    "W08_407_SOURCE_MANIFEST_AND_94_ASSET_ACTUAL_JOIN",
+    "W09_CH14_SHARED_INPUT_AND_RAW_ARCHIVE_JOIN"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -711,15 +716,15 @@
       ]
     },
     "latest_ch10_join": {
-      "head": "4b7bfc9f35f00a94fdffde24f61899902f74136a",
-      "ledger_blob": "b85e3b5f5d72d1d5cf8204ae6851c593b3f29c01",
+      "head": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
+      "ledger_blob": "3a71b15bd9d24988e43e2a1dce10abf60b15281c",
       "stage": "G06",
-      "status": "G06_DYNAMIC_CANDIDATE_CI_PENDING",
-      "next": "WAIT_G06_CI_TERMINAL_JOIN",
+      "status": "G06_GAIT_PROFILE_CANDIDATE_CI_PENDING",
+      "next": "WAIT_G06_PROFILE_CI_TERMINAL_JOIN",
       "gates": {
         "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
         "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-        "L2": "ROS_FIXTURE_AND_G05_PHYSICS_SCOPED_PASS_G06_PENDING",
+        "L2": "G05_PHYSICS_SCOPED_PASS_G06_PREVIEW_FAIL",
         "L3": "NOT_RUN",
         "L4": "NOT_RUN"
       },
@@ -883,7 +888,60 @@
         "scope": "G06_PREVIEW_THEN_MISSION",
         "join_required": true
       },
-      "decision": "Independent branch evidence only; keep all 8 WSL2 HOLD rows until physical and local integration gates are satisfied; no duplicate CI or source changes"
+      "decision": "Independent branch evidence only; keep all 8 WSL2 HOLD rows until physical and local integration gates are satisfied; no duplicate CI or source changes",
+      "dynamic_attempts": [
+        {
+          "run_id": 48193493552,
+          "job_id": 147927118601,
+          "source_sha": "09a4f7fce6fe6664daa325c8d0fdc48b7ea4c7fe",
+          "artifact_id": 16233220601,
+          "artifact_sha256": "d40f1fe2c57da9dd838f83c45926ead371237621e12b67b345b328a83d166dae",
+          "raw_sha256": "d6cb57dfdd66d04c810d12c2d7e91fe8062f0a4553c657bb42748887c9e5d1ea",
+          "conclusion": "failure",
+          "preview": "FAIL_NO_FULLY_ACTIVE_STATIONARY_TROT",
+          "mission": "NOT_RUN",
+          "actual_states": {
+            "STAND_UP": 52,
+            "STAND": 57,
+            "LOCOMOTION": 0
+          },
+          "max_tilt_deg": 0.4295682634512729,
+          "raw_pose_samples": 340,
+          "shutdown_red": false,
+          "remaining_owned_groups": false,
+          "root_cause": "preview startup cancellation paths treat first nonzero /clock or incomplete graph discovery as an operational fault; exact initiating event was not recorded in original state telemetry; correction + added telemetry must be verified"
+        },
+        {
+          "run_id": 48194077540,
+          "job_id": 147929139089,
+          "source_sha": "7b8ad08c29fd6f44d849460768e7190339534898",
+          "artifact_id": 16232876157,
+          "artifact_sha256": "a4ed7b2ed2396c5d410fffa5a8e721837ec865dd9910c8a370f90abbb1934d80",
+          "raw_sha256": "83102d29e37307940f922b79891b0a811a04b8e5ed9ccd5c754edf6f26a9b3b5",
+          "conclusion": "failure",
+          "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+          "mission": "NOT_RUN",
+          "actual_states": {
+            "STAND_UP": 57,
+            "LOCOMOTION": 28,
+            "RECOVERY": 6,
+            "STAND": 23
+          },
+          "preview_cancelled": false,
+          "active_window_s": 2.38,
+          "diagonal_switches": 2,
+          "peak_lift_m": {
+            "fl": 0.037440229752818854,
+            "fr": 0.03717668908335059,
+            "rl": 0.021472701105959613,
+            "rr": 0.020005929807740463
+          },
+          "max_tilt_deg": 2.7347052274690045,
+          "observed_x_drift_m": -0.40959258621689515,
+          "remaining_owned_groups": false,
+          "shutdown_red": false
+        }
+      ]
     },
     "resume_after_reconnect": {
       "host": "ONLINE",
@@ -891,6 +949,193 @@
       "read_only_preflight": "PASS",
       "core_runner": "UPLOAD_BLOCKED_NOT_EXECUTED",
       "next": "W07_NATIVE_PACKAGE_AND_VIEWER_GAP"
+    },
+    "remote_upload_block_review": {
+      "status": "REMOTE_UPLOAD_SAFETY_BLOCK_REMAINS",
+      "error": "OpenAI의 안전 검사에서 이 도구 요청을 차단했습니다. 전송하는 항목을 재차 확인하세요.",
+      "cause_detail": "NOT_RETURNED",
+      "sentinel_host_online": true,
+      "owner_permission_expansion": "NOT_REQUIRED",
+      "approval_override": "NOT_AVAILABLE",
+      "decision": "Do not retry blocked upload, route same execution through another tool or relax security. Preserve actual preflight and model manifest matches. W07 core R1-R3 NOT_RUN."
+    }
+  },
+  "w08": {
+    "preliminary_static_evidence_review": {
+      "scope": "preliminary evidence review only; no stage transition",
+      "basic": {
+        "blob": "0287adeed0b3b174b813af2c7459f496dd7480bb",
+        "source_commit": "e16e6886954ad472f65971c4b19502844d0e4d43",
+        "selected_actual_cases": [
+          {
+            "uuid": "0831b1ae-8328-4a4d-be22-219778dea20d",
+            "scenario": "level2_obstacles",
+            "basic_result": "PASS",
+            "checks": {
+              "motion_observation": true,
+              "terminal": true,
+              "no_manipulation": true,
+              "worker": true,
+              "goals": true,
+              "engine": true,
+              "children": true,
+              "recording": true,
+              "telemetry": true,
+              "world": true
+            },
+            "full_mission_success": false,
+            "sim_s": 55.43,
+            "wall_s": 172.921137854,
+            "position_error_m": 0.010701170055890611,
+            "children": 11,
+            "source_manifest_sha256": "a9f2e440237a6c2d7fa2169f70853ecf45db644a158854b69c351f4decb8d7f6",
+            "raw_archive_sha256": "d8f8465add420eae1e74f957ecd6140899962aacbca5493d493d90f5ea7c3e4a",
+            "source_archive_sha256": "e30ff1f3959730b9f063b42f4afc5e383cd6816454d9a84400e0e2b11b57e9e4"
+          },
+          {
+            "uuid": "426650e5-0aca-4d5b-a5b7-1660ba776602",
+            "scenario": "level3_house",
+            "basic_result": "PASS",
+            "checks": {
+              "motion_observation": true,
+              "terminal": true,
+              "no_manipulation": true,
+              "worker": true,
+              "goals": true,
+              "engine": true,
+              "children": true,
+              "recording": true,
+              "telemetry": true,
+              "world": true
+            },
+            "full_mission_success": false,
+            "sim_s": 42.2,
+            "wall_s": 96.307026531,
+            "position_error_m": 0.03264457277022987,
+            "children": 11,
+            "source_manifest_sha256": "a9f2e440237a6c2d7fa2169f70853ecf45db644a158854b69c351f4decb8d7f6",
+            "raw_archive_sha256": "7e297857bf1898ab94e2eb0d72eba402bd8b272c28a50a0179f3a20c675087da",
+            "source_archive_sha256": "e30ff1f3959730b9f063b42f4afc5e383cd6816454d9a84400e0e2b11b57e9e4"
+          }
+        ],
+        "source_files": 407,
+        "full_regression": {
+          "passed": 537,
+          "seconds": 69.74
+        },
+        "owner_acceptance": "pending_user_review"
+      },
+      "asset_lock": {
+        "blob": "4a5b50dbb7aafa1ec1a1787d5ebcab278b3a6326",
+        "upstream": {
+          "url": "https://github.com/iit-DLSLab/locomanipulation-teleop-isaaclab",
+          "commit": "d010212c3f5c9e6e5542ada61cfdacc19b00f775",
+          "root_license": "BSD-3-Clause",
+          "asset_license_status": "Root license found; no separate model/weight notices located. Third-party provenance unresolved; do not claim redistribution clearance."
+        },
+        "locked_file_count": 94,
+        "environment": {
+          "os": "Ubuntu-24.04 WSL2",
+          "python": "3.12.3",
+          "mujoco_requested": "3.13.0",
+          "torch_requested": "2.9.0+cpu",
+          "mink_requested": "1.4.0",
+          "venv": "/home/jinho/ch13_reuse_iit_d010212_venv",
+          "install_status": "installed",
+          "ros2": "Jazzy installed; ROS-free reproduction first",
+          "gpu": "RTX2060 Max-Q 6GiB; inference CPU",
+          "memory_total_gib": 15,
+          "pip_freeze": "../evidence/section_13_5_reuse/r0-20261102/pip-freeze.txt"
+        }
+      },
+      "prior_bt_evidence_blob": "e8f4a5ce68046ec71cfde6a78f8aed4df5f4ba05",
+      "comparison": {
+        "base": "e16e6886954ad472f65971c4b19502844d0e4d43",
+        "head": "e63a20132dc6254b97b5df27b1ada8cb45b3dece",
+        "returned_files": 300,
+        "limit_caution": "300-file response at potential API cap; cannot assert complete source equality; existing 407-file freeze/manifest join and actual current assets/build/reader run remain pending"
+      },
+      "decision": "Reuse historical Level2 and Level3 one-run basic evidence only; new Level2 minimum reader gap after admission; do not repeat full manipulation, do not count old result as new acceptance."
+    }
+  },
+  "w09": {
+    "preliminary_static_evidence_review": {
+      "scope": "preliminary evidence review only; no stage transition",
+      "owner_receipt_blob": "99751944c098827c22fdfcb2846b0e2ed905c097",
+      "owner_scope": "WSL2_CPU_HEADLESS_DOCKER_CHECK_ALL",
+      "owner_pin": "6c458e345236b124c9aa60f65788f35cfed74e62",
+      "actual_source_sha": "6c458e345236b124c9aa60f65788f35cfed74e62",
+      "archive": {
+        "sha256": "ff05c8c7c83808ecd24709d6c766c2abbff48ba0fd70f43d33243a40bd342568",
+        "bytes": 3155152,
+        "manifest_verified": 82,
+        "missing": 0,
+        "unlisted": 0,
+        "raw_archive_publication": "NOT_APPROVED_PRIVATE_RETENTION"
+      },
+      "build": {
+        "status": "PASS",
+        "packages": 6,
+        "seconds": 7.34
+      },
+      "perception": {
+        "status": "PASS",
+        "normal": 10,
+        "resumed": 3,
+        "semantic_geometry": 13,
+        "pause_guard": true,
+        "owned_exits_zero": 4
+      },
+      "mujoco": {
+        "status": "PASS",
+        "active": 400,
+        "matched": 400,
+        "feedback": 400,
+        "exact_target_scalars": 4800,
+        "max_target_difference": 0,
+        "positive_direction": 58,
+        "sim_hz": 50,
+        "min_height_m": 0.3784680909616384,
+        "max_inference_ms": 0.35046,
+        "expiry": "PASS",
+        "pause_resume": "PASS",
+        "owned_exits_zero": 2
+      },
+      "gazebo": {
+        "status": "PASS",
+        "active": 398,
+        "matched": 398,
+        "feedback": 397,
+        "exact_target_scalars": 4776,
+        "max_target_difference": 0,
+        "positive_direction": 323,
+        "sim_hz": 50,
+        "min_height_m": 0.39164021516929864,
+        "max_inference_ms": 0.49482,
+        "expiry": "PASS",
+        "pause_resume": "NOT_RUN",
+        "owned_exits_zero": 3,
+        "server_stop_ack": true,
+        "missing_feedback": {
+          "command_sim_s": 9.1,
+          "last_joint_state_s": 9.113,
+          "post_required_from_s": 9.119,
+          "pre_count": 60,
+          "post_count": 0,
+          "last_physical_response": "UNVERIFIED"
+        }
+      },
+      "owned_containers_absent": 4,
+      "full_release": "HOLD",
+      "comparison": {
+        "base": "6c458e345236b124c9aa60f65788f35cfed74e62",
+        "head": "e63a20132dc6254b97b5df27b1ada8cb45b3dece",
+        "returned_files": 142,
+        "chapter14_changed_files": 26,
+        "observed_ch14_runtime_changes": 0,
+        "decision": "Chapter-local compare only; shared inputs and original raw archive JOIN remain pending."
+      },
+      "decision": "Reuse existing CPU headless scope, no blanket repeat; preserve GUI NOT_RUN, rights HOLD, locomotion NOT_ACCEPTED, missing feedback and Gazebo pause not verified."
     }
   }
 }
