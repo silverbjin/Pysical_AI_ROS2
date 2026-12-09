@@ -76,6 +76,6 @@ xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > /tmp/ch10-ik-evi
 check_urdf /tmp/ch10-ik-evidence/robot.urdf
 python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf /tmp/ch10-ik-evidence/robot.urdf --out /tmp/ch10-ik-evidence
 ```
-- 기존 교육 시각화의 독립 FK 교정은 G07 소스 작업 및 CI 후 최종 확정한다. 현 시점에 구버전 viewer 출력을 PASS 근거로 사용하지 않는다.
+- G07 headless CI에서 교정된 독립 FK와 실제 URDF 기본 제원, 좌우 leg 선택, 도달 불가, 가상 길이 slider 및 reset callback을 검증했다. 실제 화면에서는 Ch10/ros2_ws에서 `python3 test_ik.py`, `python3 test_ik_interactive.py` 실행. PNG 수집용은 `MPLBACKEND=Agg python3 test_ik_interactive.py --no-show --self-test --save /tmp/ch10-ik-interactive.png`. WSLg 실제 창 검수는 G08.
 
 > 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.

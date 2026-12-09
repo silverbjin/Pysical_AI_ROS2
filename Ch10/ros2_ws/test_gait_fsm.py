@@ -38,4 +38,25 @@ def test_fsm():
     q=c.run_step(.01)
     assert c.state==RobotState.FAULT and valid_frame(q)
     print('G04_CORE_FSM_PASS')
-if __name__=='__main__':test_fsm()
+
+def test_crouch_candidate():
+    # Same measured stand and corrected IK; only the dynamic height is adjusted.
+    c=TrotController()
+    assert c.initialize({leg:[0,0,0] for leg in LEGS})
+    assert c.configure('trot',1.25,.07,.06)
+    for _ in range(601):q=c.run_step(.01);assert valid_frame(q)
+    assert c.state==RobotState.STAND
+    assert all(np.linalg.norm(q[leg]-STAND_REFERENCE)<1e-9 for leg in LEGS)
+    for vel in ([0,0,0],[.15,0,0],[0,0,.2]):
+        assert c.set_velocity(vel,active=True)
+        for _ in range(250):assert valid_frame(c.run_step(.01))
+        assert c.amplitude==1. and c.applied[3]==.06
+        c.request_stop()
+        for _ in range(70):q=c.run_step(.01);assert valid_frame(q)
+        assert c.state==RobotState.STAND
+        assert all(np.linalg.norm(q[leg]-STAND_REFERENCE)<1e-9 for leg in LEGS)
+    assert not c.configure('trot',1.25,.07,.09)
+    print('G06_CROUCH_CORE_CONTRACT_PASS')
+if __name__=='__main__':
+    test_fsm()
+    test_crouch_candidate()

@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G06",
-  "status": "G06_GAIT_PROFILE_CANDIDATE_CI_PENDING",
-  "next": "WAIT_G06_PROFILE_CI_TERMINAL_JOIN",
+  "status": "G06_DYNAMIC_CROUCH_CANDIDATE_CI_PENDING",
+  "next": "WAIT_G06_CROUCH_CI_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -43,7 +43,11 @@
     "G06_ATTEMPT_02_RAW_JOIN",
     "G06_PREVIEW_STARTUP_RECOVERY_OBSERVED",
     "G07_VIEWER_CANDIDATE_PREPARED_IN_PARALLEL",
-    "G08_EXISTING_NATIVE_RUNNER_REUSE_AUDIT"
+    "G08_EXISTING_NATIVE_RUNNER_REUSE_AUDIT",
+    "G06_ATTEMPT_03_RAW_JOIN",
+    "G07_HEADLESS_VIEWER_CLI_RAW_JOIN",
+    "G07_VIEWER_FILES_CARRIED_TO_AUTHORITY_BRANCH",
+    "G06_CROUCH_CANDIDATE_IMPLEMENTED"
   ],
   "pending": [
     "G03_G08",
@@ -52,7 +56,8 @@
     "G06_ACTUAL_PHYSICS",
     "G06_CI_RAW_JOIN",
     "G06_PERTURBATION_10N_50N",
-    "G07_EDUCATIONAL_FK_VIEWER_AND_FINAL_GUIDES_CI"
+    "G07_FINAL_GUIDE_PHYSICAL_EVIDENCE_JOIN",
+    "G07_ACTUAL_GUI_G08"
   ],
   "historical": {
     "hold_rows": 8,
@@ -65,7 +70,7 @@
   "gates": {
     "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-    "L2": "G05_PHYSICS_SCOPED_PASS_G06_PREVIEW_FAIL",
+    "L2": "G05_PHYSICS_SCOPED_PASS_G06_DYNAMIC_FAIL",
     "L3": "NOT_RUN",
     "L4": "NOT_RUN"
   },
@@ -447,6 +452,31 @@
       "observed_x_drift_m": -0.40959258621689515,
       "remaining_owned_groups": false,
       "shutdown_red": false
+    },
+    {
+      "run_id": 48194618840,
+      "job_id": 147931018461,
+      "source_sha": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
+      "artifact_id": 16233840890,
+      "artifact_sha256": "636c1ed6b521ad94d43bccbc74038240330ff0d9cf0ff2a8e387f45b4dd4251e",
+      "raw_sha256": "6e72f494bddc3c48d25a604f3d9949df6f60c721a8c52fd08e7a1f345ffd3761",
+      "conclusion": "failure",
+      "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+      "mission": "NOT_RUN",
+      "frequency_hz": 1.25,
+      "step_height_m": 0.07,
+      "active_window_s": 2.312,
+      "diagonal_switches": 1,
+      "peak_lift_m": {
+        "fl": 0.06731931033422967,
+        "fr": 0.06712653404495728,
+        "rl": 0.023214833291023973,
+        "rr": 0.014792932716196916
+      },
+      "max_tilt_deg": 7.344850595558749,
+      "xy_drift_m": 0.18364490305502318,
+      "remaining_owned_groups": false,
+      "shutdown_red": false
     }
   ],
   "g07_preparation": {
@@ -455,22 +485,41 @@
     "scope": "educational scripts only, no promotion",
     "ci": {
       "run_id": 48194699742,
+      "job_id": 147931301173,
       "source_sha": "400bdcf524c76545711a3138317ba2214106ab61",
-      "status": "IN_PROGRESS_AT_LAST_QUERY",
-      "scope": "G07 viewer/CLI only; source staging branch"
+      "artifact_id": 16233136213,
+      "artifact_sha256": "a1cdc1aae96a640d7029a0d530f7285c7c270beca41d710a98fab78b02f839e1",
+      "status": "G07_HEADLESS_VIEWER_AND_CLI_SCOPED_PASS",
+      "samples": 400,
+      "max_error_m": 2.70302151652e-14,
+      "matplotlib": "3.6.3",
+      "numpy": "1.26.4",
+      "callback_pass": true,
+      "trajectory_pass": true,
+      "installed_phase_cli_pass": true,
+      "plot_sha256": {
+        "ik": "d4c29b8ad3ae543661bd68e3500827861864dd317cd9d766ac9c03bc73da8969",
+        "interactive": "c9f223e89098dcf46fbd5a44efc67222d4eb6ab90ac5bec22a262419bd814a12",
+        "trajectory": "4e9c9fa3bd0089ce34cf8d1082ddb474c1116c46499a6cd3fdca7bd6ffc1eb51"
+      },
+      "dependency_blob_join": {
+        "inverse_kinematics": "04ce7d1dd72052dc078d72b9c22f6f93af9419fa",
+        "trajectory_generator": "02161b60376f714c9783c24f7564411636d41e21",
+        "gait_planner": "2324a613aad8fe6bd45ad5ef1329364874a4d0b4",
+        "setup": "4e765c26cc8e15b3a0d70f61057e9388938235bf",
+        "robot": "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+        "robot_properties": "79f0600689b202e4e2820d1525c237d164e50fbe",
+        "leg": "6f15fef35eb616d74b5fb3751f53cecfa311c91a"
+      },
+      "gui": "NOT_RUN",
+      "chapter_accepted": false
     }
   },
   "gait_profile_candidate": {
     "gait_period_s": 0.8,
     "frequency_hz": 1.25,
     "step_height_m": 0.07,
-    "scope": "explicit candidate parameters for G06 only; runtime default unchanged; no acceptance until raw results"
-  },
-  "active_ci": {
-    "run_id": 48194618840,
-    "source_sha": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
-    "status": "IN_PROGRESS_AT_LAST_QUERY",
-    "scope": "G06_EXPLICIT_PROFILE_PREVIEW_THEN_MISSION",
-    "join_required": true
+    "locomotion_crouch_m": 0.06,
+    "scope": "explicit candidate only, default unchanged; standing pose unchanged; compare to prior 1.25Hz/0.07m baseline"
   }
 }

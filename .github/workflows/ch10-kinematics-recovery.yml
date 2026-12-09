@@ -52,6 +52,7 @@ jobs:
               OUT=/work/ci-results/ch10
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
+              python3 Ch10/ros2_ws/test_gait_fsm.py | tee "$OUT/g06_core_regression.log"
               cd /work/Ch10/ros2_ws
               timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
               cd /work

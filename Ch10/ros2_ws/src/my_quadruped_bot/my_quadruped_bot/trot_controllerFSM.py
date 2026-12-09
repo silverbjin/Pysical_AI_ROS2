@@ -45,6 +45,7 @@ class TrotControllerNode(Node):
         self.declare_parameter(self.frequency_key,2. if parameter_style=='ros2' else .5)
         self.declare_parameter('gait_type','trot')
         self.declare_parameter('step_height',.05)
+        self.declare_parameter('locomotion_crouch',0.)
         self.declare_parameter('base_frame_id','base_footprint')
         self.declare_parameter('odom_frame_id','odom')
         self.alpha=.1
@@ -77,7 +78,7 @@ class TrotControllerNode(Node):
         self.get_logger().info(f'Ch10 simulation {rate:g}Hz; waiting for actual measured 12 joints and /clock; odom is command-integrated')
 
     def _parameter_values(self):
-        names=(self.alpha_key,self.frequency_key,'gait_type','step_height','base_frame_id','odom_frame_id','use_sim_time')
+        names=(self.alpha_key,self.frequency_key,'gait_type','step_height','locomotion_crouch','base_frame_id','odom_frame_id','use_sim_time')
         return {n:self.get_parameter(n).value for n in names}
 
     def _validate_parameters(self,values):
@@ -86,8 +87,10 @@ class TrotControllerNode(Node):
             v=float(values[self.frequency_key])
             freq=v if self.frequency_key=='step_freq' else 1./v
             h=float(values['step_height'])
+            crouch=float(values['locomotion_crouch'])
             return (math.isfinite(alpha) and 0.<alpha<=1. and math.isfinite(freq) and .5<=freq<=3.
                 and values['gait_type'] in GAIT_LIBRARY and math.isfinite(h) and 0.<=h<=.08
+                and math.isfinite(crouch) and 0.<=crouch<=.08
                 and values['base_frame_id']=='base_footprint' and values['odom_frame_id']=='odom'
                 and values['use_sim_time'] is True)
         except (ValueError,TypeError,ZeroDivisionError):
@@ -106,7 +109,7 @@ class TrotControllerNode(Node):
         self.alpha=float(values[self.alpha_key])
         f=float(values[self.frequency_key])
         freq=f if self.frequency_key=='step_freq' else 1./f
-        self.controller.configure(values['gait_type'],freq,float(values['step_height']))
+        self.controller.configure(values['gait_type'],freq,float(values['step_height']),float(values['locomotion_crouch']))
 
     def on_set_gait(self,request,response):
         if request.gait_name not in GAIT_LIBRARY:
@@ -163,7 +166,7 @@ class TrotControllerNode(Node):
         self.last_report_wall=wall
         data=dict(state=self.controller.state.name,active_gait=self.controller.applied[0],
             requested_gait=self.controller.requested[0],frequency=self.controller.applied[1],
-            amplitude=self.controller.amplitude,block=self.block_reason,
+            amplitude=self.controller.amplitude,locomotion_crouch_m=self.controller.applied[3],block=self.block_reason,
             fault=self.controller.fault_reason,command_fresh=self.last_cmd_wall is not None,
             preview_cancelled=self.preview_cancelled,preview_cancel_reason=self.preview_cancel_reason,
             preview_start_sim_ns=self.preview_start,admitted=self.ever_admitted,

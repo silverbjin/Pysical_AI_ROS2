@@ -56,7 +56,7 @@ class TrotController:
         self.neutral_x=-THIGH_LENGTH*math.sin(a)-CALF_LENGTH*math.sin(c)
         self.target_height=THIGH_LENGTH*math.cos(a)+CALF_LENGTH*math.cos(c)
         self.base_foot_pos=self.get_nominal_foot_positions(self.target_height)
-        self.requested=('trot',2.,.05)
+        self.requested=('trot',2.,.05,0.)
         self.applied=self.requested
         self.reset()
 
@@ -90,15 +90,16 @@ class TrotController:
         self._transition_to(RobotState.STAND_UP)
         return True
 
-    def configure(self,gait,frequency,height):
+    def configure(self,gait,frequency,height,crouch=0.):
         if (gait not in GAIT_LIBRARY or not math.isfinite(frequency) or not .5<=frequency<=3.
-            or not math.isfinite(height) or not .0<=height<=.08):
+            or not math.isfinite(height) or not .0<=height<=.08
+            or not math.isfinite(crouch) or not .0<=crouch<=.08):
             return False
-        self.requested=(gait,float(frequency),float(height))
+        self.requested=(gait,float(frequency),float(height),float(crouch))
         return True
 
     def _apply_at_neutral(self):
-        gait,freq,height=self.requested
+        gait,freq,height,crouch=self.requested
         self.gait_planner.activate_at_neutral(gait)
         self.gait_planner.current_gait.frequency=freq
         self.traj_gen.step_height=height
@@ -180,6 +181,10 @@ class TrotController:
         self.last_foot_targets={leg:self.traj_gen.generate(leg,*states[leg],self.last_velocity,
             T_cycle=1./cfg.frequency,duty_factor=cfg.duty_factor,
             nominal_pos=self.base_foot_pos[leg],amplitude=self.amplitude) for leg in LEGS}
+        # Continuous common-body height adjustment: no change to standing goal.
+        # Blend with the same locomotion amplitude; exact neutral recovery at zero.
+        crouch=self.applied[3]*self.amplitude
+        for target in self.last_foot_targets.values():target[2]+=crouch
         frame={leg:self._solve_leg_ik(leg,target) for leg,target in self.last_foot_targets.items()}
         result=self._accept(frame)
         if self.state==RobotState.RECOVERY and self.amplitude<=0.:
