@@ -89,9 +89,13 @@ def main():
             for attempt in range(3):
                 info=native(['gz','topic','-i','-t',WORLD+'/wrench/persistent'],
                             f'persistent_monitor_ready_{attempt}')
-                endpoints=[line for line in info.splitlines()
-                           if line.strip().startswith('tcp://') and 'gz.msgs.EntityWrench' in line]
-                if len(set(endpoints))>=2:break
+                endpoints=[line.strip() for line in info.splitlines()
+                           if line.strip().startswith('tcp://')]
+                # gz topic -e is a generic protobuf subscriber, not a typed
+                # EntityWrench subscription. R02 actual topic-info confirms both.
+                typed={line.split(',')[0] for line in endpoints if 'gz.msgs.EntityWrench' in line}
+                generic={line.split(',')[0] for line in endpoints if 'google.protobuf.Message' in line}
+                if typed and generic and len(typed|generic)>=2:break
                 require(monitor.poll() is None,'native force monitor exited during discovery')
             else:raise AssertionError('native force monitor subscription not discovered')
             require(monitor.poll() is None,'native force monitor did not start')
