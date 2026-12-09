@@ -10340,5 +10340,29 @@
     "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
     "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
     "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+  },
+  "w08_isolated_se2_component_candidate": {
+    "status": "CI_CANDIDATE_NOT_EXECUTED",
+    "parent": "e56d51ca2343824f47426418fb5db22256984aa2",
+    "workflow": ".github/workflows/ch13-w08-isolated-se2.yml",
+    "script": "Ch13/scripts/diagnose_w08_isolated_se2.py",
+    "reuse": "R07 install recipe in ephemeral CI only; no new standalone installation qualification",
+    "scope": [
+      "smoother synthetic clock installed node effective parameters and zero-vx fixture",
+      "free-scene actual MuJoCo gateway/wire/platform/policy yaw response, ±0.1 rad/s 3s each, settled shutdown, no mission"
+    ],
+    "limitations": [
+      "no actual RPP execution in new diagnostic; prior archive and source comparison only",
+      "free scene not same compiled Level2 pick model; policy and dynamics not separated from one another by this probe",
+      "no product changes; no full mission or acceptance"
+    ],
+    "host": {
+      "status": "OFFLINE",
+      "last_disconnect_utc": "2026-12-09T08:00:57.706695+00:00",
+      "reason": "connection_lost",
+      "jobs": 0
+    },
+    "sequence": "CI terminal evidence -> causal minimal repair if proven -> actual SentinelX WSL2 -> W10 readiness; actual before W10",
+    "next": "WAIT_W08_ISOLATED_SE2_COMPONENT_CI_TERMINAL_JOIN"
   }
 }
