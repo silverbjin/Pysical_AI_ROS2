@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL",
+  "next": "W08_D08_OWNER_MUJOCO_MSGS_INSTALL_AND_NATIVE_BUILD_ADMISSION",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -190,7 +190,8 @@
     "W09_R05_CURRENT_110_GUIDE_BLOB_AND_R0_R4_INDEX_METADATA_RECONCILIATION",
     "W08_D08_CURRENT_CI_SPARSE_SOURCE_TREE_8_OF_8_AND_READONLY_HOST_RECHECK",
     "W08_D08_USER_SCOPE_APPROVED_SUPPORTED_PREFLIGHT_AND_FIXED_SOURCE_CHECKOUT",
-    "W08_D08_NATIVE_94_ASSETS_LOCK_JOIN_AND_GUIDE_PACKAGE_INVENTORY"
+    "W08_D08_NATIVE_94_ASSETS_LOCK_JOIN_AND_GUIDE_PACKAGE_INVENTORY",
+    "W08_D08_NATIVE_VENV_28_OF_28_LOCK_JOIN_AND_6_OF_6_HOST_REHASH"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2490,7 +2491,7 @@
           "D05": "PASS_R02_INSTALL_AND_41_REGRESSION_INDEPENDENT_JOIN",
           "D06": "PASS_SCOPED_LINUX_CI_BASIC_10_OF_10_NATIVE_NOT_RUN",
           "D07": "PARTIAL_CURRENT_GUIDE_MATRIX_SOURCE_IDENTITY_JOIN_RAW_AND_SEMANTIC_GAPS",
-          "D08": "NATIVE_SOURCE_ASSETS_PASS_VENV_ACTIVE_OWNER_SYSTEM_DEPENDENCY_HOLD",
+          "D08": "NATIVE_SOURCE_ASSETS_VENV_PASS_OWNER_SYSTEM_DEPENDENCY_HOLD",
           "D09": "HOLD"
         },
         "diagnostic": {
@@ -2506,7 +2507,7 @@
           "no_training": true,
           "no_paid_resources": true
         },
-        "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL",
+        "next": "W08_D08_OWNER_MUJOCO_MSGS_INSTALL_AND_NATIVE_BUILD_ADMISSION",
         "active_ci": null,
         "terminal": {
           "receipt": "W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_RECEIPT.json",
@@ -2963,7 +2964,7 @@
           },
           "active_asset_preparation": {
             "job_id": "job_699c2cb77a4b",
-            "status": "RUNNING_AT_LAST_QUERY",
+            "status": "SUCCEEDED_TERMINAL_JOINED",
             "scope": "full guide package inventory, simulate missing packages, immutable 94 asset prepare and hash manifest under permitted evidence workspace",
             "script_sha256": "dc2c12c5ea34733a49238ed58f9d0c5d72e4d7f2cfcecce3b231236556d85d6f",
             "script_bytes": 1513,
@@ -2971,7 +2972,8 @@
             "host_bash_n_rc": 0,
             "timeout_s": 540,
             "terminal_join_required": true,
-            "no_duplicate": true
+            "no_duplicate": true,
+            "terminal_receipt": "W08_D08_NATIVE_ASSET_TERMINAL_AND_VENV_ACTIVE_RECEIPT.json"
           },
           "w09": {
             "ch10_original": "HOLD_EXACT_READ_PATH_NOT_CONFIGURED",
@@ -3030,7 +3032,7 @@
           },
           "venv_active": {
             "job_id": "job_3985940ad735",
-            "status": "RUNNING_AT_LAST_QUERY",
+            "status": "SUCCEEDED_TERMINAL_JOINED",
             "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
             "bytes": 1592,
             "local_and_host_bash_n": "PASS",
@@ -3038,9 +3040,61 @@
             "timeout_s": 540,
             "scope": "isolated venv using existing guide pip-freeze, torch CPU, typeguard; pip check/import versions and SHA256SUMS",
             "terminal_join_required": true,
-            "no_duplicate": true
+            "no_duplicate": true,
+            "terminal_receipt": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_RECEIPT.json"
           },
           "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL"
+        },
+        "d08_native_venv_terminal": {
+          "receipt": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_RECEIPT.json",
+          "report": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_KO.md",
+          "status": "NATIVE_FIXED_SOURCE_ASSETS_VENV_PASS_OWNER_SYSTEM_DEPENDENCY_HOLD",
+          "venv_terminal": {
+            "job_id": "job_3985940ad735",
+            "status": "SUCCEEDED",
+            "exit_code": 0,
+            "started_utc": "2026-12-09T13:18:31.146313+00:00",
+            "finished_utc": "2026-12-09T13:19:12.329506+00:00",
+            "duration_s": 41.18,
+            "evidence_directory": "w08-venv.iQTKWD",
+            "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
+            "pip_check": "PASS_NO_BROKEN_REQUIREMENTS",
+            "imports": {
+              "python": "3.12.3",
+              "mujoco": "3.13.0",
+              "torch": "2.9.0+cpu",
+              "onnxruntime": "1.31.1"
+            },
+            "lock_count": 28,
+            "installed_count": 29,
+            "locked_entries_present": "28/28",
+            "missing": [],
+            "extra": [
+              "typeguard==4.4.4"
+            ],
+            "extra_is_guide_required": true,
+            "independent_host_manifest_rehash": "6/6",
+            "hashes": {
+              "torch.log": "3f41106aff18918b21bc795f1c7e7ba98e14f399dfd0e80634afc742c63b7057",
+              "pip.log": "0e0c7636236bc82c171188ed78e19f076b2ae3858113c4775f0f91a5de64a9b0",
+              "typeguard.log": "46f570f96a901ccbff8e1e4b661242559bdc4c9e215c674b49fd12d88c10ec81",
+              "pip-check.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+              "versions.txt": "8bfbf563db89f04329ea7a7828899eee17a95fa073f3d4d35f3b7ed078b3eb1d",
+              "venv-freeze.txt": "4844e3d3a4cdbb15ffafe33b897fc3f6c4ddc684880a7e6e82da1cf86beab0df",
+              "SHA256SUMS": "6db320ac78a7dd1a7078481eee67b292f5773d420bb8fc7f79e65c9ebeda9db7"
+            }
+          },
+          "owner_dependency": {
+            "missing": "ros-jazzy-mujoco-ros2-control-msgs",
+            "version": "0.1.4-1noble.20261105.061605",
+            "prior_simulation": "1 newly installed, 0 upgraded, 0 removed",
+            "sudo_noninteractive": "UNAVAILABLE",
+            "command": "sudo apt-get install --no-upgrade --no-remove ros-jazzy-mujoco-ros2-control-msgs=0.1.4-1noble.20261105.061605",
+            "execution": "NOT_RUN",
+            "requirement": "Owner local interactive sudo authentication; do not change sudoers or bypass agent policy"
+          },
+          "active_job": null,
+          "next": "W08_D08_OWNER_MUJOCO_MSGS_INSTALL_AND_NATIVE_BUILD_ADMISSION"
         }
       },
       "latest_basic_terminal": {
@@ -4085,7 +4139,7 @@
       },
       "active_asset_preparation": {
         "job_id": "job_699c2cb77a4b",
-        "status": "RUNNING_AT_LAST_QUERY",
+        "status": "SUCCEEDED_TERMINAL_JOINED",
         "scope": "full guide package inventory, simulate missing packages, immutable 94 asset prepare and hash manifest under permitted evidence workspace",
         "script_sha256": "dc2c12c5ea34733a49238ed58f9d0c5d72e4d7f2cfcecce3b231236556d85d6f",
         "script_bytes": 1513,
@@ -4093,7 +4147,8 @@
         "host_bash_n_rc": 0,
         "timeout_s": 540,
         "terminal_join_required": true,
-        "no_duplicate": true
+        "no_duplicate": true,
+        "terminal_receipt": "W08_D08_NATIVE_ASSET_TERMINAL_AND_VENV_ACTIVE_RECEIPT.json"
       },
       "w09": {
         "ch10_original": "HOLD_EXACT_READ_PATH_NOT_CONFIGURED",
@@ -4152,7 +4207,7 @@
       },
       "venv_active": {
         "job_id": "job_3985940ad735",
-        "status": "RUNNING_AT_LAST_QUERY",
+        "status": "SUCCEEDED_TERMINAL_JOINED",
         "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
         "bytes": 1592,
         "local_and_host_bash_n": "PASS",
@@ -4160,9 +4215,61 @@
         "timeout_s": 540,
         "scope": "isolated venv using existing guide pip-freeze, torch CPU, typeguard; pip check/import versions and SHA256SUMS",
         "terminal_join_required": true,
-        "no_duplicate": true
+        "no_duplicate": true,
+        "terminal_receipt": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_RECEIPT.json"
       },
       "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL"
+    },
+    "d08_native_venv_terminal": {
+      "receipt": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_RECEIPT.json",
+      "report": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_KO.md",
+      "status": "NATIVE_FIXED_SOURCE_ASSETS_VENV_PASS_OWNER_SYSTEM_DEPENDENCY_HOLD",
+      "venv_terminal": {
+        "job_id": "job_3985940ad735",
+        "status": "SUCCEEDED",
+        "exit_code": 0,
+        "started_utc": "2026-12-09T13:18:31.146313+00:00",
+        "finished_utc": "2026-12-09T13:19:12.329506+00:00",
+        "duration_s": 41.18,
+        "evidence_directory": "w08-venv.iQTKWD",
+        "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
+        "pip_check": "PASS_NO_BROKEN_REQUIREMENTS",
+        "imports": {
+          "python": "3.12.3",
+          "mujoco": "3.13.0",
+          "torch": "2.9.0+cpu",
+          "onnxruntime": "1.31.1"
+        },
+        "lock_count": 28,
+        "installed_count": 29,
+        "locked_entries_present": "28/28",
+        "missing": [],
+        "extra": [
+          "typeguard==4.4.4"
+        ],
+        "extra_is_guide_required": true,
+        "independent_host_manifest_rehash": "6/6",
+        "hashes": {
+          "torch.log": "3f41106aff18918b21bc795f1c7e7ba98e14f399dfd0e80634afc742c63b7057",
+          "pip.log": "0e0c7636236bc82c171188ed78e19f076b2ae3858113c4775f0f91a5de64a9b0",
+          "typeguard.log": "46f570f96a901ccbff8e1e4b661242559bdc4c9e215c674b49fd12d88c10ec81",
+          "pip-check.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+          "versions.txt": "8bfbf563db89f04329ea7a7828899eee17a95fa073f3d4d35f3b7ed078b3eb1d",
+          "venv-freeze.txt": "4844e3d3a4cdbb15ffafe33b897fc3f6c4ddc684880a7e6e82da1cf86beab0df",
+          "SHA256SUMS": "6db320ac78a7dd1a7078481eee67b292f5773d420bb8fc7f79e65c9ebeda9db7"
+        }
+      },
+      "owner_dependency": {
+        "missing": "ros-jazzy-mujoco-ros2-control-msgs",
+        "version": "0.1.4-1noble.20261105.061605",
+        "prior_simulation": "1 newly installed, 0 upgraded, 0 removed",
+        "sudo_noninteractive": "UNAVAILABLE",
+        "command": "sudo apt-get install --no-upgrade --no-remove ros-jazzy-mujoco-ros2-control-msgs=0.1.4-1noble.20261105.061605",
+        "execution": "NOT_RUN",
+        "requirement": "Owner local interactive sudo authentication; do not change sudoers or bypass agent policy"
+      },
+      "active_job": null,
+      "next": "W08_D08_OWNER_MUJOCO_MSGS_INSTALL_AND_NATIVE_BUILD_ADMISSION"
     }
   },
   "ch10_l4_integration": {
@@ -4471,7 +4578,7 @@
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL",
+    "next": "W08_D08_OWNER_MUJOCO_MSGS_INSTALL_AND_NATIVE_BUILD_ADMISSION",
     "latest_completed_ci": {
       "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
       "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -4597,7 +4704,7 @@
       "next": "W08_D07_REQUIRED_GAP_JOIN_AND_D08_NATIVE_EXECUTION_ADMISSION"
     },
     "blockers": {
-      "W08": "Owner fixed source and 94 original asset lock JOIN PASS; venv job active; one missing system dependency requires local sudo authentication. Actual Basic NOT_RUN.",
+      "W08": "Native source, 94 locked assets and venv 28/28+guide typeguard PASS. One system dependency needs local authenticated sudo. Build, runtime and GUI NOT_RUN.",
       "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
       "W09_R02": "Ch06 and Ch07 current chapter trees exact match to respective admitted CI pins; scoped shared dependencies linked to 14 rows, native/fresh OS mandatory gaps remain.",
       "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
@@ -4855,7 +4962,7 @@
       },
       "active_asset_preparation": {
         "job_id": "job_699c2cb77a4b",
-        "status": "RUNNING_AT_LAST_QUERY",
+        "status": "SUCCEEDED_TERMINAL_JOINED",
         "scope": "full guide package inventory, simulate missing packages, immutable 94 asset prepare and hash manifest under permitted evidence workspace",
         "script_sha256": "dc2c12c5ea34733a49238ed58f9d0c5d72e4d7f2cfcecce3b231236556d85d6f",
         "script_bytes": 1513,
@@ -4863,7 +4970,8 @@
         "host_bash_n_rc": 0,
         "timeout_s": 540,
         "terminal_join_required": true,
-        "no_duplicate": true
+        "no_duplicate": true,
+        "terminal_receipt": "W08_D08_NATIVE_ASSET_TERMINAL_AND_VENV_ACTIVE_RECEIPT.json"
       },
       "w09": {
         "ch10_original": "HOLD_EXACT_READ_PATH_NOT_CONFIGURED",
@@ -4922,7 +5030,7 @@
       },
       "venv_active": {
         "job_id": "job_3985940ad735",
-        "status": "RUNNING_AT_LAST_QUERY",
+        "status": "SUCCEEDED_TERMINAL_JOINED",
         "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
         "bytes": 1592,
         "local_and_host_bash_n": "PASS",
@@ -4930,9 +5038,61 @@
         "timeout_s": 540,
         "scope": "isolated venv using existing guide pip-freeze, torch CPU, typeguard; pip check/import versions and SHA256SUMS",
         "terminal_join_required": true,
-        "no_duplicate": true
+        "no_duplicate": true,
+        "terminal_receipt": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_RECEIPT.json"
       },
       "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL"
+    },
+    "d08_native_venv_terminal": {
+      "receipt": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_RECEIPT.json",
+      "report": "W08_D08_NATIVE_VENV_TERMINAL_AND_SYSTEM_DEPENDENCY_KO.md",
+      "status": "NATIVE_FIXED_SOURCE_ASSETS_VENV_PASS_OWNER_SYSTEM_DEPENDENCY_HOLD",
+      "venv_terminal": {
+        "job_id": "job_3985940ad735",
+        "status": "SUCCEEDED",
+        "exit_code": 0,
+        "started_utc": "2026-12-09T13:18:31.146313+00:00",
+        "finished_utc": "2026-12-09T13:19:12.329506+00:00",
+        "duration_s": 41.18,
+        "evidence_directory": "w08-venv.iQTKWD",
+        "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
+        "pip_check": "PASS_NO_BROKEN_REQUIREMENTS",
+        "imports": {
+          "python": "3.12.3",
+          "mujoco": "3.13.0",
+          "torch": "2.9.0+cpu",
+          "onnxruntime": "1.31.1"
+        },
+        "lock_count": 28,
+        "installed_count": 29,
+        "locked_entries_present": "28/28",
+        "missing": [],
+        "extra": [
+          "typeguard==4.4.4"
+        ],
+        "extra_is_guide_required": true,
+        "independent_host_manifest_rehash": "6/6",
+        "hashes": {
+          "torch.log": "3f41106aff18918b21bc795f1c7e7ba98e14f399dfd0e80634afc742c63b7057",
+          "pip.log": "0e0c7636236bc82c171188ed78e19f076b2ae3858113c4775f0f91a5de64a9b0",
+          "typeguard.log": "46f570f96a901ccbff8e1e4b661242559bdc4c9e215c674b49fd12d88c10ec81",
+          "pip-check.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+          "versions.txt": "8bfbf563db89f04329ea7a7828899eee17a95fa073f3d4d35f3b7ed078b3eb1d",
+          "venv-freeze.txt": "4844e3d3a4cdbb15ffafe33b897fc3f6c4ddc684880a7e6e82da1cf86beab0df",
+          "SHA256SUMS": "6db320ac78a7dd1a7078481eee67b292f5773d420bb8fc7f79e65c9ebeda9db7"
+        }
+      },
+      "owner_dependency": {
+        "missing": "ros-jazzy-mujoco-ros2-control-msgs",
+        "version": "0.1.4-1noble.20261105.061605",
+        "prior_simulation": "1 newly installed, 0 upgraded, 0 removed",
+        "sudo_noninteractive": "UNAVAILABLE",
+        "command": "sudo apt-get install --no-upgrade --no-remove ros-jazzy-mujoco-ros2-control-msgs=0.1.4-1noble.20261105.061605",
+        "execution": "NOT_RUN",
+        "requirement": "Owner local interactive sudo authentication; do not change sudoers or bypass agent policy"
+      },
+      "active_job": null,
+      "next": "W08_D08_OWNER_MUJOCO_MSGS_INSTALL_AND_NATIVE_BUILD_ADMISSION"
     }
   }
 }
