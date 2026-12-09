@@ -1,0 +1,83 @@
+name: Ch13 W08 Level2 Basic reader admission
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch13/scripts/verify_w08_reader_basic.sh'
+      - '.github/workflows/ch13-w08-basic-reader.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ch13-w08-basic-reader-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  reader-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: |
+            Ch13/docs
+            Ch13/dependencies
+            Ch13/config
+            Ch13/scripts
+            Ch13/verification
+            Ch13/ros2_ws/src
+            Ch13/evidence/section_13_5_reuse/r0-20261102
+            Ch13/evidence/section_13_5_reuse/r5_preflight_20261103_v2
+      - name: Check exact sparse reader paths and script
+        shell: bash
+        run: |
+          set -eo pipefail
+          OUT=ci-results/ch13-w08-install
+          mkdir -p "$OUT"
+          git rev-parse HEAD > "$OUT/source_sha.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git sparse-checkout list > "$OUT/sparse.txt"
+          bash -n Ch13/scripts/ci_w08_reader_install.sh
+          bash -n Ch13/scripts/verify_w08_reader_basic.sh
+          test -f Ch13/scripts/prepare_locked_upstream.py
+          test -f Ch13/config/vision_assets.json
+          test -f Ch13/evidence/section_13_5_reuse/r0-20261102/pip-freeze.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,shlex,subprocess
+          d=Path('Ch13/docs/START_HERE_13_8_KO.md').read_text()
+          block=next(b for b in re.findall(r'\x60{3}bash\n(.*?)\x60{3}',d,re.S) if 'git sparse-checkout set' in b)
+          line=next(l for l in block.replace('\\\n',' ').splitlines() if l.startswith('git sparse-checkout set '))
+          assert set(shlex.split(line)[3:])==set(subprocess.check_output(['git','sparse-checkout','list'],text=True).splitlines())
+          print('GUIDE_SPARSE_MATCH')
+          PY
+          sha256sum Ch13/scripts/ci_w08_reader_install.sh Ch13/scripts/reuse_13_7/prepare_bt_deps.sh Ch13/scripts/reuse_13_8/build.sh Ch13/scripts/reuse_13_8/audit_install.py Ch13/evidence/section_13_5_reuse/r0-20261102/pip-freeze.txt > "$OUT/source-hashes.txt"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install exact R07 reader environment and execute Level2 Basic only
+        shell: bash
+        run: |
+          set -eo pipefail
+          IMAGE=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          echo "$IMAGE" > ci-results/ch13-w08-install/image.txt
+          docker pull "$IMAGE"
+          timeout -k 20s 2050s docker run --rm --init --pull=never --shm-size=1g -v "$PWD":/work -w /work "$IMAGE" bash -c 'set -eo pipefail; bash Ch13/scripts/ci_w08_reader_install.sh; export HOME=/tmp/ch13-w08-reader-home; export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_8_build" CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv" W08_BASIC_OUT=/work/ci-results/ch13-w08-install/basic; timeout -k 20s 850s bash Ch13/scripts/verify_w08_reader_basic.sh' 2>&1 | tee ci-results/ch13-w08-install/console.log
+      - name: Preserve receipts only
+        if: always()
+        run: |
+          mkdir -p ci-results/ch13-w08-install
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" ci-results/ch13-w08-install
+          cd ci-results/ch13-w08-install
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch13-w08-basic-reader-${{ github.run_id }}
+          path: ci-results/ch13-w08-install/
+          retention-days: 14
+          if-no-files-found: error

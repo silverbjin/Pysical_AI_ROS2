@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_READER_INSTALL_R07_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_BASIC_READER_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -166,7 +166,8 @@
     "W09_R02_WAREHOUSE_PROBE_TERMINAL_RAW_JOIN_14_OF_14",
     "W08_R06_TERMINAL_RAW_JOIN_17_OF_17_HELPER_PARSE_FAIL",
     "W09_R02_READER_COMMAND_R01_TERMINAL_RAW_JOIN_12_OF_12_CH06_PASS_CH07_FAIL",
-    "W09_R02_WAREHOUSE_READER_R02_TERMINAL_RAW_JOIN_15_OF_15_CH07_PASS_CH06_REUSED"
+    "W09_R02_WAREHOUSE_READER_R02_TERMINAL_RAW_JOIN_15_OF_15_CH07_PASS_CH06_REUSED",
+    "W08_R07_TERMINAL_RAW_JOIN_33_OF_33_INSTALL_CI_SCOPED_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1969,12 +1970,12 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "R06_HELPER_PARSE_FAIL_R07_PREPARED",
+      "status": "CI_SCOPED_PASS_R07_9_PACKAGES_BT14_ASSETS94_OWNER_PENDING",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
       "report": "W08_READER_INSTALL_CI_ADMISSION_R01_KO.md",
-      "remote_admission": "HOLD_ACTUAL_POLICY_UNCHANGED_20261209_RECHECK",
+      "remote_admission": "HOLD_ACTUAL_AGENT_EXTERNAL_PATH_POLICY_AND_TASK_SPECIFIC_EXECUTION",
       "user_approval": "2026-12-09 R03 handover section 5, explicit W08-W10 scope",
       "owner_actual": "NOT_RUN",
       "r01": {
@@ -2170,15 +2171,48 @@
         "owner": "NOT_RUN"
       },
       "r07": {
-        "status": "IN_PROGRESS",
+        "status": "PASS_READER_INSTALL_CI_SCOPED",
         "scope": "remove apostrophe from parameter expansion diagnostic only; bash -n nested helper before installs; same reader build and dependencies",
         "workflow": ".github/workflows/ch13-w08-reader-install.yml",
         "run_id": 48239895377,
         "job_id": 148084094162,
         "source_pin": "9a0248f126e6e88abfed74c1a05f660079a86629",
         "started_utc": "2026-12-09T05:57:00Z",
-        "next": "WAIT_W08_READER_INSTALL_R07_CI_TERMINAL_JOIN"
+        "next": "WAIT_W08_READER_INSTALL_R07_CI_TERMINAL_JOIN",
+        "terminal_utc": "2026-12-09T06:00:43Z",
+        "artifact_id": 16253792996,
+        "artifact_bytes": 88405,
+        "archive_sha256": "90512cee94b0edaebfd25a004a4efd1f9c8625862cb38b1ef6e3c0fc29649e51",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "33/33",
+        "source_sha_match": true,
+        "bt_exact_hash": "PASS_5_OF_5",
+        "external_assets": "PASS_94_OF_94",
+        "local_interface_build": "PASS",
+        "execution8_build": "PASS",
+        "installed_prefix": "PASS_9_OF_9",
+        "local_interfaces_import": "PASS",
+        "pip_check": "PASS",
+        "rosdep_check": "PASS exit 0 All system dependencies have been satisfied",
+        "bt_api_regression": "PASS_14_OF_14",
+        "install_audit_counts": {
+          "navigation": 44,
+          "manipulation": 24,
+          "bt": 6,
+          "validation": 75
+        },
+        "owner": "NOT_RUN",
+        "physical_basic": "NOT_RUN",
+        "fresh_os": "NOT_RUN"
       }
+    },
+    "basic_reader_ci": {
+      "status": "PREPARED",
+      "scope": "ordinary current 13.8 Level2 Basic guide commands, source freeze/staging, before/after residual and independent basic result checks; no full/pick/Level3; same R07 CI install harness required in fresh container; no actual WSL2",
+      "workflow": ".github/workflows/ch13-w08-basic-reader.yml",
+      "runner": "Ch13/scripts/verify_w08_reader_basic.sh",
+      "previous_install_run": 48239895377,
+      "next": "WAIT_W08_BASIC_READER_CI_TERMINAL_JOIN"
     }
   },
   "w09": {
@@ -2330,7 +2364,40 @@
       ],
       "no_repeat_full_25_rows": true,
       "actual": "NOT_RUN",
-      "gate": "HOLD_PENDING_EVIDENCE"
+      "gate": "HOLD_PENDING_EVIDENCE",
+      "preliminary_reuse_review": {
+        "status": "READ_ONLY_SELECTED_EXISTING_OWNER_RAW_RESULTS_REACCESSED",
+        "source": "SentinelX existing allowed workspace/evidence; W03 retest and W04 R02",
+        "evidence": [
+          {
+            "dir": "w03-retest.S8xxsv45",
+            "file": "gazebo_result.json",
+            "result": "PASS teardown scope, forced, no residual, vendor RED"
+          },
+          {
+            "dir": "w03-retest.S8xxsv45",
+            "file": "control_result.json",
+            "result": "PASS controllers active, GUI, joint motion; forced owned termination, no residual, vendor RED"
+          },
+          {
+            "dir": "w04-fix.D9Pe7grh",
+            "file": "camera_result.json",
+            "result": "PASS RGB3 Info4 optical TF actual GUI; vendor RED, forced, no residual"
+          },
+          {
+            "dir": "w04-fix.D9Pe7grh",
+            "file": "cv_result.json",
+            "result": "PASS processed3, exit0 no residual"
+          },
+          {
+            "dir": "w04-fix.D9Pe7grh",
+            "file": "detector_result.json",
+            "result": "PASS one/two red and empty invalid, exit0 no residual"
+          }
+        ],
+        "limitations": "read-only reaccessed selected JSONs and file metadata; no new full archive digest verification; current ordinary reader representative sequence with boot/transport/window/owned process evidence still required",
+        "stage_transition": false
+      }
     },
     "current_source_impact_preliminary": {
       "status": "PRELIMINARY_STATIC_ONLY_RAW_JOIN_PENDING",
