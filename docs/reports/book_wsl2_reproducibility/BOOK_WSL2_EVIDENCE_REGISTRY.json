@@ -10041,7 +10041,7 @@
     "gates": {
       "A01": {
         "status": "HOLD",
-        "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open. D02 independent trace 528 policy/5285 physics steps, 50/50 hash, same model; physical acceptance not claimed. D03 exact 528-input replay max abs error 0, 300 paired offline interventions identify gait clock onset contribution; no validated physical repair."
+        "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open. D02 independent trace 528 policy/5285 physics steps, 50/50 hash, same model; physical acceptance not claimed. D03 exact 528-input replay max abs error 0, 300 paired offline interventions identify gait clock onset contribution; no validated physical repair. R02 map SHA exact, 73 planned sampled poses no static overlap, actual post-turn re-approach crosses occupied map; safe repair pending."
       },
       "A02": {
         "status": "HOLD",
@@ -10094,7 +10094,7 @@
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+    "next": "WAIT_W08_D04_TERMINAL_GEOMETRY_NATIVE_CARROT_CI_TERMINAL_JOIN",
     "latest_completed_ci": {
       "status": "PASS_PAIRED_ACTOR_INPUT_ATTRIBUTION_ONLY",
       "run_id": 48276130960,
@@ -10153,7 +10153,7 @@
       "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
     },
     "blockers": {
-      "W08": "D03 paired actor attribution PASS: onset transition dominated by clock feature; downstream contact/XY observed; no safe minimal product repair proven. R02 Basic functional FAIL preserved. Bounded archived terminal approach geometry review next.",
+      "W08": "Exact R02 static map reconstructed, all 73 sampled planned poses clear, actual drift and forward re-entry with goal behind; native v51 carrot probe pending. No product repair or physical acceptance.",
       "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
       "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
       "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
@@ -10525,7 +10525,7 @@
     "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
   },
   "w08_policy_contact_candidate": {
-    "status": "D02_COMPLETE_D03_ACTOR_ATTRIBUTION_PASS_SAFE_REPAIR_HOLD",
+    "status": "D04_GEOMETRY_CAUSAL_REVIEW_NATIVE_PROBE_PENDING",
     "source_pin": "2a2616b22c3a9e934554ce03bf875f28bebc3ca2",
     "prior_runs": [
       48257744252,
@@ -10542,7 +10542,7 @@
       "D01": "REUSE_COMPLETE",
       "D02": "PASS_TIME_JOIN_ONLY",
       "D03": "ACTOR_INPUT_CAUSAL_ATTRIBUTION_PASS_PHYSICAL_REPAIR_CAUSALITY_OPEN",
-      "D04": "HOLD_NO_PROVEN_SAFE_MINIMAL_REPAIR",
+      "D04": "HOLD_NATIVE_CARROT_DISCRIMINATION_PENDING",
       "D05": "NOT_RUN",
       "D06": "R02_FUNCTIONAL_FAIL_PRESERVED",
       "D07": "PARTIAL_HISTORICAL_94_OF_94_REJOIN",
@@ -10562,7 +10562,7 @@
       "no_training": true,
       "no_paid_resources": true
     },
-    "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+    "next": "WAIT_W08_D04_TERMINAL_GEOMETRY_NATIVE_CARROT_CI_TERMINAL_JOIN",
     "active_ci": null,
     "terminal": {
       "receipt": "W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_RECEIPT.json",
@@ -10582,6 +10582,12 @@
         "status": "PASS_PAIRED_ACTOR_INPUT_ATTRIBUTION_ONLY",
         "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
       }
+    },
+    "terminal_geometry": {
+      "receipt": "W08_D04_TERMINAL_APPROACH_GEOMETRY_RECEIPT.json",
+      "report": "W08_D04_TERMINAL_APPROACH_GEOMETRY_REVIEW_KO.md",
+      "status": "OFFLINE_GEOMETRY_RECONSTRUCTION_COMPLETE_NATIVE_CARROT_CANDIDATE",
+      "next": "WAIT_W08_D04_TERMINAL_GEOMETRY_NATIVE_CARROT_CI_TERMINAL_JOIN"
     }
   },
   "w09_owner_manifest_rejoin": {
@@ -10600,5 +10606,11 @@
     "report": "W08_D03_ACTOR_ATTRIBUTION_AND_REPAIR_ADMISSION_KO.md",
     "status": "PASS_PAIRED_ACTOR_INPUT_ATTRIBUTION_ONLY",
     "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
+  },
+  "w08_d04_geometry": {
+    "receipt": "W08_D04_TERMINAL_APPROACH_GEOMETRY_RECEIPT.json",
+    "report": "W08_D04_TERMINAL_APPROACH_GEOMETRY_REVIEW_KO.md",
+    "status": "OFFLINE_GEOMETRY_RECONSTRUCTION_COMPLETE_NATIVE_CARROT_CANDIDATE",
+    "next": "WAIT_W08_D04_TERMINAL_GEOMETRY_NATIVE_CARROT_CI_TERMINAL_JOIN"
   }
 }

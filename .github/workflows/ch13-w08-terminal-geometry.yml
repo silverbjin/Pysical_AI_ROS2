@@ -1,0 +1,77 @@
+name: W08 archived terminal geometry native carrot
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch13/scripts/review_w08_terminal_approach.py'
+      - '.github/workflows/ch13-w08-terminal-geometry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  packages: read
+concurrency:
+  group: ch13-w08-terminal-geometry-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-carrot-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            Ch13/scripts
+            Ch13/evidence/section_13_8_repair/v51_goal_geometry
+      - uses: actions/download-artifact@v4
+        with:
+          name: ch13-w08-basic-reader-48242271555
+          run-id: 48242271555
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original
+      - name: Verify original bytes and prepare reconstructed path tail
+        run: |
+          set -eo pipefail
+          python3 -m py_compile Ch13/scripts/review_w08_terminal_approach.py
+          python3 Ch13/scripts/review_w08_terminal_approach.py --original original --out review
+          git rev-parse HEAD > review/source_sha.txt
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Reuse v51 C++ probe against exact R02 RPP package
+        shell: bash
+        run: |
+          set -eo pipefail
+          IMAGE=ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f
+          echo "$IMAGE" > review/image.txt
+          docker pull "$IMAGE"
+          timeout -k 20s 650s docker run --rm --init --pull=never -v "$PWD":/work -w /work "$IMAGE" bash -c '
+            set -eo pipefail
+            apt-get update
+            apt-get install -y build-essential cmake ros-jazzy-nav2-regulated-pure-pursuit-controller=1.3.14-1noble.20261109.090520
+            dpkg-query -W ros-jazzy-nav2-regulated-pure-pursuit-controller > review/package.txt
+            test "$(dpkg-query -W -f=\${Version} ros-jazzy-nav2-regulated-pure-pursuit-controller)" = 1.3.14-1noble.20261109.090520
+            source /opt/ros/jazzy/setup.bash
+            cmake -S Ch13/evidence/section_13_8_repair/v51_goal_geometry -B /tmp/w08-carrot
+            cmake --build /tmp/w08-carrot -j2
+            /tmp/w08-carrot/rpp_geometry_probe review/input.txt > review/native.txt
+          ' 2>&1 | tee review/console.log
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" review
+          python3 Ch13/scripts/review_w08_terminal_approach.py --out review --review
+      - name: Record manifest
+        if: always()
+        run: |
+          mkdir -p review
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" review
+          cd review
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch13-w08-terminal-geometry-${{ github.run_id }}
+          path: review/
+          retention-days: 14
