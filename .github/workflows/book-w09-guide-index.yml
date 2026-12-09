@@ -1,0 +1,57 @@
+name: Book W09-R05 current guide index
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'ci/book_w09_guide_index.py'
+      - '.github/workflows/book-w09-guide-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+            Ch01/docs
+            Ch02/docs
+            Ch03/docs
+            Ch04/docs
+            Ch05/docs
+            Ch06/docs
+            Ch07/docs
+            Ch08/docs
+            Ch09/docs
+            Ch10/docs
+            Ch11/docs
+            Ch12/docs
+            Ch13/docs
+            Ch14/docs
+            docs/reports/book_wsl2_reproducibility
+      - name: Read all 110 registered guides and index both fence types
+        run: |
+          set -eo pipefail
+          OUT=ci-results/book-w09-guide-index
+          mkdir -p "$OUT"
+          git rev-parse HEAD > "$OUT/source_sha.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m py_compile ci/book_w09_guide_index.py
+          python3 ci/book_w09_guide_index.py "$OUT" | tee "$OUT/console.log"
+          sha256sum ci/book_w09_guide_index.py > "$OUT/script.sha256"
+      - name: Preserve original static index
+        if: always()
+        run: |
+          cd ci-results/book-w09-guide-index
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: book-w09-guide-index-${{ github.run_id }}
+          path: ci-results/book-w09-guide-index/
+          retention-days: 14
+          if-no-files-found: error
