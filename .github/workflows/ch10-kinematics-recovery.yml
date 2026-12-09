@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G05 actual Gazebo single-leg and standing verification
+      - name: G06 actual Gazebo gait and stop verification
         shell: bash
         run: |
           set -euo pipefail
@@ -55,8 +55,8 @@ jobs:
               cd /work/Ch10/ros2_ws
               timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
               cd /work
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g05_physics.sh single
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g05_physics.sh stand
+              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
+              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
