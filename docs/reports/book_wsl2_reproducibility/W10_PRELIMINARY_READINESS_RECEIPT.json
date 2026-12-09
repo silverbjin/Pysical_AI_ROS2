@@ -6,7 +6,7 @@
   "gates": {
     "A01": {
       "status": "HOLD",
-      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding."
+      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair."
     },
     "A02": {
       "status": "HOLD",
@@ -18,11 +18,11 @@
     },
     "A04": {
       "status": "HOLD",
-      "evidence": "existing W03/W04 selected result JSON reaccessed; vendor RED preserved, representative current reader GUI→safe closure→next lab and independent residual check not run"
+      "evidence": "existing W03/W04 selected result JSON reaccessed; vendor RED preserved, representative current reader GUI→safe closure→next lab and independent residual check not run W08 CI owned residual 0 and lock free; engine ERROR during required mission, not post-function vendor RED; native GUI/next lab still NOT_RUN."
     },
     "A05": {
       "status": "PRESERVED_NOT_FINAL_AUDIT",
-      "evidence": "historical educational FAIL/functional FAIL/RED remain distinct, no post-hoc reclassification"
+      "evidence": "historical educational FAIL/functional FAIL/RED remain distinct, no post-hoc reclassification R02 functional FAIL and diagnostic-only CI PASS explicitly separate."
     },
     "A06": {
       "status": "HOLD_FINAL_SCOPE_AND_RIGHTS",
@@ -54,82 +54,65 @@
     },
     "note": "reader difference includes 62 Ch10 docs/recovery entries and guide revisions; existing scoped Ch10 publication not repeated; internal receipts/recovery materials and CI-only scripts not automatically published; check actual diff and scope again after final PIN; no raw model/proof/log archive distribution without rights/approval"
   },
-  "active_ci": {
-    "status": "FAIL_PHYSICAL_FORBIDDEN_CONTACT",
-    "run_id": 48242271555,
-    "job_id": 148091988778,
-    "source_pin": "ad0e75b9830380f19ac06cb76dc0974190cbf7cd",
-    "started_utc": "2026-12-09T06:15:14Z",
-    "terminal_utc": "2026-12-09T06:23:18Z",
-    "conclusion": "failure",
-    "artifact_id": 16255830741,
-    "artifact_bytes": 17056083,
-    "archive_sha256": "5fdeece272df0030168fe83b7303bbf478cfabb7014dd6dfc2febf0dfbbb5113",
-    "independent_zip_crc": "PASS",
-    "independent_inner_sha256": "84/84",
-    "source_sha_match": true,
-    "scope": "Linux CI ordinary Level2 Basic only, not native WSL2",
-    "install": "PASS_9_PACKAGES_ASSETS94_BT14_ROSDEP_PIP",
-    "staging": "PASS_407_SOURCE_94_ASSETS",
-    "source_manifest_sha256": "f4199ebc6583ba2ad51072cd8ba1ca49475fc3e380ba18084c6be3fcbf010a7f",
-    "scenario_sha256": "46de368012c0baec68c11bc26a8c2a8151a142c59cb3e9fbc719990468b4b2b5",
-    "case_uuid": "f7769d4c-c19e-47da-96da-d7781072df62",
-    "basic_result": "FAIL",
-    "sim_s": 93.44,
-    "wall_s": 120.336696608,
-    "survey": "PASS",
-    "ramp_max_contact_N": 221.915723,
-    "initial_rgbd_target": "PASS",
-    "final_find": "FAIL",
-    "target": [
-      2.2000588633514795,
-      1.0000545736618327,
-      0
-    ],
-    "post_release_pose_samples": 6420,
-    "closest_xy_m": 0.0039784579,
-    "closest_xy_yaw_rad": 0.2336346,
-    "min_yaw_rad": 0.03961275,
-    "min_yaw_xy_m": 0.022734291,
-    "xy_within_15mm_samples": 187,
-    "both_xy_yaw_samples": 0,
-    "final_xy_error_m": 0.3686463405,
-    "collision_warnings": 28,
-    "primary_error": "RuntimeError: pick forbidden contact:RR_calf:world:WAITING",
-    "exact_geometry": "UNRESOLVED",
-    "subsequent_error": "NAV_INPUT_TIMEOUT; navigation terminal 5",
-    "engine": "ERROR",
-    "normal_shutdown_requested": false,
-    "thread_join": true,
-    "launch_exit": 0,
-    "engine_child_exit": 1,
-    "clean_children": 10,
-    "residual_owned_processes": [],
-    "engine_lock_free": true,
-    "bag_closed": true,
-    "owner_actual": "NOT_RUN",
-    "history_preserved": true,
-    "source_comparison": {
-      "historical_pin": "e16e6886954ad472f65971c4b19502844d0e4d43",
-      "identical_blobs": 406,
-      "total": 407,
-      "only_difference": "Ch13/scripts/reuse_13_7/prepare_bt_deps.sh",
-      "old_blob": "ee8fc6cd4e7e882fe316fba4922593bcba112a0b",
-      "new_blob": "788c0f294fc13f21c0e0569c7597262cd2ba253c"
-    },
-    "nav2_comparison": {
-      "historical": "1.3.13",
-      "current": "1.3.14",
-      "rpp_and_simple_goal_checker_source_identical": true,
-      "version_causality": "NOT_PROVEN"
-    },
-    "historical_level2_pass": "PRESERVE_SCOPED_NOT_CURRENT",
-    "next": "W08_BASIC_CONTACT_GEOMETRY_OFFLINE_DIAGNOSIS",
-    "receipt": "W08_BASIC_READER_CI_R02_TERMINAL_RECEIPT.json"
-  },
+  "active_ci": null,
   "owner_acceptance": false,
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "WAIT_W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_JOIN"
+  "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+  "latest_completed_ci": {
+    "status": "PASS_OFFLINE_DIAGNOSTIC_ONLY",
+    "run_id": 48249955053,
+    "source_pin": "8a5d01dfa70b73cad10e246eee6e3fc60b22b573",
+    "started_utc": "2026-12-09T07:11:55Z",
+    "terminal_utc": "2026-12-09T07:12:30Z",
+    "conclusion": "success",
+    "artifact_id": 16258800404,
+    "artifact_bytes": 10850,
+    "archive_sha256": "83ea27a753b960e1496bacc91bd5a326471e6523a9d5140801a27681070b2c67",
+    "independent_zip_crc": "PASS",
+    "archive_sha_match": true,
+    "member_sha256": {
+      "assets.json": "2c6fd197ea314b4032fc2f185000c7fcee5a0bbaf50924dd715a95dbcbd807e3",
+      "diagnosis.json": "1be24e210946a9107d0140d515296bac7c316a3c4ac9d74914e3585b66950de3",
+      "input-artifact.json": "c521faddfdce3e961954f2e4de3f0c2247d05423a8e529c5dab3598a5303c67e",
+      "input-hashes.log": "5bae8b2a08f9e602c735c668368952f0fd8bc9eb2e95118a5a5b2169e2730823",
+      "source_sha.txt": "e8d34a58e160319a73a0a31c9b1f634a5f2f3809033b0e954b4b9618923a7685"
+    },
+    "input_run": 48242271555,
+    "input_artifact": 16255830741,
+    "input_hash_lines": 84,
+    "source_verified": 407,
+    "asset_verified": 94,
+    "samples": 1175,
+    "first_sim_s": 93.20199999996419,
+    "last_sim_s": 95.54999999995871,
+    "candidate": {
+      "robot_body": "RR_calf",
+      "world_geom": "reuse_table_leg_1",
+      "contacts": 1,
+      "robot_geom_id": 77,
+      "world_geom_id": 8,
+      "distance_m": 0.0009480669819860511
+    },
+    "limitations": "positive contact distance; not penetration. Geometry-only reconstruction of saved poses; original actuator PD and exact failure-step state not reproduced.",
+    "exact_original_contact": "NOT_PROVEN",
+    "mission_reexecuted": false,
+    "physical_acceptance": "FAIL_PRESERVED",
+    "owner_actual": "NOT_RUN",
+    "receipt": "W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_RECEIPT.json",
+    "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
+  },
+  "blockers": {
+    "W08": "Current Basic physical failure remains; causal repair or verified safe supported scope required, no criterion change",
+    "W09_R01": "Ch10 independent raw archive/command JOIN remains",
+    "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
+    "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
+    "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending",
+    "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
+    "Ch14": "Four historical CI rehearsals rejoined; actual Owner archive reaccess pending",
+    "rights": "Existing model provenance and optional scope HOLD retained"
+  },
+  "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
+  "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json"
 }
