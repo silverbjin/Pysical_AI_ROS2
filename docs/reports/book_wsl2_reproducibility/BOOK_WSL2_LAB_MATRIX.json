@@ -13924,11 +13924,11 @@
         "decision": "Reuse CPU headless exact-pin evidence only; shared inputs/raw archive and guide-specific scope JOIN pending"
       },
       "current_guide_revision": {
-        "source_pin": "dd3185ed3746aa38f5301d9f73c661003234cc6f",
-        "blob": "4a52b05d4f777810697791267ce593dd5633e776",
+        "source_pin": "9b5a218141ad6a893365e3cc7deb6d9797ccf9d4",
+        "blob": "7814b80cbd72726dfdc44522bade11866bddb544",
         "same_as_historical": true,
         "inventory": "PRESENT",
-        "index": "PENDING_BOTH_FENCE_TYPES",
+        "index": "CURRENT_BLOB_METADATA_JOIN_ONLY",
         "history_preserved": true
       },
       "w09_ch14_source_join": {
@@ -13957,6 +13957,12 @@
         "scope": "SMOKE_ONLY_2048_TRANSITIONS_NOT_WALKING_OR_RELEASE",
         "no_model_load_or_training": true,
         "owner_original_archive": "HOLD"
+      },
+      "w09_current_guide_index_delta": {
+        "receipt": "W08_D07_D08_SOURCE_IDENTITY_AND_ADMISSION_REQUEST_RECEIPT.json",
+        "previous_blob": "4a52b05d4f777810697791267ce593dd5633e776",
+        "current_blob": "7814b80cbd72726dfdc44522bade11866bddb544",
+        "scope": "METADATA_ONLY_EXISTING_HASH_FIX"
       }
     },
     {
@@ -14803,5 +14809,50 @@
     "owner_actual": "NOT_RUN",
     "physical_acceptance": false,
     "next": "W08_D07_REQUIRED_GAP_JOIN_AND_D08_NATIVE_EXECUTION_ADMISSION"
+  },
+  "w09_d07_d08_admission_review": {
+    "receipt": "W08_D07_D08_SOURCE_IDENTITY_AND_ADMISSION_REQUEST_RECEIPT.json",
+    "report": "W08_D07_D08_SOURCE_IDENTITY_AND_ADMISSION_REQUEST_KO.md",
+    "status": "HOLD_EXACT_NATIVE_ADMISSION_AND_REQUIRED_EVIDENCE",
+    "review_head": "9b5a218141ad6a893365e3cc7deb6d9797ccf9d4",
+    "source_tree_equal": "8/8",
+    "guide_rows": "110/110",
+    "matrix_index_mismatch": 0,
+    "guide_delta": "Ch14/14.9 metadata joined",
+    "host": {
+      "status": "ONLINE",
+      "agent": "0.23.60",
+      "distro": "Ubuntu 24.04.5 LTS",
+      "version": 2,
+      "nonroot_uid": 1000,
+      "read_only_preflight": "PASS",
+      "script_run": "DISABLED",
+      "allowlist_count": 32,
+      "exec_max_s": 600,
+      "trusted_fetch_hosts": 0,
+      "session_gui": "NOT_VERIFIED",
+      "fresh_os": "NOT_RUN",
+      "jobs_and_process_isolation": "NOT_VERIFIED_FOR_DISPATCH"
+    },
+    "native_candidate": {
+      "status": "DATA_ONLY_PENDING_EXACT_SUPPORTED_ROUTE_AND_APPROVAL",
+      "scope": "W08 Ch13.8 Level2 Basic, no Full/Pick/Level3 or new training",
+      "source_pin": "e32391299dac032120ddf31e45ae29d2cbdc9e65",
+      "guide": {
+        "path": "Ch13/docs/START_HERE_13_8_KO.md",
+        "blob": "1646cea123428ab8a31a7aa55fd02040ffe744e8"
+      },
+      "runner": {
+        "path": "Ch13/scripts/verify_w08_reader_basic.sh",
+        "blob": "4f668f9ce9ef8a87f439473e263a65758878b450"
+      },
+      "prerequisite": "ordinary reader installation (not CI-only root wrapper), isolated workspace, exact source and 94 assets; supported task-specific route, explicit scope approval, process/lock/GUI preflight; split install and runtime by effective bounds; no automatic retry",
+      "approval_reference": null,
+      "supported_route_reference": null,
+      "dispatch": "NOT_RUN",
+      "new_runner": false,
+      "security_policy_change": false
+    },
+    "next": "W08_D08_EXACT_NATIVE_ADMISSION_AND_W09_REQUIRED_RAW_EVIDENCE_JOIN"
   }
 }
