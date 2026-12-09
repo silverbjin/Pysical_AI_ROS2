@@ -5,9 +5,9 @@
   "baseline_sha": "71010265a3b809b1105f4717fff0a1bace5be8c2",
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
-  "stage": "G06",
-  "status": "G06_DYNAMIC_PHYSICS_SCOPED_PASS_FORCE_PENDING",
-  "next": "WAIT_G06_FORCE_CI_TERMINAL_JOIN",
+  "stage": "G07",
+  "status": "G06_CI_PHYSICAL_SCOPE_PASS_G07_FINAL_INTEGRATION_READY",
+  "next": "READY_G07_G08_INTEGRATED_STATIC_CI",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -56,14 +56,18 @@
     "G06_PREVIEW_AND_MISSION_PHYSICS_SCOPED_PASS",
     "G07_QUALIFIED_PROFILE_GUIDE_COMMANDS",
     "G06_FORCE_ATTEMPT_01_02_RAW_JOIN",
-    "G08_NATIVE_CANDIDATE_PREPARED_IN_PARALLEL"
+    "G08_NATIVE_CANDIDATE_PREPARED_IN_PARALLEL",
+    "G06_FORCE_ATTEMPT_03_RAW_JOIN",
+    "G06_10N_50N_DISTURBANCE_EXPERIMENT_SCOPED_PASS",
+    "G08_NATIVE_STATIC_PREPARATION_RAW_JOIN"
   ],
   "pending": [
     "G03_G08",
-    "G06_PERTURBATION_10N_50N",
     "G07_FINAL_GUIDE_PHYSICAL_EVIDENCE_JOIN",
     "G07_ACTUAL_GUI_G08",
-    "G08_NATIVE_STATIC_ADMISSION_AND_FINAL_SOURCE_JOIN"
+    "G08_NATIVE_STATIC_ADMISSION_AND_FINAL_SOURCE_JOIN",
+    "G07_INTEGRATED_STATIC_RAW_JOIN",
+    "G08_WSL2_NATIVE_GUI_FINAL_BATCH"
   ],
   "historical": {
     "hold_rows": 8,
@@ -76,7 +80,7 @@
   "gates": {
     "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-    "L2": "G05_AND_G06_DYNAMIC_PHYSICS_SCOPED_PASS_FORCE_PENDING",
+    "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
     "L3": "NOT_RUN",
     "L4": "NOT_RUN"
   },
@@ -637,14 +641,6 @@
     "locomotion_crouch_m": 0.06,
     "locomotion_x_bias_m_s": 0.15
   },
-  "active_ci": {
-    "run_id": 48198034917,
-    "source_sha": "6f136785e332b4e60c60d1c8b052d619d74c5542",
-    "branch": "feat/ch10-g06-force-prep",
-    "status": "IN_PROGRESS_AT_LAST_QUERY",
-    "scope": "G06_FORCE_10N_50N_GENERIC_SUBSCRIBER_READY_FIX",
-    "join_required": true
-  },
   "ci_force_attempts": [
     {
       "run_id": 48197008803,
@@ -674,6 +670,15 @@
       "cleanup_ack": true,
       "remaining_owned_groups": false,
       "shutdown_red": false
+    },
+    {
+      "run_id": 48198034917,
+      "source_sha": "6f136785e332b4e60c60d1c8b052d619d74c5542",
+      "job_id": 147942855998,
+      "artifact_id": 16234881971,
+      "artifact_sha256": "6a1780057e2124794d24efbdaf7006a6bdf8a33615eb53a99260119ff60d69e8",
+      "conclusion": "success",
+      "scope": "10N/50N experiment; 50N posture abort preserved"
     }
   ],
   "g08_preparation": {
@@ -682,6 +687,66 @@
     "run_id": 48198197977,
     "status": "STATIC_CI_IN_PROGRESS",
     "scope": "native batch source preparation only; actual SentinelX not run",
-    "join_required": true
+    "join_required": true,
+    "static_evidence": {
+      "run_id": 48198197977,
+      "artifact_id": 16233704892,
+      "artifact_sha256": "edea7e97a40dfc4d94ee7e8e5065f6caeb96c35bc35a4317a8146d57c489ad6a",
+      "status": "STATIC_SCOPED_PASS",
+      "source_sha": "c2b94068a6d7615b817f36b86d560606c73b0a01",
+      "limitation": "shell syntax only; diff exit-code/window comparator flaw identified during review, requires integrated correction"
+    }
+  },
+  "ci_force": {
+    "run_id": 48198034917,
+    "job_id": 147942855998,
+    "source_sha": "6f136785e332b4e60c60d1c8b052d619d74c5542",
+    "artifact_id": 16234881971,
+    "artifact_sha256": "6a1780057e2124794d24efbdaf7006a6bdf8a33615eb53a99260119ff60d69e8",
+    "scope": "actual bounded force-command experiment, not independent force sensor or robustness acceptance",
+    "force10": {
+      "force_N": 10,
+      "duration_sim_s": 0.2,
+      "receipt_sha256": "4e7bfa3c4998c001a18330d3339e07d10f8ffd9ca497a7fd56bc3b2b89e1efdb",
+      "raw_sha256": "ace8d5c3be1232f58bed9699a52661a329f3f28b8c24edb7671e2574e7affea4",
+      "wire_sha256": "1dd0304259b7f0277d4561dec1647e926535fc312a0939ee968c10e7289f30b8",
+      "samples": 95,
+      "impulse_samples": 7,
+      "post_samples": 88,
+      "min_base_z_m": 0.4230271222982547,
+      "max_tilt_deg": 0.6864423683216835,
+      "max_lateral_displacement_m": 0.01624284776016607,
+      "peak_lateral_speed_m_s": 0.11142291665902997,
+      "outcome": "NO_POSTURE_ABORT_IN_OBSERVED_WINDOW"
+    },
+    "force50": {
+      "force_N": 50,
+      "duration_sim_s": 0.2,
+      "receipt_sha256": "b0e90d12e572a3eeccd8b860d4521d22bf52cebd2590b4c035eb41836eaf3de9",
+      "raw_sha256": "5efe5124f53145c06c79dfad3d6413ed572c6361bf6c5de587cad88a3b311d45",
+      "wire_sha256": "e7503eb5be120518e7eb14d3748b96f40845af4f80a20afebba669948613d594",
+      "samples": 28,
+      "impulse_samples": 7,
+      "post_samples": 21,
+      "min_base_z_m": 0.39144452551363995,
+      "max_tilt_deg": 29.523095416779665,
+      "max_lateral_displacement_m": 0.301854478636978,
+      "peak_lateral_speed_m_s": 0.5756963102182721,
+      "outcome": "POSTURE_ABORT_RESET_REQUIRED",
+      "fall_pause_ack": true,
+      "pause_request_sim": 25.484,
+      "pause_ack_sim": 25.703
+    },
+    "both": {
+      "native_wire": true,
+      "step_ack": true,
+      "force_clear_publish": true,
+      "server_stop_ack": true,
+      "remaining_owned_groups": false,
+      "shutdown_red": false,
+      "force_sensor_measurement": false,
+      "robustness_claim": false
+    },
+    "chapter_accepted": false
   }
 }
