@@ -73,6 +73,6 @@ PY
 - `update(dt)`는 시간만 갱신하며 반환값은 None이다. 반드시 `get_leg_states()`에서 `(phase,is_swing)`을 받는다. 큰 dt는 modulo, 음수·비유한 dt는 거부한다.
 - G03에서 네 gait의 400개 위상 샘플/패턴 및 duty를 확인했다. 접촉은 물리 검수와 분리한다.
 
-> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
-> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.

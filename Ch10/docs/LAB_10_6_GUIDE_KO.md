@@ -74,8 +74,8 @@ ros2 service list -t | grep set_gait || true
 - Gazebo와 단일 `trot_controllerFSM`를 시작하고 STAND 확인 후 `ros2 service call /set_gait my_robot_interfaces/srv/SetGait "{gait_name: pace}"` 및 `ros2 topic echo /trot_controller/state`로 requested/active를 구분한다. `bound`와 `crawl`도 같은 방법으로 정지 상태에서 구성만 확인한다. 서비스 성공이 실제 물리 동적 보행 PASS는 아니다.
 - 비트롯 동적 보행은 별도 실제 검수 없으면 NOT_RUN으로 유지한다.
 
-> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
 > R05의 보정 프로파일은 trot 전용 검증 결과입니다. gait 전환 구성 실습에서는 기본값과 zero Twist를 사용하며 동적 pace/bound/crawl 성공을 주장하지 않습니다.
 
-> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.
