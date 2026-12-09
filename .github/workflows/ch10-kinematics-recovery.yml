@@ -1,8 +1,8 @@
-name: Ch10 recovery — isolated kinematics
+name: Ch10 G07 — educational viewer scoped preparation
 on:
   push:
     branches:
-      - feat/ch10-kinematics-gait-recovery
+      - feat/ch10-g07-viewer-prep
     paths:
       - '.github/workflows/ch10-kinematics-recovery.yml'
       - 'Ch10/qa/recovery/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   kinematics:
-    if: github.ref == 'refs/heads/feat/ch10-kinematics-gait-recovery'
+    if: github.ref == 'refs/heads/feat/ch10-g07-viewer-prep'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G06 actual Gazebo gait and stop verification
+      - name: G07 headless viewer and installed phase CLI
         shell: bash
         run: |
           set -euo pipefail
@@ -52,11 +52,23 @@ jobs:
               OUT=/work/ci-results/ch10
               xacro Ch10/ros2_ws/src/my_quadruped_bot/urdf/robot.urdf.xacro > "$OUT/robot.urdf"
               check_urdf "$OUT/robot.urdf" | tee "$OUT/check_urdf.txt"
+              if ! python3 -c "import matplotlib"; then
+                apt-get update -qq
+                DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-matplotlib
+              fi
+              python3 -c "import matplotlib,numpy;print(matplotlib.__version__,numpy.__version__)" | tee "$OUT/viewer_versions.txt"
+              export MPLBACKEND=Agg
               cd /work/Ch10/ros2_ws
+              python3 test_ik.py --urdf "$OUT/robot.urdf" --save "$OUT/ik.png" --no-show | tee "$OUT/ik.log"
+              python3 test_ik_interactive.py --urdf "$OUT/robot.urdf" --save "$OUT/ik_interactive.png" --no-show --self-test | tee "$OUT/ik_interactive.log"
+              python3 test_trajectory.py --save "$OUT/trajectory.png" --no-show | tee "$OUT/trajectory.log"
+              test -s "$OUT/ik.png" && test -s "$OUT/ik_interactive.png" && test -s "$OUT/trajectory.png"
               timeout 180s colcon build --symlink-install --packages-up-to my_quadruped_bot | tee "$OUT/colcon.log"
-              cd /work
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh preview
-              timeout --signal=TERM --kill-after=15s 250s bash Ch10/qa/recovery/run_g06_gait.sh mission
+              set +u
+              source install/setup.bash
+              set -u
+              timeout 15s ros2 run my_quadruped_bot gait_planner | tee "$OUT/gait_cli.log"
+              grep -Fq FL "$OUT/gait_cli.log"
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()
