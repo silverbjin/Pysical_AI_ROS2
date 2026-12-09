@@ -1,0 +1,5 @@
+# W09 R01 명령 계약과 Ch14 bootstrap 차등 검수
+- Ch10 8개 현행 가이드를 기존 실제 G08, G05/G06, G04·gait numerical CI 소스와 대조했다. 기존 L4 인수 재실행 없음. 10.5/10.8의 4개 명시적 trot parameter 값 동일, 10.7 50Hz 원래 진입점/alpha/gait_type 계약 일치. 물리 시험의 별도 fixture와 일반 launch 차이, 수동 GUI·fresh OS·비트롯·50N 복구 제한 유지. 원본 아카이브 독립 회수는 host offline으로 HOLD.
+- Ch14 기존 Owner PIN 6c458e345236b124c9aa60f65788f35cfed74e62 대비 15개 직계 자산 중 12개 동일, 변경 README/docs/evidence만. bootstrap은 Ch14 sparse checkout/정확한 PIN/자체 bytes cmp, verify는 Ch14만 마운트한다. 변경된 공용 CI 경로를 Owner 실행 입력으로 간주하지 않는다. 원래 4개 CI rehearsal과 Owner 제한 인수 유지.
+- Ch14.9 간략 build 명령은 기존 정식 G09 안내와 달리 실행 전 다운로드 SHA256 검증 누락. 제품 코드 및 PIN 변경 없이 정식 SHA256/HTTPS 제한/timeout과 고유 temp 파일을 사용하도록 수정. 기존 파일을 덮지 않고 hash mismatch면 bash 실행 금지. local bash -n PASS 및 가짜 curl의 변조된 파일 실행 차단 fixture rc1 확인. 실제 네트워크/Docker/WSL2 재실행 또는 신규 OS 인수 아님.
+- 진행 중 W08 격리 CI 48257744252/job148143560907, PIN 8a398d616de85ec61c046bc5196b489ec7df5754; static fixture PASS, runtime terminal 미확정. W10 최종 준비에 앞서 실제 WSL2 검수 필요. 원고/Owner 원본/권리 공백 및 모든 기존 판정 보존.

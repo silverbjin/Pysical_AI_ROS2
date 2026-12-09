@@ -16,11 +16,18 @@ WSL2 Ubuntu24.04 x86_64, Python3.12, Docker Engine 또는 Docker Desktop WSL int
 ## 실행 방법
 정확한 고정 검수 SHA는 아래와 같다. 전체 실행 및 다운로드 해시 검증은 G09_WSL2_OWNER_ACCEPTANCE_KO.md 참조. 기존 Git 작업공간 수정하지 않는다.
 ```bash
-PIN=6c458e345236b124c9aa60f65788f35cfed74e62
-curl -fsSLo "$HOME/ch14-bootstrap.sh" "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$PIN/Ch14/scripts/bootstrap.sh"
-CH14_SOURCE_SHA="$PIN" bash "$HOME/ch14-bootstrap.sh" --profile cpu --headless --check build
+(
+  set -euo pipefail
+  cd "$HOME"
+  PIN=6c458e345236b124c9aa60f65788f35cfed74e62
+  BOOT="$(mktemp "$HOME/ch14-bootstrap-$PIN.XXXXXX")"
+  curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 15 --max-time 90 \
+    "https://raw.githubusercontent.com/silverbjin/Pysical_AI_ROS2/$PIN/Ch14/scripts/bootstrap.sh" -o "$BOOT"
+  printf '%s  %s\n' '0939ce653d896fb84a381e494600d77ce1cbbafd95e4aa86618cff33b7c2e30f' "$BOOT" | sha256sum -c -
+  CH14_SOURCE_SHA="$PIN" bash "$BOOT" --profile cpu --headless --check build
+)
 ```
-build는 6개 package clean install-space 검수이며 실제 센서 실행을 의미하지 않는다. 실제 A는 --check perception --acknowledge-assets (AGPL과 3D asset 사용 조건 확인 후); B는 --check mujoco 또는 gazebo --reuse /absolute/original-G07.zip --enable-sim-control. all은 세 실제 경로와 build를 각각 1회 순차 수행하며 두 승인 옵션과 원본 ZIP 필수. --gui는 지원하지 않으며 조용히 headless로 변경하지 않는다. --check build는 CPU install-only. 14.1~14.8의 개별 manual command는 기존 가이드의 범위를 참조한다. run_lab.sh 14.n --guide는 가이드 조회, 실행 성공이 아님. 자동 실행은 14.4, 14.8, 14.9에 한정.
+다운로드 직후 SHA256 불일치 또는 실패 시 실행하지 않는다. 새 임시 파일을 사용하여 기존 bootstrap 파일을 덮지 않는다. build는 6개 package clean install-space 검수이며 실제 센서 실행을 의미하지 않는다. 실제 A는 --check perception --acknowledge-assets (AGPL과 3D asset 사용 조건 확인 후); B는 --check mujoco 또는 gazebo --reuse /absolute/original-G07.zip --enable-sim-control. all은 세 실제 경로와 build를 각각 1회 순차 수행하며 두 승인 옵션과 원본 ZIP 필수. --gui는 지원하지 않으며 조용히 headless로 변경하지 않는다. --check build는 CPU install-only. 14.1~14.8의 개별 manual command는 기존 가이드의 범위를 참조한다. run_lab.sh 14.n --guide는 가이드 조회, 실행 성공이 아님. 자동 실행은 14.4, 14.8, 14.9에 한정.
 ## 증거·판정
 G07 원본 artifact 15090667475 ZIP SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d. Actions 보존 기간 30일: 원본은 허용된 로컬 저장소에 보관. 만료/해시 오류 시 BLOCKED; 재학습 없음. 출력 evidence.tar.gz와 .sha256을 제출한다. 0은 요청한 경로만 성공, 2는 BLOCKED, 130 취소, 기타 실패. owner-result의 WSL2_OWNER_REVIEW_REQUIRED는 사용자 L3 자동 PASS가 아니다. 소스/스크립트 SHA, 실제 로그, 결과, 해시를 검토한 뒤 승인한다. GUI 품질은 별도 기록. 
 ## 학습 과제

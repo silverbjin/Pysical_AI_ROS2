@@ -171,7 +171,9 @@
     "W08_BASIC_R02_TERMINAL_RAW_JOIN_84_OF_84_INSTALL_PASS_PHYSICAL_FAIL",
     "W08_BASIC_OFFLINE_CONTACT_GEOMETRY_407_SOURCE_94_ASSETS_1175_POSES_JOIN",
     "W08_BASIC_R02_CAUSAL_TRAJECTORY_OFFLINE_JOIN",
-    "W09_R01_CH10_4_HISTORICAL_NOTIFICATION_RESULTS_REJOIN"
+    "W09_R01_CH10_4_HISTORICAL_NOTIFICATION_RESULTS_REJOIN",
+    "W09_R01_CH10_8_GUIDE_STATIC_COMMAND_CONTRACT_JOIN",
+    "W09_CH14_BOOTSTRAP_GUIDE_HASH_GAP_REPAIRED_STATIC"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2382,7 +2384,7 @@
         "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
       },
       "isolated_se2": {
-        "status": "CI_CANDIDATE_NOT_EXECUTED",
+        "status": "CI_IN_PROGRESS_STATIC_FIXTURE_PASS",
         "parent": "e56d51ca2343824f47426418fb5db22256984aa2",
         "workflow": ".github/workflows/ch13-w08-isolated-se2.yml",
         "script": "Ch13/scripts/diagnose_w08_isolated_se2.py",
@@ -2403,7 +2405,15 @@
           "jobs": 0
         },
         "sequence": "CI terminal evidence -> causal minimal repair if proven -> actual SentinelX WSL2 -> W10 readiness; actual before W10",
-        "next": "WAIT_W08_ISOLATED_SE2_COMPONENT_CI_TERMINAL_JOIN"
+        "next": "WAIT_W08_ISOLATED_SE2_COMPONENT_CI_TERMINAL_JOIN",
+        "active_ci": {
+          "run_id": 48257744252,
+          "job_id": 148143560907,
+          "pin": "8a398d616de85ec61c046bc5196b489ec7df5754",
+          "status": "IN_PROGRESS",
+          "static_fixture": "PASS",
+          "runtime": "PENDING"
+        }
       }
     }
   },
@@ -3125,6 +3135,16 @@
       "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
       "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
       "scope": "4/4 historical notification terminal results reaccessed, not raw archive"
+    },
+    "ch10_r01_command_join": {
+      "receipt": "W09_R01_CH10_COMMAND_AND_CH14_BOOTSTRAP_DELTA_RECEIPT.json",
+      "report": "W09_R01_CH10_COMMAND_AND_CH14_BOOTSTRAP_DELTA_KO.md",
+      "status": "SCOPED_STATIC_COMMAND_AND_GUIDE_SAFETY_REVIEW"
+    },
+    "ch14_bootstrap_delta": {
+      "receipt": "W09_R01_CH10_COMMAND_AND_CH14_BOOTSTRAP_DELTA_RECEIPT.json",
+      "report": "W09_R01_CH10_COMMAND_AND_CH14_BOOTSTRAP_DELTA_KO.md",
+      "status": "SCOPED_STATIC_COMMAND_AND_GUIDE_SAFETY_REVIEW"
     }
   },
   "ch10_l4_integration": {
@@ -3384,11 +3404,11 @@
       },
       "A02": {
         "status": "HOLD",
-        "evidence": "110/110 guide paths, 522 fenced blocks, 1327 candidates; third proof located but bytes unavailable, full manuscript comparison NOT_RUN"
+        "evidence": "110/110 guide paths, 522 fenced blocks, 1327 candidates; third proof located but bytes unavailable, full manuscript comparison NOT_RUN Ch14.9 pre-execution bootstrap checksum guide corrected; manuscript semantic comparison remains NOT_RUN."
       },
       "A03": {
         "status": "HOLD",
-        "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD."
+        "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD. Ch10 8/8 static command scope and Ch14 runtime tree identity reviewed; original owner archive joins pending."
       },
       "A04": {
         "status": "HOLD",
@@ -3428,12 +3448,19 @@
       },
       "note": "reader difference includes 62 Ch10 docs/recovery entries and guide revisions; existing scoped Ch10 publication not repeated; internal receipts/recovery materials and CI-only scripts not automatically published; check actual diff and scope again after final PIN; no raw model/proof/log archive distribution without rights/approval"
     },
-    "active_ci": null,
+    "active_ci": {
+      "run_id": 48257744252,
+      "job_id": 148143560907,
+      "pin": "8a398d616de85ec61c046bc5196b489ec7df5754",
+      "status": "IN_PROGRESS",
+      "static_fixture": "PASS",
+      "runtime": "PENDING"
+    },
     "owner_acceptance": false,
     "developer_main_changed": false,
     "reader_changed": false,
     "new_paid_resources": 0,
-    "next": "WAIT_W08_ISOLATED_SE2_COMPONENT_CI_TERMINAL_JOIN",
+    "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
     "latest_completed_ci": {
       "status": "PASS_OFFLINE_DIAGNOSTIC_ONLY",
       "run_id": 48249955053,
@@ -3479,12 +3506,12 @@
     },
     "blockers": {
       "W08": "Turn translation / tolerance exit established; unique repair not proven; isolate response before mission retry.",
-      "W09_R01": "4/4 historical job notification results rejoined; independent raw archive/command JOIN remains.",
+      "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
       "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
       "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
       "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending",
       "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
-      "Ch14": "Four historical CI rehearsals rejoined; actual Owner archive reaccess pending",
+      "Ch14": "12/15 unchanged runtime/support children; fixed bootstrap hash pre-exec guide gap; existing four Linux artifacts reused; Owner original archive HOLD.",
       "rights": "Existing model provenance and optional scope HOLD retained"
     },
     "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
