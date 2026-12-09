@@ -77,40 +77,10 @@ PY_SOURCE
 아래 블록을 **책 저장소 루트**에서 실행한다. 기존 폴더가 있으면 읽기 전용으로 검증만 한다. 부분 다운로드나 hash 불일치는 중단하며 기존 파일을 자동 덮어쓰지 않는다.
 
 ```bash
-python3 - <<'PY_ASSETS'
-from pathlib import Path, PurePosixPath
-from urllib.request import urlopen
-from urllib.parse import quote
-import hashlib, json
-repo = Path.cwd().resolve()
-lock = json.loads((repo/'Ch13/dependencies/section_13_5_reuse.lock.json').read_text())
-target = repo.parent/'upstream-iit-locomanipulation-d010212'
-existing = target.exists()
-if not existing:
-    target.mkdir()
-base = 'https://raw.githubusercontent.com/iit-DLSLab/locomanipulation-teleop-isaaclab/'
-for row in lock['files']:
-    rel = PurePosixPath(row['path'])
-    assert not rel.is_absolute() and '..' not in rel.parts
-    destination = target.joinpath(*rel.parts)
-    if existing:
-        assert destination.is_file(), f'기존 폴더에 파일 누락: {rel}'
-        data = destination.read_bytes()
-    else:
-        with urlopen(base+lock['upstream']['commit']+'/'+quote(str(rel), safe='/'), timeout=60) as response:
-            data = response.read(row['bytes']+1)
-        assert len(data) == row['bytes'], str(rel)
-        assert hashlib.sha256(data).hexdigest() == row['sha256'], str(rel)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with destination.open('xb') as stream:
-            stream.write(data)
-    assert len(data) == row['bytes'], str(rel)
-    assert hashlib.sha256(data).hexdigest() == row['sha256'], str(rel)
-print('ASSET_HASH_PASS', len(lock['files']), target)
-PY_ASSETS
+python3 Ch13/scripts/prepare_locked_upstream.py
 ```
 
-기대 출력은 `ASSET_HASH_PASS 94 .../upstream-iit-locomanipulation-d010212`다. 중간 다운로드 실패로 폴더가 불완전해졌다면 부분 결과를 보존·확인하고 새 상위 실습 위치에서 다시 준비한다. Git LFS pointer나 다른 버전의 파일도 hash 검사에서 걸러진다.
+기대 출력은 `ASSET_HASH_PASS 94 .../upstream-iit-locomanipulation-d010212`다. 기존 Windows 체크아웃에서 고정된 일부 텍스트 파일은 CRLF 줄바꿈을 포함한다. 원격 Git raw의 LF 파일은 알려진 텍스트 유형이고 **CRLF 복원 후 기존 byte 수와 SHA256이 모두 정확히 일치하는 경우에만** 복원한다. 바이너리·모델 가중치는 변경하지 않으며 Lock 기준을 바꾸지 않는다. 기존 폴더는 쓰지 않고 검증만 한다. 별도 확인은 `python3 Ch13/scripts/prepare_locked_upstream.py --verify-only`로 수행한다. 중간 다운로드 실패로 폴더가 불완전해졌다면 부분 결과를 보존·확인하고 새 상위 실습 위치에서 다시 준비한다. Git LFS pointer나 다른 버전의 파일도 hash 검사에서 걸러진다.
 
 ### 준비 4. 추론 Python 환경 만들기
 

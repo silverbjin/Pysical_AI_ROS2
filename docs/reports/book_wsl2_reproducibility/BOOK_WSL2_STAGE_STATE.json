@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_UPSTREAM_ASSET_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -148,7 +148,9 @@
     "BOOK_GAZEBO_VENDOR_POST_FUNCTION_SHUTDOWN_GATE_NARROW_REVISION_25_ROWS",
     "W07_GAZEBO_VENDOR_RED_DISPOSITION_LINKED_W09_R04",
     "W07_H05_NON_SHUTDOWN_SCOPE_REVIEW_AND_SOURCE_IMPACT_COMPLETE",
-    "W08_STATIC_SCOPE_RECHECK_UNCHANGED_CH13_TREE"
+    "W08_STATIC_SCOPE_RECHECK_UNCHANGED_CH13_TREE",
+    "W07_H05_DDS_CI_PASS_RAW_13_INDEPENDENT_JOIN",
+    "W08_UPSTREAM_GIT_TREE_94_PATHS_71_SIZE_MISMATCH_6_CRLF_HASH_CONFIRMED"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1286,10 +1288,10 @@
       "manual_guide": "W07_H01_H02_READER_INSTALL_KO.md",
       "receipt": "W07_H02_READER_INSTALL_STATIC_RECEIPT.json",
       "body_sha256": "e19fd83851b98feee8b408be1e6f5dcd721f2a9c0e320d6e13507ab38f40db17",
-      "user_action": "NONE_CI_FIRST",
+      "user_action": "NONE",
       "remote_dispatch": "HOLD_NO_BYPASS",
       "support_status": "USER_RELAYED_GUIDANCE_NO_TECHNICAL_RESOLUTION_OR_CASE_ID",
-      "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+      "next": "H05_FINAL_REQUIRED_DISPOSITION_AND_W08_PREPARATION",
       "actual_install": "PASS_SCOPED_READER_EDITABLE_INSTALL_ROSDEP_BUILD_ABI",
       "owner_install_attempts": 2,
       "actual_receipt": "W07_H03_READER_INSTALL_R02_RECEIPT.json",
@@ -1461,7 +1463,9 @@
       "W07_complete": false,
       "W08_transition": false,
       "scoped_r2": 7,
-      "scoped_r3": 5
+      "scoped_r3": 5,
+      "current_disposition": "SCOPED_ACTUAL_AND_CI_JOIN_COMPLETE_FINAL_A02_A03_A04_RIGHTS_HOLD",
+      "current_r4": 0
     },
     "h04_remaining": {
       "status": "ACTUAL_CONFIG_AND_FUNCTION_PASS",
@@ -1520,14 +1524,14 @@
         "supported_route": null,
         "actual_runtime": "NOT_RUN"
       },
-      "manual_reader_next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+      "manual_reader_next": "H05_FINAL_REQUIRED_DISPOSITION_AND_W08_PREPARATION",
       "remote_next": "N04_SUPPORTED_REMOTE_EXECUTION_ADMISSION_HOLD"
     },
     "h04_ros_reader": {
       "status": "ROS_SHUTDOWN_REPAIR_CONFIRMED_ACTUAL_GAZEBO_VENDOR_SHUTDOWN_RED_PRESERVED",
       "receipt": "W07_H04_READER_WHEEL_REPLAY_ACTUAL_RECEIPT.json",
       "report": "W07_H04_READER_WHEEL_REPLAY_ACTUAL_AND_ROS_ADMISSION_KO.md",
-      "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+      "next": "H05_FINAL_REQUIRED_DISPOSITION_AND_W08_PREPARATION",
       "actual_receipt": "W07_H04_READER_ROS_R01_ACTUAL_RECEIPT.json",
       "repair_report": "W07_H04_ROS_SHUTDOWN_CI_FIRST_KO.md",
       "repair_ci": {
@@ -1606,11 +1610,11 @@
       "actual_repaired_receipt": "W07_H04_READER_ROS_R02_ACTUAL_RECEIPT.json"
     },
     "h05_actual_join": {
-      "status": "H05_SCOPE_REVIEW_COMPLETE_TARGETED_DDS_CI_AND_OTHER_GAPS_PENDING",
+      "status": "H05_SCOPED_EVIDENCE_JOIN_COMPLETE_REMAINING_FINAL_GATE_HOLDS",
       "r4": 0,
       "criteria_unchanged": true,
       "w09_r04_link": "Common shutdown and residual/recovery review; no presumption same root cause, no waiver of A04",
-      "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+      "next": "H05_FINAL_REQUIRED_DISPOSITION_AND_W08_PREPARATION",
       "w08_transition": false,
       "receipt": "W07_H04_READER_ROS_R02_ACTUAL_RECEIPT.json",
       "report": "W07_H05_ACTUAL_EVIDENCE_JOIN_AND_COMMON_SHUTDOWN_RED_KO.md",
@@ -1619,7 +1623,8 @@
         "status": "STANDALONE_GATE_REMOVED_DIAGNOSTIC_RED_PRESERVED",
         "recovery": "W09_R04_PENDING",
         "raw_exit_code": 1
-      }
+      },
+      "dds_receipt": "W07_H05_DDS_PROTECTION_CI_RECEIPT.json"
     },
     "h05_non_shutdown": {
       "receipt": "W07_H05_NON_SHUTDOWN_SCOPE_REVIEW_RECEIPT.json",
@@ -1675,7 +1680,7 @@
         "actual_active_gazebo": 387,
         "actual_shutdown": "MUJOCO_PASS_GAZEBO_VENDOR_RED",
         "remaining": "current exact named command wire and protection fixture evidence; full physical fault injection and Gazebo pause not proven",
-        "ci": "CANDIDATE_NOT_RUN",
+        "ci": "PASS_SCOPED_REAL_DDS_FIXTURE",
         "scope": "real DDS fixture input/output, distinct deterministic no-training policy, stale and skew hold, overrun discard, foreign publisher block; not actual simulator or WSL2; no repeated functional tests"
       },
       "w08": {
@@ -1708,11 +1713,12 @@
       "dds_ci": {
         "run_id": 48228044244,
         "source_pin": "ab01bcf469178f9b22c0c0ed0124128d2cedd4d0",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "url": "https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/48228044244",
         "scope": "targeted real DDS fixture only; no repeated physical runtime or learning",
-        "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN"
+        "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+        "terminal_receipt": "W07_H05_DDS_PROTECTION_CI_RECEIPT.json"
       }
     }
   },
@@ -1833,7 +1839,7 @@
       "tree_equal": true,
       "source_blobs": 407,
       "asset_lock_records": 94,
-      "asset_actual": "HOLD_READ_ONLY_PATH_NOT_ALLOWED",
+      "asset_actual": "HOLD_OWNER_READ_PATH_NOT_ALLOWED_CI_PUBLIC_ASSET_PREPARATION_PENDING",
       "path_denial": "SentinelX file list path_not_allowed; do not bypass or request broad permission",
       "reader_guide": "Ch13/docs/START_HERE_13_8_KO.md",
       "basic_only": true,
@@ -1846,7 +1852,85 @@
         "one Level2 basic reader run after separate supported admission",
         "representative shared mandatory Ch13.2-13.4 gaps"
       ],
-      "remote_dispatch": "HOLD_SEPARATE_ADMISSION"
+      "remote_dispatch": "HOLD_SEPARATE_ADMISSION",
+      "new_blocker": "W08_FRESH_RAW_LF_VS_LOCKED_CRLF"
+    },
+    "asset_eol_repair": {
+      "receipt": "W08_UPSTREAM_ASSET_EOL_ROOT_CAUSE_AND_CI_ADMISSION.json",
+      "report": "W08_UPSTREAM_ASSET_EOL_REPRODUCIBILITY_KO.md",
+      "date_kst": "2026-12-09",
+      "kind": "FRESH_READER_BLOCKER_FOUND_CI_REPAIR_ADMISSION",
+      "source_pin": "6628c4d443fe098b8a88497885e0df105b397e9b",
+      "upstream_pin": "d010212c3f5c9e6e5542ada61cfdacc19b00f775",
+      "upstream_tree": "dcb386cd0e3a47c9be5c4cf9e568c5e7b39f8ba2",
+      "tree_truncated": false,
+      "asset_paths": 94,
+      "git_tree_size_match": 23,
+      "git_tree_size_mismatch": 71,
+      "total_locked_bytes": 97439027,
+      "confirmed_sample": [
+        {
+          "path": "deploy/config.py",
+          "raw_bytes": 856,
+          "locked_bytes": 886,
+          "lf_count": 30,
+          "raw_hash_match": false,
+          "crlf_hash_match": true
+        },
+        {
+          "path": "deploy/console.py",
+          "raw_bytes": 12723,
+          "locked_bytes": 13013,
+          "lf_count": 290,
+          "raw_hash_match": false,
+          "crlf_hash_match": true
+        },
+        {
+          "path": "robot_model/go2/go2.xml",
+          "raw_bytes": 18548,
+          "locked_bytes": 18842,
+          "lf_count": 294,
+          "raw_hash_match": false,
+          "crlf_hash_match": true
+        },
+        {
+          "path": "robot_model/go2/assets/foot.obj",
+          "raw_bytes": 1144729,
+          "locked_bytes": 1175515,
+          "lf_count": 30786,
+          "raw_hash_match": false,
+          "crlf_hash_match": true
+        },
+        {
+          "path": "LICENSE",
+          "raw_bytes": 1536,
+          "locked_bytes": 1564,
+          "lf_count": 28,
+          "raw_hash_match": false,
+          "crlf_hash_match": true
+        },
+        {
+          "path": "tested_policies/arm_moving_clock/params/agent.yaml",
+          "raw_bytes": 1011,
+          "locked_bytes": 1061,
+          "lf_count": 50,
+          "raw_hash_match": false,
+          "crlf_hash_match": true
+        }
+      ],
+      "root_cause": "historical Windows CRLF text bytes pinned; raw Git LF text differs; existing guide rejects first asset before new reader build",
+      "repair": "separate normal reader prepare script outside frozen runtime folders; original lock unchanged, exact raw or validated text-only CRLF restored iff size+SHA256 both match, existing dir read-only, partial retained, no model execution or redistribution",
+      "script": "Ch13/scripts/prepare_locked_upstream.py",
+      "unit_test": "Ch13/scripts/test_prepare_locked_upstream.py",
+      "ci_workflow": ".github/workflows/ch13-w08-upstream-assets.yml",
+      "all_94": "CI_PENDING",
+      "actual_owner_assets": "NOT_RUN_PATH_NOT_ALLOWED",
+      "w07_h05": "SCOPED_JOIN_COMPLETE_OTHER_FINAL_GATE_HOLD",
+      "w08_stage": "PARALLEL_PREPARATION_ONLY",
+      "rights": "HOLD",
+      "remote_dispatch": "HOLD",
+      "new_paid_resources": 0,
+      "next": "WAIT_W08_UPSTREAM_ASSET_CI_TERMINAL_JOIN"
     }
   },
   "w09": {

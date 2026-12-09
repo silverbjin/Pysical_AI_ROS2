@@ -1,0 +1,74 @@
+{
+  "date_kst": "2026-12-09",
+  "kind": "FRESH_READER_BLOCKER_FOUND_CI_REPAIR_ADMISSION",
+  "source_pin": "6628c4d443fe098b8a88497885e0df105b397e9b",
+  "upstream_pin": "d010212c3f5c9e6e5542ada61cfdacc19b00f775",
+  "upstream_tree": "dcb386cd0e3a47c9be5c4cf9e568c5e7b39f8ba2",
+  "tree_truncated": false,
+  "asset_paths": 94,
+  "git_tree_size_match": 23,
+  "git_tree_size_mismatch": 71,
+  "total_locked_bytes": 97439027,
+  "confirmed_sample": [
+    {
+      "path": "deploy/config.py",
+      "raw_bytes": 856,
+      "locked_bytes": 886,
+      "lf_count": 30,
+      "raw_hash_match": false,
+      "crlf_hash_match": true
+    },
+    {
+      "path": "deploy/console.py",
+      "raw_bytes": 12723,
+      "locked_bytes": 13013,
+      "lf_count": 290,
+      "raw_hash_match": false,
+      "crlf_hash_match": true
+    },
+    {
+      "path": "robot_model/go2/go2.xml",
+      "raw_bytes": 18548,
+      "locked_bytes": 18842,
+      "lf_count": 294,
+      "raw_hash_match": false,
+      "crlf_hash_match": true
+    },
+    {
+      "path": "robot_model/go2/assets/foot.obj",
+      "raw_bytes": 1144729,
+      "locked_bytes": 1175515,
+      "lf_count": 30786,
+      "raw_hash_match": false,
+      "crlf_hash_match": true
+    },
+    {
+      "path": "LICENSE",
+      "raw_bytes": 1536,
+      "locked_bytes": 1564,
+      "lf_count": 28,
+      "raw_hash_match": false,
+      "crlf_hash_match": true
+    },
+    {
+      "path": "tested_policies/arm_moving_clock/params/agent.yaml",
+      "raw_bytes": 1011,
+      "locked_bytes": 1061,
+      "lf_count": 50,
+      "raw_hash_match": false,
+      "crlf_hash_match": true
+    }
+  ],
+  "root_cause": "historical Windows CRLF text bytes pinned; raw Git LF text differs; existing guide rejects first asset before new reader build",
+  "repair": "separate normal reader prepare script outside frozen runtime folders; original lock unchanged, exact raw or validated text-only CRLF restored iff size+SHA256 both match, existing dir read-only, partial retained, no model execution or redistribution",
+  "script": "Ch13/scripts/prepare_locked_upstream.py",
+  "unit_test": "Ch13/scripts/test_prepare_locked_upstream.py",
+  "ci_workflow": ".github/workflows/ch13-w08-upstream-assets.yml",
+  "all_94": "CI_PENDING",
+  "actual_owner_assets": "NOT_RUN_PATH_NOT_ALLOWED",
+  "w07_h05": "SCOPED_JOIN_COMPLETE_OTHER_FINAL_GATE_HOLD",
+  "w08_stage": "PARALLEL_PREPARATION_ONLY",
+  "rights": "HOLD",
+  "remote_dispatch": "HOLD",
+  "new_paid_resources": 0
+}

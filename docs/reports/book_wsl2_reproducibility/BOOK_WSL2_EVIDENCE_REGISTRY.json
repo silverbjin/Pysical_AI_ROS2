@@ -9117,11 +9117,138 @@
     "dds_ci": {
       "run_id": 48228044244,
       "source_pin": "ab01bcf469178f9b22c0c0ed0124128d2cedd4d0",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/48228044244",
       "scope": "targeted real DDS fixture only; no repeated physical runtime or learning",
-      "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN"
+      "next": "WAIT_W07_H05_DDS_PROTECTION_CI_TERMINAL_JOIN",
+      "terminal_receipt": "W07_H05_DDS_PROTECTION_CI_RECEIPT.json"
     }
+  },
+  "w07_h05_dds_ci": {
+    "receipt": "W07_H05_DDS_PROTECTION_CI_RECEIPT.json",
+    "date_kst": "2026-12-09",
+    "kind": "DDS_PROTECTION_CI_TERMINAL_INDEPENDENT_JOIN",
+    "source_pin": "ab01bcf469178f9b22c0c0ed0124128d2cedd4d0",
+    "run_id": 48228044244,
+    "job_id": 148044574535,
+    "wall_s": 115,
+    "conclusion": "success",
+    "artifact_id": 16249041770,
+    "artifact_bytes": 6743,
+    "artifact_sha256": "a782ad7aa8e79371aa752b36e42fe87c879c910da3daa862f9a4e832668680ec",
+    "manifest_sha256": "855febaf80795354563c6b1610bbac25a10e6f0a326e6f2727bbd3ec7155ab34",
+    "raw_verified": 13,
+    "raw_total": 13,
+    "unlisted": 0,
+    "source_pin_match": true,
+    "pytest": {
+      "passed": 2,
+      "seconds": 2.63
+    },
+    "graph_before_bytes": 0,
+    "graph_after_bytes": 0,
+    "exit_code": 0,
+    "actual_dds_fixture": {
+      "mujoco": {
+        "named_joints": 12,
+        "wire_frames": 4,
+        "active_observation": 48,
+        "stale_hold": true,
+        "skew_hold": true,
+        "inference_overrun_block": true,
+        "foreign_publisher_block": true
+      },
+      "gazebo": {
+        "named_joints": 12,
+        "wire_frames_per_topic": 4,
+        "wire_topics": 12,
+        "active_observation": 48,
+        "stale_hold": true,
+        "skew_hold": true,
+        "inference_overrun_block": true,
+        "foreign_publisher_block": true
+      }
+    },
+    "limits": "Real ROS DDS but deterministic fixture sensors/policy and manually driven timers, no physical simulator/Owner fault injection. Existing actual closed-loop evidence remains distinct.",
+    "new_training": 0,
+    "owner_runtime": 0,
+    "remote_dispatch": "HOLD"
+  },
+  "w08_asset_eol_repair": {
+    "receipt": "W08_UPSTREAM_ASSET_EOL_ROOT_CAUSE_AND_CI_ADMISSION.json",
+    "report": "W08_UPSTREAM_ASSET_EOL_REPRODUCIBILITY_KO.md",
+    "date_kst": "2026-12-09",
+    "kind": "FRESH_READER_BLOCKER_FOUND_CI_REPAIR_ADMISSION",
+    "source_pin": "6628c4d443fe098b8a88497885e0df105b397e9b",
+    "upstream_pin": "d010212c3f5c9e6e5542ada61cfdacc19b00f775",
+    "upstream_tree": "dcb386cd0e3a47c9be5c4cf9e568c5e7b39f8ba2",
+    "tree_truncated": false,
+    "asset_paths": 94,
+    "git_tree_size_match": 23,
+    "git_tree_size_mismatch": 71,
+    "total_locked_bytes": 97439027,
+    "confirmed_sample": [
+      {
+        "path": "deploy/config.py",
+        "raw_bytes": 856,
+        "locked_bytes": 886,
+        "lf_count": 30,
+        "raw_hash_match": false,
+        "crlf_hash_match": true
+      },
+      {
+        "path": "deploy/console.py",
+        "raw_bytes": 12723,
+        "locked_bytes": 13013,
+        "lf_count": 290,
+        "raw_hash_match": false,
+        "crlf_hash_match": true
+      },
+      {
+        "path": "robot_model/go2/go2.xml",
+        "raw_bytes": 18548,
+        "locked_bytes": 18842,
+        "lf_count": 294,
+        "raw_hash_match": false,
+        "crlf_hash_match": true
+      },
+      {
+        "path": "robot_model/go2/assets/foot.obj",
+        "raw_bytes": 1144729,
+        "locked_bytes": 1175515,
+        "lf_count": 30786,
+        "raw_hash_match": false,
+        "crlf_hash_match": true
+      },
+      {
+        "path": "LICENSE",
+        "raw_bytes": 1536,
+        "locked_bytes": 1564,
+        "lf_count": 28,
+        "raw_hash_match": false,
+        "crlf_hash_match": true
+      },
+      {
+        "path": "tested_policies/arm_moving_clock/params/agent.yaml",
+        "raw_bytes": 1011,
+        "locked_bytes": 1061,
+        "lf_count": 50,
+        "raw_hash_match": false,
+        "crlf_hash_match": true
+      }
+    ],
+    "root_cause": "historical Windows CRLF text bytes pinned; raw Git LF text differs; existing guide rejects first asset before new reader build",
+    "repair": "separate normal reader prepare script outside frozen runtime folders; original lock unchanged, exact raw or validated text-only CRLF restored iff size+SHA256 both match, existing dir read-only, partial retained, no model execution or redistribution",
+    "script": "Ch13/scripts/prepare_locked_upstream.py",
+    "unit_test": "Ch13/scripts/test_prepare_locked_upstream.py",
+    "ci_workflow": ".github/workflows/ch13-w08-upstream-assets.yml",
+    "all_94": "CI_PENDING",
+    "actual_owner_assets": "NOT_RUN_PATH_NOT_ALLOWED",
+    "w07_h05": "SCOPED_JOIN_COMPLETE_OTHER_FINAL_GATE_HOLD",
+    "w08_stage": "PARALLEL_PREPARATION_ONLY",
+    "rights": "HOLD",
+    "remote_dispatch": "HOLD",
+    "new_paid_resources": 0
   }
 }

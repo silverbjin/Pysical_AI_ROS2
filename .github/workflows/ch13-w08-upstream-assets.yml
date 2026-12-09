@@ -1,0 +1,56 @@
+name: Ch13 W08 pinned upstream asset preparation
+on:
+  push:
+    branches: [feat/book-ch01-ch14-wsl2-reproducibility]
+    paths:
+      - 'Ch13/scripts/prepare_locked_upstream.py'
+      - 'Ch13/scripts/test_prepare_locked_upstream.py'
+      - '.github/workflows/ch13-w08-upstream-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ch13-w08-assets-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  locked-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: |
+            Ch13/dependencies
+            Ch13/scripts
+      - name: Static and negative cases
+        run: |
+          set -eo pipefail
+          mkdir -p ci-results/ch13-assets
+          git rev-parse HEAD > ci-results/ch13-assets/source_sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m py_compile Ch13/scripts/prepare_locked_upstream.py
+          python3 Ch13/scripts/test_prepare_locked_upstream.py -v 2>&1 | tee ci-results/ch13-assets/unit.log
+      - name: Actual pinned public assets and read-only recheck (no model execution)
+        shell: bash
+        run: |
+          set -eo pipefail
+          OUT=ci-results/ch13-assets
+          timeout 540s python3 Ch13/scripts/prepare_locked_upstream.py --report "$OUT/prepare.json" 2>&1 | tee "$OUT/prepare.log"
+          python3 Ch13/scripts/prepare_locked_upstream.py --verify-only --report "$OUT/recheck.json" 2>&1 | tee "$OUT/recheck.log"
+          python3 -c 'import json; a=json.load(open("ci-results/ch13-assets/prepare.json")); b=json.load(open("ci-results/ch13-assets/recheck.json")); assert a["asset_count"]==b["asset_count"]==94; assert a["raw_exact"]==23 and a["crlf_restored"]==71 and b["existing_exact"]==94; assert [(x["path"],x["sha256"],x["bytes"]) for x in a["files"]]==[(x["path"],x["sha256"],x["bytes"]) for x in b["files"]]'
+          sha256sum Ch13/dependencies/section_13_5_reuse.lock.json Ch13/scripts/prepare_locked_upstream.py > "$OUT/source-hashes.txt"
+      - name: Preserve receipts only (never upload external assets)
+        if: always()
+        run: |
+          mkdir -p ci-results/ch13-assets
+          cd ci-results/ch13-assets
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch13-w08-assets-${{ github.run_id }}
+          path: ci-results/ch13-assets/
+          retention-days: 14
+          if-no-files-found: error
