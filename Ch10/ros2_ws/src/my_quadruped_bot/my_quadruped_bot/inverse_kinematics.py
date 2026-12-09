@@ -1,85 +1,79 @@
 #!/usr/bin/env python3
+"""Analytic IK returning URDF joint commands, not geometric pitch angles."""
+import itertools
+import math
 import numpy as np
 
+HIP_X, HIP_Y, HIP_Z = .25, .10, 0.
+LATERAL_OFFSET = .05
+THIGH_LENGTH = CALF_LENGTH = .25
+THIGH_ORIGIN_PITCH, CALF_ORIGIN_PITCH = 1.2, -2.4
+JOINT_LIMITS = ((-.8,.8),(-1.,4.),(-2.8,2.8))
+STAND_REFERENCE = (0.,-.6,1.2)
+
+
+def hip_origin(leg):
+    if leg not in ('FL','FR','RL','RR'):
+        raise ValueError(f'unknown leg {leg}')
+    return np.array([HIP_X if leg[0]=='F' else -HIP_X,
+                     HIP_Y if leg[1]=='L' else -HIP_Y, HIP_Z])
+
+
+def equivalents(angle, bounds):
+    lo,hi=bounds
+    # The URDF limits are bounded. Enumerate every equivalent angle in range.
+    for n in range(math.ceil((lo-angle-1e-10)/math.tau),math.floor((hi-angle+1e-10)/math.tau)+1):
+        yield min(hi,max(lo,angle+math.tau*n))
+
+
 class InverseKinematics:
-    """
-    4족 보행 로봇 다리의 해석적 역운동학(Analytical IK) 솔버
-    - 기립 상태(0도)가 수직 아래를 향하는 URDF 표준 모델링 기준
+    """Hip-frame input in metres; URDF command radians or None on failure.
+
+    Explicit geometry constants are checked against expanded Xacro in CI.
+    Adjustable l1/l2/l3 remain available only to the educational viewer;
+    runtime callers use default geometry. No unreachable-target projection.
     """
     def __init__(self, leg_config=None):
-        # 로봇의 기구학적 제원 (m 단위)
-        self.l1 = 0.05  # Hip offset length (y축 이격 거리)
-        self.l2 = 0.20  # Thigh length (허벅지)
-        self.l3 = 0.20  # Calf length (종아리)
-        
-        self.epsilon = 1e-6
+        if leg_config is not None:
+            raise ValueError('leg_config is not supported; use the actual URDF geometry')
+        self.l1=LATERAL_OFFSET
+        self.l2=THIGH_LENGTH
+        self.l3=CALF_LENGTH
 
-    def solve(self, x: float, y: float, z: float, is_right_leg: bool = False):
-        """
-        단일 다리에 대한 역운동학 각도 도출
-        Args:
-            x, y, z (float): Hip Frame 기준 3차원 목표 좌표
-            is_right_leg (bool): 우측 다리 여부 (대칭성 보정용)
-        Returns:
-            np.ndarray: [q1, q2, q3] 관절 각도 (rad), 도달 불가 시 None
-        """
-        # [대칭 보정] 우측 다리는 Y축 좌표를 반전시켜 좌측 다리와 동일한 평면 문제로 치환
-        modified_y = -y if is_right_leg else y
-
-        # --- Step 1: Hip Roll (q1) ---
-        yz_dist = np.sqrt(modified_y**2 + z**2)
-        
-        # 도달 불가능 예외 처리 (목표점이 힙 오프셋 반경보다 안쪽에 있는 경우)
-        if yz_dist < self.l1:
+    def solve(self,x,y,z,is_right_leg=False,reference=None):
+        qref=np.asarray(STAND_REFERENCE if reference is None else reference,dtype=float)
+        if qref.shape!=(3,) or not np.all(np.isfinite(qref)):
             return None
-
-        # 아크사인 도메인 에러 방지를 위한 클램핑
-        ratio = np.clip(self.l1 / yz_dist, -1.0, 1.0)
-        
-        # Z축 아래 방향이 음수이므로 -z가 양수 거리가 됨
-        alpha = np.arctan2(modified_y, -z)
-        beta = np.arcsin(ratio)
-        
-        q1 = alpha - beta
-        
-        # [대칭 보정 복구] 우측 다리인 경우 도출된 Roll 각도의 부호를 반전
-        if is_right_leg:
-            q1 = -q1 
-
-        # --- Step 2: 3D to 2D Projection ---
-        # 힙 관절 축이 회전한 후, 허벅지/종아리가 위치할 2D 평면상의 투영 깊이(음수)
-        z_prime = -np.sqrt(max(0.0, yz_dist**2 - self.l1**2))
-        
-        # --- Step 3: Thigh (q2) & Calf (q3) ---
-        dist_sq = x**2 + z_prime**2
-        max_reach = self.l2 + self.l3
-        
-        # 특이점(Singularity) 및 도달 불가능 영역 클램핑
-        if dist_sq > max_reach**2:
-            scale = max_reach / np.sqrt(dist_sq)
-            x *= scale
-            z_prime *= scale
-            dist_sq = max_reach**2
-        
-        # [수학적 수정] 무릎 관절 각도는 다리가 일자로 펴졌을 때 0도여야 함
-        # cos(q3) = (D^2 - l2^2 - l3^2) / (2 * l2 * l3)
-        numerator = dist_sq - self.l2**2 - self.l3**2
-        denominator = 2 * self.l2 * self.l3
-        cos_q3 = np.clip(numerator / denominator, -1.0, 1.0)
-        
-        # 4족 보행의 무릎 형상 (Dog-leg, Elbow Backward)
-        # 종아리가 뒤로 꺾이려면 양수(Positive) 각도를 취함
-        q3 = np.arccos(cos_q3)
-        
-        # [수학적 수정] 0도가 수직 아래를 향하도록 축 정렬
-        # phi: -Z축(아래) 기준으로 목표점까지의 각도 (앞으로 뻗으면 양수)
-        phi = np.arctan2(x, -z_prime)
-        
-        # psi: 가상의 직선(힙~발끝)과 허벅지 링크(l2) 사이의 내부 편차 각도
-        psi = np.arctan2(self.l3 * np.sin(q3), self.l2 + self.l3 * np.cos(q3))
-        
-        # 최종 허벅지 각도 도출
-        q2 = phi - psi
-        
-        return np.array([q1, q2, q3])
-    
+        if not all(math.isfinite(v) for v in (x,y,z,self.l1,self.l2,self.l3)):
+            return None
+        if min(self.l1,self.l2,self.l3)<=0:
+            return None
+        d=-self.l1 if is_right_leg else self.l1
+        # Early bounds avoid overflow for very large finite input.
+        if abs(x)>self.l2+self.l3+1e-10 or math.hypot(y,z)>math.hypot(d,self.l2+self.l3)+1e-10:
+            return None
+        radial2=y*y+z*z-d*d
+        if radial2 < -1e-12:
+            return None
+        depth=math.sqrt(max(0.,radial2))
+        candidates=[]
+        for zp in (-depth,depth):
+            qhip=math.atan2(z,y)-math.atan2(zp,d)
+            reach2=x*x+zp*zp
+            ck=(reach2-self.l2**2-self.l3**2)/(2*self.l2*self.l3)
+            if not -1.-1e-10<=ck<=1.+1e-10:
+                continue
+            knee=math.acos(min(1.,max(-1.,ck)))
+            for k in (-knee,knee):
+                # At exact folded singularity, thigh pitch is free; preserve reference.
+                if reach2<=1e-20 and abs(self.l2-self.l3)<=1e-10:
+                    t=min(JOINT_LIMITS[1][1],max(JOINT_LIMITS[1][0],qref[1]))+THIGH_ORIGIN_PITCH
+                else:
+                    t=math.atan2(-x,-zp)-math.atan2(self.l3*math.sin(k), self.l2+self.l3*math.cos(k))
+                for q in itertools.product(equivalents(qhip,JOINT_LIMITS[0]),
+                      equivalents(t-THIGH_ORIGIN_PITCH,JOINT_LIMITS[1]),
+                      equivalents(k-CALF_ORIGIN_PITCH,JOINT_LIMITS[2])):
+                    candidates.append(np.asarray(q))
+        if not candidates:
+            return None
+        return min(candidates,key=lambda q:float(np.dot(q-qref,q-qref)))
