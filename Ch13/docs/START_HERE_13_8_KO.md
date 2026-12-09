@@ -75,6 +75,8 @@ bash Ch13/scripts/reuse_13_8/env.sh -u Ch13/scripts/reuse_13_8/run_mission.py \
   --exercise basic --scenario level2_obstacles --auto-start
 ```
 
+**WSL2 헤드리스 Level2 Basic의 조건부 복구 방법:** 위 실행에서 `VISION_EXPIRED`가 발생하고 카메라 렌더링 지연이 확인되면, 위 `CH13_CAPTURE_OVERLAP=1 ...` 명령의 첫 환경 변수 앞에 `LIBGL_ALWAYS_SOFTWARE=true`를 추가하여 해당 실행 프로세스에만 적용한다. 기존 300ms 안전 계약과 원본 capture timestamp는 그대로 유지한다. 동일 PIN의 실제 WSL2 비교에서 기본 렌더러 실패 후 이 설정으로 Basic 10/10이 통과했으며, RGB-D/안전 회귀시험 15/15도 통과했다. 이는 해당 PC의 한 번의 조건부 성공으로, 모든 PC·모든 관측 구간·Level3·Full Mission·Gazebo/RViz/WSLg GUI에 대한 권장 전역 설정이 아니다. `.bashrc` 또는 Windows GPU 설정은 변경하지 않는다. [실제 비교 및 제한](../../docs/reports/book_wsl2_reproducibility/W08_D08_NATIVE_BASIC_R02_SOFTWARE_TERMINAL_KO.md).
+
 `--auto-start`가 `/start_mission`을보내면 대기→관측지점이동→새RGB-D관측을이용한최종접근→실제정착→새관측확인→종료로진행한다. known upright원통관측이며일반물체인식이아니다. 상태확인을위해두번째터미널에서같은ROOT/build/venv를설정하고, 실행터미널의EVIDENCE경로값도복사해설정한뒤읽는다.
 
 ```bash
