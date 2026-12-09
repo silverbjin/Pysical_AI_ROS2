@@ -6,7 +6,7 @@
   "gates": {
     "A01": {
       "status": "HOLD",
-      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction."
+      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open."
     },
     "A02": {
       "status": "HOLD",
@@ -22,7 +22,7 @@
     },
     "A05": {
       "status": "PRESERVED_NOT_FINAL_AUDIT",
-      "evidence": "historical educational FAIL/functional FAIL/RED remain distinct, no post-hoc reclassification R02 functional FAIL and diagnostic-only CI PASS explicitly separate."
+      "evidence": "historical educational FAIL/functional FAIL/RED remain distinct, no post-hoc reclassification R02 functional FAIL and diagnostic-only CI PASS explicitly separate. R01 diagnostic analyzer FAIL retained; corrected archive-only run PASS is not a new physical PASS."
     },
     "A06": {
       "status": "HOLD_FINAL_SCOPE_AND_RIGHTS",
@@ -59,8 +59,100 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "WAIT_W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_JOIN",
+  "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN",
   "latest_completed_ci": {
+    "status": "PASS_OFFLINE_REANALYSIS_ONLY",
+    "run_id": 48259548111,
+    "job_id": 148149647436,
+    "source_pin": "ed426d8f287a80069445b6d89e077c9bd7460e32",
+    "started_utc": "2026-12-09T08:18:00Z",
+    "terminal_utc": "2026-12-09T08:18:14Z",
+    "conclusion": "success",
+    "artifact_id": 16262636313,
+    "artifact_bytes": 2142,
+    "archive_sha256": "389da3ee4d528cc0b363de5d53e990410208dd5de0a867739a4eb1429dbff0a8",
+    "independent_zip_crc": "PASS",
+    "archive_sha_match": true,
+    "member_sha256": {
+      "source_sha.txt": "cbfcbf3676e1d590cfd4cb00794ed4bde78a505da340d94fcd649709751e13a2",
+      "result.json": "e18e5206210ddfc26b2e81e569a1973c5cab110ca4ac2e3b5a18b989a97fbfd8",
+      "console.log": "cc1cf14ff465c98b5dc31087768dae7368b4e59f6c7095437a8b898dad8bd690"
+    },
+    "input_run": 48257744252,
+    "input_artifact": 16262695480,
+    "input_manifest_verified": "52/52",
+    "original_conclusion": "failure",
+    "original_platform_rc": 1,
+    "reason": "Inclusive start captured preceding DISARMED sample; corrected half-open interval with strict in-phase ARMED/fault checks. No runtime rerun.",
+    "smoother": {
+      "effective_scale": false,
+      "feedback": "OPEN_LOOP",
+      "frequency_hz": 20,
+      "samples": 179,
+      "all_vx_zero": true,
+      "scope": "installed-node synthetic clock isolated fixture"
+    },
+    "platform": {
+      "scene": "free",
+      "nav2": false,
+      "smoother": false,
+      "raw_safe_engine_vx_zero": true,
+      "physics_steps": 5310,
+      "engine_samples": 531,
+      "faults": 0,
+      "shutdown_ack": true,
+      "owned_residual": 0,
+      "lock_free": true,
+      "phases": [
+        {
+          "wz_rad_s": -0.1,
+          "samples": 150,
+          "net_xy_m": 0.033585179639956754,
+          "path_xy_m": 0.04522444639110542,
+          "yaw_rad": -0.28177831578622264,
+          "settle_sim_s": 1.3,
+          "settled_net_xy_m": 0.034567941273731695
+        },
+        {
+          "wz_rad_s": 0.1,
+          "samples": 150,
+          "net_xy_m": 0.03772062073517159,
+          "path_xy_m": 0.046614679194145525,
+          "yaw_rad": 0.2596157847906364,
+          "settle_sim_s": 1.28,
+          "settled_net_xy_m": 0.040931980000839634
+        }
+      ]
+    },
+    "interpretation": "Downstream policy+physics sufficient for turn translation exceeding 15 mm in isolated free scene. Original Level2 RPP/geometry role not excluded. Policy output and contact dynamics not separately identified.",
+    "product_change": "NONE",
+    "mission_reexecuted": false,
+    "physical_acceptance": "FAIL_PRESERVED",
+    "owner_actual": "NOT_RUN_HOST_OFFLINE",
+    "owner_native_sequence": "REQUIRED_BEFORE_W10_FINAL_PREPARATION",
+    "receipt": "W08_ISOLATED_SE2_ARCHIVE_REVIEW_CI_TERMINAL_RECEIPT.json",
+    "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+  },
+  "blockers": {
+    "W08": "Offline reanalysis PASS, original R01 diagnostic FAIL and R02 functional FAIL preserved. Isolate policy action and physics contact response with exact locked inputs; no causal safe product repair proven.",
+    "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
+    "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
+    "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
+    "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending; SentinelX host offline, no native job.",
+    "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
+    "Ch14": "12/15 unchanged runtime/support children; fixed bootstrap hash pre-exec guide gap; existing four Linux artifacts reused; Owner original archive HOLD. G07 original artifact 23/23 and 11/11 required payload rejoined, no training.",
+    "rights": "Existing model provenance and optional scope HOLD retained"
+  },
+  "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
+  "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
+  "causal_diagnostic": {
+    "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
+    "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
+    "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
+    "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
+  },
+  "owner_native_sequence": "REQUIRED_BEFORE_W10_FINAL_PREPARATION",
+  "prior_latest_completed_ci": {
     "status": "PASS_OFFLINE_DIAGNOSTIC_ONLY",
     "run_id": 48249955053,
     "source_pin": "8a5d01dfa70b73cad10e246eee6e3fc60b22b573",
@@ -103,23 +195,14 @@
     "receipt": "W08_BASIC_CONTACT_DIAGNOSIS_CI_TERMINAL_RECEIPT.json",
     "next": "W08_BASIC_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
   },
-  "blockers": {
-    "W08": "Downstream policy+physics drift independently evidenced; original R01 diagnostic analyzer boundary FAIL preserved; offline review pending; actual Level2 causal repair unproven.",
-    "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
-    "W09_R02": "Ch06/Ch07 CI dependency PASS; native/fresh OS mandatory gap remains",
-    "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
-    "W09_R04": "Native representative GUI closure and next lab recovery evidence pending; actual SentinelX supported path/exec admission pending",
-    "W09_R05": "110 path index and literal review PASS scoped; per-row full semantic and R0-R3 JOIN pending",
-    "Ch14": "12/15 unchanged runtime/support children; fixed bootstrap hash pre-exec guide gap; existing four Linux artifacts reused; Owner original archive HOLD. G07 original artifact 23/23 and 11/11 required payload rejoined, no training.",
-    "rights": "Existing model provenance and optional scope HOLD retained"
-  },
-  "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
-  "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
-  "causal_diagnostic": {
-    "receipt": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_RECEIPT.json",
-    "report": "W08_BASIC_CAUSAL_TRAJECTORY_AND_W09_REJOIN_KO.md",
-    "status": "OFFLINE_CAUSAL_DIAGNOSTIC_AND_HISTORICAL_NOTIFICATION_REJOIN_NOT_ACCEPTANCE",
-    "next": "W08_BASIC_ISOLATED_SE2_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
-  },
-  "owner_native_sequence": "REQUIRED_BEFORE_W10_FINAL_PREPARATION"
+  "native_actual_required_before_final_preparation": {
+    "status": "HOLD_HOST_OFFLINE_AND_CAUSAL_REPAIR_NOT_PROVEN",
+    "host": {
+      "status": "OFFLINE",
+      "last_disconnect_utc": "2026-12-09T08:00:57.706695+00:00",
+      "reason": "connection_lost",
+      "jobs": 0
+    },
+    "order": "causal component diagnosis -> proven minimal repair and CI -> actual native WSL2 and required evidence joins -> W10 final preparation -> separate user acceptance"
+  }
 }
