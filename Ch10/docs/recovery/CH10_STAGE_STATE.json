@@ -73,7 +73,8 @@
     "G08_OWNER_DYNAMIC_ATTEMPT_01_RAW_JOIN",
     "G08_FEEDBACK_ORDER_CANDIDATE_IMPLEMENTED",
     "G08_FEEDBACK_ORDER_CI_RAW_JOIN",
-    "G08_TARGETED_REPAIR_RUNNER_PREPARED"
+    "G08_TARGETED_REPAIR_RUNNER_PREPARED",
+    "G08_DEPENDENCY_BLOB_REUSE_AUDIT"
   ],
   "pending": [
     "G08_WSL2_NATIVE_GUI_FINAL_BATCH",
@@ -904,5 +905,36 @@
     "checks_passed": 18,
     "commands_total": 10104,
     "expanded_urdf_sha256": "2b062f03a5e7648916442620f2908dfe099b459a13fd6acaf4ba5a97e4454518"
+  },
+  "active_ci": {
+    "run_id": 48202359197,
+    "job_id": 147957629182,
+    "source_sha": "68c74e51c61746637b93a4647ec186147fdb4b54",
+    "scope": "post-feedback-order actual headless preview+mission; repair_foundation syntax/admission",
+    "status": "IN_PROGRESS",
+    "join_required": true
+  },
+  "evidence_reuse_audit": {
+    "from_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+    "to_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+    "compare_status": "ahead",
+    "changed_runtime_files": [
+      "Ch10/ros2_ws/src/my_quadruped_bot/my_quadruped_bot/trot_controllerFSM.py"
+    ],
+    "unchanged_dependencies_count": 18,
+    "unchanged_scopes": [
+      "IK/URDF and core numerics",
+      "installed gait CLI",
+      "three educational viewers",
+      "single-leg isolated physical demo"
+    ],
+    "affected_scopes": [
+      "50Hz actual GUI shared adapter",
+      "10s stand",
+      "preview",
+      "mission",
+      "force experiments"
+    ],
+    "decision": "reuse identical blob evidence only; repair_foundation builds clean at new SHA, rechecks 50Hz and stand; dynamic and force remain serial"
   }
 }
