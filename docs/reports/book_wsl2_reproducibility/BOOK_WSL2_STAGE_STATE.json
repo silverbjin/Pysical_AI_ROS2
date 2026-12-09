@@ -165,7 +165,8 @@
     "W08_R05_TERMINAL_RAW_JOIN_32_OF_32_EXTERNAL_DEPS_PASS_INTERNAL_INTERFACE_FAIL",
     "W09_R02_WAREHOUSE_PROBE_TERMINAL_RAW_JOIN_14_OF_14",
     "W08_R06_TERMINAL_RAW_JOIN_17_OF_17_HELPER_PARSE_FAIL",
-    "W09_R02_READER_COMMAND_R01_TERMINAL_RAW_JOIN_12_OF_12_CH06_PASS_CH07_FAIL"
+    "W09_R02_READER_COMMAND_R01_TERMINAL_RAW_JOIN_12_OF_12_CH06_PASS_CH07_FAIL",
+    "W09_R02_WAREHOUSE_READER_R02_TERMINAL_RAW_JOIN_15_OF_15_CH07_PASS_CH06_REUSED"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -2169,9 +2170,14 @@
         "owner": "NOT_RUN"
       },
       "r07": {
-        "status": "PREPARED",
+        "status": "IN_PROGRESS",
         "scope": "remove apostrophe from parameter expansion diagnostic only; bash -n nested helper before installs; same reader build and dependencies",
-        "workflow": ".github/workflows/ch13-w08-reader-install.yml"
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml",
+        "run_id": 48239895377,
+        "job_id": 148084094162,
+        "source_pin": "9a0248f126e6e88abfed74c1a05f660079a86629",
+        "started_utc": "2026-12-09T05:57:00Z",
+        "next": "WAIT_W08_READER_INSTALL_R07_CI_TERMINAL_JOIN"
       }
     }
   },
@@ -2362,7 +2368,7 @@
       "stage_transition": false
     },
     "r02_preliminary_dependency_review": {
-      "status": "STATIC_ONLY_PENDING",
+      "status": "CH06_CH07_READER_DEPENDENCY_CI_SCOPED_PASS_OWNER_AND_FRESH_OS_PENDING",
       "warehouse_ros_mongo": {
         "previous_owner": "W04 rosdep FAIL, native build 4/4 and ABI 9/9 PASS",
         "package_blob": "3085ca66b3ee177a86c4782b15b59cdc0490c10a",
@@ -2444,10 +2450,30 @@
         "owner": "NOT_RUN"
       },
       "warehouse_reader_command_r02": {
-        "status": "PREPARED",
+        "status": "PASS_CI_CH07_LOCAL_SOURCE_INSTALL_BUILD_JOIN_CH06_PRIOR_PASS",
         "scope": "Ch07 exact dependency install/check/build with Ch06 my_robot_description source only; reuse previous Ch06 install/check PASS",
         "workflow": ".github/workflows/book-w09-warehouse-reader.yml",
-        "next": "W09_R02_WAREHOUSE_READER_COMMAND_R02_TERMINAL_JOIN"
+        "next": "W09_R02_WAREHOUSE_READER_COMMAND_R02_TERMINAL_JOIN",
+        "run_id": 48239895341,
+        "job_id": 148084093460,
+        "source_pin": "9a0248f126e6e88abfed74c1a05f660079a86629",
+        "started_utc": "2026-12-09T05:57:00Z",
+        "terminal_utc": "2026-12-09T05:58:30Z",
+        "artifact_id": 16252563899,
+        "artifact_bytes": 29059,
+        "archive_sha256": "c453528b862dc10c803afdda12fc92eb874e52c726b2f65e682f23c6f29fe3c2",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "15/15",
+        "source_sha_match": true,
+        "ch06_prior_run": 48237078250,
+        "ch06_prior_install_and_check": "PASS_REUSED_UNCHANGED",
+        "ch07_install": "PASS",
+        "ch07_check": "PASS All system dependencies have been satisfied",
+        "ch07_build": "PASS_3_OF_3",
+        "ch07_prefix": "PASS_3_OF_3",
+        "warehouse_optional": "HOLD_NO_ROSDEP_RULE",
+        "owner": "NOT_RUN",
+        "fresh_os": "NOT_RUN"
       }
     }
   },
