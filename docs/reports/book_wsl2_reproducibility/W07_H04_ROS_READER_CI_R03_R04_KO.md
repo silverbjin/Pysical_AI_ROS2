@@ -1,0 +1,3 @@
+# W07 reader qualification R03 — runtime PASS, artifact permission FAIL
+
+Run 48223712099, PIN d73a48a... . Actual exact reader script completed rc0; both MuJoCo/Gazebo PASS; wrong PIN/hash blocked, installed module hashes checked and inner manifest check succeeded. Outer hash and artifact failed EACCES, archive absent; no promotion. CI Docker root + umask077 is the cause of unreadable evidence. R04 only changes ownership inside CI evidence directory after container exits. User script and ROS source unchanged. One repeat required because terminated runner evidence could not be recovered. All existing FAIL/HOLD/NOT_RUN remain. WSL2 script release HOLD until independently verified artifact. No paid resource, remote dispatch or user intervention.

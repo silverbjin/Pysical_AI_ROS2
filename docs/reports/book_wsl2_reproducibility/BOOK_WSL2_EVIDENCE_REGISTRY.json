@@ -8435,11 +8435,12 @@
     "reader_qualification": {
       "run_id": 48223712099,
       "source_pin": "d73a48a1019dd1dddfd468eb7f0329d24f0e0eb8",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "url": "https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/48223712099",
       "next": "WAIT_W07_ROS_READER_COMMAND_CI_TERMINAL_JOIN",
-      "manual_release": "HOLD"
+      "manual_release": "HOLD",
+      "terminal_receipt": "W07_H04_ROS_READER_CI_R03_RECEIPT.json"
     }
   },
   "ci_execution_policy": {
@@ -8450,5 +8451,47 @@
     "execution_limit": "Conversation and tool execution ceilings remain; if unable to reach terminal, persist exact run ID, state and resume gate; do not claim success or promise async continuation",
     "no_duplicate_ci": true,
     "script_release": "CI_FIRST_EXACT_READER_COMMAND_QUALIFICATION"
+  },
+  "w07_h04_ros_reader_ci_r03": {
+    "receipt": "W07_H04_ROS_READER_CI_R03_RECEIPT.json",
+    "report": "W07_H04_ROS_READER_CI_R03_R04_KO.md",
+    "date_kst": "2026-12-09",
+    "source_pin": "d73a48a1019dd1dddfd468eb7f0329d24f0e0eb8",
+    "run_id": 48223712099,
+    "job_id": 148030054377,
+    "created_utc": "2026-12-09T03:48:54Z",
+    "completed_utc": "2026-12-09T03:51:45Z",
+    "duration_s": 171,
+    "conclusion": "failure",
+    "scope": "actual exact reader command with CI-only untrained policy fixture",
+    "actual_reader_step": "success",
+    "negative_pin_hash": "PASS",
+    "build_ch12": "PASS",
+    "installed_module_hashes": {
+      "shutdown": "e0a7baa8fa60dffff6d170c537d8aee2aca074c0fdbd0d93b7611083b19ca2b9",
+      "rl_controller": "ae0708b43a33020acf394aea1972aece78c83f4d6bed62a1a7ec5db32a5970c2",
+      "mujoco_bridge": "946803564befddfc23a6e0216d0aa8f499504b2cb333696f39db4adc6d1a8c2f"
+    },
+    "mujoco": {
+      "status": "PASS",
+      "forced_cleanup": false,
+      "shutdown_clean": true,
+      "launch_exit": 0
+    },
+    "gazebo": {
+      "status": "PASS",
+      "forced_cleanup": false,
+      "shutdown_clean": true,
+      "gazebo_stop_ack": true,
+      "launch_exit": 0
+    },
+    "reader_rc": 0,
+    "inner_manifest_check": "step success",
+    "artifact": "ABSENT",
+    "independent_raw_join": "NOT_RUN_NO_ARTIFACT",
+    "failure": "CI Docker root writes evidence under umask 077; host runner EACCES during outer SHA256 and artifact upload",
+    "repair": "CI-only chown recursively without dereferencing symlinks, restricted to ci-results/ch12-w07; preserve private user evidence umask, reader script unchanged; run once for recoverable raw evidence",
+    "manual_release": "HOLD",
+    "remote_dispatch": "HOLD"
   }
 }

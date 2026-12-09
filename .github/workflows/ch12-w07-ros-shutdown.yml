@@ -80,6 +80,8 @@ jobs:
         if: always()
         run: |
           mkdir -p ci-results/ch12-w07
+          # Docker root + reader umask 077: transfer ownership only inside CI evidence.
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" ci-results/ch12-w07
           cd ci-results/ch12-w07
           find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@v4
