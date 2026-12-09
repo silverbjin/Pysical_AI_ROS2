@@ -56,12 +56,12 @@ def main():
         subscriptions.append(fixture.create_subscription(String,'/quadruped_controller/state',lambda m:states.append(json.loads(m.data)),10))
         subscriptions.append(fixture.create_subscription(Odometry,'/odom',lambda m:odoms.append(m),10))
         ns=0
-        def tick(send_joint=True,vel=None,advance=40_000_000):
+        def tick(send_joint=True,vel=None,advance=40_000_000,lead_ns=0):
             nonlocal ns
             ns+=advance
             c=Clock();c.clock.sec=ns//1_000_000_000;c.clock.nanosec=ns%1_000_000_000;cp.publish(c)
             if send_joint:
-                j=JointState();j.header.stamp=c.clock;j.name=list(JOINT_NAMES);j.position=[last.get(n,0.) for n in JOINT_NAMES];jp.publish(j)
+                j=JointState();stamp=ns+lead_ns;j.header.stamp.sec=stamp//1_000_000_000;j.header.stamp.nanosec=stamp%1_000_000_000;j.name=list(JOINT_NAMES);j.position=[last.get(n,0.) for n in JOINT_NAMES];jp.publish(j)
             if vel is not None:
                 m=Twist();m.linear.x=float(vel[0]);m.linear.y=float(vel[1]);m.angular.z=float(vel[2]);vp.publish(m)
             until=time.monotonic()+.026
@@ -95,6 +95,11 @@ def main():
         result['checks']+=['validated_params','SetGait_service','applied_frequency']
         for _ in range(45):tick(vel=(.15,0.,0.))
         require(controller.controller.state.name=='LOCOMOTION','fixture motion not reached')
+        before=controller.feedback_order_fallbacks
+        for _ in range(8):tick(vel=(.15,0.,0.),lead_ns=7_000_000)
+        require(controller.controller.state.name=='LOCOMOTION','bounded arrival skew reset motion')
+        require(controller.feedback_order_fallbacks>before,'causal fallback not observed')
+        result['checks'].append('bounded_future_stamp_causal_fallback')
         # Command silence: both simulated and wall freshness are tested by continued clock.
         for _ in range(45):tick()
         require(controller.last_cmd_wall is None and controller.controller.state.name=='STAND','expiry did not recover')
@@ -115,6 +120,16 @@ def main():
         require(sum(counts.values())==before,'commands during conflict')
         fixture.destroy_publisher(conflict)
         result['checks'].append('duplicate_publisher_fail_closed')
+        for _ in range(180):tick()
+        require(controller.controller.state.name=='STAND','recovery after duplicate publisher')
+        for _ in range(25):tick(vel=(.1,0.,0.))
+        for _ in range(5):tick(vel=(.1,0.,0.),lead_ns=200_000_000)
+        require(controller.block_reason=='feedback','large future stamp not blocked')
+        for _ in range(180):tick()
+        for _ in range(25):tick(vel=(.1,0.,0.))
+        for _ in range(25):tick(send_joint=False,vel=(.1,0.,0.))
+        require(controller.block_reason=='feedback','real feedback loss not blocked')
+        result['checks']+=['large_future_stamp_fail_closed','feedback_loss_fail_closed']
         result['command_sample_counts']=counts
         result['status']='G04_ROS_FIXTURE_SCOPED_PASS'
     except Exception as exc:

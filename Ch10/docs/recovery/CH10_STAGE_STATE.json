@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G08",
-  "status": "G08_OWNER_DYNAMIC_RUNNING",
-  "next": "WAIT_G08_DYNAMIC_TERMINAL_JOIN",
+  "status": "G08_OWNER_DYNAMIC_FEEDBACK_ORDER_CANDIDATE_CI",
+  "next": "WAIT_G08_FEEDBACK_ORDER_CI_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -69,7 +69,9 @@
     "G08_OWNER_FOUNDATION_DISPATCH",
     "G08_OWNER_FOUNDATION_TERMINAL_JOIN",
     "G07_ACTUAL_GUI_WINDOW_REVIEW",
-    "G08_OWNER_DYNAMIC_DISPATCH"
+    "G08_OWNER_DYNAMIC_DISPATCH",
+    "G08_OWNER_DYNAMIC_ATTEMPT_01_RAW_JOIN",
+    "G08_FEEDBACK_ORDER_CANDIDATE_IMPLEMENTED"
   ],
   "pending": [
     "G08_WSL2_NATIVE_GUI_FINAL_BATCH",
@@ -88,7 +90,7 @@
     "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
     "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
-    "L3": "FOUNDATION_SCOPED_PASS_WITH_RED_DYNAMIC_FORCE_PENDING",
+    "L3": "FOUNDATION_PASS_WITH_RED_DYNAMIC_FAIL_FORCE_NOT_RUN",
     "L4": "NOT_RUN"
   },
   "owner_host": {
@@ -845,14 +847,41 @@
     },
     "raw_location": "/home/jinho/book-ch10-native-2a40d1565a40/evidence-2a40d1565a40c86abd770d871922201f0c6dba76-foundation"
   },
-  "active_owner": {
-    "job_id": "job_924e8dcbd5a2",
-    "source_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
-    "mode": "dynamic",
-    "timeout_s": 1200,
-    "status": "RUNNING",
-    "workspace": "/home/jinho/book-ch10-native-2a40d1565a40",
-    "host_id": "host_adf657dda31d02e0",
-    "join_required": true
-  }
+  "owner_dynamic_attempts": [
+    {
+      "job_id": "job_924e8dcbd5a2",
+      "source_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+      "mode": "dynamic",
+      "timeout_s": 1200,
+      "status": "FAIL",
+      "workspace": "/home/jinho/book-ch10-native-2a40d1565a40",
+      "host_id": "host_adf657dda31d02e0",
+      "join_required": true,
+      "exit_code": 1,
+      "wall_s": 34.55,
+      "manifest_sha256": "ef29e6b72ce7978406ff90b682cdf142470ebb700c30509c1b34ff8428afd96b",
+      "manifest_all_verified_on_host": true,
+      "preview_receipt_sha256": "4d25d7a06ad6734299245d00b80f34d43395f8a715c889cfcdf1c4f48dd52553",
+      "raw_sha256": "617996fe046178a6e3b9967ba4add40316951c61a11c026f308dcac287f569ee",
+      "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+      "mission": "NOT_RUN",
+      "force": "NOT_RUN",
+      "active_window_s": 1.428,
+      "diagonal_switches": 2,
+      "xy_drift_m": 0.10431126228771455,
+      "max_tilt_deg": 9.70408410099306,
+      "cancel_reason": "feedback_loss",
+      "first_observed_cancel_sim": 17.966,
+      "observer_joint_stamp_ahead_ms": [
+        2,
+        7
+      ],
+      "observer_clock_order_is_not_controller_clock_proof": true,
+      "server_stop_ack": true,
+      "remaining_owned_groups": false,
+      "shutdown_red": false,
+      "active_after_bytes": 0,
+      "graph_after": "NOT_RECORDED_ON_FAILURE"
+    }
+  ]
 }

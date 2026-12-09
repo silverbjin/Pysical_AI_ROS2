@@ -37,7 +37,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: G07 integrated guide and G08 native static admission
+      - name: G08 feedback ordering and ROS transport regression
         shell: bash
         run: |
           set -euo pipefail
@@ -71,6 +71,13 @@ jobs:
               if bash Ch10/qa/recovery/run_g08_native.sh invalid foundation /tmp/ch10-invalid; then exit 1; fi
               test ! -e /tmp/ch10-invalid
               echo G08_NATIVE_STATIC_ADMISSION_PASS | tee "$OUT/g08_static.log"
+              cd /work/Ch10/ros2_ws
+              colcon build --symlink-install --packages-select my_robot_interfaces my_quadruped_bot > "$OUT/build.log" 2>&1
+              set +u
+              source install/setup.bash
+              set -u
+              cd /work
+              timeout 120s python3 Ch10/qa/recovery/verify_ros_contract.py --out "$OUT"
             ' 2>&1 | tee ci-results/ch10/console.log
       - uses: actions/upload-artifact@v4
         if: always()

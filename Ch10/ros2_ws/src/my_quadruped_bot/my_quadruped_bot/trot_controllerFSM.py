@@ -5,6 +5,7 @@ Odometry is command-integrated teaching dead reckoning, NOT Gazebo ground truth.
 A local all-or-none validity check precedes individual DDS publications.
 """
 import json
+from collections import deque
 import math
 import time
 import numpy as np
@@ -26,6 +27,11 @@ from .generalized_gait_planner import GAIT_LIBRARY
 
 CMD_TIMEOUT=.5
 FEEDBACK_TIMEOUT=.5
+# Simulator-only independent topic arrival skew; never consume a future sample.
+FEEDBACK_LEAD_NS=20_000_000
+CAUSAL_FALLBACK_NS=100_000_000
+CAUSAL_FALLBACK_WALL=.1
+FEEDBACK_DEFER_WALL=.05
 
 class TrotControllerNode(Node):
     def __init__(self,node_name='trot_controller',rate=100.,
@@ -62,6 +68,11 @@ class TrotControllerNode(Node):
         self.feedback=None
         self.feedback_wall=None
         self.feedback_stamp=None
+        self.feedback_history=deque(maxlen=32)
+        self.feedback_defer_since=None
+        self.feedback_order_fallbacks=0
+        self.feedback_order_deferrals=0
+        self.feedback_detail=''
         self.last_sim=None
         self.odom=np.zeros(3)
         self.block_reason=''
@@ -155,10 +166,13 @@ class TrotControllerNode(Node):
         frame={leg:np.array([measured[f'{leg.lower()}_{k}_joint'] for k in KINDS]) for leg in LEGS}
         if not valid_frame(frame,tolerance=.01):
             self.feedback=None
+            self.feedback_history.clear()
+            self.feedback_defer_since=None
             return
         self.feedback=frame
         self.feedback_wall=time.monotonic()
         self.feedback_stamp=msg.header.stamp.sec*1000000000+msg.header.stamp.nanosec
+        self.feedback_history.append((self.feedback_stamp,self.feedback_wall,frame))
 
     def _ownership_ok(self):
         return (self.count_publishers('/joint_states')==1 and all(
@@ -173,6 +187,8 @@ class TrotControllerNode(Node):
             fault=self.controller.fault_reason,command_fresh=self.last_cmd_wall is not None,
             preview_cancelled=self.preview_cancelled,preview_cancel_reason=self.preview_cancel_reason,
             preview_start_sim_ns=self.preview_start,admitted=self.ever_admitted,
+            feedback_detail=self.feedback_detail,feedback_order_fallbacks=self.feedback_order_fallbacks,
+            feedback_order_deferrals=self.feedback_order_deferrals,
             odometry='command_integrated_not_ground_truth')
         self.status_pub.publish(String(data=json.dumps(data)))
 
@@ -190,12 +206,14 @@ class TrotControllerNode(Node):
             # Acquiring the first positive simulated clock is not a runtime jump.
             # Once admitted, a reset to zero is a discontinuity and cancels motion.
             if now<=0 and previous is not None and previous>0:
+                self.feedback_history.clear();self.feedback=None;self.feedback_defer_since=None
                 self._clear_command();self._cancel_preview('clock_reset')
                 self.block_reason='clock_discontinuity'
             self._report(wall);return
         dt=(now-previous)/1e9
         if not 0.<dt<=MAX_DT:
             if dt<0. or dt>MAX_DT:
+                self.feedback_history.clear();self.feedback=None;self.feedback_defer_since=None
                 self._clear_command()
                 if self.ever_admitted or dt<0.:
                     self._cancel_preview('clock_discontinuity')
@@ -211,17 +229,44 @@ class TrotControllerNode(Node):
                 self.controller.reset();self._clear_command()
             self.block_reason='ownership'
             self._report(wall);return
-        fresh=(self.feedback is not None and wall-self.feedback_wall<=FEEDBACK_TIMEOUT and
-               self.feedback_stamp is not None and 0<=now-self.feedback_stamp<=int(FEEDBACK_TIMEOUT*1e9))
+        frame_for_control=self.feedback
+        age_ns=None if self.feedback_stamp is None else now-self.feedback_stamp
+        wall_age=None if self.feedback_wall is None else wall-self.feedback_wall
+        fresh=(frame_for_control is not None and wall_age is not None and 0<=wall_age<=FEEDBACK_TIMEOUT
+               and age_ns is not None and 0<=age_ns<=int(FEEDBACK_TIMEOUT*1e9))
+        self.feedback_detail='causal' if fresh else 'invalid_or_stale'
+        if (not fresh and frame_for_control is not None and wall_age is not None
+                and 0<=wall_age<=CAUSAL_FALLBACK_WALL and age_ns is not None
+                and -FEEDBACK_LEAD_NS<=age_ns<0):
+            # Independent /clock and JointState delivery can be reordered.
+            # Prefer a recent causal valid frame; otherwise withhold ALL new
+            # commands briefly until clock catches up. Neither path uses future data.
+            causal=[(ts,received,frame) for ts,received,frame in self.feedback_history
+                    if 0<=now-ts<=CAUSAL_FALLBACK_NS and 0<=wall-received<=CAUSAL_FALLBACK_WALL]
+            if causal:
+                frame_for_control=max(causal,key=lambda item:item[0])[2]
+                fresh=True
+                self.feedback_order_fallbacks+=1
+                self.feedback_detail='causal_fallback'
+            else:
+                if self.feedback_defer_since is None:self.feedback_defer_since=wall
+                if wall-self.feedback_defer_since<=FEEDBACK_DEFER_WALL:
+                    self.feedback_order_deferrals+=1
+                    self.feedback_detail='future_deferred_no_publish'
+                    self._report(wall);return
         if not fresh:
+            self.feedback_defer_since=None
+            self.feedback_history.clear()
             if self.block_reason!='feedback':
+                self.get_logger().warn(f'feedback invalid: age_ns={age_ns} wall_age_s={wall_age} frame_valid={self.feedback is not None}')
                 if self.ever_admitted:self._cancel_preview('feedback_loss')
                 self.controller.reset();self._clear_command()
             self.block_reason='feedback'
             self._report(wall);return
+        self.feedback_defer_since=None
         self.block_reason=''
         if self.controller.state==RobotState.IDLE:
-            if not self.controller.initialize(self.feedback):
+            if not self.controller.initialize(frame_for_control):
                 self._report(wall);return
             self.ever_admitted=True
         active=self.last_cmd_wall is not None and (math.hypot(*self.target[:2])>.01 or abs(self.target[2])>.01)
