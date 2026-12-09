@@ -1,6 +1,6 @@
 # 10.3절 실습 가이드 — 발끝 궤적과 착지점 생성
 
-> 상태: **교육용 절차 제공**. 현재 저장소를 기준으로 작성했으나 ROS 2/Gazebo 실기동 성공은 미검증. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
+> 상태: **교육용 절차 제공**. 해당 절의 CI 증거는 아래 및 절별 검수 행렬에 기록되어 있으며 독자 WSL2 GUI는 최종 검수 전입니다. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
 
 ## 1. 목표와 배경
 
@@ -32,7 +32,9 @@ python3 -m compileall -q src/my_quadruped_bot/my_quadruped_bot
 
 ```bash
  # 아래 명령은 Ch10/ros2_ws에서 실행
-MPLBACKEND=Agg python3 test_trajectory.py
+python3 test_trajectory.py
+# 화면 없는 수치/PNG 검수는 별도로 실행
+# MPLBACKEND=Agg python3 test_trajectory.py --no-show --save /tmp/ch10-trajectory.png
 PYTHONPATH=src/my_quadruped_bot python3 - <<'PY'
 import numpy as np
 from my_quadruped_bot.trajectory_generator import TrajectoryGenerator
@@ -70,9 +72,11 @@ PY
 
 > 주의: 수학적 궤적 또는 메시지 발행 확인만으로 실제 발 접촉·전진·낙상 방지 능력이 검증되는 것은 아니다.
 
-## 회복 브랜치 적용 사항 (G07 준비)
+## 회복 브랜치 적용 사항 (CI 검수 결과)
 - `generate(leg, phase, is_swing, velocity, T_cycle=..., duty_factor=...)`의 결과는 body frame 발끝 위치다. `velocity=[vx,vy,wz]`에서 회전은 다리별 `[-wz*y,wz*x,0]`로 변환한다. IK 호출은 body target에서 `hip_origin(leg)`를 빼서 hip frame으로 변환한다.
 - G03: 3,360개 목표 actual expanded URDF independent FK 검수, endpoint/height/불변성 및 neutral amplitude 전환 통과. 이 결과는 힘·접지·실제 보행 검증이 아니다.
 - 화면 실습은 `MPLBACKEND=Agg`를 지정하지 않고 `python3 test_trajectory.py`를 실행한다. Agg는 headless 수치/렌더 경로 확인용이다.
 
-> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.

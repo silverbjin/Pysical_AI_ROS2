@@ -4,7 +4,7 @@
 
 ## 1. 학습 성과
 
-50Hz 노드의 LPF·동적 파라미터·TF/odometry를 공부하는 절이다. 원고의 `/joint_commands`↔Gazebo 토픽 계약은 현재 YAML과 다르며, 현행 `quadruped_controller_ros2`는 실보행 통합 완료 코드가 아니다.
+50Hz 노드의 LPF·동적 파라미터·TF/odometry를 공부하는 절이다. 원고의 `/joint_commands`↔Gazebo 토픽 계약은 현재 YAML과 다르며, 현행 `quadruped_controller_ros2`는 공통 제어 코어를 사용하며 G04 ROS fixture에서 검수되었다. 50Hz 자체 동적 물리 성공은 미검수.
 
 ## 2. 사전 구성 및 안전 게이트
 
@@ -66,11 +66,13 @@ ros2 param set /quadruped_controller gait_type pace
 
 연결 문서: [SECTION_10_7_REPORT_KO.md](SECTION_10_7_REPORT_KO.md)
 
-## 회복 브랜치 적용 사항 (G07 준비)
+## 회복 브랜치 적용 사항 (CI 검수 결과)
 - 50Hz 진입점은 실제 12개 Float64 명령을 생성하며 /joint_states에 명령을 발행하지 않는다. `alpha`(0~1, 0 제외), `step_freq`(0.5~3Hz), `gait_type` 및 `step_height`(0~0.08m) 검증/적용. `ros2 topic echo /quadruped_controller/state`로 적용 상태 확인.
 - TF는 odom → base_footprint → base_link. 첫 링크는 명령 적분 추정, 나머지는 RSP와 실제 관절 상태; ground truth와 다르다. `ros2 run tf2_ros tf2_echo odom base_footprint`로 연결 확인. 단일 제어권 유지.
 - G04 50Hz synthetic feedback 실제 ROS transport 검수 통과. G06 실제 동적 보행 및 G08 GUI 독자환경 검수와 구분한다.
 
-> 현재 문서는 G07 준비본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
+> 현재 문서는 G07 CI 증거 연결본입니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
 > R05 물리 미션은 100Hz FSM 엔트리포인트로 수행했습니다. 50Hz 교육 진입점은 G04 ROS fixture 검수 범위이며 실제 50Hz 동적 운동 성능은 미검수입니다. 신규 `locomotion_crouch`(0~0.08m), `locomotion_x_bias`(0~0.15m/s)는 궤적 전용 보정입니다.
+
+> CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. 실제 독자 WSL2 GUI 및 최종 사용자 인수 전 HOLD 유지.
