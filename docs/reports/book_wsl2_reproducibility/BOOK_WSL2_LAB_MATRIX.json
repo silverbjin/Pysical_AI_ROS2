@@ -12672,15 +12672,76 @@
         "next": "W08_BASIC_POLICY_ACTION_CONTACT_RESPONSE_DISCRIMINATION_AND_W09_REQUIRED_GAP_JOIN"
       },
       "w08_policy_contact_candidate": {
-        "status": "D02_CI_IN_PROGRESS_STATIC_PASS",
-        "next": "WAIT_W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_JOIN",
-        "run": 48273994452
+        "status": "D02_COMPLETE_D03_ACTOR_ATTRIBUTION_PASS_SAFE_REPAIR_HOLD",
+        "source_pin": "2a2616b22c3a9e934554ce03bf875f28bebc3ca2",
+        "prior_runs": [
+          48257744252,
+          48259548111
+        ],
+        "host": {
+          "status": "ONLINE",
+          "connected_utc": "2026-12-09T09:22:31.722979+00:00",
+          "jobs": 0,
+          "script_run": "DISABLED",
+          "native_admission": "PENDING"
+        },
+        "steps": {
+          "D01": "REUSE_COMPLETE",
+          "D02": "PASS_TIME_JOIN_ONLY",
+          "D03": "ACTOR_INPUT_CAUSAL_ATTRIBUTION_PASS_PHYSICAL_REPAIR_CAUSALITY_OPEN",
+          "D04": "HOLD_NO_PROVEN_SAFE_MINIMAL_REPAIR",
+          "D05": "NOT_RUN",
+          "D06": "R02_FUNCTIONAL_FAIL_PRESERVED",
+          "D07": "PARTIAL_HISTORICAL_94_OF_94_REJOIN",
+          "D08": "NOT_RUN",
+          "D09": "HOLD"
+        },
+        "diagnostic": {
+          "scope": "same free scene original gateway/platform/controller, zero and +/-0.1 rad/s; read-only actor and mj_step wrapper",
+          "capture": "50Hz exact 300 input and 12 output; desired leg targets; 500Hz pre/post qpos qvel, ctrl, actuator force, contact solver raw force",
+          "limits": "Contact forces are solver evaluation not recomputed after integration. Descriptive join not causal proof. No Nav2 re-run, no product or model change. New trace has overhead; compare same compiled model and response to archived baseline before attribution."
+        },
+        "criteria": {
+          "diagnostic_settled_xy_m_recommended": 0.015,
+          "baseline_negative_m": 0.034567941273731695,
+          "baseline_positive_m": 0.040931980000839634,
+          "mandatory": "unchanged Basic existing 10 checks, navigate/find/finish, safety and stop, actual native before W10",
+          "no_training": true,
+          "no_paid_resources": true
+        },
+        "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN",
+        "active_ci": null,
+        "terminal": {
+          "receipt": "W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_RECEIPT.json",
+          "report": "W08_D02_D03_POLICY_CONTACT_RESPONSE_KO.md",
+          "status": "PASS_TIME_JOIN_DESCRIPTIVE_ONLY",
+          "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN"
+        },
+        "counterfactual": {
+          "status": "PASS_PAIRED_ACTOR_INPUT_ATTRIBUTION_ONLY",
+          "script": "Ch13/scripts/review_w08_policy_counterfactual.py",
+          "workflow": ".github/workflows/ch13-w08-policy-counterfactual.yml",
+          "scope": "one offline CPU exact-actor replay of 528 recorded inputs plus paired 300 yaw-frame/clock changes; no physical execution and no policy change",
+          "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN",
+          "terminal": {
+            "receipt": "W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_RECEIPT.json",
+            "report": "W08_D03_ACTOR_ATTRIBUTION_AND_REPAIR_ADMISSION_KO.md",
+            "status": "PASS_PAIRED_ACTOR_INPUT_ATTRIBUTION_ONLY",
+            "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
+          }
+        }
       },
       "w08_d02_trace_terminal": {
         "receipt": "W08_D02_POLICY_CONTACT_TRACE_CI_TERMINAL_RECEIPT.json",
         "report": "W08_D02_D03_POLICY_CONTACT_RESPONSE_KO.md",
         "status": "PASS_TIME_JOIN_DESCRIPTIVE_ONLY",
         "next": "WAIT_W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_JOIN"
+      },
+      "w08_d03_actor_attribution": {
+        "receipt": "W08_D03_PAIRED_ACTOR_ATTRIBUTION_CI_TERMINAL_RECEIPT.json",
+        "report": "W08_D03_ACTOR_ATTRIBUTION_AND_REPAIR_ADMISSION_KO.md",
+        "status": "PASS_PAIRED_ACTOR_INPUT_ATTRIBUTION_ONLY",
+        "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
       }
     },
     {
