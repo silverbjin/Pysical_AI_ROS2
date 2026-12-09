@@ -80,7 +80,7 @@ rc=$?
 set -e
 printf '%s\n' "$rc" > "$OUT/rosdep-exit.txt"
 cat "$OUT/rosdep-check.log"
-test "$rc" -eq 0
+rosdep_rc="$rc"
 # Same-version ROS rebuilds are not accepted on import alone. Test the installed
 # API (including rclpy snapshot publication) and historical mock/BT contracts.
 bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_6/run_tests.py \
@@ -89,4 +89,5 @@ bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_6/run_tests.py \
  Ch13/ros2_ws/src/ch13_mission_orchestration/test/test_bt.py \
  Ch13/ros2_ws/src/ch13_mission_orchestration/test/test_mock.py \
  2>&1 | tee "$OUT/bt-api-regression.log"
+test "$rosdep_rc" -eq 0
 echo W08_CI_READER_INSTALL_PASS

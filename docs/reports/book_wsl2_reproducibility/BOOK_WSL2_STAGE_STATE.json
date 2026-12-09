@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_READER_INSTALL_R03_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_READER_INSTALL_R04_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -159,7 +159,8 @@
     "W08_READER_INSTALL_R01_TERMINAL_RAW_JOIN_12_OF_12_FAIL",
     "W09_CH14_FULL_TREE_PRELIMINARY_SOURCE_IMPACT",
     "W08_BT_SNAPSHOT_R02_TERMINAL_RAW_JOIN_15_OF_15_FAIL",
-    "W09_R01_CH10_RUNTIME_QA_TREE_4_OF_4_STATIC_RECHECK"
+    "W09_R01_CH10_RUNTIME_QA_TREE_4_OF_4_STATIC_RECHECK",
+    "W08_R03_TERMINAL_RAW_JOIN_26_OF_26_BUILD_AUDIT_PASS_PIP_CHECK_FAIL"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1962,7 +1963,7 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "R02_TLS_FAIL_R03_SAME_UPSTREAM_VERSION_REBUILD_CANDIDATE",
+      "status": "R03_SCOPED_BUILD_AUDIT_PASS_PIP_CHECK_FAIL_R04_PREPARED",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
@@ -2033,7 +2034,7 @@
         ]
       },
       "r03": {
-        "status": "CANDIDATE_PREPARED",
+        "status": "FAIL_PIP_CHECK_TYPEGUARD_MISSING",
         "pins": [
           {
             "package": "ros-jazzy-py-trees-ros",
@@ -2054,6 +2055,37 @@
         ],
         "scope": "8-package ordinary reader build/install/audit, exact candidate hashes, four existing BT test files; no full mission or WSL2",
         "frozen_source_change": "only Ch13/scripts/reuse_13_7/prepare_bt_deps.sh from ee8fc6cd4e7e882fe316fba4922593bcba112a0b; old manifests unchanged; current source freeze required",
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml",
+        "source_pin": "703d498c0f69a9cbba4a37765fd82d68c1cd4a53",
+        "run_id": 48232787122,
+        "job_id": 148060481991,
+        "started_utc": "2026-12-09T05:01:05Z",
+        "terminal_utc": "2026-12-09T05:04:27Z",
+        "conclusion": "failure",
+        "artifact_id": 16250589218,
+        "artifact_bytes": 84853,
+        "archive_sha256": "1610da9a8f694372b8470e46e6fa542082b351bbfa651cc3de59fc84a9e337d0",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "26/26",
+        "source_sha_match": true,
+        "bt_exact_pin_and_hash": "PASS_5_OF_5",
+        "external_assets": "PASS_94_OF_94_PREPARE_AND_RECHECK",
+        "eight_package_build": "PASS",
+        "install_audit_counts": {
+          "navigation": 44,
+          "manipulation": 24,
+          "bt": 6,
+          "validation": 75
+        },
+        "pip_check": "generate-parameter-library-py 0.7.6 requires typeguard, which is not installed.",
+        "prefix_check": "NOT_RUN",
+        "rosdep": "NOT_RUN",
+        "bt_api_regression": "NOT_RUN",
+        "owner": "NOT_RUN"
+      },
+      "r04": {
+        "status": "CANDIDATE_PREPARED",
+        "scope": "exact guide adds typeguard==4.4.4; same 8 packages, all prior pins unchanged; rosdep and independent BT regression both collected",
         "workflow": ".github/workflows/ch13-w08-reader-install.yml"
       }
     }

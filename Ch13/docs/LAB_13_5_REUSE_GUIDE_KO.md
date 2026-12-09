@@ -96,6 +96,9 @@ test -x "$CH13_REUSE_VENV/bin/python"
   --index-url https://download.pytorch.org/whl/cpu 'torch==2.9.0+cpu'
 "$CH13_REUSE_VENV/bin/python" -m pip install \
   -r Ch13/evidence/section_13_5_reuse/r0-20261102/pip-freeze.txt
+# ROS Jazzy generate_parameter_library_py의 Python 의존성 보완.
+"$CH13_REUSE_VENV/bin/python" -m pip install 'typeguard==4.4.4'
+"$CH13_REUSE_VENV/bin/python" -m pip check
 
 "$CH13_REUSE_VENV/bin/python" - <<'PY_VERSIONS'
 import sys, mujoco, torch, onnxruntime
@@ -106,7 +109,7 @@ print('ONNX Runtime', onnxruntime.__version__)
 PY_VERSIONS
 ```
 
-13.6~13.8에서 이 준비4만 참조할 때는 해당 절이 지정한 `CH13_REUSE_VENV`를 먼저 export한다. 기존에 검증된 동일 환경은 다시 설치하지 않는다. MuJoCo `3.13.0`, Torch `2.9.0+cpu`를 확인한다. 이 목록은 추론 전용이다. R5 사전 검사의 `pip_freeze.txt`에는 ROS와 로컬 패키지까지 포함되므로 그것을 pip 설치 목록으로 사용하지 않는다. Isaac Lab 학습 환경과 새 정책 학습은 필요하지 않다.
+13.6~13.8에서 이 준비4만 참조할 때는 해당 절이 지정한 `CH13_REUSE_VENV`를 먼저 export한다. 기존에 검증된 동일 환경은 다시 설치하지 않는다. MuJoCo `3.13.0`, Torch `2.9.0+cpu`를 확인한다. 이 목록은 추론 전용이며 기존 기록을 변경하지 않는다. ROS Jazzy의 generate-parameter-library-py가 요구하는 typeguard는 별도로 고정하여 설치한다. pip check 실패를 무시하지 않는다. R5 사전 검사의 `pip_freeze.txt`에는 ROS와 로컬 패키지까지 포함되므로 그것을 pip 설치 목록으로 사용하지 않는다. Isaac Lab 학습 환경과 새 정책 학습은 필요하지 않다.
 
 ### 준비 5. 모든 터미널에서 사용할 환경 파일
 
