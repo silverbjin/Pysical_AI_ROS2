@@ -6,7 +6,7 @@
   "gates": {
     "A01": {
       "status": "HOLD",
-      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open. D02 independent trace 528 policy/5285 physics steps, 50/50 hash, same model; physical acceptance not claimed. D03 exact 528-input replay max abs error 0, 300 paired offline interventions identify gait clock onset contribution; no validated physical repair. R02 map SHA exact, 73 planned sampled poses no static overlap, actual post-turn re-approach crosses occupied map; safe repair pending. Native reconstructed carrot 5/5 discrimination supports narrow candidate; actual mission acceptance pending."
+      "evidence": "R07 Ch13 9/9 and W09-R02 Ch06/07 CI PASS; current Level2 Basic R02 functional FAIL forbidden contact; mandatory gaps outstanding. Offline geometry candidate RR_calf/reuse_table_leg_1; no verified causal repair. Sampled turn translation and tolerance exit independently verified; safe repair not proven. Isolated free-scene turn translation 33.585/37.721mm at zero vx, original diagnostic CI FAIL due boundary error; no verified safe product correction. Archive reanalysis independently verified; isolated drift sufficient downstream, individual policy/contact causality remains open. D02 independent trace 528 policy/5285 physics steps, 50/50 hash, same model; physical acceptance not claimed. D03 exact 528-input replay max abs error 0, 300 paired offline interventions identify gait clock onset contribution; no validated physical repair. R02 map SHA exact, 73 planned sampled poses no static overlap, actual post-turn re-approach crosses occupied map; safe repair pending. Native reconstructed carrot 5/5 discrimination supports narrow candidate; actual mission acceptance pending. | UPDATE: D05/D06 R02 Linux CI Basic 10/10 PASS, 41/41 regression, 86/86 raw joined. Historical functional FAIL is not current CI outcome. Owner runtime and remaining required gaps HOLD."
     },
     "A02": {
       "status": "HOLD",
@@ -14,11 +14,11 @@
     },
     "A03": {
       "status": "HOLD",
-      "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD. Ch10 8/8 static command scope and Ch14 runtime tree identity reviewed; original owner archive joins pending. W03/W04/W07 original on-host SHA256 manifests 94/94 matched, historical scope only."
+      "evidence": "R02 raw 84/84 independently joined; current W08 functional FAIL, Owner runtime NOT_RUN; Ch14 Owner raw reaccess and other mandatory gaps pending. Ch10 historical notification result 4/4 reaccessed; original archive still HOLD. Ch10 8/8 static command scope and Ch14 runtime tree identity reviewed; original owner archive joins pending. W03/W04/W07 original on-host SHA256 manifests 94/94 matched, historical scope only. | UPDATE: R02 new Linux raw 86/86, not Owner evidence."
     },
     "A04": {
       "status": "HOLD",
-      "evidence": "existing W03/W04 selected result JSON reaccessed; vendor RED preserved, representative current reader GUI→safe closure→next lab and independent residual check not run W08 CI owned residual 0 and lock free; engine ERROR during required mission, not post-function vendor RED; native GUI/next lab still NOT_RUN. Existing W03/W04/W07 on-host manifests 94/94 matched; required representative current recovery remains NOT_RUN."
+      "evidence": "existing W03/W04 selected result JSON reaccessed; vendor RED preserved, representative current reader GUI→safe closure→next lab and independent residual check not run W08 CI owned residual 0 and lock free; engine ERROR during required mission, not post-function vendor RED; native GUI/next lab still NOT_RUN. Existing W03/W04/W07 on-host manifests 94/94 matched; required representative current recovery remains NOT_RUN. | UPDATE: R02 normal Linux engine shutdown, 11/11 children clean, residual 0. Actual representative WSLg and next lab NOT_RUN."
     },
     "A05": {
       "status": "PRESERVED_NOT_FINAL_AUDIT",
@@ -54,46 +54,138 @@
     },
     "note": "reader difference includes 62 Ch10 docs/recovery entries and guide revisions; existing scoped Ch10 publication not repeated; internal receipts/recovery materials and CI-only scripts not automatically published; check actual diff and scope again after final PIN; no raw model/proof/log archive distribution without rights/approval"
   },
-  "active_ci": {
-    "run_id": 48297834537,
-    "job_id": 148281839300,
-    "source_pin": "e32391299dac032120ddf31e45ae29d2cbdc9e65",
-    "status": "IN_PROGRESS",
-    "static_check": "PASS_NO_BYTECODE",
-    "terminal": "PENDING",
-    "scope": "R07 install then affected regression then one Basic; R01 never reached motion",
-    "no_repeat": true
-  },
+  "active_ci": null,
   "owner_acceptance": false,
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_R02_TERMINAL_JOIN",
+  "next": "W08_D07_REQUIRED_GAP_JOIN_AND_D08_NATIVE_EXECUTION_ADMISSION",
   "latest_completed_ci": {
-    "status": "FAIL_CI_PREBUILD_BYTECODE_POLLUTION_BEFORE_REGRESSION_OR_MOTION",
-    "run_id": 48296359063,
-    "job_id": 148276693283,
-    "source_pin": "bc436c291d3994f037c16cddc4c91b01332ae14d",
-    "started_utc": "2026-12-09T11:55:48Z",
-    "terminal_utc": "2026-12-09T12:00:55Z",
-    "duration_s": 307,
-    "conclusion": "failure",
-    "artifact_id": 16280931305,
-    "artifact_bytes": 61987,
-    "archive_sha256": "c2dcf437db93896d8bf7b10ff34206fb6dd687db7f44ee85ec9de4beddd50097",
+    "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
+    "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
+    "status": "PASS_SCOPED_LINUX_CI_BASIC_INDEPENDENT_RAW_JOIN",
+    "run_id": 48297834537,
+    "job_id": 148281839300,
+    "source_pin": "e32391299dac032120ddf31e45ae29d2cbdc9e65",
+    "review_head": "fbaf180c188207ae1f2362ee9a928a33b096216f",
+    "started_utc": "2026-12-09T12:04:31Z",
+    "terminal_utc": "2026-12-09T12:16:56Z",
+    "duration_s": 745,
+    "conclusion": "success",
+    "artifact_id": 16281882711,
+    "artifact_bytes": 14909801,
+    "archive_sha256": "b3cb23debe1a332a34444a62a438da344750b6da8970d3f221e275079b88c673",
+    "api_digest_match": true,
     "independent_zip_crc": "PASS",
-    "independent_inner_sha256": "17/17",
+    "independent_inner_sha256": "86/86",
+    "unlisted_files": 0,
     "source_sha_match": true,
-    "first_failure": "error: can't copy 'launch/__pycache__': doesn't exist or not a regular file",
-    "cause": "Agent-added py_compile writes launch/__pycache__; unchanged setuptools launch/* glob collects directory.",
-    "repair": "In-memory compile with no filesystem bytecode, assert launch/__pycache__ absent. No product code change.",
-    "affected_regression": "NOT_RUN",
-    "basic_mission": "NOT_RUN",
+    "source_manifest_sha256": "dd25c2c36cdaa4d29c5770ad3a2074f18efbe3e14d1ee3b8488ff2746475bf19",
+    "scenario_sha256": "46de368012c0baec68c11bc26a8c2a8151a142c59cb3e9fbc719990468b4b2b5",
+    "install_audits": {
+      "basic": "PASS_75_ROWS",
+      "reuse": "PASS_24_ROWS",
+      "navigation": "PASS_45_ROWS",
+      "bt": "PASS_6_ROWS",
+      "assets": "PASS_94"
+    },
+    "runtime_stage": "PASS_408_SOURCE_94_ASSETS",
+    "regression": "41/41_PASS",
+    "case_uuid": "402e7f4f-4e56-44dd-8741-2a435e2ecd87",
+    "guide_commands_sha256": "d89b516e55235f39568670af6b99fe5070c54ed04632c4fc057c60f13d77d2a4",
+    "guide_scope": "four existing guide blocks; only evidence path substitutions and case path recording; one Basic invocation; SE2=0",
+    "basic_result": "PASS",
+    "checks": {
+      "motion_observation": true,
+      "terminal": true,
+      "no_manipulation": true,
+      "worker": true,
+      "goals": true,
+      "engine": true,
+      "children": true,
+      "recording": true,
+      "telemetry": true,
+      "world": true
+    },
+    "scope": "basic_navigation_observation_only",
+    "full_mission_success": false,
+    "bt_terminal": "SUCCESS",
+    "bt_steps": [
+      "navigate",
+      "find",
+      "finish"
+    ],
+    "controller_readback": "11/11 exact typed expected/actual before final motion release",
+    "parameters": {
+      "fixed_curvature_lookahead": true,
+      "curvature_lookahead_dist": 0.25,
+      "interpolate_curvature_after_goal": false,
+      "ordinary_lookahead_dist": 0.45,
+      "collision_detection": true,
+      "allow_reversing": false,
+      "rotate_to_heading": true,
+      "controller_stateful": false,
+      "goal_checker_stateful": false,
+      "xy_goal_tolerance": 0.015,
+      "yaw_goal_tolerance": 0.06
+    },
+    "metrics": {
+      "sim_s": 68.02,
+      "wall_s": 89.471194932,
+      "position_error_m": 0.010804022072146088,
+      "yaw_error_rad": 0.0213865979693104,
+      "max_tilt_rad": 0.07126604715896777,
+      "cpu_percent": 47.565988674471676,
+      "terminal_to_settled_wall_s": 1.3592800859998988,
+      "ramp_contact_max_N": 247.42830493603032
+    },
+    "safety": {
+      "engine": "COMPLETED",
+      "final_fault": "",
+      "observed_fault_rows": 0,
+      "engine_observation_rows": 3506,
+      "stop_samples": 1061,
+      "stop_tail_391_samples": {
+        "wall_span_s": 0.9969826410000451,
+        "sim_span_s": 0.78,
+        "commands_zero": true,
+        "max_xy_speed_m_s": 0.010786793192191719,
+        "max_yaw_rate_rad_s": 0.11524265618140433,
+        "max_arm_speed_rad_s": 0.0036108799398792105,
+        "max_xy_drift_m": 0.002962220578099485
+      },
+      "max_native_joint_violation_rad": 0.0005216359600212889,
+      "limits": "No fault or forbidden-contact exception in available raw logs/state; no complete per-physics-step contact-pair stream or independent footprint clearance reconstruction; no new safety threshold or claim of zero all contacts."
+    },
+    "shutdown": {
+      "normal_requested": true,
+      "worker_joined": true,
+      "camera_worker_joined": true,
+      "rx_joined": true,
+      "upstream_threads_joined": true,
+      "launch_exit": 0,
+      "clean_children": 11,
+      "residual_owned_processes": 0,
+      "engine_lock_free": true,
+      "before_after_final_same_boot": true,
+      "guide_exit": 0,
+      "residual_exit": 0,
+      "bag_closed": true,
+      "mcap_header_footer_match": true,
+      "telemetry_write_errors": 0
+    },
+    "history_preserved": [
+      "W08 original Basic R02 forbidden-contact FAIL run 48242271555",
+      "D05 R01 prebuild FAIL run 48296359063",
+      "D03 isolated diagnostic target unmet",
+      "engine pick_physics FAIL invalid/incomplete pre-grasp baseline/hold; outside Basic scope, not reclassified"
+    ],
+    "owner_actual": "NOT_RUN",
     "physical_acceptance": false,
-    "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_R02_TERMINAL_JOIN"
+    "next": "W08_D07_REQUIRED_GAP_JOIN_AND_D08_NATIVE_EXECUTION_ADMISSION"
   },
   "blockers": {
-    "W08": "R01 build FAIL before mission; CI-only bytecode fix; R02 regression and Basic required.",
+    "W08": "Linux CI Basic R02 independent 10/10 PASS; actual Owner WSL2 NOT_RUN, W08 task-specific admission HOLD; historical physical and prebuild FAIL retained.",
     "W09_R01": "8/8 current guide command contracts statically joined; 4/4 prior SentinelX notifications; independent raw archive and fresh reader command qualification pending.",
     "W09_R02": "Ch06 and Ch07 current chapter trees exact match to respective admitted CI pins; scoped shared dependencies linked to 14 rows, native/fresh OS mandatory gaps remain.",
     "W09_R03": "Private proof PDF bytes unavailable; manuscript semantic comparison HOLD",
@@ -169,15 +261,44 @@
     "next": "W08_BASIC_TERMINAL_APPROACH_GEOMETRY_CAUSAL_REPAIR_REVIEW_AND_W09_REQUIRED_GAP_JOIN"
   },
   "native_actual_required_before_final_preparation": {
-    "status": "HOLD_CI_TERMINAL_AND_NATIVE_ADMISSION_PENDING",
+    "status": "HOLD_NATIVE_ADMISSION_AND_REQUIRED_GAPS",
     "host": {
       "status": "ONLINE",
-      "distro": "Ubuntu 24.04.5 LTS",
-      "distro_version": 2,
-      "read_only_preflight": "PASS",
-      "fresh_os": "NOT_RUN",
+      "hostname": "DESKTOP-4B51LPI",
+      "agent": "0.23.60",
+      "exec_mode": "allowlist",
+      "allowed_commands_count": 32,
+      "script_run": "DISABLED",
+      "trusted_fetch_hosts": 0,
+      "regular_exec_max_s": 600,
+      "prior_read_only_preflight": "PASS",
+      "native_admission": "HOLD_EXACT_TASK_SPECIFIC_SUPPORTED_ROUTE_NOT_ADMITTED",
       "new_runtime": "NOT_RUN",
-      "native_admission": "PENDING"
+      "fresh_os": "NOT_RUN",
+      "policy_changes": false
     }
+  },
+  "previous_completed_ci_before_terminal_repair": {
+    "status": "FAIL_CI_PREBUILD_BYTECODE_POLLUTION_BEFORE_REGRESSION_OR_MOTION",
+    "run_id": 48296359063,
+    "job_id": 148276693283,
+    "source_pin": "bc436c291d3994f037c16cddc4c91b01332ae14d",
+    "started_utc": "2026-12-09T11:55:48Z",
+    "terminal_utc": "2026-12-09T12:00:55Z",
+    "duration_s": 307,
+    "conclusion": "failure",
+    "artifact_id": 16280931305,
+    "artifact_bytes": 61987,
+    "archive_sha256": "c2dcf437db93896d8bf7b10ff34206fb6dd687db7f44ee85ec9de4beddd50097",
+    "independent_zip_crc": "PASS",
+    "independent_inner_sha256": "17/17",
+    "source_sha_match": true,
+    "first_failure": "error: can't copy 'launch/__pycache__': doesn't exist or not a regular file",
+    "cause": "Agent-added py_compile writes launch/__pycache__; unchanged setuptools launch/* glob collects directory.",
+    "repair": "In-memory compile with no filesystem bytecode, assert launch/__pycache__ absent. No product code change.",
+    "affected_regression": "NOT_RUN",
+    "basic_mission": "NOT_RUN",
+    "physical_acceptance": false,
+    "next": "WAIT_W08_D05_D06_BASIC_TERMINAL_NO_EXTENSION_CI_R02_TERMINAL_JOIN"
   }
 }
