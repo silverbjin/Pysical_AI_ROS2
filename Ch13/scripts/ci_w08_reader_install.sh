@@ -62,12 +62,13 @@ python3 Ch13/scripts/prepare_locked_upstream.py --verify-only --report "$OUT/ass
 "$CH13_REUSE_VENV/bin/python" -m pip check > "$OUT/pip-check.txt"
 source /opt/ros/jazzy/setup.bash
 source "$CH13_REUSE_BUILD/install/setup.bash"
-packages=(ch13_reuse_wire ch13_navigation_reuse integrated_robot_vision ch13_manipulation_reuse ch13_piper_moveit_config ch13_manipulation_planner ch13_mission_orchestration ch13_system_validation)
+packages=(integrated_robot_interfaces ch13_reuse_wire ch13_navigation_reuse integrated_robot_vision ch13_manipulation_reuse ch13_piper_moveit_config ch13_manipulation_planner ch13_mission_orchestration ch13_system_validation)
 for pkg in "${packages[@]}"; do
   prefix="$(ros2 pkg prefix "$pkg")"
   case "$prefix" in "$CH13_REUSE_BUILD/install/"*) ;; *) echo "Wrong prefix: $pkg $prefix"; exit 1;; esac
   printf '%s %s\n' "$pkg" "$prefix"
 done | tee "$OUT/installed-prefixes.log"
+/usr/bin/python3 -c 'from integrated_robot_interfaces.msg import TrackedTarget; from integrated_robot_interfaces.action import PickObject; print("CH13_LOCAL_INTERFACES_PASS")' | tee "$OUT/local-interfaces.log"
 # BT deps are separately verified by exact deb hashes and actual imports.
 # ament_python is a build type (not a rosdep key); prove tooling and all 8 build prefixes.
 /usr/bin/python3 -c 'import setuptools, colcon_core, colcon_ros; from mujoco_ros2_control_msgs.msg import FreeJointStateArray; print("AMENT_PYTHON_TOOLS_AND_MUJOCO_MSGS_PASS")' | tee "$OUT/build-tool-and-msgs.log"

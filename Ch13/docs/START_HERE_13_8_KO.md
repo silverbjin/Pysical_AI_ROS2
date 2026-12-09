@@ -25,11 +25,12 @@ git rev-parse HEAD
 
 OS/ROS2 Jazzy/Nav2·원본94자산·시뮬레이터venv는 [13.5 준비1·3·4](LAB_13_5_REUSE_GUIDE_KO.md)를, MoveIt/TRAC-IK 등 기존 패키지 build 의존성은 [13.6 준비](LAB_13_6_REUSE_GUIDE_KO.md)를 따른다. **준비4를 실행하기 전에** `export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"`를 지정하여 아래 13.8 build/audit와 동일한 venv를 사용한다. 13.5/13.6의 별도 build를 반복하지 않는다. **최신 원격 main**에 병합된 13.8 코드를 사용합니다. 13.5/13.6 가이드가 과거 feat 브랜치를 예시로 들더라도 이 작업 트리에서는 체크아웃하지 않습니다. 기본 모드에서는 MoveIt 서버를 실행하지 않지만 기존 통합 패키지의 build 의존성은 남아 있다. 외부 자산은 `$ROOT/../upstream-iit-locomanipulation-d010212`에 두며 모델·정책 가중치를 저장소가 재배포하지 않는다.
 
-BT 공식 deb 준비와 전체8개 패키지 build는 다음 명령으로 한다. 모든 터미널에서 같은 값을 사용한다. 기존13.6/13.7 build를 덮지 않는다. 이 작업은 기존 환경에서 검증하며 새 OS/원격 clone부터의 전 과정 재현 검증과는 구분한다.
+로컬 ROSIDL 인터페이스 1개 선행 빌드와 BT 공식 deb 준비 및 실행 패키지 8개 build는 다음 명령으로 한다. 모든 터미널에서 같은 값을 사용한다. 기존13.6/13.7 build를 덮지 않는다. 이 작업은 기존 환경에서 검증하며 새 OS/원격 clone부터의 전 과정 재현 검증과는 구분한다.
 
 ```bash
 export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_8_build"
 export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"
+bash Ch13/scripts/prepare_reuse_interfaces.sh
 bash Ch13/scripts/reuse_13_8/build.sh
 bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_8/audit_install.py /tmp/ch13_basic_install_audit.json
 ```

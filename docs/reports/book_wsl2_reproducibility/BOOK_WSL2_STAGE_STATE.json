@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_READER_INSTALL_R05_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_READER_INSTALL_R06_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -161,7 +161,9 @@
     "W08_BT_SNAPSHOT_R02_TERMINAL_RAW_JOIN_15_OF_15_FAIL",
     "W09_R01_CH10_RUNTIME_QA_TREE_4_OF_4_STATIC_RECHECK",
     "W08_R03_TERMINAL_RAW_JOIN_26_OF_26_BUILD_AUDIT_PASS_PIP_CHECK_FAIL",
-    "W08_R04_TERMINAL_RAW_JOIN_31_OF_31_PIP_BT_PREFIX_PASS_ROSDEP_FAIL"
+    "W08_R04_TERMINAL_RAW_JOIN_31_OF_31_PIP_BT_PREFIX_PASS_ROSDEP_FAIL",
+    "W08_R05_TERMINAL_RAW_JOIN_32_OF_32_EXTERNAL_DEPS_PASS_INTERNAL_INTERFACE_FAIL",
+    "W09_R02_WAREHOUSE_PROBE_TERMINAL_RAW_JOIN_14_OF_14"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1964,7 +1966,7 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "R04_INSTALL_PIP_BT_REGRESSION_PASS_ROSDEP_FAIL_R05_PREPARED",
+      "status": "R05_EXTERNAL_DEPS_PASS_INTERNAL_INTERFACE_FAIL_R06_PREPARED",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
@@ -2111,7 +2113,7 @@
         "owner": "NOT_RUN"
       },
       "r05": {
-        "status": "IN_PROGRESS",
+        "status": "FAIL_INTERNAL_INTERFACE_NOT_INSTALLED",
         "scope": "exact guide adds declared message package; explicit tool/import proof, skip only non-resolvable ament_python build-type with existing Ch14 precedent; previous BT extraction keys unchanged; all actual rosdep failures remain fatal",
         "workflow": ".github/workflows/ch13-w08-reader-install.yml",
         "run_id": 48235688585,
@@ -2119,7 +2121,29 @@
         "source_pin": "e51e492423946e4d07f917ac2ac275a35ae47a1d",
         "started_utc": "2026-12-09T05:23:48Z",
         "terminal_artifact": "PENDING",
-        "next": "WAIT_W08_READER_INSTALL_R05_CI_TERMINAL_JOIN"
+        "next": "WAIT_W08_READER_INSTALL_R05_CI_TERMINAL_JOIN",
+        "terminal_utc": "2026-12-09T05:28:58Z",
+        "artifact_id": 16251453612,
+        "artifact_bytes": 89055,
+        "archive_sha256": "7ebc95b24c3cec8eb719048d7b48b563ca8c746df01fc2c1a2d628a65bfb7033",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "32/32",
+        "source_sha_match": true,
+        "bt_exact_hash": "PASS_5_OF_5",
+        "external_assets": "PASS_94_OF_94",
+        "eight_package_build": "PASS",
+        "installed_prefix": "PASS_8_OF_8",
+        "pip_check": "PASS",
+        "bt_regression": "PASS_14_OF_14",
+        "ament_python_tools_mujoco_msgs": "PASS",
+        "rosdep": "FAIL_internal_integrated_robot_interfaces; all system dependencies satisfied",
+        "rosdep_exit": 2,
+        "owner": "NOT_RUN"
+      },
+      "r06": {
+        "status": "CANDIDATE_PREPARED",
+        "scope": "local declared interface package build in same overlay prior to unchanged eight execution packages; 9 prefixes, actual ROSIDL import, rosdep with interface source, same BT and asset checks; no historic freeze changes",
+        "workflow": ".github/workflows/ch13-w08-reader-install.yml"
       }
     }
   },
@@ -2333,15 +2357,29 @@
       },
       "stage_transition": false,
       "warehouse_probe": {
-        "status": "IN_PROGRESS",
+        "status": "PASS_DIAGNOSTIC_OPTIONAL_DB_CONFIRMED_DEPENDENCY_UNAVAILABLE",
         "workflow": ".github/workflows/book-w09-warehouse-probe.yml",
-        "scope": "current apt/rosdep key and installed MoveIt demo AST default false; no robot launch, no skip or guide change, independent of W08 R05",
+        "scope": "diagnostic only, not full lab; no warehouse runtime or new owner test",
         "prior_owner_receipt": "W04_NATIVE_ADMISSION_RECEIPT.json",
         "prior_owner_scope": "rosdep only warehouse key unresolved; remaining dependencies satisfied; 4/4 build, 9/9 ABI",
-        "next": "W09_R02_WAREHOUSE_PROBE_TERMINAL_JOIN",
+        "next": "W09_R02_WAREHOUSE_READER_COMMAND_ADMISSION",
         "run_id": 48236139071,
         "job_id": 148071592322,
-        "source_pin": "4fc79fbd28061a6abb513515e2e9cbb19237818c"
+        "source_pin": "4fc79fbd28061a6abb513515e2e9cbb19237818c",
+        "started_utc": "2026-12-09T05:27:23Z",
+        "terminal_utc": "2026-12-09T05:28:42Z",
+        "artifact_id": 16252292759,
+        "artifact_bytes": 5578,
+        "archive_sha256": "1eb4790f28e88f3b5ab85fe83260aee5acb564a9d9a690d5b7f99212785655ae",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "14/14",
+        "source_sha_match": true,
+        "moveit": "2.12.4-1noble.20261105.125911",
+        "db_default": false,
+        "warehouse_conditional": true,
+        "apt": "No packages found",
+        "rosdep": "no rosdep rule for warehouse_ros_mongo",
+        "rosdep_exit": 1
       }
     }
   },

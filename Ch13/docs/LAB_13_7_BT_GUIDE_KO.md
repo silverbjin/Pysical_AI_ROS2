@@ -15,7 +15,8 @@ cd Pysical_AI_ROS2_13_7
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config \
  Ch13/scripts Ch13/evidence/section_13_5_reuse/r0-20261102 \
  Ch13/ros2_ws/src/ch13_reuse_wire Ch13/ros2_ws/src/ch13_navigation_reuse \
- Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/ch13_manipulation_reuse \
+ Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/integrated_robot_interfaces \
+ Ch13/ros2_ws/src/ch13_manipulation_reuse \
  Ch13/ros2_ws/src/ch13_piper_moveit_config Ch13/ros2_ws/src/ch13_manipulation_planner \
  Ch13/ros2_ws/src/ch13_mission_orchestration
 git rev-parse HEAD
@@ -36,6 +37,7 @@ sudo apt install ros-jazzy-py-trees ros-jazzy-py-trees-ros
 export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_7_build"
 export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"
 bash Ch13/scripts/reuse_13_7/prepare_bt_deps.sh
+bash Ch13/scripts/prepare_reuse_interfaces.sh
 bash Ch13/scripts/reuse_13_7/build.sh
 ```
 

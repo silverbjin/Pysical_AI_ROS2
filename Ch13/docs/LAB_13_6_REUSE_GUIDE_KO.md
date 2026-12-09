@@ -25,7 +25,8 @@ cd Pysical_AI_ROS2
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/verification/reuse_13_6 \
   Ch13/scripts \
   Ch13/ros2_ws/src/ch13_navigation_reuse Ch13/ros2_ws/src/ch13_reuse_wire \
-  Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/ch13_manipulation_reuse \
+  Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/integrated_robot_interfaces \
+  Ch13/ros2_ws/src/ch13_manipulation_reuse \
   Ch13/ros2_ws/src/ch13_piper_moveit_config Ch13/ros2_ws/src/ch13_manipulation_planner \
   Ch13/evidence/section_13_5_reuse/r0-20261102 \
   Ch13/evidence/section_13_6_reuse/2ece9bb8-1960-44de-b92b-31325ae5dc18
@@ -50,6 +51,7 @@ export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_6_build"
 export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"
 source /opt/ros/jazzy/setup.bash
 dpkg-query -W ros-jazzy-moveit ros-jazzy-moveit-py ros-jazzy-trac-ik-kinematics-plugin ros-jazzy-moveit-msgs
+bash Ch13/scripts/prepare_reuse_interfaces.sh
 bash Ch13/scripts/reuse_13_6/build.sh
 ```
 

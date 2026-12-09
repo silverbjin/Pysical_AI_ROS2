@@ -25,7 +25,8 @@ sudo apt install git curl build-essential cmake \
   python3-venv python3-pip python3-colcon-common-extensions python3-pytest \
   libssl-dev libegl1 libgl1-mesa-dri \
   ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-tf2-tools \
-  ros-jazzy-mujoco-ros2-control-msgs
+  ros-jazzy-mujoco-ros2-control-msgs ros-jazzy-rosidl-default-generators \
+  ros-jazzy-rosidl-default-runtime
 
 source /opt/ros/jazzy/setup.bash
 ros2 pkg prefix nav2_bringup
@@ -53,7 +54,8 @@ git clone --filter=blob:none --sparse --depth 1 --single-branch \
 cd Pysical_AI_ROS2
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/scripts \
   Ch13/ros2_ws/src/ch13_navigation_reuse Ch13/ros2_ws/src/ch13_reuse_wire \
-  Ch13/ros2_ws/src/integrated_robot_vision Ch13/evidence/section_13_5_reuse
+  Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/integrated_robot_interfaces \
+  Ch13/evidence/section_13_5_reuse
 git rev-parse HEAD
 ```
 
@@ -157,6 +159,7 @@ export LAB_EVIDENCE="$EVIDENCE_ROOT/student_$(date +%Y%m%d_%H%M%S)_$(python3 -c 
 mkdir -p "$LAB_EVIDENCE"
 printf '%s\n' "$LAB_EVIDENCE" > "$REUSE_WORK/current_lab.txt"
 
+bash Ch13/scripts/prepare_reuse_interfaces.sh
 bash Ch13/scripts/reuse_13_5/build_r2.sh
 source "$HOME/physicalai_13_5/lab_env.sh"
 bash Ch13/scripts/reuse_13_5/env_r2.sh \
@@ -164,7 +167,7 @@ bash Ch13/scripts/reuse_13_5/env_r2.sh \
 bash Ch13/scripts/reuse_13_5/test_r2.sh "$LAB_EVIDENCE/tests.log"
 ```
 
-빌드 출력은 `3 packages finished`, 설치 감사는 `INSTALL_AUDIT_PASS ... original94 hashes match`, 현재 소스 검사는 `Ran 89 tests ... OK`가 기준이다. 빌드 대상은 `ch13_reuse_wire`, `ch13_navigation_reuse`, 기존 13.4의 geometry를 제공하는 `integrated_robot_vision`이다. Ch05~12 빌드는 필요 없다. 설치 경로는 `$CH13_REUSE_BUILD/install`이다.
+로컬 메시지 의존성 `integrated_robot_interfaces`를 먼저 한 패키지로 빌드한다. 실행 패키지 빌드 출력은 `3 packages finished`, 설치 감사는 `INSTALL_AUDIT_PASS ... original94 hashes match`, 현재 소스 검사는 `Ran 89 tests ... OK`가 기준이다. 빌드 대상은 `ch13_reuse_wire`, `ch13_navigation_reuse`, 기존 13.4의 geometry를 제공하는 `integrated_robot_vision`이다. Ch05~12 빌드는 필요 없다. 설치 경로는 `$CH13_REUSE_BUILD/install`이다.
 
 실습 세션을 이어서 쓰는 새 터미널 A에서는 아래처럼 복구한다. 새 실험 세션을 만들 때만 위 UUID 생성 블록을 다시 실행한다.
 
