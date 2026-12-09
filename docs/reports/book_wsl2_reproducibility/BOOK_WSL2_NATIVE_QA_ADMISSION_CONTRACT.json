@@ -689,5 +689,65 @@
       "fresh_os": "NOT_RUN"
     },
     "next": "WAIT_W08_D08_ASSET_PREPARATION_TERMINAL_JOIN_AND_OWNER_SUDO_DEPENDENCY"
+  },
+  "w08_d08_native_asset_and_venv": {
+    "receipt": "W08_D08_NATIVE_ASSET_TERMINAL_AND_VENV_ACTIVE_RECEIPT.json",
+    "report": "W08_D08_NATIVE_ASSET_TERMINAL_AND_VENV_ACTIVE_KO.md",
+    "status": "NATIVE_94_ASSETS_PASS_VENV_ACTIVE_SYSTEM_DEPENDENCY_HOLD",
+    "asset_terminal": {
+      "job_id": "job_699c2cb77a4b",
+      "status": "SUCCEEDED",
+      "exit_code": 0,
+      "started_utc": "2026-12-09T13:14:49.771492+00:00",
+      "finished_utc": "2026-12-09T13:15:32.712723+00:00",
+      "duration_s": 42.94,
+      "evidence_directory": "w08-assets.xAD0kB",
+      "script_sha256": "dc2c12c5ea34733a49238ed58f9d0c5d72e4d7f2cfcecce3b231236556d85d6f",
+      "upstream_pin": "d010212c3f5c9e6e5542ada61cfdacc19b00f775",
+      "lock_sha256_reported": "ed62c65d4e87ff90ca20ef5a5360c6bb60527088454a5fe986024f67e7c8fb8c",
+      "lock_report_path_size_digest_matches": "94/94",
+      "unique_paths": 94,
+      "mismatches": 0,
+      "raw_exact": 23,
+      "crlf_restored_to_locked_digest": 71,
+      "report_truncated": false,
+      "independent_host_manifest_rehash": "3/3",
+      "sha256s": {
+        "assets_json": "2c6fd197ea314b4032fc2f185000c7fcee5a0bbaf50924dd715a95dbcbd807e3",
+        "assets_log": "0d1d56d02a80ebea0e56cdf61d10c3bf6274e7c61b7e42b9c4d3dc07fdeea1fa",
+        "missing_packages": "9eef39e5ea4c54df6b0ea9e511961984e93406fbc47dc2b17c21a33dd8a3f384",
+        "manifest": "e4621743c6ab33dec72325e03184be5486570f9f8cd965a03c5662bf463ca9b2",
+        "apt_simulation": "f4e8401dd1bfd20e684ddcb1508ad37c49bd3871a4e0c876c85cc74e53d047fc"
+      },
+      "limitation": "Host saved-file hash witness compared to independently fetched lock; no model redistribution, no native mission claim"
+    },
+    "package_inventory": {
+      "checked": 21,
+      "missing": [
+        "ros-jazzy-mujoco-ros2-control-msgs"
+      ],
+      "candidate": "0.1.4-1noble.20261105.061605",
+      "apt_simulation": {
+        "new": 1,
+        "upgrade": 0,
+        "remove": 0
+      },
+      "sudo_noninteractive": "UNAVAILABLE",
+      "owner_install": "REQUIRED_INTERACTIVE_LOCAL_AUTHENTICATION",
+      "suggested_command": "sudo apt-get install --no-upgrade --no-remove ros-jazzy-mujoco-ros2-control-msgs=0.1.4-1noble.20261105.061605"
+    },
+    "venv_active": {
+      "job_id": "job_3985940ad735",
+      "status": "RUNNING_AT_LAST_QUERY",
+      "script_sha256": "c38f145ad6d6962cf318bc44daf4ca123f5a65685e8c8574f2cfce323b12cd31",
+      "bytes": 1592,
+      "local_and_host_bash_n": "PASS",
+      "upload_host_digest_match": true,
+      "timeout_s": 540,
+      "scope": "isolated venv using existing guide pip-freeze, torch CPU, typeguard; pip check/import versions and SHA256SUMS",
+      "terminal_join_required": true,
+      "no_duplicate": true
+    },
+    "next": "WAIT_W08_D08_VENV_TERMINAL_JOIN_AND_OWNER_MUJOCO_MSGS_INSTALL"
   }
 }
