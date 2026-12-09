@@ -1,0 +1,118 @@
+{
+  "receipt": "W09_R04_GUI_RECOVERY_R03_TERMINAL_RECEIPT.json",
+  "report": "W09_R04_GUI_RECOVERY_R01_R03_KO.md",
+  "status": "PASS_SCOPED_AUTOMATED_WSLG_RECOVERY_WITH_PRESERVED_GUI_SIGINT_RED",
+  "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
+  "current_review_head": "97410b81d4868b00d456d6403a1b14e95322e92f",
+  "source_tree": "1878c39059c89267da5c0083698f09b08d425046",
+  "same_source_tree_current_prior": "3/3 Ch03 README/docs/ros2_ws",
+  "preflight": "PASS existing source copy diff and installed prefix, DISPLAY=:0, WAYLAND=wayland-0, no active simulator",
+  "runs": [
+    {
+      "rev": "R01",
+      "job": "job_f1e9e3297c7d",
+      "exit": 1,
+      "duration_s": 28.02,
+      "reason": "Observer CLI implicit message type inference before topic discovery; actual Gazebo function/stop passed and RViz launched",
+      "raw_count": 23,
+      "bytes": 52746,
+      "manifest": "c7190b01a6c9adb411e7d312014064c4e166d6ad71cef228d73374afd99b10f5",
+      "evidence": "w09-gui-recovery.CFL10e",
+      "runner": "e6212f2b66204e0b365876e2d5b30987274f32ad97d1a5e6695a84657881693d"
+    },
+    {
+      "rev": "R02",
+      "job": "job_4a6e6fcbffa4",
+      "exit": 1,
+      "duration_s": 44.59,
+      "reason": "Typed JointState actual received; late TF static CLI timeout; actual Gazebo function/stop and immediate next RViz startup passed",
+      "raw_count": 24,
+      "bytes": 52986,
+      "manifest": "b7edcb6c2ea2487de4613a786e536080b8f906eb9f3313ac8257e9deb986af72",
+      "evidence": "w09-gui-recovery.qhodbo",
+      "runner": "89321431aadb4b55283a8486a2f10477b8e655fd1fabd2361d5080ebc6569b1f"
+    },
+    {
+      "rev": "R03",
+      "job": "job_555c25a86b15",
+      "exit": 0,
+      "duration_s": 25.94,
+      "reason": "Reused prior successful Gazebo raw; same boot; existing W03 prelaunch TF Buffer/Listener pattern, actual JointState+TF+new main window, residual zero",
+      "raw_count": 18,
+      "bytes": 19337,
+      "manifest": "274160dccd5ab092d7a649afba96a159d3f189bb3d00014e44b7abc44e3098c0",
+      "evidence": "w09-gui-recovery.fXZiUx",
+      "runner": "82f04c9e3736cfcfac885dfa6c57c95a382a5a4dc5f03ebf62a1e1ff2c38921f"
+    }
+  ],
+  "raw": {
+    "count": "65/65",
+    "bytes": 125069,
+    "unlisted": 0,
+    "method": "on-host independent file_digest SHA256; R01/R02 audited in R03, R03 separate read-only audit",
+    "audit_sha": "91aa3a9301817ce71669baec8c265918eec758a3235783551313e589dbb007ab",
+    "external_export": "NOT_EXPORTED"
+  },
+  "gazebo": {
+    "lab": "3.4",
+    "gui": true,
+    "sim_samples": 58,
+    "sim_span_s": 5.729,
+    "shutdown_rc": 0,
+    "signals": [
+      "SIGINT"
+    ],
+    "owned_residual": 0,
+    "graph_empty": true,
+    "transport_empty": true,
+    "windows_baseline_restored": true
+  },
+  "rviz": {
+    "lab": "3.5",
+    "same_boot": true,
+    "actual_main_window": "display.rviz - RViz 1200x846",
+    "joint_window": "Joint State Publisher",
+    "actual_joints": [
+      "joint1",
+      "joint2"
+    ],
+    "samples": 1,
+    "tf_frame": "base_link",
+    "tf_child": "link2",
+    "xyz": [
+      0,
+      0,
+      0.6
+    ],
+    "geometry": {
+      "visual": "box",
+      "collision": "cylinder",
+      "origin_xyz": [
+        0,
+        0,
+        0.25
+      ]
+    },
+    "shutdown_rc": 0,
+    "signals": [
+      "SIGINT"
+    ],
+    "owned_residual": 0,
+    "graph_empty": true,
+    "transport_empty": true,
+    "windows_baseline_restored": true,
+    "rviz_exit": 0,
+    "rsp_exit": 0,
+    "joint_state_publisher_gui_exit": -2,
+    "manual_collision_toggle": "NOT_RUN",
+    "manual_visual_review": "NOT_RUN"
+  },
+  "limitations": [
+    "R01 and R02 failed observer runs preserved; root of late tf_static timeout not uniquely proven.",
+    "R03 successful next RViz retry on same boot, not single uninterrupted R03 Gazebo->RViz sequence. R02 Gazebo->RViz startup observed before observer failure.",
+    "No screenshot/pixel review or manual collision toggle, one JointState sample not slider motion validation.",
+    "joint_state_publisher_gui exit -2 after requested SIGINT retained as RED; do not extend Gazebo vendor-only gate exception automatically. No own RSP/RViz residual or error exit.",
+    "No complete whole-book A04 or W10 acceptance."
+  ],
+  "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
+}
