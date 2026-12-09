@@ -57,6 +57,24 @@ def test_crouch_candidate():
         assert all(np.linalg.norm(q[leg]-STAND_REFERENCE)<1e-9 for leg in LEGS)
     assert not c.configure('trot',1.25,.07,.09)
     print('G06_CROUCH_CORE_CONTRACT_PASS')
+def test_sagittal_feedforward():
+    c=TrotController()
+    assert c.initialize({leg:[0,0,0] for leg in LEGS})
+    assert c.configure('trot',1.25,.07,.06,.15)
+    for _ in range(601):assert valid_frame(c.run_step(.01))
+    for vel in ([0,0,0],[.15,0,0],[0,0,.2],[-.15,0,0]):
+        assert c.set_velocity(vel,active=True)
+        for _ in range(250):assert valid_frame(c.run_step(.01))
+        assert np.allclose(c.effective_velocity(),vel)
+        c.request_stop()
+        for _ in range(70):q=c.run_step(.01);assert valid_frame(q)
+        assert c.state==RobotState.STAND
+        assert np.allclose(c.effective_velocity(),[0,0,0])
+        assert all(np.linalg.norm(q[leg]-STAND_REFERENCE)<1e-9 for leg in LEGS)
+    assert not c.configure('trot',1.25,.07,.06,.151)
+    print('G06_X_FEEDFORWARD_CORE_CONTRACT_PASS')
+
 if __name__=='__main__':
     test_fsm()
     test_crouch_candidate()
+    test_sagittal_feedforward()

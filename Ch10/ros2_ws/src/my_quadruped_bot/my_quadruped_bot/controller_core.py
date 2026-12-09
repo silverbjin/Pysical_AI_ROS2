@@ -56,7 +56,7 @@ class TrotController:
         self.neutral_x=-THIGH_LENGTH*math.sin(a)-CALF_LENGTH*math.sin(c)
         self.target_height=THIGH_LENGTH*math.cos(a)+CALF_LENGTH*math.cos(c)
         self.base_foot_pos=self.get_nominal_foot_positions(self.target_height)
-        self.requested=('trot',2.,.05,0.)
+        self.requested=('trot',2.,.05,0.,0.)
         self.applied=self.requested
         self.reset()
 
@@ -90,16 +90,17 @@ class TrotController:
         self._transition_to(RobotState.STAND_UP)
         return True
 
-    def configure(self,gait,frequency,height,crouch=0.):
+    def configure(self,gait,frequency,height,crouch=0.,x_bias=0.):
         if (gait not in GAIT_LIBRARY or not math.isfinite(frequency) or not .5<=frequency<=3.
             or not math.isfinite(height) or not .0<=height<=.08
-            or not math.isfinite(crouch) or not .0<=crouch<=.08):
+            or not math.isfinite(crouch) or not .0<=crouch<=.08
+            or not math.isfinite(x_bias) or not 0.<=x_bias<=.15):
             return False
-        self.requested=(gait,float(frequency),float(height),float(crouch))
+        self.requested=(gait,float(frequency),float(height),float(crouch),float(x_bias))
         return True
 
     def _apply_at_neutral(self):
-        gait,freq,height,crouch=self.requested
+        gait,freq,height,crouch,x_bias=self.requested
         self.gait_planner.activate_at_neutral(gait)
         self.gait_planner.current_gait.frequency=freq
         self.traj_gen.step_height=height
@@ -178,7 +179,13 @@ class TrotController:
         self.gait_planner.update(dt)
         cfg=self.gait_planner.current_gait
         states=self.gait_planner.get_leg_states()
-        self.last_foot_targets={leg:self.traj_gen.generate(leg,*states[leg],self.last_velocity,
+        # Calibrated simulator-only sagittal stride feedforward. This is NOT an
+        # extra /cmd_vel or an odometry velocity. It vanishes at neutral recovery.
+        gait_velocity=self.last_velocity.copy()
+        gait_velocity[0]+=self.applied[4]
+        speed=math.hypot(*gait_velocity[:2])
+        if speed>MAX_LINEAR:gait_velocity[:2]*=MAX_LINEAR/speed
+        self.last_foot_targets={leg:self.traj_gen.generate(leg,*states[leg],gait_velocity,
             T_cycle=1./cfg.frequency,duty_factor=cfg.duty_factor,
             nominal_pos=self.base_foot_pos[leg],amplitude=self.amplitude) for leg in LEGS}
         # Continuous common-body height adjustment: no change to standing goal.

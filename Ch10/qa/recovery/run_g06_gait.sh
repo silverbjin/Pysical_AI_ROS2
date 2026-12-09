@@ -81,9 +81,9 @@ observer_pid="${OWNED[-1]}"
 sleep 1
 stage START_ORIGINAL_ENTRYPOINT
 if [[ "$SCENARIO" == preview ]];then
-  start controller ros2 run my_quadruped_bot trot_gait_preview --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06
+  start controller ros2 run my_quadruped_bot trot_gait_preview --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06 -p locomotion_x_bias:=0.15
 else
-  start controller ros2 run my_quadruped_bot trot_controllerFSM --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06
+  start controller ros2 run my_quadruped_bot trot_controllerFSM --ros-args -p gait_period:=0.8 -p step_height:=0.07 -p locomotion_crouch:=0.06 -p locomotion_x_bias:=0.15
 fi
 stage PHYSICAL_OBSERVATION
 wait "$observer_pid"

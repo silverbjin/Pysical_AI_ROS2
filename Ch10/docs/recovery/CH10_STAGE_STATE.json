@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G06",
-  "status": "G06_DYNAMIC_CROUCH_CANDIDATE_CI_PENDING",
-  "next": "WAIT_G06_CROUCH_CI_TERMINAL_JOIN",
+  "status": "G06_SAGITTAL_FEEDFORWARD_CANDIDATE_CI_PENDING",
+  "next": "WAIT_G06_X_FEEDFORWARD_CI_TERMINAL_JOIN",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -48,7 +48,10 @@
     "G07_HEADLESS_VIEWER_CLI_RAW_JOIN",
     "G07_VIEWER_FILES_CARRIED_TO_AUTHORITY_BRANCH",
     "G06_CROUCH_CANDIDATE_IMPLEMENTED",
-    "G07_THREE_CI_RENDERED_PNG_VISUAL_REVIEW"
+    "G07_THREE_CI_RENDERED_PNG_VISUAL_REVIEW",
+    "G06_ATTEMPT_04_RAW_JOIN",
+    "G06_PREVIEW_DIAGONAL_PHYSICS_SCOPED_PASS",
+    "G06_SAGITTAL_FEEDFORWARD_CANDIDATE_IMPLEMENTED"
   ],
   "pending": [
     "G03_G08",
@@ -71,7 +74,7 @@
   "gates": {
     "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-    "L2": "G05_PHYSICS_SCOPED_PASS_G06_DYNAMIC_FAIL",
+    "L2": "G05_PASS_G06_PREVIEW_SCOPED_PASS_MISSION_FORWARD_FAIL",
     "L3": "NOT_RUN",
     "L4": "NOT_RUN"
   },
@@ -478,6 +481,35 @@
       "xy_drift_m": 0.18364490305502318,
       "remaining_owned_groups": false,
       "shutdown_red": false
+    },
+    {
+      "run_id": 48195449408,
+      "job_id": 147933906267,
+      "source_sha": "de789e88d687c6bd71792b45084fd6d97318e19b",
+      "artifact_id": 16232822369,
+      "artifact_sha256": "159238645d4625029c227021b1a894afb0b0f9e6dac0a6929d592dd05d5bf78e",
+      "conclusion": "failure",
+      "preview": "G06_PREVIEW_PHYSICS_SCOPED_PASS",
+      "preview_receipt_sha256": "dc05d66e4802365868f721ec57192f4d4f305f0354b111a7ae66eef94b6b5a78",
+      "preview_raw_sha256": "2ce87bb407bfe236d1199d44122fdc731abd059b13ea16abdba0e1ce6af137f4",
+      "mission": "FAIL_FORWARD_DISPLACEMENT",
+      "mission_receipt_sha256": "413534307c78e553dcc903b3f1fdd48fcd130cb1713fcb55c63734c738014bcc",
+      "mission_raw_sha256": "ab08de4906361e2a5fc83ce54ed0aae141e3a0d7a307bc0e886f7a82d3bf477d",
+      "preview_lift_m": {
+        "fl": 0.05065293044701469,
+        "fr": 0.05343153454542776,
+        "rl": 0.02128256952811103,
+        "rr": 0.021434019929515324
+      },
+      "diagonal_switches": 4,
+      "preview_drift_m": 0.24518415191440915,
+      "mission_forward_m": -0.034295767791085334,
+      "yaw_rad": 0.4586077307154377,
+      "zero_stop_max_m_s": 0.00520238535991914,
+      "expiry_stop_max_m_s": 0.018733304761948736,
+      "mission_max_tilt_deg": 5.975816083969702,
+      "remaining_owned_groups": false,
+      "shutdown_red": false
     }
   ],
   "g07_preparation": {
@@ -522,14 +554,7 @@
     "frequency_hz": 1.25,
     "step_height_m": 0.07,
     "locomotion_crouch_m": 0.06,
-    "scope": "explicit candidate only, default unchanged; standing pose unchanged; compare to prior 1.25Hz/0.07m baseline"
-  },
-  "active_ci": {
-    "run_id": 48195449408,
-    "job_id": 147933906267,
-    "source_sha": "de789e88d687c6bd71792b45084fd6d97318e19b",
-    "status": "in_progress",
-    "scope": "G06_CROUCH_60MM_PREVIEW_THEN_MISSION",
-    "join_required": true
+    "locomotion_x_bias_m_s": 0.15,
+    "scope": "bounded simulation-only candidate; bias influences foot trajectory only; not added to command odometry; zero default until qualification"
   }
 }
