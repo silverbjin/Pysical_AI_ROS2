@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G08",
-  "status": "G08_REPAIR_PHYSICAL_CI_PENDING",
-  "next": "WAIT_G08_REPAIR_PHYSICAL_CI_TERMINAL_JOIN",
+  "status": "G08_REPAIR_NATIVE_ADMISSION_READY",
+  "next": "READY_G08_REPAIR_FOUNDATION_DISPATCH",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -74,7 +74,8 @@
     "G08_FEEDBACK_ORDER_CANDIDATE_IMPLEMENTED",
     "G08_FEEDBACK_ORDER_CI_RAW_JOIN",
     "G08_TARGETED_REPAIR_RUNNER_PREPARED",
-    "G08_DEPENDENCY_BLOB_REUSE_AUDIT"
+    "G08_DEPENDENCY_BLOB_REUSE_AUDIT",
+    "G08_REPAIR_PHYSICAL_CI_RAW_JOIN"
   ],
   "pending": [
     "G08_WSL2_NATIVE_GUI_FINAL_BATCH",
@@ -760,7 +761,7 @@
     },
     "chapter_accepted": false
   },
-  "native_runtime_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
+  "native_runtime_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
   "g07_final_ci": {
     "run_id": 48199198130,
     "job_id": 147946813409,
@@ -898,21 +899,13 @@
     "original_stale_limit_ms": 500,
     "root_cause": "candidate independent DDS arrival ordering; observer 2/7ms ahead, controller exact age unrecorded",
     "physical_gate_changed": false,
-    "native_runtime_admission": false,
+    "native_runtime_admission": true,
     "artifact_id": 16237225774,
     "artifact_sha256": "5acbdbb6b05d01ec2bcb4a2cf54d8dff671b9b8c5615f29329874868d8fea8c2",
     "receipt_sha256": "8889fdce1c3695bfc8efa70b8a596c99a2790365e87ebe5a000ea6de0388ab2b",
     "checks_passed": 18,
     "commands_total": 10104,
     "expanded_urdf_sha256": "2b062f03a5e7648916442620f2908dfe099b459a13fd6acaf4ba5a97e4454518"
-  },
-  "active_ci": {
-    "run_id": 48202359197,
-    "job_id": 147957629182,
-    "source_sha": "68c74e51c61746637b93a4647ec186147fdb4b54",
-    "scope": "post-feedback-order actual headless preview+mission; repair_foundation syntax/admission",
-    "status": "IN_PROGRESS",
-    "join_required": true
   },
   "evidence_reuse_audit": {
     "from_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
@@ -936,5 +929,48 @@
       "force experiments"
     ],
     "decision": "reuse identical blob evidence only; repair_foundation builds clean at new SHA, rechecks 50Hz and stand; dynamic and force remain serial"
+  },
+  "feedback_order_physical_ci": {
+    "run_id": 48202359197,
+    "job_id": 147957629182,
+    "source_sha": "68c74e51c61746637b93a4647ec186147fdb4b54",
+    "artifact_id": 16237481221,
+    "artifact_sha256": "9c819a8c32f29ecb622cce34b7d8645a1b5fc56d8638199bca35d61421cfc469",
+    "status": "PHYSICAL_SCOPED_PASS",
+    "preview": {
+      "receipt_sha256": "09db5ffbec9f8d5bae3dd90f7d3f5784aeef2e4b1af000c7b260f7ad903a772e",
+      "raw_sha256": "65c7a56862d7b88909d7dee9d21a4952a1f012d6d489d42c83e8913d1911ca28",
+      "raw_lines": 26744,
+      "samples": 352,
+      "diagonal_switches": 5,
+      "active_window_s": 2.38,
+      "lift_m": [
+        0.0508545307254179,
+        0.05941069286327599,
+        0.025832646673988657,
+        0.02517666619750375
+      ],
+      "drift_m": 0.039132547997454574,
+      "max_tilt_deg": 5.980610315868302
+    },
+    "mission": {
+      "receipt_sha256": "359932d0706238d7e475160b9d7e4a15ca58e029a18a3c2291374e9cd1842d37",
+      "raw_sha256": "28a4fbda8c9db9499b17eaedda0488e6a0e837e4b42d8a8d681e7dc15a209e26",
+      "raw_lines": 53133,
+      "samples": 708,
+      "forward_m": 0.1624649584161248,
+      "yaw_rad": 0.44909392908604817,
+      "zero_stop_m_s": 0.007028214430380604,
+      "expiry_stop_m_s": 0.009387677285178142,
+      "max_tilt_deg": 6.175156892349045
+    },
+    "both": {
+      "fallbacks": 0,
+      "deferrals": 0,
+      "server_stop_ack": true,
+      "residual": false,
+      "shutdown_red": false
+    },
+    "limitation": "Headless physical regression does not reproduce native ordering trigger"
   }
 }
