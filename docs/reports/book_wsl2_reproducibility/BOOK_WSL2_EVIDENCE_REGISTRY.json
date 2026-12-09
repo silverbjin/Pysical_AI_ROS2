@@ -5147,16 +5147,16 @@
     }
   },
   "ch10_independent_latest_join": {
-    "head": "4b7bfc9f35f00a94fdffde24f61899902f74136a",
-    "ledger_blob": "b85e3b5f5d72d1d5cf8204ae6851c593b3f29c01",
+    "head": "68c74e51c61746637b93a4647ec186147fdb4b54",
+    "ledger_blob": "97e51dc0c849a4d1fdd4e4b13cb43a09a260176d",
     "stage": "G06",
-    "status": "G06_DYNAMIC_CANDIDATE_CI_PENDING",
-    "next": "WAIT_G06_CI_TERMINAL_JOIN",
+    "status": "G08_REPAIR_PHYSICAL_CI_PENDING",
+    "next": "WAIT_G08_REPAIR_PHYSICAL_CI_TERMINAL_JOIN",
     "gates": {
-      "L0": "G00_GEOMETRY_SCOPED_PASS_ORIGINAL_IK_FAIL",
+      "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
       "L1": "G02_G03_G04_CORE_SCOPED_PASS",
-      "L2": "ROS_FIXTURE_AND_G05_PHYSICS_SCOPED_PASS_G06_PENDING",
-      "L3": "NOT_RUN",
+      "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
+      "L3": "FOUNDATION_PASS_WITH_RED_DYNAMIC_FAIL_FORCE_NOT_RUN",
       "L4": "NOT_RUN"
     },
     "ci_kinematics": {
@@ -5319,7 +5319,124 @@
       "scope": "G06_PREVIEW_THEN_MISSION",
       "join_required": true
     },
-    "decision": "Independent branch evidence only; keep all 8 WSL2 HOLD rows until physical and local integration gates are satisfied; no duplicate CI or source changes"
+    "decision": "Independent branch evidence only; keep all 8 WSL2 HOLD rows until physical and local integration gates are satisfied; no duplicate CI or source changes",
+    "dynamic_attempts": [
+      {
+        "run_id": 48193493552,
+        "job_id": 147927118601,
+        "source_sha": "09a4f7fce6fe6664daa325c8d0fdc48b7ea4c7fe",
+        "artifact_id": 16233220601,
+        "artifact_sha256": "d40f1fe2c57da9dd838f83c45926ead371237621e12b67b345b328a83d166dae",
+        "raw_sha256": "d6cb57dfdd66d04c810d12c2d7e91fe8062f0a4553c657bb42748887c9e5d1ea",
+        "conclusion": "failure",
+        "preview": "FAIL_NO_FULLY_ACTIVE_STATIONARY_TROT",
+        "mission": "NOT_RUN",
+        "actual_states": {
+          "STAND_UP": 52,
+          "STAND": 57,
+          "LOCOMOTION": 0
+        },
+        "max_tilt_deg": 0.4295682634512729,
+        "raw_pose_samples": 340,
+        "shutdown_red": false,
+        "remaining_owned_groups": false,
+        "root_cause": "preview startup cancellation paths treat first nonzero /clock or incomplete graph discovery as an operational fault; exact initiating event was not recorded in original state telemetry; correction + added telemetry must be verified"
+      },
+      {
+        "run_id": 48194077540,
+        "job_id": 147929139089,
+        "source_sha": "7b8ad08c29fd6f44d849460768e7190339534898",
+        "artifact_id": 16232876157,
+        "artifact_sha256": "a4ed7b2ed2396c5d410fffa5a8e721837ec865dd9910c8a370f90abbb1934d80",
+        "raw_sha256": "83102d29e37307940f922b79891b0a811a04b8e5ed9ccd5c754edf6f26a9b3b5",
+        "conclusion": "failure",
+        "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+        "mission": "NOT_RUN",
+        "actual_states": {
+          "STAND_UP": 57,
+          "LOCOMOTION": 28,
+          "RECOVERY": 6,
+          "STAND": 23
+        },
+        "preview_cancelled": false,
+        "active_window_s": 2.38,
+        "diagonal_switches": 2,
+        "peak_lift_m": {
+          "fl": 0.037440229752818854,
+          "fr": 0.03717668908335059,
+          "rl": 0.021472701105959613,
+          "rr": 0.020005929807740463
+        },
+        "max_tilt_deg": 2.7347052274690045,
+        "observed_x_drift_m": -0.40959258621689515,
+        "remaining_owned_groups": false,
+        "shutdown_red": false
+      },
+      {
+        "run_id": 48194618840,
+        "job_id": 147931018461,
+        "source_sha": "2f3e95ceec095fb10c43ccc0fb1bfbd1dd1a7359",
+        "artifact_id": 16233840890,
+        "artifact_sha256": "636c1ed6b521ad94d43bccbc74038240330ff0d9cf0ff2a8e387f45b4dd4251e",
+        "raw_sha256": "6e72f494bddc3c48d25a604f3d9949df6f60c721a8c52fd08e7a1f345ffd3761",
+        "conclusion": "failure",
+        "preview": "FAIL_TWO_DIAGONAL_CYCLES",
+        "mission": "NOT_RUN",
+        "frequency_hz": 1.25,
+        "step_height_m": 0.07,
+        "active_window_s": 2.312,
+        "diagonal_switches": 1,
+        "peak_lift_m": {
+          "fl": 0.06731931033422967,
+          "fr": 0.06712653404495728,
+          "rl": 0.023214833291023973,
+          "rr": 0.014792932716196916
+        },
+        "max_tilt_deg": 7.344850595558749,
+        "xy_drift_m": 0.18364490305502318,
+        "remaining_owned_groups": false,
+        "shutdown_red": false
+      },
+      {
+        "run_id": 48195449408,
+        "job_id": 147933906267,
+        "source_sha": "de789e88d687c6bd71792b45084fd6d97318e19b",
+        "artifact_id": 16232822369,
+        "artifact_sha256": "159238645d4625029c227021b1a894afb0b0f9e6dac0a6929d592dd05d5bf78e",
+        "conclusion": "failure",
+        "preview": "G06_PREVIEW_PHYSICS_SCOPED_PASS",
+        "preview_receipt_sha256": "dc05d66e4802365868f721ec57192f4d4f305f0354b111a7ae66eef94b6b5a78",
+        "preview_raw_sha256": "2ce87bb407bfe236d1199d44122fdc731abd059b13ea16abdba0e1ce6af137f4",
+        "mission": "FAIL_FORWARD_DISPLACEMENT",
+        "mission_receipt_sha256": "413534307c78e553dcc903b3f1fdd48fcd130cb1713fcb55c63734c738014bcc",
+        "mission_raw_sha256": "ab08de4906361e2a5fc83ce54ed0aae141e3a0d7a307bc0e886f7a82d3bf477d",
+        "preview_lift_m": {
+          "fl": 0.05065293044701469,
+          "fr": 0.05343153454542776,
+          "rl": 0.02128256952811103,
+          "rr": 0.021434019929515324
+        },
+        "diagonal_switches": 4,
+        "preview_drift_m": 0.24518415191440915,
+        "mission_forward_m": -0.034295767791085334,
+        "yaw_rad": 0.4586077307154377,
+        "zero_stop_max_m_s": 0.00520238535991914,
+        "expiry_stop_max_m_s": 0.018733304761948736,
+        "mission_max_tilt_deg": 5.975816083969702,
+        "remaining_owned_groups": false,
+        "shutdown_red": false
+      },
+      {
+        "run_id": 48196633656,
+        "job_id": 147938031460,
+        "source_sha": "f5d6664878c80468ce3abb7395eeddb548089a57",
+        "artifact_id": 16233137941,
+        "artifact_sha256": "8d55c98bfa30db5cdae231f866271d38b05eb501b894dbf0e5d2ae76957e749d",
+        "conclusion": "success",
+        "preview": "G06_PREVIEW_PHYSICS_SCOPED_PASS",
+        "mission": "G06_MISSION_PHYSICS_SCOPED_PASS"
+      }
+    ]
   },
   "w07_block_and_w08_w09_preliminary_review": {
     "date_kst": "2026-12-09",
@@ -5914,5 +6031,203 @@
       "actual_rosdep_retest": "NOT_RUN"
     },
     "decision": "Preserve original failure, reuse existing fresh workspace, actual reader installation remains HOLD. No ignore key or system changes. Remote upload block remains unresolved; no remote execution."
+  },
+  "w07_h03_reader_r02": {
+    "schema_version": 1,
+    "date_kst": "2026-12-09",
+    "kind": "ACTUAL_OWNER_MANUAL_READER_INSTALL_INDEPENDENT_LOG_JOIN",
+    "source_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+    "evidence_id": "w07-reader-install-r02.7stjK6sW",
+    "host": "DESKTOP-4B51LPI",
+    "started_evidence_utc": "2026-12-09T01:02:06Z",
+    "finished_evidence_utc": "2026-12-09T01:03:17Z",
+    "elapsed_evidence_s": 71,
+    "source_sha_match": true,
+    "exit_code": 0,
+    "manifest_sha256": "09c1a3d3387d7563ce127a54ae37a0a9d5e2a878d66c123095978bbf73ab7d98",
+    "raw_files": [
+      {
+        "name": "abi.log",
+        "sha256": "4eb12526fe35d8b9bbe9f93970b97d6f26df117e17639c73b4f88d35dbf56f65",
+        "bytes": 493,
+        "independent_digest_match": true
+      },
+      {
+        "name": "actual_sha.txt",
+        "sha256": "eb6ed18e651bc3716047289e38c537bac4e8a15ef1bc9f89cb932e53038b6ccd",
+        "bytes": 41,
+        "independent_digest_match": true
+      },
+      {
+        "name": "build-ch11.log",
+        "sha256": "e48bc6eead4ba8ce0717d408f3727a757c4d34f7e8b0ae1c4810ba6baf7b5e0b",
+        "bytes": 180,
+        "independent_digest_match": true
+      },
+      {
+        "name": "build-ch12.log",
+        "sha256": "c4374efebb1c72931fcf86de763e63326a1e982d2c185ed0de3ede10f5b90531",
+        "bytes": 105,
+        "independent_digest_match": true
+      },
+      {
+        "name": "ch11-prefix.txt",
+        "sha256": "085e03b4787e226ea431e6b68bf3f182b46ca1a590890d284b0cb6ecdae03507",
+        "bytes": 80,
+        "independent_digest_match": true
+      },
+      {
+        "name": "ch12-prefix.txt",
+        "sha256": "1dbc26496444b54db4659505afd10ba723af6b0e2dea930c1a3d38a0f5d84fdb",
+        "bytes": 80,
+        "independent_digest_match": true
+      },
+      {
+        "name": "checkout.log",
+        "sha256": "16793ec1aea70f8b24eaaf015c8672f98ccd7a9560f73b88602be5e2f2af75f7",
+        "bytes": 406,
+        "independent_digest_match": true
+      },
+      {
+        "name": "completed.txt",
+        "sha256": "ecfd19e190520873ef3593c88877f8cd7909a1b120492bf249864da3b5fc0c3a",
+        "bytes": 28,
+        "independent_digest_match": true
+      },
+      {
+        "name": "exit_code.txt",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "independent_digest_match": true
+      },
+      {
+        "name": "fetch.log",
+        "sha256": "81933690c4c58677e40768836513e13e8f8de4c75c1bbad8e28c0f622d084e88",
+        "bytes": 127,
+        "independent_digest_match": true
+      },
+      {
+        "name": "pip-freeze.txt",
+        "sha256": "50f55c769071269a82d26b0e9252aa69889f3a1b83e9f9de04f6059bf9bbb0ad",
+        "bytes": 11819,
+        "independent_digest_match": true
+      },
+      {
+        "name": "pip.log",
+        "sha256": "8bf2793973a19af54e8610ca0e7424a16542c8367e381190148d0d60c0b8a17a",
+        "bytes": 10232,
+        "independent_digest_match": true
+      },
+      {
+        "name": "rosdep.log",
+        "sha256": "43a3ee518f5ec19ddeeb125d8bbb6f4272cd1077bfef239a91faf9e78638698f",
+        "bytes": 44,
+        "independent_digest_match": true
+      },
+      {
+        "name": "source_pin.txt",
+        "sha256": "eb6ed18e651bc3716047289e38c537bac4e8a15ef1bc9f89cb932e53038b6ccd",
+        "bytes": 41,
+        "independent_digest_match": true
+      },
+      {
+        "name": "torch.log",
+        "sha256": "74f1904bdba55380bf788bde3df8c2d5862a6be4c3041bb7bf1649f03a94b502",
+        "bytes": 2194,
+        "independent_digest_match": true
+      },
+      {
+        "name": "workspace.txt",
+        "sha256": "b68cc24204650b3fc9a8cc08604a7e2758150ae1ac4c471a8776285c304d08b0",
+        "bytes": 37,
+        "independent_digest_match": true
+      }
+    ],
+    "verified_count": 16,
+    "manifest_count": 16,
+    "method": "All 16 complete text bodies independently SHA256 recomputed, compared to host SHA256SUMS; SHA256 implementation abc test vector matched; manifest itself hashed. Raw original remains owner PC, not published.",
+    "rosdep": "PASS_ALL_SYSTEM_DEPENDENCIES_SATISFIED",
+    "build": {
+      "Ch11": {
+        "packages": [
+          "my_robot_interfaces",
+          "my_quadruped_bot"
+        ],
+        "seconds": 12.4
+      },
+      "Ch12": {
+        "packages": [
+          "quadruped_rl_ros"
+        ],
+        "seconds": 2.45
+      },
+      "prefixes": "MATCH_NEW_WORKSPACE"
+    },
+    "environment": {
+      "Python": "3.12.3",
+      "package": "0.8.0",
+      "numpy": "1.26.4",
+      "mujoco": "3.3.7",
+      "gymnasium": "1.2.1",
+      "torch": "2.5.1+cpu",
+      "stable_baselines3": "2.7.1",
+      "pytest": "8.4.2",
+      "tensorboard": "2.20.0",
+      "cv2": "4.6.0",
+      "rclpy": "Jazzy import PASS",
+      "quadruped_rl_origin": "new workspace Ch12/src (editable)"
+    },
+    "warning": "System pybind11 2.11.1 dist-info invalid metadata name; pip completion and ABI imports pass. Preserve diagnostic, do not mutate global installation.",
+    "prior_failure": "W07_H03_READER_INSTALL_R01_RECEIPT.json",
+    "verdict": "PASS_SCOPED_READER_EDITABLE_INSTALL_ROSDEP_BUILD_ABI",
+    "not_run": [
+      "installed wheel-only package data",
+      "new WSL2 function/GUI/inference/ROS physical runtime",
+      "fresh OS",
+      "full 110-row acceptance"
+    ],
+    "new_remote_exec": 0,
+    "new_remote_upload": 0,
+    "new_ci": 0,
+    "new_training": 0,
+    "new_paid_resources": 0
+  },
+  "w07_h04_preliminary_static": {
+    "status": "ADDITIONAL_STATIC_EVIDENCE_JOIN_NOT_CURRENT_RUNTIME",
+    "goal_numpy": {
+      "source": "Ch12/evidence/section12_4/dependencies.txt",
+      "blob": "a9a63be59dc87d2fa888ca93f8ce3e646d4f21cc",
+      "recorded": "2.5.4",
+      "interpretation": "Chapter-level historical environment indicates NumPy2; specific goal CLI manifest lacks numpy and binary digest provenance. Do not load in current NumPy1 ROS environment based on this evidence. No additional installation or new training requested."
+    },
+    "scope_logs": [
+      {
+        "path": "Ch12/evidence/section12_8/green_final.log",
+        "blob": "cd4790cebcc374e79cc2d6a1120abb459617e1ad",
+        "result": "147 passed, 14 warnings, 34.23s"
+      },
+      {
+        "path": "Ch12/evidence/section12_5/green.log",
+        "blob": "0a4f11eb1f9216845d5710809fda57be67e59053",
+        "result": "90 passed, 12 warnings, 17.52s"
+      },
+      {
+        "path": "Ch12/evidence/section12_5/reviewer_tests.log",
+        "blob": "acb9a43a71cd95cfd062a8481ffe473b3fbd7fc0",
+        "result": "90 passed, 12 warnings, 18.81s"
+      },
+      {
+        "path": "Ch12/evidence/section12_8/REVIEW_KO.md",
+        "blob": "2d2ffc9cf74a2751c65b70e456200ad02ced920d",
+        "result": "37 independent tests plus1 initial position; real DDS duplicate publisher tested historically; current runtime not run; Gazebo pause not run"
+      }
+    ],
+    "wheel": {
+      "status": "HISTORICAL_CANDIDATE_ONLY",
+      "historical_version": "0.8.0",
+      "actual_current_install": "EDITABLE_ONLY",
+      "remaining": "Wheel assets/source/env/impact evidence JOIN required"
+    },
+    "sparse_reader_gap": "Current sparse install omitted Ch12/config (guide goal/avoidance/robust config paths). This is QA checkout scope, not missing repository file. Goal config blob 2b1833b674d8faa6f7e110626271cddaa1464d28 verified in repository. Do not claim all guide paths installed. Avoid training; normal reader checkout scope to be resolved before final R0."
   }
 }
