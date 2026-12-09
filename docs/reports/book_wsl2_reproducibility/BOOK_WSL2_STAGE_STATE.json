@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W07",
   "status": "W06_SCOPED_PASS_WITH_RED_W07_READY",
-  "next": "WAIT_W08_READER_INSTALL_CI_TERMINAL_JOIN",
+  "next": "WAIT_W08_BT_EXACT_SNAPSHOT_R02_CI_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -155,7 +155,9 @@
     "W08_READER_VENV_SPARSE_GUIDE_STATIC_CORRECTIONS",
     "W07_H05_SCOPED_JOIN_COMPLETE_FINAL_GATES_NOT_WAIVED",
     "W08_R01_LATEST_HEAD_MATRIX_REGISTRY_AND_AGENT_RECHECK",
-    "W08_R01_READER_SPARSE_CONFIG_AND_HELPER_CORRECTION"
+    "W08_R01_READER_SPARSE_CONFIG_AND_HELPER_CORRECTION",
+    "W08_READER_INSTALL_R01_TERMINAL_RAW_JOIN_12_OF_12_FAIL",
+    "W09_CH14_FULL_TREE_PRELIMINARY_SOURCE_IMPACT"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -1958,14 +1960,46 @@
       "status": "PUBLIC_ASSET_PREPARATION_CI_PASS_94_OF_94_OWNER_INSTALL_PENDING"
     },
     "reader_install_ci": {
-      "status": "CANDIDATE_PREPARED_AWAITING_CI",
+      "status": "R01_FAIL_R02_EXACT_SNAPSHOT_PROBE_PREPARED",
       "base_pin": "ba238de57dcfc574af9133a285017da3c06d5412",
       "workflow": ".github/workflows/ch13-w08-reader-install.yml",
       "scope": "ordinary guide 13.5/13.6/13.8 dependency blocks, exact BT availability and hashes, clean venv, 8-package build/audit and rosdep in pinned Linux container; no WSL2/mission",
       "report": "W08_READER_INSTALL_CI_ADMISSION_R01_KO.md",
       "remote_admission": "HOLD_ACTUAL_POLICY_UNCHANGED",
       "user_approval": "2026-12-09 R03 handover section 5, explicit W08-W10 scope",
-      "owner_actual": "NOT_RUN"
+      "owner_actual": "NOT_RUN",
+      "r01": {
+        "status": "FAIL_EXACT_BT_PIN_UNAVAILABLE",
+        "run_id": 48231525617,
+        "job_id": 148056277936,
+        "source_pin": "13b75ef17f454755dcd77e6a9e9ea1941f779cdf",
+        "started_utc": "2026-12-09T04:50:45Z",
+        "terminal_utc": "2026-12-09T04:51:59Z",
+        "conclusion": "failure",
+        "artifact_id": 16250651248,
+        "artifact_bytes": 6030,
+        "archive_sha256": "b43cccaa8386e3837556b683017b79c95176ead6dd5b69ff84d9e933933354fa",
+        "independent_zip_crc": "PASS",
+        "independent_inner_sha256": "12/12",
+        "source_sha_match": true,
+        "sparse_guide_match": "PASS",
+        "apt_exact_available": 3,
+        "apt_exact_unavailable": [
+          "ros-jazzy-py-trees-ros=2.6.0-1noble.20261006.034533",
+          "ros-jazzy-py-trees-ros-interfaces=2.1.2-1noble.20260911.113643"
+        ],
+        "actual_deb_download": "NOT_RUN",
+        "venv": "NOT_RUN",
+        "eight_package_build": "NOT_RUN",
+        "owner": "NOT_RUN",
+        "next": "W08_BT_EXACT_SNAPSHOT_PROBE_R02"
+      },
+      "r02": {
+        "status": "PREPARED",
+        "scope": "exact locked deb retrieval probe only; no frozen files changed; no install or execution",
+        "workflow": ".github/workflows/ch13-w08-bt-exact-probe.yml",
+        "snapshot_candidate": "https://snapshots.ros.org/jazzy/2026-10-05/ubuntu/"
+      }
     }
   },
   "w09": {
@@ -2118,6 +2152,27 @@
       "no_repeat_full_25_rows": true,
       "actual": "NOT_RUN",
       "gate": "HOLD_PENDING_EVIDENCE"
+    },
+    "current_source_impact_preliminary": {
+      "status": "PRELIMINARY_STATIC_ONLY_RAW_JOIN_PENDING",
+      "historical_owner_pin": "6c458e345236b124c9aa60f65788f35cfed74e62",
+      "comparison_pin": "13b75ef17f454755dcd77e6a9e9ea1941f779cdf",
+      "old_ch14_tree": "884d85feddc0ed3571092ac517671a9b21b24a2c",
+      "new_ch14_tree": "cf937d8a170c316bf950206ee873897ded894699",
+      "old_blobs": 328,
+      "new_blobs": 337,
+      "changed_paths": 25,
+      "change_scope": "docs/README/evidence only; no runtime code/docker/model manifest changes",
+      "bootstrap_blob": "280c8fa2f4cc72df59f6b87fc92387f3d4b8558d",
+      "verify_blob": "dd4170dc468b52342d23decd3ddca9e3f1291a40",
+      "shared_scope": "Ch14 sparse exact PIN; only Ch14 mounted; fixed images; other shared CI roots changed, remaining cross-path review pending",
+      "raw_archive_sha256": "ff05c8c7c83808ecd24709d6c766c2abbff48ba0fd70f43d33243a40bd342568",
+      "raw_archive_bytes": 3155152,
+      "prior_manifest": "82/82",
+      "reacquisition": "NOT_RUN",
+      "stage_transition": false,
+      "owner_new_run": "NOT_RUN",
+      "limitations": "G01 historical absolute semantic FAIL; GUI/native WSL2/full manuscript/rights/general Ctrl-C unresolved; GPU/TRT optional scope review pending"
     }
   },
   "ch10_l4_integration": {
