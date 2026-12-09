@@ -83,13 +83,22 @@ def main():
             before=node.rows[-1]
             monitor_file=(a.out/'persistent_wire.txt').open('w')
             monitor=subprocess.Popen(['gz','topic','-e','-t',WORLD+'/wrench/persistent','-n','1'],stdout=monitor_file,stderr=subprocess.STDOUT)
-            end=time.monotonic()+.35
-            while time.monotonic()<end:spin()
+            # Transport discovery is asynchronous (native topic info itself
+            # took ~2 wall seconds in the first CI). Do not publish until BOTH
+            # the ApplyLinkWrench system and independent monitor are visible.
+            for attempt in range(3):
+                info=native(['gz','topic','-i','-t',WORLD+'/wrench/persistent'],
+                            f'persistent_monitor_ready_{attempt}')
+                endpoints=[line for line in info.splitlines()
+                           if line.strip().startswith('tcp://') and 'gz.msgs.EntityWrench' in line]
+                if len(set(endpoints))>=2:break
+                require(monitor.poll() is None,'native force monitor exited during discovery')
+            else:raise AssertionError('native force monitor subscription not discovered')
             require(monitor.poll() is None,'native force monitor did not start')
             needs_clear=True
             publish('/wrench/persistent','gz.msgs.EntityWrench',
                 'entity: {'+ENTITY+'} wrench: {force: {x: 0 y: '+str(force)+' z: 0} torque: {x: 0 y: 0 z: 0}}','force_publish')
-            wait_for(lambda:monitor.poll() is not None,4.,'native force message not independently observed')
+            wait_for(lambda:monitor.poll() is not None,8.,'native force message not independently observed')
             monitor_file.close();monitor_file=None
             wire=(a.out/'persistent_wire.txt').read_text()
             require(monitor.returncode==0 and 'my_quadruped' in wire and ('y: '+str(force)) in wire,'wire force evidence mismatch')
