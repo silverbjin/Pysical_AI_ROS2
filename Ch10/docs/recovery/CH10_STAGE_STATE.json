@@ -6,8 +6,8 @@
   "baseline_tree": "9206c4c924cb4bf8f0df9c35f99b64328705d139",
   "main_at_audit": "023eb2a9542f72b99c58f4243d29d1cabf23b488",
   "stage": "G08",
-  "status": "G08_OWNER_FOUNDATION_RUNNING",
-  "next": "WAIT_G08_FOUNDATION_TERMINAL_JOIN",
+  "status": "G08_OWNER_FOUNDATION_SCOPED_PASS_WITH_RED",
+  "next": "G08_OWNER_DYNAMIC_DISPATCH",
   "completed": [
     "REMOTE_HEAD_PIN",
     "ISSUE_123_PR122_RUN_METADATA",
@@ -66,10 +66,11 @@
     "G08_NATIVE_STATIC_ADMISSION",
     "G08_OWNER_READONLY_ADMISSION",
     "G08_NATIVE_RUNNER_UPLOAD_SHA_AND_SYNTAX_MATCH",
-    "G08_OWNER_FOUNDATION_DISPATCH"
+    "G08_OWNER_FOUNDATION_DISPATCH",
+    "G08_OWNER_FOUNDATION_TERMINAL_JOIN",
+    "G07_ACTUAL_GUI_WINDOW_REVIEW"
   ],
   "pending": [
-    "G07_ACTUAL_GUI_G08",
     "G08_WSL2_NATIVE_GUI_FINAL_BATCH",
     "G08_OWNER_FOUNDATION_DYNAMIC_FORCE_RAW_JOIN",
     "L4_USER_ACCEPTANCE"
@@ -86,13 +87,12 @@
     "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
     "L1": "G02_G03_G04_CORE_SCOPED_PASS",
     "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
-    "L3": "NOT_RUN",
+    "L3": "FOUNDATION_SCOPED_PASS_WITH_RED_DYNAMIC_FORCE_PENDING",
     "L4": "NOT_RUN"
   },
   "owner_host": {
     "hostname": "DESKTOP-4B51LPI",
-    "status": "OFFLINE",
-    "last_disconnect_utc": "2026-12-08T22:32:12.665049+00:00"
+    "status": "ONLINE_AT_OWNER_RUN"
   },
   "labs": [
     {
@@ -788,14 +788,60 @@
     "native_workspace": "/home/jinho/book-ch10-native-2a40d1565a40",
     "max_job_seconds": 1200
   },
-  "active_owner": {
+  "owner_foundation": {
     "job_id": "job_64c848913cbc",
     "source_pin": "2a40d1565a40c86abd770d871922201f0c6dba76",
     "mode": "foundation",
     "timeout_s": 1200,
-    "status": "RUNNING",
+    "status": "PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
     "workspace": "/home/jinho/book-ch10-native-2a40d1565a40",
     "host_id": "host_adf657dda31d02e0",
-    "join_required": true
+    "join_required": false,
+    "exit_code": 0,
+    "duration_wall_s": 103.79,
+    "manifest_sha256": "151c2e1cce768e9c40ff7c9ef16dd7adfe42acea900fd6723b99a2d1de7db460",
+    "manifest_all_verified_on_host": true,
+    "receipt_sha256": "e2ab077e2a84e6a3c69fedd6afae22bdb27b243231b00b7966f97c17ce4df8fe",
+    "original_gui_checks": 12,
+    "clock_samples": 9247,
+    "joint_samples": 9238,
+    "cmd_each": 343,
+    "installed_viewer_new_windows": 3,
+    "single": {
+      "status": "G05_SINGLE_PHYSICS_SCOPED_PASS",
+      "excursion_rad": 0.39501954924619215,
+      "tracking_error_rad": 0.01904845592616078,
+      "foot_fk_error_m": 5.49849209562592e-7,
+      "raw_lines": 5926,
+      "raw_sha256": "b6f489bb3413afdd7c49fcf85fe897d89a94cc50fb858ac2685a4c4ed2b8c129",
+      "receipt_sha256": "a6bc7ccb9091445dce4ff384be3c21a81634ee8139b291e067c6900f99fccca8"
+    },
+    "stand": {
+      "status": "G05_STAND_PHYSICS_SCOPED_PASS",
+      "window_sim_s": 10.03,
+      "min_base_z_m": 0.40657064792849346,
+      "max_tilt_deg": 1.4599825551956647,
+      "xy_drift_m": 0.04053668257381779,
+      "height_spread_m": 0.016898949663818164,
+      "contacts": {
+        "fl": 4485,
+        "fr": 4486,
+        "rl": 4480,
+        "rr": 4480
+      },
+      "raw_lines": 14686,
+      "raw_sha256": "79a34112d1fe6ddfebbfe1a44bcf74adcea7918ddacfe585b1a074e0ea9ffefa",
+      "receipt_sha256": "d8a5b802361104f39de5ebcaed6399c7480b123ea71f42f2d091592bf40cbaac"
+    },
+    "shutdown": {
+      "original_gui_server_stop_ack": true,
+      "original_launch_red": true,
+      "original_launch_red_cause": "Gazebo vendor Ruby cmdsim8.rb killProcess Errno::ESRCH during SIGINT after server stop; launch child exit -2; functional checks complete; no residual",
+      "single_red": false,
+      "stand_red": false,
+      "active_after_bytes": 0,
+      "graph_after_bytes": 0
+    },
+    "raw_location": "/home/jinho/book-ch10-native-2a40d1565a40/evidence-2a40d1565a40c86abd770d871922201f0c6dba76-foundation"
   }
 }
