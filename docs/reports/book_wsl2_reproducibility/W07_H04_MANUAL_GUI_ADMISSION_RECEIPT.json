@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date_kst": "2026-12-09",
+  "kind": "H04_MANUAL_READER_GUI_ADMISSION_STATIC_AND_LOCAL_FIXTURE_ONLY",
+  "source_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+  "parent": "eb523bb4b791386ec1a948a3dc0a8c6d7402c998",
+  "script_body_sha256": "471d654031a62002786ac90105edb57a423040d4af69ea9527a8f47fd2c37db6",
+  "script_body_scope": "Exact locally syntax and PTY fixture tested manual reader block, not remote runner. No network, package installation, automated child management, model loading or training. User visually observes ordinary documented CLI demonstrations and presses Ctrl+C once.",
+  "source_review": {
+    "demo": "4f6d00bf3ed25b48c5923bab1612ce23e35143dc",
+    "goal_demo": "1a279ec64d12038d04b023c9bbc2b04930cdec8d",
+    "pyproject": "b18f194c7b91446cc5d8eb22482feda33ff28409",
+    "commands": "Documented normal foreground CLI. 12.1/12.2/12.3 use 1000 steps and JSON output; 12.5/12.6 stdout JSON; 12.6 32 rays; 12.2 additional manual Ctrl+C expected 130."
+  },
+  "validation": {
+    "bash_n": "PASS",
+    "local_fixture_method": "Temporary HOME, stub git/python/CLI, local PTY sends real Ctrl+C to benign sleep fixture, real shell and sha256sum. No actual MuJoCo, WSLg or owner execution.",
+    "cases": [
+      {
+        "name": "success",
+        "rc": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "wrong_pin",
+        "rc": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "first_fail",
+        "rc": 7,
+        "expected": 7,
+        "pass": true
+      },
+      {
+        "name": "interrupt_missing",
+        "rc": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "visible_no",
+        "rc": 1,
+        "expected": 1,
+        "pass": true
+      }
+    ],
+    "pass": 5,
+    "fail": 0,
+    "actual_gui": "NOT_RUN"
+  },
+  "host_release": {
+    "host": "DESKTOP-4B51LPI",
+    "online": true,
+    "running_jobs": 0,
+    "orphaned_jobs": 0,
+    "serial_recheck_required_before_user_session": true,
+    "previous_ch10_force_job": "job_f790e9a15870",
+    "ch10_head": "9a49843f7e9c7c8fbc30fa204972f483d359a405",
+    "ch10_ledger_blob": "15abc744bd726ae14d1ba5ba8ae7ed72fb63c0dc",
+    "ch10_status": "G08_TECHNICAL_SCOPE_COMPLETE_WITH_DIAGNOSTIC_RED_AWAITING_L4",
+    "ch10_next": "READY_L4_USER_ACCEPTANCE"
+  },
+  "user_action": "One normal interactive reader GUI session; observe five windows normal completion; for sixth window focus terminal and press Ctrl+C once; one yes/no response in terminal. Logs and user attestation in new existing evidence folder w07-reader-gui.*. Do not run if host occupied.",
+  "remaining": "H04 actual functional tests, wheel-only package data, model provenance/replay and ROS protection/physical integration, residual/recovery and full H05 remain open.",
+  "remote_upload": "HOLD_UNRESOLVED_NO_RETRY_OR_BYPASS",
+  "new_remote_exec": 0,
+  "new_ci": 0,
+  "new_training": 0,
+  "new_paid_resources": 0
+}

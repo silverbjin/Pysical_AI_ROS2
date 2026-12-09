@@ -5147,17 +5147,17 @@
     }
   },
   "ch10_independent_latest_join": {
-    "head": "71517a5c137383bb5785f021fa953615fee73eca",
-    "ledger_blob": "15117c709d20207694a54c8a65c25bb2438a356f",
+    "head": "9a49843f7e9c7c8fbc30fa204972f483d359a405",
+    "ledger_blob": "15abc744bd726ae14d1ba5ba8ae7ed72fb63c0dc",
     "stage": "G06",
-    "status": "G08_REPAIR_DYNAMIC_SCOPED_PASS_FORCE_READY",
-    "next": "READY_G08_REPAIR_FORCE_DISPATCH",
+    "status": "G08_TECHNICAL_SCOPE_COMPLETE_WITH_DIAGNOSTIC_RED_AWAITING_L4",
+    "next": "READY_L4_USER_ACCEPTANCE",
     "gates": {
       "L0": "CI_SOURCE_PACKAGE_GUIDE_STATIC_SCOPED_PASS",
       "L1": "G02_G03_G04_CORE_SCOPED_PASS",
       "L2": "G05_G06_DYNAMIC_AND_DISTURBANCE_EXPERIMENT_CI_SCOPED_PASS",
-      "L3": "REPAIRED_FOUNDATION_AND_DYNAMIC_PASS_WITH_RED_FORCE_PENDING",
-      "L4": "NOT_RUN"
+      "L3": "WSL2_GUI_TECHNICAL_SCOPED_PASS_WITH_SHUTDOWN_DIAGNOSTIC_RED",
+      "L4": "PENDING_EXPLICIT_USER_ACCEPTANCE"
     },
     "ci_kinematics": {
       "run_id": 48188214870,
@@ -5493,6 +5493,73 @@
         "active_after_empty": true
       },
       "raw_location": "/home/jinho/book-ch10-native-68c74e51c617/evidence-68c74e51c61746637b93a4647ec186147fdb4b54-dynamic"
+    },
+    "repair_owner_force": {
+      "job_id": "job_f790e9a15870",
+      "source_pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "mode": "force",
+      "timeout_s": 1200,
+      "status": "FORCE_EXPERIMENT_SCOPED_PASS",
+      "workspace": "/home/jinho/book-ch10-native-68c74e51c617",
+      "host_id": "host_adf657dda31d02e0",
+      "join_required": false,
+      "exit_code": 0,
+      "duration_wall_s": 98.04,
+      "manifest_sha256": "18e019426a7a9e2ed1239960ab4b80458169770d645975586fb88408c8455543",
+      "manifest_all_verified_on_host": true,
+      "force10": {
+        "receipt_sha256": "5b8b82a3fa24b1fb9aab82128308c78f04769c37e7f5e80dc3327a34afd24171",
+        "raw_sha256": "c35b3f68f3b5bd222cdaab84e7d3288804d0f5d9c1ab13592208d727f3696ed8",
+        "wire_sha256": "1dd0304259b7f0277d4561dec1647e926535fc312a0939ee968c10e7289f30b8",
+        "raw_lines": 22609,
+        "force_N": 10,
+        "duration_sim_s": 0.2,
+        "force_start_sim": 24.256,
+        "force_end_sim": 24.456,
+        "samples": 95,
+        "impulse_samples": 7,
+        "post_samples": 88,
+        "max_tilt_deg": 0.6905350618997029,
+        "lateral_displacement_m": 0.016152428672184162,
+        "min_height_m": 0.42308829919804114,
+        "peak_lateral_speed_m_s": 0.11092160927030867,
+        "outcome": "NO_POSTURE_ABORT_IN_OBSERVED_WINDOW",
+        "feedback_order_fallbacks": 1
+      },
+      "force50": {
+        "receipt_sha256": "ea81721bb075de5821272c8d59ae85aee82ddd009cf70f8a4ca5901edfaf6ced",
+        "raw_sha256": "1fa8c46aae1d853fe6e591308cd0709974cca0c24d13a1fcb2911ed577a70d9c",
+        "wire_sha256": "e7503eb5be120518e7eb14d3748b96f40845af4f80a20afebba669948613d594",
+        "raw_lines": 17626,
+        "force_N": 50,
+        "duration_sim_s": 0.2,
+        "force_start_sim": 24.099,
+        "force_end_sim": 24.299,
+        "samples": 31,
+        "impulse_samples": 7,
+        "post_samples": 24,
+        "max_tilt_deg": 37.8389445527697,
+        "lateral_displacement_m": 0.35804207898585616,
+        "min_height_m": 0.3651650414406206,
+        "peak_lateral_speed_m_s": 0.8055288657764951,
+        "outcome": "POSTURE_ABORT_RESET_REQUIRED",
+        "pause_request_sim": 24.814,
+        "pause_ack_sim": 25.094,
+        "feedback_order_fallbacks": 1
+      },
+      "both": {
+        "native_wire_verified": true,
+        "native_world_steps": 200,
+        "clear_publication": true,
+        "force_sensor_measurement": false,
+        "robustness_claim": false,
+        "server_stop_ack": true,
+        "shutdown_red": false,
+        "residual": false,
+        "active_after_empty": true,
+        "graph_domains_91_97_all_empty": true
+      },
+      "raw_location": "/home/jinho/book-ch10-native-68c74e51c617/evidence-68c74e51c61746637b93a4647ec186147fdb4b54-force"
     }
   },
   "w07_block_and_w08_w09_preliminary_review": {
@@ -6594,6 +6661,79 @@
       "W08_transition": false
     },
     "new_remote_upload": 0,
+    "new_remote_exec": 0,
+    "new_ci": 0,
+    "new_training": 0,
+    "new_paid_resources": 0
+  },
+  "w07_h04_manual_gui_admission": {
+    "schema_version": 1,
+    "date_kst": "2026-12-09",
+    "kind": "H04_MANUAL_READER_GUI_ADMISSION_STATIC_AND_LOCAL_FIXTURE_ONLY",
+    "source_pin": "f114714ec66b3bfdb3676512e39b8f849207eba7",
+    "parent": "eb523bb4b791386ec1a948a3dc0a8c6d7402c998",
+    "script_body_sha256": "471d654031a62002786ac90105edb57a423040d4af69ea9527a8f47fd2c37db6",
+    "script_body_scope": "Exact locally syntax and PTY fixture tested manual reader block, not remote runner. No network, package installation, automated child management, model loading or training. User visually observes ordinary documented CLI demonstrations and presses Ctrl+C once.",
+    "source_review": {
+      "demo": "4f6d00bf3ed25b48c5923bab1612ce23e35143dc",
+      "goal_demo": "1a279ec64d12038d04b023c9bbc2b04930cdec8d",
+      "pyproject": "b18f194c7b91446cc5d8eb22482feda33ff28409",
+      "commands": "Documented normal foreground CLI. 12.1/12.2/12.3 use 1000 steps and JSON output; 12.5/12.6 stdout JSON; 12.6 32 rays; 12.2 additional manual Ctrl+C expected 130."
+    },
+    "validation": {
+      "bash_n": "PASS",
+      "local_fixture_method": "Temporary HOME, stub git/python/CLI, local PTY sends real Ctrl+C to benign sleep fixture, real shell and sha256sum. No actual MuJoCo, WSLg or owner execution.",
+      "cases": [
+        {
+          "name": "success",
+          "rc": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "wrong_pin",
+          "rc": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "first_fail",
+          "rc": 7,
+          "expected": 7,
+          "pass": true
+        },
+        {
+          "name": "interrupt_missing",
+          "rc": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "visible_no",
+          "rc": 1,
+          "expected": 1,
+          "pass": true
+        }
+      ],
+      "pass": 5,
+      "fail": 0,
+      "actual_gui": "NOT_RUN"
+    },
+    "host_release": {
+      "host": "DESKTOP-4B51LPI",
+      "online": true,
+      "running_jobs": 0,
+      "orphaned_jobs": 0,
+      "serial_recheck_required_before_user_session": true,
+      "previous_ch10_force_job": "job_f790e9a15870",
+      "ch10_head": "9a49843f7e9c7c8fbc30fa204972f483d359a405",
+      "ch10_ledger_blob": "15abc744bd726ae14d1ba5ba8ae7ed72fb63c0dc",
+      "ch10_status": "G08_TECHNICAL_SCOPE_COMPLETE_WITH_DIAGNOSTIC_RED_AWAITING_L4",
+      "ch10_next": "READY_L4_USER_ACCEPTANCE"
+    },
+    "user_action": "One normal interactive reader GUI session; observe five windows normal completion; for sixth window focus terminal and press Ctrl+C once; one yes/no response in terminal. Logs and user attestation in new existing evidence folder w07-reader-gui.*. Do not run if host occupied.",
+    "remaining": "H04 actual functional tests, wheel-only package data, model provenance/replay and ROS protection/physical integration, residual/recovery and full H05 remain open.",
+    "remote_upload": "HOLD_UNRESOLVED_NO_RETRY_OR_BYPASS",
     "new_remote_exec": 0,
     "new_ci": 0,
     "new_training": 0,
