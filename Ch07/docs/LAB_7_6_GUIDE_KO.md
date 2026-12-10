@@ -21,7 +21,8 @@ source /opt/ros/jazzy/setup.bash
 cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
 sudo apt-get install -y ros-jazzy-gz-ros2-control \
   ros-jazzy-joint-trajectory-controller \
-  ros-jazzy-joint-state-broadcaster
+  ros-jazzy-joint-state-broadcaster ros-jazzy-ros2controlcli \
+  ros-jazzy-robot-state-publisher ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge python3-yaml
 colcon build --symlink-install --packages-select vision_basics
 source install/setup.bash
 ros2 pkg executables vision_basics | grep gripper_controller
@@ -31,6 +32,97 @@ grep -n 'GazeboSimSystem\|joint_finger1\|joint_finger2' /tmp/ch07_76_gripper.urd
 ~~~
 
 독립 wrapper Xacro는 Ch07의 기존 로봇 URDF, 기존 GazeboSimSystem Xacro 및 vision_basics의 그리퍼 JointTrajectoryController 설정을 재사용한다. 이전에 주석 처리된 플러그인 호출을 원본 모델 전체에서 임의로 풀지 않는다.
+
+## 1-1. 독자 환경에서 시뮬레이터를 실제로 시작하기 (R12)
+
+기존 CI 실행기의 실제 시작 순서를 독자용 명령으로 분리했다. CI의 /work 경로·Docker 전용 종료 처리를 사용하지 않는다. 이번 절은 물체 없는 독립 그리퍼 시뮬레이션이다. 다른 실습을 종료한 상태에서 진행하며, 아래 A~D는 같은 Ubuntu/사용자에서 실행한다. ROS_DOMAIN_ID 76이 다른 실습과 겹치면 네 터미널 모두 동일한 미사용 번호로 변경한다.
+
+**공통 설정 (터미널 A~D 각각, 1절 빌드가 끝난 뒤 실행)**
+
+~~~bash
+source /opt/ros/jazzy/setup.bash
+cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+source install/setup.bash
+export ROS_DOMAIN_ID=76
+unset ROS_LOCALHOST_ONLY
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+export GZ_IP=127.0.0.1
+export GZ_PARTITION="book_ch07_76_$(id -u)"
+~~~
+
+### A. Robot State Publisher 실행
+
+~~~bash
+python3 - /tmp/ch07_76_gripper.urdf "$HOME/.cache/ch07_76_rsp.yaml" <<'PY'
+from pathlib import Path
+import sys
+import yaml
+xml = Path(sys.argv[1]).read_text()
+path = Path(sys.argv[2])
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text(yaml.safe_dump({
+    "robot_state_publisher": {"ros__parameters": {
+        "robot_description": xml, "use_sim_time": True
+    }}
+}, sort_keys=False))
+PY
+ros2 run robot_state_publisher robot_state_publisher \
+  --ros-args --params-file "$HOME/.cache/ch07_76_rsp.yaml"
+~~~
+
+A는 실행 상태로 둔다. 1절에서 생성한 URDF와 동일한 모델을 사용한다.
+
+### B. Gazebo 실행
+
+~~~bash
+gz sim -r -v 2 empty.sdf
+~~~
+
+GUI가 필요 없는 환경에서는 위 명령 **대신** 기존 CI와 같은 서버 전용 명령을 사용한다.
+
+~~~bash
+gz sim -s -r -v 2 empty.sdf
+~~~
+
+B는 실행 상태로 둔다. 두 명령을 동시에 실행하지 않는다. GUI는 실제 창을 직접 확인해야 하며 서버 전용 실행은 GUI 증거가 아니다.
+
+### C. 월드 준비 확인 → 모델 생성 → /clock 브리지
+
+~~~bash
+gz service -l | grep -Fx /world/empty/create
+~~~
+
+위 서비스가 확인되지 않으면 아직 모델을 생성하지 않는다. 준비 후 다음을 실행하고 Entity creation successful 로그를 확인한다.
+
+~~~bash
+ros2 run ros_gz_sim create -world empty -name my_robot \
+  -file /tmp/ch07_76_gripper.urdf -z 0.05
+~~~
+
+모델 생성에 실패하거나 이미 동명의 모델이 있으면 중단하고 해당 실습의 Gazebo를 정상 종료한 후 다시 시작한다. 성공하면 C에서 다음을 실행한 채 유지한다.
+
+~~~bash
+ros2 run ros_gz_bridge parameter_bridge \
+  '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'
+~~~
+
+### D. 컨트롤러 순차 활성화
+
+~~~bash
+ros2 run controller_manager spawner joint_state_broadcaster \
+  --controller-manager /controller_manager --controller-manager-timeout 45
+~~~
+
+첫 spawner 성공 후 다음 명령을 실행한다.
+
+~~~bash
+ros2 run controller_manager spawner gripper_group_controller \
+  --controller-manager /controller_manager --controller-manager-timeout 45
+~~~
+
+두 컨트롤러가 active이고 GazeboSimSystem이 확인된 뒤에만 아래 독립 진단 및 액션을 실행한다. 종료는 D 액션 정상 반환 이후 C(bridge), B(Gazebo), A(RSP)의 해당 터미널에서 Ctrl+C를 순서대로 사용한다. 타 실습의 프로세스를 일괄 종료하지 않는다. 해당 실습의 종료 오류와 잔류·다음 실습 복구는 별도 기록한다.
+
+이 명령은 기존 CI 경로를 기반으로 작성했다. 독자용 다중 터미널 절차 전체와 GUI 수동 확인은 새 검수 Receipt 없이 PASS로 간주하지 않는다.
 
 ## 2. 실제 Gazebo 헤드리스 검수 — 공개 GitHub Actions
 
@@ -42,7 +134,7 @@ grep -n 'GazeboSimSystem\|joint_finger1\|joint_finger2' /tmp/ch07_76_gripper.urd
 
 이 검수는 새로운 월드, 새 Docker 이미지, 실제 카메라, MoveIt 계획, 장애물 또는 물체 파지를 실행하지 않는다.
 
-### 실습 진단 — ROS/Gazebo가 실행된 터미널 B
+### 실습 진단 — ROS/Gazebo가 실행된 상태에서 터미널 D
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
@@ -56,7 +148,7 @@ ros2 topic echo /joint_states --once
 
 **예상:** GazeboSimSystem이 실제로 존재, broadcaster 및 gripper_group_controller가 active, 그리퍼 FollowJointTrajectory action server와 2개 finger joint state 존재. Mock FakeSystem이면 이번 Gazebo 실물리 컨트롤러 시험으로 인정하지 않는다.
 
-### 실행 명령 — 별도 터미널 C
+### 실행 명령 — 터미널 D
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
@@ -77,7 +169,7 @@ CH07_76_SEQUENCE_OPEN_RESULT_THEN_CLOSE_REAL_FEEDBACK_PASS
 CH07_76_INDEPENDENT_REAL_GAZEBO_FINGER_ACTION_AND_FINAL_JOINTS_PASS
 ~~~
 
-실습이 끝나면 터미널 C가 정상 반환한다. Gazebo/RSP/bridge 터미널 A는 별도 종료한다. 공개 CI의 로그·JSON과 종료 상태는 병합 전에 반드시 확인한다.
+실습이 끝나면 터미널 D의 액션이 정상 반환한다. C/B/A는 1-1절의 순서대로 별도 종료한다. 공개 CI의 로그·JSON과 종료 상태는 병합 전에 반드시 확인한다.
 
 ## 증거 및 경계
 
