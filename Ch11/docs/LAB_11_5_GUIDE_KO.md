@@ -72,3 +72,7 @@ python3 -m unittest discover -s Ch11/tests -p test_slam_mapping.py -v
 [SLAM_MAPPING_11_5_GUIDE_KO.md](SLAM_MAPPING_11_5_GUIDE_KO.md) · [절별 코드 리뷰](SECTION_11_5_REPORT_KO.md).
 
 **검증 범위 주의 (2026-12-10):** R07-R02 통합 launch(탐사 비활성)에서는 197×197 지도, known 1,580셀, 공식 CLI RC0을 확보했다. Gazebo 종료 -15 RED, 안전 정지·후속 실습 복구 및 이 분리 launch 경로의 전체 재검수는 미완료다. 기존 10초 편의 래퍼는 공식 CLI 검수와 구분한다. 이 문서 수정은 정적 정합성 개선이며 신규 실행 PASS가 아니다.
+
+## R14 기존 안전·지도 증거의 정확한 범위
+
+`command_timeout=0.5`는 명령 freshness의 wall-clock age 기준이며 제어 타이머에서 검사한다. 물리적 몸체가 0.5초 이내 정착한다는 뜻이나 독립 하드웨어 E-stop이 아니다. FSM은 이전 보행 주기를 마친 후 STAND로 전환할 수 있다. R10 관측에서 transition 관찰 창은 2.958초, 이후 zero/expiry 정착 관찰 창은 각각 1.972/2.006초였다. 이는 **정지까지 걸린 시간**이 아니라 관측 구간 길이다. 정착 구간 최대 속도 각각 0.000418/0.000419m/s, 변위 0.107/0.096mm이며 해당 실험 범위에 한정된다. 실제 분리 launch R10(137×137 지도, known 1502, active TF, 제품 RC0, same-boot 다음 ROS 데모 성공)은 정지 상태 증거이며, 수동 GUI·주행·지도 저장을 한 번에 입증한 것은 아니다. 독자는 안전한 시뮬레이션에서 실제 정착을 관찰하고 저장 파일·정상 제품 종료 및 후속 실습을 확인한다. Gazebo vendor RED 및 수동 미검수는 보존한다.

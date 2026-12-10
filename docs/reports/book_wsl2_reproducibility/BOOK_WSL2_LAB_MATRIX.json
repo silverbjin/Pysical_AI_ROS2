@@ -17095,5 +17095,80 @@
     "proof_remaining": 41,
     "gate_promotion": false,
     "next": "R14_CH06_FETCH_CAUSE_AND_OFFICIAL_SOURCE_ACQUISITION_JOIN_CH11_CH12_CH14_PARALLEL_PROOF_41"
+  },
+  "r14_ch11_ch12_scoped_reuse": {
+    "receipt": "W10_R14_CH11_CH12_SCOPED_REUSE_AND_READER_GAP_RECEIPT.json",
+    "ch11": {
+      "prior_motion_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6",
+      "controller_current_and_prior_blob": "9ac519e8722b7258f59ca78d15f4964891c8607d",
+      "r11_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+      "current_source": "28193e64f0adb8dfcfb7d393c13f639269411810",
+      "package_children_identity": "12/12",
+      "launch_children_identity": "13/13",
+      "python_children_identity": "25/25",
+      "command_timeout_s": 0.5,
+      "watchdog_basis": "monotonic wall age checked by controller timer; not independent physical E-stop or guaranteed wall-time callback during sim pause",
+      "fsm": "on stale/zero command, target/current filtered velocity transitions; completes gait cycle using last nonzero velocity before STAND; no asserted physical stop bound",
+      "prior_motion": {
+        "samples": 459,
+        "transition_window_s": 2.958,
+        "explicit_zero_settled_window_s": 1.972,
+        "expiry_settled_window_s": 2.006,
+        "explicit_zero_tail_max_speed_mps": 0.00041771123,
+        "expiry_tail_max_speed_mps": 0.00041936543,
+        "explicit_zero_tail_displacement_m": 0.00010699799,
+        "expiry_tail_displacement_m": 0.000096486,
+        "warning": "Settled window durations are not measured time-to-stop. No exact .5s physical stop established."
+      },
+      "split_actual": "job_1d7d3d0f292f; 137x137 map/1502 known cells, active, map->odom, product RC0, same-boot next ROS demo, host16/16, vendor -15; stationary; manual GUI/motion and save not combined",
+      "gui": "job_f298e2108721; actual windows and map, product exit clean, vendor -15 RED; manual visual NOT_RUN",
+      "remaining": "Representative ordinary reader split or explicitly equivalent guide path: visual LaserScan/TF/Map, short controlled motion and observed physical settling after zero/expiry, valid official CLI map output, product clean exit and scoped residual and next lab; do not invent threshold or weaken existing safety contract.",
+      "new_runtime": false
+    },
+    "ch12": {
+      "prior_owner_source": "9a51f23c691da635a5bc692819a129f16d2fff7c",
+      "current_source": "28193e64f0adb8dfcfb7d393c13f639269411810",
+      "ch12_src_ros2_ws_tests_pyproject_config": "same Git tree at current vs prior",
+      "reader_script_blob": "b0c2d266286aea331a4ce640f49d2fae17e59496",
+      "script_identity": "verify_reader_ros.sh, ros_env.sh, verify_ros_integration.py unchanged; scripts addition test_ros_wire_protection.py only",
+      "ch11_dependency_delta": "11/12 package children same, 13/13 launch files same, 23/25 Python top-level children same; sensors tree and sim_odometry.py changed since W07; R11 actual separately verified, no combined Ch12 runtime equivalence inferred",
+      "owner_prior": {
+        "ci_run": 48224183124,
+        "independent_hashes": "38/38",
+        "mujoco": {
+          "active": 401,
+          "sim_hz": 50,
+          "expiry": "PASS",
+          "pause_resume": true,
+          "launch_rc": 0
+        },
+        "gazebo": {
+          "active": 387,
+          "sim_hz": 50,
+          "expiry": "PASS",
+          "server_stop_ack": true,
+          "vendor_exit": 139,
+          "product_nodes_clean": true,
+          "graph_empty": true,
+          "independent_os_residual": "NOT_VERIFIED"
+        }
+      },
+      "dds_fixture": {
+        "run": 48228044244,
+        "raw": "13/13",
+        "named_joints": 12,
+        "observation": 48,
+        "stale_skew_hold": true,
+        "overrun_block": true,
+        "foreign_publisher_block": true,
+        "scope": "real DDS fixture only; not physical simulator fault injection"
+      },
+      "remaining": "BookQA required NumPy 1.26.4/core imports and actual missing ROS path using prior qualified reader procedure, explicit allowed manual path if official tool unavailable; image ABI optional, no prior blocked payload retry. Existing script expects trusted best_model/best_model.zip and manifest hashes; do not pass Ch14 G07 final_model.zip as if equivalent.",
+      "new_runtime": false
+    },
+    "proof_targeted": 69,
+    "proof_remaining": 41,
+    "gate_promotion": false,
+    "next": "R14_CH06_OFFICIAL_SOURCE_TRANSFER_CH11_REPRESENTATIVE_GUI_CH12_MINIMUM_ABI_CH14_RIGHTS_PROOF_41"
   }
 }
