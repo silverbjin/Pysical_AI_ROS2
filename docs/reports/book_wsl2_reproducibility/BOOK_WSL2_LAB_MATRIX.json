@@ -8433,6 +8433,11 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "r09_bookqa": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "job": "job_b1f89ec09b86",
+        "scope": "actual stance; strict vendor RED; no contact or visual acceptance"
       }
     },
     {
@@ -9694,6 +9699,11 @@
         "r1": "SCOPED_ACTUAL_BOOKQA_ROSDEP_BUILD_PREFIX_PASS",
         "job": "job_fea9b198fad5",
         "actual": "SCOPED_PASS_119_ODOM_ZERO_EXPIRY_OWNED_RECOVERY"
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -9806,6 +9816,19 @@
         "r02": "SCOPED_FUNCTION_PASS_STRICT_FAIL",
         "scope": "observed IMU/LiDAR/filtered scan/odom/SLAM/map/GUI windows; no autonomous exploration, manual GUI or final recovery claim",
         "prior_status_preserved": true
+      },
+      "r09_targeted_semantic_review": {
+        "id": "Ch11/11.2",
+        "printed_pages": "369–371",
+        "guide_blob": "53a306c34ecef0f01e2801a7fdf9d7eebb72fcb8",
+        "source_blob": "3fc3e0eac2d5dd661cc6ecfd0e46ca970170a683",
+        "severity": "E2",
+        "finding": "Actual package my_quadruped_bot, /imu/data_raw BEST_EFFORT, Float32MultiArray /imu/rpy_filtered; header.stamp dt, .2s reset and covariance checks. Alpha .98 not universally optimal; debug RPY not EKF input."
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -9933,6 +9956,19 @@
         "r02": "SCOPED_FUNCTION_PASS_STRICT_FAIL",
         "scope": "observed IMU/LiDAR/filtered scan/odom/SLAM/map/GUI windows; no autonomous exploration, manual GUI or final recovery claim",
         "prior_status_preserved": true
+      },
+      "r09_targeted_semantic_review": {
+        "id": "Ch11/11.3",
+        "printed_pages": "372–375",
+        "guide_blob": "93a91a44f388e8ef1d3e2a28907a18654e211d65",
+        "source_blob": "86a1287e2d642ff4c27c745e6a281b49ed45792c",
+        "severity": "E1",
+        "finding": "Actual lidar_safety publishes status JSON /lidar_safety/status, not /cmd_vel. Do not describe automatic emergency braking. Angle metadata, lidar_link, validity and freshness checks are diagnostic only."
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -10060,6 +10096,19 @@
         "r02": "SCOPED_FUNCTION_PASS_STRICT_FAIL",
         "scope": "observed IMU/LiDAR/filtered scan/odom/SLAM/map/GUI windows; no autonomous exploration, manual GUI or final recovery claim",
         "prior_status_preserved": true
+      },
+      "r09_targeted_semantic_review": {
+        "id": "Ch11/11.4",
+        "printed_pages": "376–379",
+        "guide_blob": "8038412d3ad7626e8c1f307e07c79d10c14c7890",
+        "source_blob": "77ca5de0c7fdcfbf0c8f9c943fe11b5523a76705",
+        "severity": "E2",
+        "finding": "Actual EKF 30Hz /simulation/odom→/odom/raw and /imu/data_raw, output /odom base_footprint; educational /ekf_lab/raw/filtered has publish_tf false. No calibrated encoder/slip compensation. New sim_odometry change affects lifecycle only."
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -10216,6 +10265,11 @@
         "change": "Replace relative 10s wrapper with verified official CLI 15s and explicit stop observation; separate integrated and split launch evidence.",
         "actual_reader_command_retest": "NOT_RUN",
         "runtime_promotion": false
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -10350,6 +10404,19 @@
         "r02": "SCOPED_FUNCTION_PASS_STRICT_FAIL",
         "scope": "observed IMU/LiDAR/filtered scan/odom/SLAM/map/GUI windows; no autonomous exploration, manual GUI or final recovery claim",
         "prior_status_preserved": true
+      },
+      "r09_targeted_semantic_review": {
+        "id": "Ch11/11.6",
+        "printed_pages": "384–386",
+        "guide_blob": "c916f0c92a13269e82ac82bf566d48cf3b9c0be9",
+        "source_blob": "0ea9af3753cc82ce1d39bd6676e65dfe3900f2a5",
+        "severity": "E2/E3",
+        "finding": "Actual scan timestamp matching max_imu_delta .03s, max tilt 5deg, min interval .15s, covariance/frame/TF checks; /scan_stabilized. balanced/wide_search are profiles, not proven performance optimum."
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -10516,6 +10583,11 @@
         "change": "Required map-save before optional exploration; no scope downgrade; preserve RED and actual recovery gap.",
         "actual_reader_command_retest": "NOT_RUN",
         "runtime_promotion": false
+      },
+      "r09_bookqa_shutdown_scope": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "shared mapping stationary only; product shutdown repaired, vendor RED; per-row functions not promoted",
+        "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6"
       }
     },
     {
@@ -12162,6 +12234,12 @@
         "change": "Separate ROS venv and setup nounset; add image ABI roundtrip diagnostic with explicit non-runtime boundary.",
         "actual_reader_command_retest": "NOT_RUN",
         "runtime_promotion": false
+      },
+      "r09_reuse_review": {
+        "reuse": "W07_OWNER_ABI_16/16, ACTUAL_MUJOCO_401_GAZEBO_387, DDS_CI_48228044244_13/13",
+        "bookqa_abi": "HOLD_PRIOR_TOOL_SAFETY_BLOCK_NO_RETRY",
+        "launch_blob": "3fdedf40ea4996fb168b4c1f5d7a488f215d8bda",
+        "source_impact": "RL launch uses Ch11 URDF/world/bridge, not sim_odometry node; no new Ch12 execution or promotion"
       }
     },
     {
@@ -12454,6 +12532,10 @@
           "07dd68eee43056288b60e7f08ce410fd0475e246",
           "e1e2f3f3b9c24a92c7765f515eb6cd7bdf0b540f"
         ]
+      },
+      "r09_historical_scope_review": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "historical source/summary only, actual current native and raw HOLD"
       }
     },
     {
@@ -12582,6 +12664,10 @@
           "b99239847e70c4329746993d64b0d3754081a396",
           "8b14be54d6a4bb92276d7f5d19d38b61b57f1b4b"
         ]
+      },
+      "r09_historical_scope_review": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "historical source/summary only, actual current native and raw HOLD"
       }
     },
     {
@@ -12790,6 +12876,10 @@
         "blobs": [
           "c3015e79f2fd8332f1c1562d1ec543945be78aa9"
         ]
+      },
+      "r09_historical_scope_review": {
+        "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+        "scope": "historical source/summary only, actual current native and raw HOLD"
       }
     },
     {
@@ -15771,5 +15861,23 @@
     "gate_promotion": false,
     "active_execution": null,
     "next": "W09_R08_CH11_POST_FUNCTION_RECOVERY_CH12_ROS_ABI_AND_REQUIRED_PROOF_GAP_JOIN"
+  },
+  "bookqa_r09_actual_shutdown_and_proof": {
+    "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+    "report": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_KO.md",
+    "receipt_commit": "4d27e2045d75ea42538d054fdc4e51b9638b2534",
+    "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "fixed_source_pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6",
+    "fix_commit": "c1a711df4267dbf86f6cf1fbe6e35f07792f5e6b",
+    "ch09": "SCOPED_ACTUAL_PHYSICAL_STANCE_PASS_VENDOR_RED",
+    "ch11": "SCOPED_STATIONARY_PASS_DDS_6_OF_6_PRODUCT_SHUTDOWN_REPAIRED_INTEGRATED_VENDOR_RED",
+    "ch12": "HISTORICAL_ABI_FUNCTION_DDS_REUSE_BOOKQA_ABI_HOLD",
+    "ch13": "HISTORICAL_13_2_13_3_13_4_SCOPED_JOIN_D07_D09_HOLD",
+    "proof_targeted": 42,
+    "proof_pending": 68,
+    "raw_offhost": "HOLD",
+    "active_execution": null,
+    "gate_promotion": false,
+    "next": "W09_R09_CH11_POST_LAB_RECOVERY_CH12_AUTHORIZED_ABI_AND_REMAINING_REQUIRED_GAPS"
   }
 }
