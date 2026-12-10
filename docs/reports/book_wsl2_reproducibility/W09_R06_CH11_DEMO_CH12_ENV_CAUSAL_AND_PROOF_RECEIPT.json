@@ -171,10 +171,56 @@
     },
     "new_runtime": {
       "job": "job_6f223608bcef",
-      "status": "DISPATCHED_TERMINAL_JOIN_REQUIRED",
-      "timeout_s": 150,
-      "scope": "test_env.py and existing random/stand commands, no training or GUI",
-      "no_duplicate": true
+      "status": "SUCCEEDED_TERMINAL_JOINED_SCOPED_CH12_1",
+      "rc": 0,
+      "duration_s": 5.23,
+      "scope": "actual BookQA Ch12.1 headless torque env; no train or GUI",
+      "pytest": {
+        "passed": 16,
+        "warnings": 4,
+        "seconds": 0.28,
+        "rc": 0,
+        "warnings_scope": "Gymnasium infinite observation-space bounds"
+      },
+      "random": {
+        "rc": 0,
+        "seed": 42,
+        "steps": 1000,
+        "obs": 30,
+        "physics_s": 10,
+        "control_dt": 0.01,
+        "frame_skip": 5,
+        "wall_s": 1.0468417480001335,
+        "falls": 24,
+        "timeouts": 0,
+        "height_min_m": 0.13205217095282978,
+        "tilt_max_deg": 64.08160515314358,
+        "target_velocity_m_s": 0.5
+      },
+      "stand": {
+        "rc": 0,
+        "seed": 42,
+        "steps": 1000,
+        "obs": 30,
+        "physics_s": 10,
+        "control_dt": 0.01,
+        "frame_skip": 5,
+        "wall_s": 0.9733290280000801,
+        "falls": 0,
+        "timeouts": 1,
+        "height_min_m": 0.3922760598565968,
+        "tilt_max_deg": 0.5727266783798695,
+        "target_velocity_m_s": 0
+      },
+      "install_rehash": "2/2 match",
+      "sha256s": {
+        "pytest": "6f96e8f5431d3b52d54bb6595198187e88da76cb0367c99318f23c4348fb0f4a",
+        "random_json": "580eef3abbbcf03ff6989182d019a263c9554f24311836468432e6ed172675b2",
+        "random_log": "580eef3abbbcf03ff6989182d019a263c9554f24311836468432e6ed172675b2",
+        "stand_json": "7fccd98c9f5386cfb843f06d31a2aaf5eaa878a55897ec092f4dece6845c7546",
+        "stand_log": "7fccd98c9f5386cfb843f06d31a2aaf5eaa878a55897ec092f4dece6845c7546"
+      },
+      "limitations": "actual outputs and exit codes; no separate owned-process/window/graph audit for non-ROS headless CLI; output SHA from host, no offhost export. Distinct target velocities, not a like-for-like performance experiment; no training, model rights or ROS ABI promotion."
     },
     "prior_replay": "200 steps scoped actual retained; no training/performance or rights claim"
   },
@@ -242,5 +288,6 @@
   "owner_acceptance": false,
   "main_modified": false,
   "reader_modified": false,
-  "next": "WAIT_W09_R06_CH12_1_ACTUAL_TERMINAL_JOIN_AND_CH11_REQUIRED_SCOPE"
+  "next": "W09_R06_BOOKQA_CH11_SLAM_MAP_AND_CH12_REMAINING_REQUIRED_SCOPE_AND_PROOF_JOIN",
+  "active_execution": null
 }
