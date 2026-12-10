@@ -210,14 +210,70 @@
         "runtime_promotion": false
       }
     ],
-    "errata_blob": "cdbda8f9445152eb8254cb30444327a7dba14c4e"
+    "errata_blob": "cdbda8f9445152eb8254cb30444327a7dba14c4e",
+    "recovered_row_links": [
+      {
+        "id": "Ch01/1.5",
+        "printed": "19–24",
+        "pdf": "45–50",
+        "status": "CLI_ERRATUM",
+        "correction": "Printed --node_name -> Jazzy --node-name; actual BookQA generation confirmed five expected files and simple_controller entry point; current completed package test_node is separate.",
+        "actual": "PKG_CREATE_CONTRACT_PASS",
+        "evidence": "/home/bookqa/bookqa-w09-pkg-create.Z427a7",
+        "receipt": "W09_BOOKQA_FRESH_CORE_GUI_AND_PROOF_JOIN_RECEIPT.json",
+        "scope": "prior targeted review recovered from historical receipt; no new review count",
+        "runtime_promotion": false
+      },
+      {
+        "id": "Ch02/2.5",
+        "printed": "51–56",
+        "pdf": "77–82",
+        "status": "SCOPED_INTERFACE_MATCH_WITH_SCOPE_NOTE",
+        "correction": "Actual three-field HardwareStatus, generated area service and CountUntil action in repository. Area service type exists, not an implemented area server; actual publisher received 3 samples.",
+        "receipt": "W09_BOOKQA_FRESH_CORE_GUI_AND_PROOF_JOIN_RECEIPT.json",
+        "scope": "prior targeted review recovered from historical receipt; no new review count",
+        "runtime_promotion": false
+      },
+      {
+        "id": "Ch02/2.6",
+        "printed": "56–61",
+        "pdf": "82–87",
+        "status": "CANCELLATION_AND_TIMEOUT_ERRATUM",
+        "correction": "Printed server relies on MultiThreadedExecutor without explicit callback group; actual uses ReentrantCallbackGroup and 2 threads; client uses wait_for_server timeout 5 s, unlike printed indefinite wait. Goal range and cancellation terminal result distinguished; actual valid/invalid/cancel scope verified.",
+        "receipt": "W09_BOOKQA_FRESH_CORE_GUI_AND_PROOF_JOIN_RECEIPT.json",
+        "scope": "prior targeted review recovered from historical receipt; no new review count",
+        "runtime_promotion": false
+      },
+      {
+        "id": "Ch07/7.7",
+        "printed": "237–242",
+        "pdf": "263–268",
+        "status": "FULL_PICK_SCOPE_MISMATCH",
+        "proposed_erratum": "Treat integrated mission as follow-on development checklist; actual current G01 accepts targets only and sends no MoveIt/gripper goals. Prior 7.2–7.6 component evidence is not full physical pick/place.",
+        "receipt": "W09_OWNER_SETUP_RECHECK_AND_PROOF_TOC_JOIN_RECEIPT.json",
+        "scope": "prior targeted review recovered from historical receipt; no new review count",
+        "runtime_promotion": false
+      },
+      {
+        "id": "Ch08/8.4",
+        "printed": "260–267",
+        "pdf": "286–293",
+        "status": "MODEL_DIMENSION_MISMATCH",
+        "proposed_erratum": "Distinguish illustrative 3-DOF/12-observation/3-action teaching model from current repository 6-DOF/18-observation/6-action implementation. Goal coordinates are indices 15:18, not 6:9. Do not claim training success from API smoke.",
+        "receipt": "W09_OWNER_SETUP_RECHECK_AND_PROOF_TOC_JOIN_RECEIPT.json",
+        "scope": "prior targeted review recovered from historical receipt; no new review count",
+        "runtime_promotion": false
+      }
+    ],
+    "unique_targeted": 55
   },
   "ch06_gui": {
-    "job": "job_642aba3ac420",
+    "job": "job_a202d7ca78d1",
     "status": "RUNNING_AT_ADMISSION",
     "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
     "source_compare": "58 files since old pin, only Ch06/07 guides changed, no runtime delta; old source root present but old install absent, isolated rebuild required",
-    "scope": "Ch06 actual Gazebo/RViz windows and stationary joint/clock/controller readiness; no repeat of historical motion"
+    "scope": "Ch06 actual Gazebo/RViz windows and stationary joint/clock/controller readiness; no repeat of historical motion",
+    "correction": "Normalize CRLF on normal WSL Bash stdin; no product change"
   },
   "abi": "HOLD_PRIOR_TOOL_ADMISSION_NOT_BYPASSED",
   "gate_promotion": false,
@@ -225,5 +281,12 @@
   "main_modified": false,
   "reader_modified": false,
   "new_paid_resources": 0,
-  "next": "WAIT_R11_CH06_GAZEBO_GUI_TERMINAL_JOIN"
+  "next": "WAIT_R11_CH06_GAZEBO_GUI_R02_TERMINAL_JOIN",
+  "ch06_gui_r01": {
+    "job": "job_642aba3ac420",
+    "status": "FAIL_WRAPPER_CRLF_BEFORE_BUILD",
+    "rc": 2,
+    "output": "bash: line 1: set: pipefail\r: invalid option name",
+    "product_runtime": "NOT_RUN"
+  }
 }
