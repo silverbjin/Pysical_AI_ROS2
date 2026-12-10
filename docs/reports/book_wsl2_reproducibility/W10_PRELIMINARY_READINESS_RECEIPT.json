@@ -17,7 +17,8 @@
       "r12_receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
       "r12_note": "Ch07/7.6 actual Gazebo two-finger open/close scoped PASS; Ch06 diagnostic reproduced product SIGSEGV, no verified fix; other mandatory gaps remain.",
       "r12_followup_receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
-      "r12_followup_note": "Ch07 G03A/B G04A/E2 historical logs reaccessed; full integrated pick BLOCKED; no new runtime promotion."
+      "r12_followup_note": "Ch07 G03A/B G04A/E2 historical logs reaccessed; full integrated pick BLOCKED; no new runtime promotion.",
+      "r13_note": "Upstream open PR candidate only. R01 CI harness failed before build; R02 active. R12 product shutdown FAIL preserved."
     },
     "A02": {
       "status": "HOLD",
@@ -31,7 +32,8 @@
       "r12_receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
       "r12_note": "57/110 targeted, 53 remaining; new 7.4/7.5 indexed proof, guide corrections and startup guide syntax PASS; no new PDF byte rehash.",
       "r12_followup_receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
-      "r12_followup_note": "58/110 unique targeted, 52 pending; Ch11.1 guide and errata correction."
+      "r12_followup_note": "58/110 unique targeted, 52 pending; Ch11.1 guide and errata correction.",
+      "r13_note": "64/110 unique targeted semantic reviews; 46 remaining; no original PDF byte rehash. Ch10 runtime/qa identical three ways, existing L4 scope preserved."
     },
     "A03": {
       "status": "HOLD",
@@ -63,7 +65,8 @@
       "r12_receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
       "r12_note": "Ch07 three owned groups SIGINT RC0, late graph/transport empty; Ch06 product -11/vendor -2, no GUI in diagnostic; no gate promotion.",
       "r12_followup_receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
-      "r12_followup_note": "R10 physical settling reused; no physical immediate/.5s stop proof, manual GUI NOT_RUN and vendor RED retained."
+      "r12_followup_note": "R10 physical settling reused; no physical immediate/.5s stop proof, manual GUI NOT_RUN and vendor RED retained.",
+      "r13_note": "No new Owner WSL2 motion or shutdown PASS."
     },
     "A05": {
       "status": "PRESERVED_NOT_FINAL_AUDIT",
@@ -136,12 +139,22 @@
     },
     "note": "reader difference includes 62 Ch10 docs/recovery entries and guide revisions; existing scoped Ch10 publication not repeated; internal receipts/recovery materials and CI-only scripts not automatically published; check actual diff and scope again after final PIN; no raw model/proof/log archive distribution without rights/approval"
   },
-  "active_ci": null,
+  "active_ci": {
+    "run_id": 48559130178,
+    "job_id": 149196378629,
+    "source_pin": "1c505d1e9c6ebd1358658268f11baad08ae0aafb",
+    "status": "IN_PROGRESS",
+    "conclusion": null,
+    "url": "https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/48559130178",
+    "scope": "CI_STATIONARY_MOVE_GROUP_CANDIDATE_ONLY",
+    "observed_steps": "SHELL_AND_PYTHON_SYNTAX_PASS_GHCR_LOGIN_PASS_IMAGE_PULL_IN_PROGRESS",
+    "receipt": "W10_R13_CH06_CANDIDATE_CI_R02_ACTIVE_RECEIPT.json"
+  },
   "owner_acceptance": false,
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "R13_CH06_R02_SOURCE_PIN_FIX_CI_DISPATCH_JOIN_AND_PARALLEL_PROOF_46",
+  "next": "WAIT_R13_CH06_R02_CI_TERMINAL_JOIN_AND_PARALLEL_CH11_CH12_CH13_CH14_PROOF_46",
   "latest_completed_ci": {
     "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
     "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -1529,5 +1542,24 @@
     "product_shutdown": "NOT_RUN_R12_FAIL_PRESERVED",
     "correction": "Host checkout pin + SHA256 input verification; remove root git metadata access; no Git security exception; no host mutation.",
     "next": "R13_CH06_R02_SOURCE_PIN_FIX_CI_DISPATCH_JOIN_AND_PARALLEL_PROOF_46"
+  },
+  "r13_ch06_candidate_r02_active": {
+    "receipt": "W10_R13_CH06_CANDIDATE_CI_R02_ACTIVE_RECEIPT.json",
+    "active_ci": {
+      "run_id": 48559130178,
+      "job_id": 149196378629,
+      "source_pin": "1c505d1e9c6ebd1358658268f11baad08ae0aafb",
+      "status": "IN_PROGRESS",
+      "conclusion": null,
+      "url": "https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/48559130178",
+      "scope": "CI_STATIONARY_MOVE_GROUP_CANDIDATE_ONLY",
+      "observed_steps": "SHELL_AND_PYTHON_SYNTAX_PASS_GHCR_LOGIN_PASS_IMAGE_PULL_IN_PROGRESS",
+      "receipt": "W10_R13_CH06_CANDIDATE_CI_R02_ACTIVE_RECEIPT.json"
+    },
+    "proof_targeted": 64,
+    "proof_remaining": 46,
+    "product_shutdown": "R12_FAIL_PRESERVED_PENDING_TERMINAL_CI_AND_ACTUAL_WSL2",
+    "gate_promotion": false,
+    "next": "WAIT_R13_CH06_R02_CI_TERMINAL_JOIN_AND_PARALLEL_CH11_CH12_CH13_CH14_PROOF_46"
   }
 }
