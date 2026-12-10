@@ -1688,6 +1688,16 @@
         "receipt": "W09_BOOKQA_SERVICE_DYNAMIC_TF_GAP_RECEIPT.json",
         "scope": "Actual spawn and add requests; duplicate rejected, unavailable logged with RC0; group/graph restored",
         "existing_status_preserved": true
+      },
+      "w09_r05_semantic_review": {
+        "id": "Ch02/2.4",
+        "printed_pages": "48–51",
+        "pdf_pages": "74–77",
+        "guide_blob": "004b578df12b19dad81cd57d2185366a1358c848",
+        "finding": "실제 Spawn client는 discovery/response 각각 5초 제한, 중복 빈 응답 및 서버 부재 오류 로그와 RC0 구분. 원고 무제한 대기 수정 권고. add service 양수/음수 검수 기존 실제 증거 재사용.",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false
       }
     },
     {
@@ -3550,6 +3560,16 @@
         "receipt": "W09_BOOKQA_SERVICE_DYNAMIC_TF_GAP_RECEIPT.json",
         "scope": "Actual dynamic TF 63 samples, radius 2m and yaw/norm/unique stamp criteria pass; RViz manual NOT_RUN",
         "existing_status_preserved": true
+      },
+      "w09_r05_semantic_review": {
+        "id": "Ch04/4.3",
+        "printed_pages": "116–120",
+        "pdf_pages": "142–146",
+        "guide_blob": "c0a809fb7d0718ef1af52af881ac544319254781",
+        "finding": "2m, .033s, .05rad 증분 및 접선 방향 일치. 실제 node 이름 dynamic_tf_broadcaster_node. 고정 증분과 timestamp 기반 이동 구분. 기존 63개 실제 TF 증거, RViz 수동 관측 미실행.",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false
       }
     },
     {
@@ -3699,6 +3719,16 @@
         "receipt": "W09_BOOKQA_SERVICE_DYNAMIC_TF_GAP_RECEIPT.json",
         "scope": "Shared dynamic TF publisher evidence only; listener-specific criteria NOT_RUN",
         "existing_status_preserved": true
+      },
+      "w09_r05_semantic_review": {
+        "id": "Ch04/4.4",
+        "printed_pages": "120–124 중심",
+        "pdf_pages": "146–150",
+        "guide_blob": "787a518ad9b64e8481372e03c5ab633fb02b2547",
+        "finding": "기본 world/turtle_frame, police_bot은 기본 프레임 아님. Time() 최신 공통 시각과 Time.from_msg(stamp) 구분, extrapolation 예외 가능. 독립 listener BookQA 실제 증거 미확보.",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false
       }
     },
     {
@@ -4515,6 +4545,16 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "R04–R06 actual joint2 response; R05/R06 TF; R01 cause HOLD",
         "existing_status_preserved": true
+      },
+      "w09_r05_semantic_review": {
+        "id": "Ch05/5.3",
+        "printed_pages": "153–157",
+        "pdf_pages": "179–183",
+        "guide_blob": "82da379c60ba187a84ca31500e2ec7c91027494b",
+        "finding": "모듈 simple_joint_controller, entrypoint simple_controller; 2초 발행과 1초 trajectory 구분. readiness 필요, 로그만으로 동작 성공 아님. 내부 feedback과 publisher open loop 구분. 모든 범위 초과 자동 거절 및 항상 cubic/quintic 단정 금지.",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false
       }
     },
     {
@@ -5459,6 +5499,22 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "w09_r05_semantic_review": {
+        "id": "Ch06/6.4",
+        "printed_pages": "190–194",
+        "pdf_pages": "216–220",
+        "guide_blob": "9ab080e5f04a15bf40728da4542657e203c417d6",
+        "finding": "hello_moveit.py CLI 대신 hello_node, headless launch와 FakeSystem; named ready, link_wrist. arbitrary Cartesian 예시 검증 아님. 별도 FK-derived pose 경로, 현재 named 실제 PASS, 정상 destructor 및 Gazebo NOT_RUN.",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "named mock actual function PASS; original terminal fail, late graph empty; pose/normal destructor NOT_RUN",
+        "runtime_promotion": false
       }
     },
     {
@@ -6149,6 +6205,12 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "actual RGBD G02 headless only",
+        "runtime_promotion": false
       }
     },
     {
@@ -6304,6 +6366,22 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "w09_r05_semantic_review": {
+        "id": "Ch07/7.3",
+        "printed_pages": "215–218",
+        "pdf_pages": "241–244",
+        "guide_blob": "205ad63644be47b748cd7b9053b1566751017d04",
+        "finding": "실제 /camera/processed_image 및 vision_basics; 원고 /camera/edge 및 my_robot_vision 수정 권고. Python // 주석 오류. ROS apt 기반 OpenCV/NumPy/cv_bridge ABI, BGR8→mono8 header 유지. synthetic ROS 실제 검수이며 카메라 GUI 아님.",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "actual synthetic ROS 3 exact output; manual GUI NOT_RUN",
+        "runtime_promotion": false
       }
     },
     {
@@ -6454,6 +6532,12 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "G02 pixel detection 4, scope only",
+        "runtime_promotion": false
       }
     },
     {
@@ -6616,6 +6700,12 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "G02 3D target 2, scope only",
+        "runtime_promotion": false
       }
     },
     {
@@ -6897,6 +6987,12 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "G01 7 invalid rejected and G02 ready1; no G03/G04",
+        "runtime_promotion": false
       }
     },
     {
@@ -7773,6 +7869,12 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "fresh package/model static build only",
+        "runtime_promotion": false
       }
     },
     {
@@ -7851,6 +7953,12 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "URDF 12 joints 18 links static only",
+        "runtime_promotion": false
       }
     },
     {
@@ -7933,6 +8041,12 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "Xacro/SDF static only",
+        "runtime_promotion": false
       }
     },
     {
@@ -8054,6 +8168,12 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "bookqa_ch06_ch07_later_scope": {
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "scope": "SDF 12 joints 4 friction elements, actual stance NOT_RUN",
+        "runtime_promotion": false
       }
     },
     {
@@ -15377,5 +15497,17 @@
     "dynamic": "actual 63/63 distinct TF samples scoped PASS",
     "raw": "host rehash only; offhost HOLD",
     "gate_promotion": false
+  },
+  "bookqa_ch06_ch07_later_gap_proof": {
+    "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+    "report": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_KO.md",
+    "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "ch06": "SCOPED_FUNCTION_PASS_ORIGINAL_TERMINAL_FAIL_PRESERVED_LATE_GRAPH_EMPTY",
+    "ch07": "G00 static / synthetic ROS / G01 / G02 scoped actual; original terminal failures retained",
+    "ch09": "fresh model static PASS; stance NOT_RUN",
+    "ch11": "apt plan PASS; local authorization pending",
+    "ch12": "TIMEOUT preserved; prior replay scope only",
+    "proof": "29/110 targeted;81 pending",
+    "acceptance": "HOLD"
   }
 }
