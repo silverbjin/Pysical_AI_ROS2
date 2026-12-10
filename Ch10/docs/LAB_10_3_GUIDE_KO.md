@@ -80,3 +80,7 @@ PY
 > G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
 > CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.
+
+## R13 원고 대조 보충 (기존 L4 범위 유지)
+
+generate의 결과는 body 발끝 목표이며 IK 앞에서 hip 원점을 뺀다. 실제 generate_stance(nominal_pos,velocity_cmd,stance_phase,T_cycle,duty_factor) 및 stance_depth, swing 높이는 두 구간 cycloid이며 sin(pi*s)와 다르다. 기본 높이 .05m/stance_depth -.30m; test_trajectory.py는 별도 .10m/100샘플 예제, midpoint z=-.20m. 상대 swing 끝점 속도는 실제 무슬립이나 stance 경계 속도 연속성 보증이 아니다.

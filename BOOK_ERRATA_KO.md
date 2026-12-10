@@ -36,10 +36,12 @@
 | 7.4 (218~225쪽) | 실제 vision_basics, PointStamped의 원본 header 및 contour 면적(px²), validity Bool. BEST_EFFORT 손실 방지/HSV 조명 불변/최대 면적=최근접을 보장하지 않는다. | [7.4 가이드](Ch07/docs/LAB_7_4_GUIDE_KO.md). 정상 디코딩 프레임 validity 및 freshness 범위. |
 | 7.5 (226~232쪽) | 실제 PointStamped→/camera/target_3d_base; depth 누락 고정 0.5m 금지, 촬영 시각 TF 및 depth/K/프레임 검증. 관측 표면점과 물체 origin 구분. | [7.5 가이드](Ch07/docs/LAB_7_5_GUIDE_KO.md). 2mm 및 파지 성공 보장 없음. |
 | 11.1 (364~368쪽) | 교육 명령 적분과 Gazebo 관측 분리. 고정 slip_factor=0.9 및 0.2초 명령 expiry는 물리 슬립 추정·실제 정지시간 보증 아님. | [11.1 가이드](Ch11/docs/LAB_11_1_GUIDE_KO.md). 기존 BookQA 119 odom 실측 범위 재사용. |
-
 | 6.1 (173–176쪽) | 원고 배열 seed/in-place 대신 실제 scalar seed와 별도 배열, 출력 degree/반환 rad, 1번 .5m×2와 4번 1m×2 분리. pinv 및 None의 한계. | [가이드](Ch06/docs/LAB_6_1_GUIDE_KO.md). 신규 runtime PASS 없음. |
 | 6.7 (201–205쪽) | rank/정방 det 구분, DLS와 TRAC-IK 구별, Servo 보호와 일반 planner 구분. ACM은 padding이 아니며 고정 여유·timeout·유일한 제어 해법 보장 금지. | [가이드](Ch06/docs/LAB_6_7_GUIDE_KO.md). 신규 runtime PASS 없음. |
 | 7.1 (207–210쪽) | 광선+TF만으로 깊이 복원 불가. 실제 pixel/area·validity·depth/K/TF 인터페이스, 목표 후보와 파지 및 visual servoing 구분. | [가이드](Ch07/docs/LAB_7_1_GUIDE_KO.md). 신규 runtime PASS 없음. |
+| 10.1 (319–324쪽) | 원고 /joint_commands JointState와 0.20m 링크는 개념 골격이다. 실제 100/50Hz 독립 진입점, 소문자 joint 12개 Float64 위치 명령, 측정 /joint_states. HIP_X=.25m, HIP_Y=.10m, lateral=.05m, thigh/calf=.25m, 원점 pitch +1.2/-2.4rad. ZMP는 지지면 수평축 전도 모멘트가 0인 점이며 단순 힘 평형이 아니다. 타이머는 실시간 보증 아님. | [가이드](Ch10/docs/LAB_10_1_GUIDE_KO.md). 기존 L4 범위 유지. |
+| 10.2 (324–329쪽) | 기본 GaitPlanner는 trot/walk/pace를 제공하며 get_leg_states()는 다리별 (구간 정규화 phase,is_swing) dict를 반환한다. False=stance 명령; 원고 contacts/phases 쌍 및 True=stance와 혼용 금지. FL/FR/RL/RR walk offsets [0,.5,.75,.25]. 시간은 modulo 갱신. duty만으로 실제 접촉 개수/비행을 보증하지 않는다. 확장 gait는 별도 구현 및 기존 검수 범위만 재사용. | [가이드](Ch10/docs/LAB_10_2_GUIDE_KO.md). 기존 L4 범위 유지. |
+| 10.3 (329–335쪽) | generate의 결과는 body 발끝 목표이며 IK 앞에서 hip 원점을 뺀다. 실제 generate_stance(nominal_pos,velocity_cmd,stance_phase,T_cycle,duty_factor) 및 stance_depth, swing 높이는 두 구간 cycloid이며 sin(pi*s)와 다르다. 기본 높이 .05m/stance_depth -.30m; test_trajectory.py는 별도 .10m/100샘플 예제, midpoint z=-.20m. 상대 swing 끝점 속도는 실제 무슬립이나 stance 경계 속도 연속성 보증이 아니다. | [가이드](Ch10/docs/LAB_10_3_GUIDE_KO.md). 기존 L4 범위 유지. |
 
 ## 검수 및 배포 한계
 

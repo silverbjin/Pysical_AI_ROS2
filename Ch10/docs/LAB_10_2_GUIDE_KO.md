@@ -54,7 +54,7 @@ PY
 ## 5. 문제 해결 및 확장 과제
 
 1. **실행 진입점 오류:** 현재 설치된 `ros2 run my_quadruped_bot gait_planner`는 phase-table CLI로 검수됐다. Python 모듈 import 예제도 사용한다.
-2. **시간 래핑은 단일 주기만 감산:** 주기 경계, 큰 dt, 0/음수 dt, 초과 범위 입력을 테스트한다.
+2. **시간 래핑 단일 주기 감산은 수정 전 이력:** 주기 경계, 큰 dt, 0/음수 dt, 초과 범위 입력을 테스트한다.
 3. **상태 반환 계약 혼동:** `is_swing=False`를 stance로 해석하고 호출부를 현행 API로 맞춘다.
 4. **FSM 테스트는 검증력이 부족:** 테스트를 불변식 기반 assert로 교체하고 미끄럼/전이 시점 회귀 검사.
 
@@ -76,3 +76,7 @@ PY
 > G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
 > CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.
+
+## R13 원고 대조 보충 (기존 L4 범위 유지)
+
+기본 GaitPlanner는 trot/walk/pace를 제공하며 get_leg_states()는 다리별 (구간 정규화 phase,is_swing) dict를 반환한다. False=stance 명령; 원고 contacts/phases 쌍 및 True=stance와 혼용 금지. FL/FR/RL/RR walk offsets [0,.5,.75,.25]. 시간은 modulo 갱신. duty만으로 실제 접촉 개수/비행을 보증하지 않는다. 확장 gait는 별도 구현 및 기존 검수 범위만 재사용.

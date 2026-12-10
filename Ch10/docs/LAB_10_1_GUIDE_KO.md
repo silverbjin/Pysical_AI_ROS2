@@ -72,3 +72,7 @@ ros2 node list
 > G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
 > CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.
+
+## R13 원고 대조 보충 (기존 L4 범위 유지)
+
+원고 /joint_commands JointState와 0.20m 링크는 개념 골격이다. 실제 100/50Hz 독립 진입점, 소문자 joint 12개 Float64 위치 명령, 측정 /joint_states. HIP_X=.25m, HIP_Y=.10m, lateral=.05m, thigh/calf=.25m, 원점 pitch +1.2/-2.4rad. ZMP는 지지면 수평축 전도 모멘트가 0인 점이며 단순 힘 평형이 아니다. 타이머는 실시간 보증 아님.
