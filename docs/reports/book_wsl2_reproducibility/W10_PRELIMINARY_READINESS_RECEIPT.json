@@ -20,7 +20,8 @@
       "r10_receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
       "r10_note": "47/110 targeted, 63 pending; reader errata linked; original PDF bytes not newly retrieved",
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
-      "r11_note": "52 targeted, 58 pending; four guide updates and errata; raw PDF not rehashed."
+      "r11_note": "52 targeted, 58 pending; four guide updates and errata; raw PDF not rehashed.",
+      "r11_followup_note": "55/110 targeted, 55 pending, no PDF byte rehash"
     },
     "A03": {
       "status": "HOLD",
@@ -40,7 +41,8 @@
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
       "r11_note": "Host offline before integrated execution; no new shutdown, safety, GUI or recovery proof.",
       "r11_reconnect_receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
-      "r11_reconnect_note": "Same boot next demo and clean owned group observed; manual GUI, physical safety and vendor RED remain HOLD"
+      "r11_reconnect_note": "Same boot next demo and clean owned group observed; manual GUI, physical safety and vendor RED remain HOLD",
+      "r11_followup_note": "Ch11 GUI windows actual and clean final state; strict vendor RED and manual visual quality HOLD"
     },
     "A05": {
       "status": "PRESERVED_NOT_FINAL_AUDIT",
@@ -99,7 +101,7 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "WAIT_R11_CH11_GUI_X11_TERMINAL_JOIN",
+  "next": "WAIT_R11_CH06_GAZEBO_GUI_TERMINAL_JOIN",
   "latest_completed_ci": {
     "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
     "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -231,10 +233,10 @@
     "R10_04": "47/110 targeted, 63 pending; reader errata linked; original PDF bytes not newly retrieved",
     "R10_05": "Ch10 prior accepted scope reuse; Ch14 original and model rights HOLD; host hashes not independent offhost verification",
     "A07": "BookQA actual partial; full reader mandatory scope not accepted",
-    "R11_01": "Integrated finite IMU/SLAM and product shutdown, same boot next demo RC0 scoped pass; manual GUI/GLSL, physical safety criterion JOIN and vendor exception remain HOLD. Strict historical RED and wrapper FAIL retained.",
+    "R11_01": "Ch11 actual Gazebo/RViz window presence and clean post-run state observed; GLSL, manual visual, physical safety criterion and vendor waiver remain HOLD",
     "R11_02": "Ch12 authorized ABI prior safety block not retried; mandatory scope pending",
     "R11_03": "Historical Ch06/07 exact scope logs rejoined; BookQA GUI and remaining required gaps not accepted",
-    "R11_04": "52/110 targeted proof rows, 58 pending; no new original PDF digest",
+    "R11_04": "55/110 targeted, 55 remaining; indexed proof only",
     "R11_05": "Ch13 D07/D09, Ch10/14 original evidence, Ch14 rights pending"
   },
   "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
@@ -968,9 +970,9 @@
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
   "active_execution": {
-    "job_id": "job_f298e2108721",
-    "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-    "scope": "Ch11 stationary X11 window creation, map and shutdown; no new movement or manual visual acceptance",
+    "job_id": "job_642aba3ac420",
+    "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "scope": "Ch06 actual Gazebo/RViz windows and stationary joint/clock/controller readiness; no repeat of historical motion",
     "status": "RUNNING_AT_ADMISSION"
   },
   "w10_required_gap_review": {
@@ -1376,5 +1378,26 @@
     "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
     "scope": "Ch11 stationary X11 window creation, map and shutdown; no new movement or manual visual acceptance",
     "status": "RUNNING_AT_ADMISSION"
+  },
+  "r11_gui_safety_proof_ch06_reuse": {
+    "receipt": "W10_R11_GUI_SAFETY_PROOF_AND_CH06_REUSE_RECEIPT.json",
+    "receipt_commit": "097a369e89ebcaa789ebf1082c0b273a0a2ea1c1",
+    "gui_job": "job_f298e2108721",
+    "strict_rc": 1,
+    "windows_scope": true,
+    "manual_gui": "NOT_RUN",
+    "vendor_red": true,
+    "gui_host_rehash": "5/5",
+    "proof_targeted": 55,
+    "proof_remaining": 55,
+    "ch06_historical_ci_rejoin": 3,
+    "gate_promotion": false,
+    "active_execution": {
+      "job_id": "job_642aba3ac420",
+      "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+      "scope": "Ch06 actual Gazebo/RViz windows and stationary joint/clock/controller readiness; no repeat of historical motion",
+      "status": "RUNNING_AT_ADMISSION"
+    },
+    "next": "WAIT_R11_CH06_GAZEBO_GUI_TERMINAL_JOIN"
   }
 }
