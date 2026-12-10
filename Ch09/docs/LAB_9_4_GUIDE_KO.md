@@ -66,7 +66,7 @@ grep -n -A8 -B3 '<friction>' /tmp/ch09_9_4.sdf | head -80
 ros2 param get /robot_state_publisher use_sim_time
 ```
 
-현재 `simulation.launch.py`에는 명시 설정이 없으므로 결과가 false일 수 있다. `/clock` 존재만으로 자동 true가 되지는 않는다. 9.5절의 다른 런치와 비교한다.
+현재 `simulation.launch.py`는 `robot_state_publisher`의 `use_sim_time`을 명시적으로 `True`로 설정하므로, 현행 런치 실행 후 기대값은 `true`이다. `/clock` 존재만으로 다른 노드가 자동으로 true가 되는 것은 아니다. 실제 파라미터 값과 /clock 수신을 독립적으로 확인하고, 9.5절의 런치와 비교한다. 이 설명 수정은 소스 정적 대조 결과이며 새로운 WSL2 파라미터 실측을 의미하지 않는다.
 
 ## 6. 학습 과제·증거 기록
 
