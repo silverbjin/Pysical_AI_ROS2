@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+          persist-credentials: false
           sparse-checkout: |
             ci
             Ch06
@@ -30,6 +31,8 @@ jobs:
           bash -n ci/ch06_r13_shutdown_candidate_once.sh
           mkdir -p ci-results/ch06-r13-shutdown-candidate
           git rev-parse HEAD > ci-results/ch06-r13-shutdown-candidate/source_sha.txt
+          sha256sum ci/ch06_r13_shutdown_candidate_once.sh ci/patches/moveit2-2.12.4-pr3996.patch > ci-results/ch06-r13-shutdown-candidate/input_sha256.txt
+          python3 -c 'import ast,pathlib; s=pathlib.Path("ci/ch06_r13_shutdown_candidate_once.sh").read_text(); ast.parse(s.split("python3 - <<\x27PY\x27\n",1)[1].split("\nPY\n",1)[0])'
           echo 'ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f' > ci-results/ch06-r13-shutdown-candidate/base_digest.txt
       - uses: docker/login-action@v3
         with:
@@ -41,7 +44,7 @@ jobs:
       - name: Build exact patch and check actual MoveGroup child
         run: |
           set -o pipefail
-          timeout --signal=TERM --kill-after=25s 2500s docker run --rm --pull=never --shm-size=1g -v "$PWD":/work -w /work "$(cat ci-results/ch06-r13-shutdown-candidate/base_digest.txt)" bash ci/ch06_r13_shutdown_candidate_once.sh 2>&1 | tee ci-results/ch06-r13-shutdown-candidate/console.log
+          timeout --signal=TERM --kill-after=25s 2500s docker run --rm --pull=never --shm-size=1g -e RUN_SOURCE_SHA="$(cat ci-results/ch06-r13-shutdown-candidate/source_sha.txt)" -v "$PWD":/work -w /work "$(cat ci-results/ch06-r13-shutdown-candidate/base_digest.txt)" bash ci/ch06_r13_shutdown_candidate_once.sh 2>&1 | tee ci-results/ch06-r13-shutdown-candidate/console.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

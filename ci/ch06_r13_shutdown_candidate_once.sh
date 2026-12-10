@@ -10,12 +10,15 @@ finish() {
   local rc=$?
   trap - EXIT
   printf 'exit_code=%s\nscope=CI_CANDIDATE_ONLY\nowner_wsl2=NOT_RUN\nmoveitpy_destructor=NOT_RUN\nfinal_acceptance=false\n' "$rc" > "$OUT/terminal.txt"
-  (cd "$OUT"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  (cd "$OUT"; find . -type f ! -name SHA256SUMS ! -name console.log -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
   exit "$rc"
 }
 trap finish EXIT
 test "$ROOT" = "$(pwd)"
-git -C "$ROOT" rev-parse HEAD > "$OUT/source_sha.txt"
+# Host checkout owns Git metadata; no safe.directory exception or ownership change.
+[[ "$RUN_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+test "$(cat "$OUT/source_sha.txt")" = "$RUN_SOURCE_SHA"
+sha256sum -c "$OUT/input_sha256.txt" > "$OUT/input_rehash.txt"
 export DEBIAN_FRONTEND=noninteractive
 export ROS_DOMAIN_ID=67 ROS_LOCALHOST_ONLY=1 GZ_PARTITION=ch06_r13_candidate
 stage EXACT_BINARY_DEPENDENCIES
