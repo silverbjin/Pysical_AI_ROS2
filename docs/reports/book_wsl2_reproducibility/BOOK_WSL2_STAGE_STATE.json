@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W09",
   "status": "W09_IN_PROGRESS_REQUIRED_GAPS_HOLD",
-  "next": "WAIT_R11_CH11_SAME_BOOT_RECOVERY_TERMINAL_JOIN",
+  "next": "WAIT_R11_CH11_RECOVERY_GROUP_SIGINT_TERMINAL_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -6211,11 +6211,11 @@
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
   "active_execution": {
-    "job_id": "job_d5c14d3a9f33",
+    "job_id": "job_cf7eb23aa66c",
     "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-    "scope": "prior raw host rehash and isolated domain 187 recovery only",
+    "scope": "terminal-style group SIGINT, old PID observation only, no Gazebo repeat",
     "status": "RUNNING_AT_ADMISSION",
-    "previous_terminal_job": "job_6373a17f1787",
+    "previous_terminal_job": "job_d5c14d3a9f33",
     "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json"
   },
   "w09_proof_access_setup": {
@@ -6666,12 +6666,52 @@
     "gui": "NOT_RUN",
     "new_motion": "NOT_RUN",
     "recovery": {
-      "job_id": "job_d5c14d3a9f33",
-      "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-      "scope": "prior raw host rehash and isolated domain 187 recovery only",
-      "status": "RUNNING_AT_ADMISSION",
-      "previous_terminal_job": "job_6373a17f1787",
-      "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json"
+      "job": "job_d5c14d3a9f33",
+      "status": "TERMINAL_FUNCTION_PASS_STRICT_FAIL",
+      "strict_rc": 1,
+      "actual": {
+        "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+        "boot": "ec1cf140-2b45-4e24-aa45-1b7f52ae1ec9",
+        "prior_manifest_rehash": "3/3",
+        "scope": "same-boot isolated domain recovery after prior integrated stationary run; no new Gazebo or motion",
+        "graph_before": [],
+        "transport_before": {
+          "rc": 0,
+          "out": "",
+          "err": ""
+        },
+        "graph_pre_demo": [],
+        "demo": {
+          "x_initial": 0,
+          "x_final": 0.12176881694999998,
+          "expired_velocity": 0,
+          "samples": 174,
+          "ground_truth": false
+        },
+        "functional": true,
+        "demo_rc": -15,
+        "owned_remaining": [
+          471
+        ],
+        "final_graph": [],
+        "final_transport": {
+          "rc": 0,
+          "out": "",
+          "err": ""
+        },
+        "same_boot": true
+      },
+      "manifest_sha256": "9f1e11f82fe642a11125709005335d84f9621c1542025449121138d52432cae8",
+      "host_rehash": "2/2",
+      "note": "prior integrated daemon no longer present by recovery entry; no daemon_stop needed; wrapper-only SIGINT followed by TERM, residual PID 471; no waiver",
+      "shutdown_retest": {
+        "job_id": "job_cf7eb23aa66c",
+        "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+        "scope": "terminal-style group SIGINT, old PID observation only, no Gazebo repeat",
+        "status": "RUNNING_AT_ADMISSION",
+        "previous_terminal_job": "job_d5c14d3a9f33",
+        "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json"
+      }
     }
   }
 }
