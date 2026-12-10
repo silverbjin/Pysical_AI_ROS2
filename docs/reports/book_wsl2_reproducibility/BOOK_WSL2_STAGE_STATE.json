@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W09",
   "status": "W09_IN_PROGRESS_REQUIRED_GAPS_HOLD",
-  "next": "WAIT_R10_CH11_SPLIT_AND_NEXT_ROS_TERMINAL_JOIN",
+  "next": "R10_CH11_INTEGRATED_IMU_AND_GUI_CH12_AUTHORIZED_ABI_CH06_CH07_REQUIRED_PROOF_JOIN",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -238,7 +238,15 @@
     "R09_CH11_STATIONARY_ACTUAL_AND_PRODUCT_SHUTDOWN_FAIL_CAUSAL_JOIN",
     "R09_CH11_COOPERATIVE_SHUTDOWN_FIX_ACTUAL_DDS_6_OF_6_AND_INTEGRATED_RETEST",
     "R09_PROOF_42_TARGETED_ROWS",
-    "R09_CH13_HISTORICAL_SUMMARY_SCOPE_REJOIN"
+    "R09_CH13_HISTORICAL_SUMMARY_SCOPE_REJOIN",
+    "R10_USER_GATE_POLICY_ADJUSTMENT",
+    "R10_ACTUAL_MOTION_ZERO_EXPIRY_OBSERVATION_STRICT_RED",
+    "R10_IMU_DDS_6_OF_6_SCOPED_PASS",
+    "R10_SPLIT_MAP_NEXT_ROS_SAME_BOOT_SCOPED_PASS_STRICT_VENDOR_RED",
+    "R10_CH12_1_NEXT_NONROS_STAND_PASS",
+    "R10_CH08_DEMO_FIX_STATIC_FIXTURE",
+    "R10_READER_ERRATA_AND_47_TARGETED_PROOF_ROWS",
+    "R10_CH10_PRIOR_ACCEPTED_SCOPE_REUSE_REVIEW"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -294,7 +302,11 @@
     "W09_R07_CH12_ROS_ABI_AND_REMAINING_REQUIRED_SCOPE_PROOF_76",
     "R09_CH11_MOTION_TO_STOP_POST_LAB_RECOVERY_AND_RVIZ_RENDER_DIAGNOSTIC",
     "R09_CH12_BOOKQA_ABI_AUTHORIZED_EXECUTION_AND_REQUIRED_SCOPE",
-    "R09_PROOF_68_PENDING_OFFHOST_ORIGINALS_AND_W10_GATES"
+    "R09_PROOF_68_PENDING_OFFHOST_ORIGINALS_AND_W10_GATES",
+    "R10_INTEGRATED_IMU_GUI_AND_SAFETY_GATE_JOIN",
+    "R10_CH12_AUTHORIZED_ABI_HOLD",
+    "R10_CH06_CH07_REQUIRED_GAPS",
+    "R10_PROOF_63_AND_ORIGINAL_RIGHTS_HOLD"
   ],
   "w01": {
     "status": "CORE_LOCAL_ENV_ADMISSION_PASS_LATER_CHAPTER_ABI_AND_FRESH_OS_SEPARATE",
@@ -373,7 +385,7 @@
       "target_corrected": "NOT_RUN"
     }
   },
-  "new_runtime_runs": 15,
+  "new_runtime_runs": 19,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
   "reader_repo_modified": true,
@@ -6192,14 +6204,7 @@
     "job_id": "job_555c25a86b15",
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
-  "active_execution": {
-    "job_id": "job_1d7d3d0f292f",
-    "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-    "scope": "ordinary Ch11.5 split launch stationary map and same-run ROS demo recovery; no map save or movement repeated, not Ch12 ABI",
-    "status": "RUNNING_AT_DISPATCH",
-    "terminal_join_required": true,
-    "no_duplicate": true
-  },
+  "active_execution": null,
   "w09_proof_access_setup": {
     "receipt": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_RECEIPT.json",
     "report": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_KO.md",
@@ -6549,5 +6554,55 @@
     "rc": 0,
     "raw": "3/3 host",
     "scope": "actual DDS; no full integrated imu shutdown recheck yet"
+  },
+  "r10_actual_motion_recovery_errata": {
+    "receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
+    "report": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_KO.md",
+    "policy": "W10_R10_GATE_POLICY_ADJUSTMENT_RECEIPT.json",
+    "status": "R10_PARTIAL_ACTUAL_MOTION_RECOVERY_ERRATA_JOIN_REQUIRED_GAPS_HOLD",
+    "motion_job": "job_fa8ad0ae62d7",
+    "imu_job": "job_f03abfc41d4c",
+    "split_job": "job_1d7d3d0f292f",
+    "next_lab_job": "job_5a7834037a4a",
+    "source_pins": [
+      "5e4898b69149f10dba26b9ce5a50bf72286418c6",
+      "885abb655a984ddd82a65712fbf33fb3eb567682",
+      "280f456112674f3dedb5b331a3ccd5aa31d7486e"
+    ],
+    "strict_vendor_red_preserved": true,
+    "vendor_waiver": false,
+    "proof_targeted": 47,
+    "proof_remaining": 63,
+    "abi": "HOLD_PRIOR_SAFETY_BLOCK_NOT_RETRIED",
+    "active_execution": null,
+    "next": "R10_CH11_INTEGRATED_IMU_AND_GUI_CH12_AUTHORIZED_ABI_CH06_CH07_REQUIRED_PROOF_JOIN"
+  },
+  "r10_split_terminal": {
+    "job": "job_1d7d3d0f292f",
+    "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+    "strict_rc": 1,
+    "vendor_rc": -15,
+    "imu": 341,
+    "scan": 34,
+    "filtered": 3,
+    "odom": 102,
+    "map_size": [
+      137,
+      137
+    ],
+    "known_cells": 1502,
+    "slam_active": true,
+    "map_to_odom": true,
+    "product_rc0": true,
+    "traceback": false,
+    "graph_empty": true,
+    "gz_transport_empty": true,
+    "same_boot": true,
+    "next_ros_demo_rc": 0,
+    "next_demo_x_m": 0.06533694549,
+    "next_demo_expired_velocity": 0,
+    "host_rehash": "16/16",
+    "manifest_sha256": "fa56b59400f45878470fb45e9b6e3561593bd90220aa5edf72aa2f0df8578284",
+    "limit": "Ch11.5 split launch not mapping_total and does not exercise imu_processor; stationary map not repeated motion/map save; GLSL diagnostic and manual rendering pending; demo is educational odometry not physical ground truth; no blanket vendor waiver"
   }
 }
