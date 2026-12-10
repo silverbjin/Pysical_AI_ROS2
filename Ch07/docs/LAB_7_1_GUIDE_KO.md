@@ -59,3 +59,6 @@ grep -R -n 'camera/image_raw\|target_pixel\|target_object' vision_basics/ launch
 실습자는 git rev-parse HEAD, ros2 doctor --report, colcon build 종료 코드, 실행한 명령, topic/TF/action 확인 결과, 정상 및 실패 사례(스크린샷·로그)를 함께 남긴다. **정적 점검 결과와 실측 결과를 혼동하지 않는다.**
 
 관련 리뷰: [SECTION_7_1_REPORT_KO.md](SECTION_7_1_REPORT_KO.md).
+
+## R13 원고·인터페이스 정합성 (2026-12-10)
+실제 `vision_basics`의 `object_detector`는 `/camera/target_pixel` (PointStamped: x/y 픽셀, z contour 면적 px²)과 `/camera/target_valid` (Bool)를 발행한다. `coord_transformer`는 실제 depth·CameraInfo 및 촬영 시각 TF를 함께 확인해 `/camera/target_3d_base`의 3D 표면점(m)을 발행한다. 내부 파라미터만으로 구한 광선에 TF를 적용해도 깊이가 결정되지 않는다. `mission_controller`의 `/ch07_77/target_ready` 및 `/ch07_77/pregrasp_candidate`는 목표/후보 발행이며 충돌 없는 실행·파지 보장이 아니다. 한 번의 인식 기반 계획/실행과 연속 영상 피드백을 사용하는 visual servoing은 구분한다. HSV 분류가 물체 종류·조명 강건성을 보장하거나 모든 딥러닝 추론이 GPU를 요구하는 것은 아니다. 7.7 전체 파지 BLOCKED와 기존 부분 검수 경계를 보존한다.

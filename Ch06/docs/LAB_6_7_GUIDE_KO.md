@@ -101,3 +101,6 @@ CH06_67_INDEPENDENT_BOOK_SOURCE_HASH_FAILURE_AND_DLS_RECEIPT_PASS
 - Ch07 §7.2 원본 OGRE2 카메라 Image/CameraInfo는 기존 #127 **BLOCKED**, Ch10 #123 **HOLD**를 보존한다.
 
 실제 CI 최종 결과와 수치 영수증은 [§6.7 수치 검수 보고서](SECTION_6_7_NUMERIC_ACCEPTANCE_KO.md)에 기록했다.
+
+## R13 원고 기술 정정 (2026-12-10)
+특이점은 해당 작업 Jacobian의 rank 저하이며 `det(J)=0`은 정방 Jacobian에 대한 표현이다. 일반 로봇에서는 최소 특잇값 및 조건수도 사용한다. DLS는 별도 수치 기법이고 TRAC-IK와 동일한 알고리즘이라고 설명하지 않는다. 이 절의 DLS는 기존 CI 내부 제한 스텝 비교일 뿐 실제 MoveIt solver 교체가 아니다. MoveIt Servo의 특이점 감속/정지와 일반 계획 파이프라인의 경로 검증을 구분한다. ACM은 충돌 검사 허용 쌍을 정의하며 padding 자체가 아니다. 임의 padding 값이 모든 링크/자기충돌/케이블에 대해 5cm 여유를 보장하지 않는다. 기계적 관절 한계는 유지한다. 5ms timeout, 작업반경 90%, visual servoing은 설계 후보이지 보편적 안전 기준 또는 유일한 해법이 아니다. 실제 API/충돌/지연/물리 실행은 별도 증거 없이 승격하지 않는다.

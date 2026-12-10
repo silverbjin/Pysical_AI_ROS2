@@ -1,4 +1,4 @@
-# 도서 실습 정오표 — Ch01~Ch14 (R12 인수 후보)
+# 도서 실습 정오표 — Ch01~Ch14 (R13 인수 후보)
 
 이 문서는 출판사 3교 교정본과 실제 저장소 사이에서 확인한 필수 기술 차이를 설명한다. 인수 후보 브랜치의 수정 사항이며 전체 W10 승인 및 독자 저장소 배포는 아직 완료되지 않았다. 원고 원본을 복제하지 않는다. 실습 명령은 링크의 가이드를 우선한다. 기존 성공 범위를 확장하거나 미검수 항목을 PASS로 표시하지 않는다.
 
@@ -35,8 +35,11 @@
 | 8.5 (268~272쪽) | 실제 calculate_reward: 거리1.0, 제어0.01, 변화량0.05, 접촉0.01, 보너스10, distance 실제 반환. 이전 누락 및 가짜 0.0 성능 이력 보존. | [8.5 가이드](Ch08/docs/LAB_8_5_GUIDE_KO.md). 신규 학습 없음. |
 | 7.4 (218~225쪽) | 실제 vision_basics, PointStamped의 원본 header 및 contour 면적(px²), validity Bool. BEST_EFFORT 손실 방지/HSV 조명 불변/최대 면적=최근접을 보장하지 않는다. | [7.4 가이드](Ch07/docs/LAB_7_4_GUIDE_KO.md). 정상 디코딩 프레임 validity 및 freshness 범위. |
 | 7.5 (226~232쪽) | 실제 PointStamped→/camera/target_3d_base; depth 누락 고정 0.5m 금지, 촬영 시각 TF 및 depth/K/프레임 검증. 관측 표면점과 물체 origin 구분. | [7.5 가이드](Ch07/docs/LAB_7_5_GUIDE_KO.md). 2mm 및 파지 성공 보장 없음. |
-
 | 11.1 (364~368쪽) | 교육 명령 적분과 Gazebo 관측 분리. 고정 slip_factor=0.9 및 0.2초 명령 expiry는 물리 슬립 추정·실제 정지시간 보증 아님. | [11.1 가이드](Ch11/docs/LAB_11_1_GUIDE_KO.md). 기존 BookQA 119 odom 실측 범위 재사용. |
+
+| 6.1 (173–176쪽) | 원고 배열 seed/in-place 대신 실제 scalar seed와 별도 배열, 출력 degree/반환 rad, 1번 .5m×2와 4번 1m×2 분리. pinv 및 None의 한계. | [가이드](Ch06/docs/LAB_6_1_GUIDE_KO.md). 신규 runtime PASS 없음. |
+| 6.7 (201–205쪽) | rank/정방 det 구분, DLS와 TRAC-IK 구별, Servo 보호와 일반 planner 구분. ACM은 padding이 아니며 고정 여유·timeout·유일한 제어 해법 보장 금지. | [가이드](Ch06/docs/LAB_6_7_GUIDE_KO.md). 신규 runtime PASS 없음. |
+| 7.1 (207–210쪽) | 광선+TF만으로 깊이 복원 불가. 실제 pixel/area·validity·depth/K/TF 인터페이스, 목표 후보와 파지 및 visual servoing 구분. | [가이드](Ch07/docs/LAB_7_1_GUIDE_KO.md). 신규 runtime PASS 없음. |
 
 ## 검수 및 배포 한계
 

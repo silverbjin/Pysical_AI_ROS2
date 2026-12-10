@@ -39,3 +39,6 @@ GUI 실행 시 WSLg/X11 창을 확인한다. `2_simple...`은 Space 키로 시�
 `pinv`는 기하학적 비도달 목표를 도달 가능하게 만들지 않는다. 실시간 제어·관절 한계·충돌 검사 기능도 없다. 간단한 수치 예제를 통과했다고 MoveIt이나 Gazebo 실행이 검증된 것은 아니다.
 
 참고: [1번 스크립트](https://github.com/silverbjin/Pysical_AI_ROS2/blob/main/Ch06/1_simple_ik_concept.py), [검토 보고서](SECTION_6_1_REPORT_KO.md).
+
+## R13 원고·실제 코드 정합성 (2026-12-10)
+원고 175~176쪽의 배열 기본인자 예시 대신 실제 `1_simple_ik_concept.py`의 `inverse_kinematics_numerical(target_x, target_y, init_theta1=0.1, init_theta2=0.1)`를 사용한다. 반환값은 rad, 화면에 출력하는 `Theta1`, `Theta2`는 degree이다. 위 따라 하기에서 FK에 넣을 값은 반환 배열을 사용하거나 출력 degree를 rad로 변환한다. 출력 각도 반올림만으로 1mm를 판정하지 않는다. 1번 예제의 링크 길이는 각 0.5m, `4_divergence.py`는 각 1m로 모델이 다르다. `pinv`는 특이점이나 미도달 목표의 수렴·관절 속도·안전을 보장하지 않는다. 반복 실패는 `None`이며 실제 관절 이동이나 최근접점 제어가 아니다. 이 수정은 설명 정합성 교정이며 신규 GUI 또는 물리 PASS가 아니다.

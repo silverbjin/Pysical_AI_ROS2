@@ -5137,6 +5137,24 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "r13_targeted_semantic_review": {
+        "id": "Ch06/6.1",
+        "printed_pages": "173–176",
+        "pdf_pages": "199–202",
+        "source_blobs": [
+          "74241aca7500fa3e5b433cdd4d8b41d3cea958da",
+          "b0e8f58c6538b8d0507e029abe53b032f3cf59e3"
+        ],
+        "finding": "원고 simple_ik_concept.py의 배열 기본인자·in-place update와 실제 1_simple_ik_concept.py의 독립 scalar seed 인자가 다르다. 실제 출력은 degree, FK는 radian. 1번 L1=L2=.5m, 4번 L1=L2=1m. pinv는 특이점에서 수렴/속도 제한을 보장하지 않는다. 해 없음 시 자동으로 가장 가까운 지점까지 이동한다는 보장은 없고 이 예제는 None을 반환한다.",
+        "guide_before": "9cb2b2f37a9ed7f7c0125a8a7339c9e62e541ad2",
+        "guide_after": "d33a2a95ec02f0c109914ec734587b620986a1e8",
+        "guide": "Ch06/docs/LAB_6_1_GUIDE_KO.md",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R13_CH06_UPSTREAM_CANDIDATE_AND_PROOF_RECEIPT.json",
+        "source_pin": "2879adc4e387f19ea2c840263ed993fdad564609",
+        "fences_unchanged": true
       }
     },
     {
@@ -6065,6 +6083,23 @@
         "receipt": "W10_R11_GUI_SAFETY_PROOF_AND_CH06_REUSE_RECEIPT.json",
         "scope": "historical headless mock or diagnostic CI only; no new local motion PASS",
         "runtime_promotion": false
+      },
+      "r13_targeted_semantic_review": {
+        "id": "Ch06/6.7",
+        "printed_pages": "201–205",
+        "pdf_pages": "227–231",
+        "source_blobs": [
+          "b0e8f58c6538b8d0507e029abe53b032f3cf59e3"
+        ],
+        "finding": "특이점은 Jacobian rank 저하이고 det=0은 정방 행렬에 한함. DLS 비교는 테스트 전용; TRAC-IK를 DLS와 동일시하거나 일반 MoveIt 설정만으로 특이점 보호를 보장하지 않는다. ACM은 충돌 허용 행렬이지 padding이 아니며 5cm 전방위 안전 여유 보장 아님. 5ms timeout은 예시, visual servoing은 유일한 해법 아님. 기존 수치 CI와 실제 로봇 안전을 구분.",
+        "guide_before": "a61b9c403384487f72850bea778afea7e4562066",
+        "guide_after": "16a38e8e1e2d9910c8158333f713ffd95c547ff0",
+        "guide": "Ch06/docs/LAB_6_7_GUIDE_KO.md",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R13_CH06_UPSTREAM_CANDIDATE_AND_PROOF_RECEIPT.json",
+        "source_pin": "2879adc4e387f19ea2c840263ed993fdad564609",
+        "fences_unchanged": true
       }
     },
     {
@@ -6162,6 +6197,26 @@
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
         "existing_status_preserved": true
+      },
+      "r13_targeted_semantic_review": {
+        "id": "Ch07/7.1",
+        "printed_pages": "207–210",
+        "pdf_pages": "233–236",
+        "source_blobs": [
+          "5d40ec41b288abb7e50424ff27ed6bc7430b9644",
+          "2803763b31d4161728d92069742bae77ced6f77e",
+          "165a331e03770c78bd5a80f49d8e7243014b14a5",
+          "c71fe512e925c6ece56d14b1107ea646861005ed"
+        ],
+        "finding": "원고의 개념 흐름은 depth/K 필요와 일치하나 7.1.4는 광선만 TF 변환하는 식으로 읽힐 수 있다. 실제 detector /camera/target_pixel PointStamped.z는 면적 px², target_valid Bool, transformer 실제 depth+K+TF 결과 /camera/target_3d_base. 현재 mission_controller는 target-ready/pregrasp 후보 발행, 통합 pick BLOCKED. 일회 계획 실행과 연속 visual servoing은 다르며 OpenCV/AI 성능·강건성 일반화 금지.",
+        "guide_before": "f333739f37f0c6036f948e92e65b6a8d3384f8d0",
+        "guide_after": "8febc3886b770aa1447195aab01b272cbdd480c9",
+        "guide": "Ch07/docs/LAB_7_1_GUIDE_KO.md",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R13_CH06_UPSTREAM_CANDIDATE_AND_PROOF_RECEIPT.json",
+        "source_pin": "2879adc4e387f19ea2c840263ed993fdad564609",
+        "fences_unchanged": true
       }
     },
     {
@@ -16606,5 +16661,16 @@
     "ch11_safety": "PRIOR_SCOPED_OBSERVATION_REUSED_HOLD_FINAL",
     "gate_promotion": false,
     "next": "R12_CH06_VERIFIED_SHUTDOWN_FIX_CH11_GUI_PHYSICAL_SAFETY_CH12_ABI_CH13_CH14_PROOF_52_JOIN"
+  },
+  "r13_ch06_upstream_proof": {
+    "receipt": "W10_R13_CH06_UPSTREAM_CANDIDATE_AND_PROOF_RECEIPT.json",
+    "proof_targeted": 61,
+    "proof_remaining": 49,
+    "ch06": "UPSTREAM_PR3996_OPEN_CONTEXT_CHECK_ONLY_LOCAL_CAUSE_HOLD",
+    "host_preflight": "BOOKQA_UID1000_GDB_AND_COREDUMPCTL_ABSENT_CORE_LIMIT_0",
+    "active_execution": null,
+    "active_ci": null,
+    "gate_promotion": false,
+    "next": "R13_CH06_ISOLATED_PATCH_CI_ADMISSION_CH11_SAFETY_CH12_ABI_CH13_CH14_PROOF_49_JOIN"
   }
 }
