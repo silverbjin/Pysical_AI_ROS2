@@ -72,3 +72,7 @@ PY
 - **통과:** 환경 생성/5개 반환값/유한 관측 3항목을 로그로 확인. 시드/제어 계약 결함은 숨기지 않고 리뷰 보고서의 개선 대상으로 남긴다.
 
 [리뷰 보고서](SECTION_8_3_REPORT_KO.md)
+
+## R11 원고 대조 정정 (2026-12-10)
+
+원고 255~259쪽의 관측 9차원은 현재 소스와 다르다. `my_robot_env.py`의 관측은 qpos[0:3], qvel[3:6], target[6:9], target-ee[9:12] 순서의 12차원이며 action은 3차원이다. 실제 기본 모델 `simple_arm_3dof.xml`의 timestep은 0.01s이고 step마다 10회 적분하므로 nominal sim time은 0.10s(10Hz)이다. 0.002s/50Hz는 원고의 설명 예시로만 구분한다. `action*50`은 ctrl에 기록하는 값이며 XML의 ctrlrange(-1~1)와 gear(50/50/30) 및 실제 actuator force를 고려하지 않고 직접 Nm로 해석하지 않는다. 현재 reset은 전역 RNG를 사용하며, 목표 배열과 XML mocap 표적 시각 위치 동기화는 이 3DOF 환경에서 검증되지 않았다. 기존 API 학습 목표와 실패 이력을 유지한다. 학습이나 물리 모델을 이번 문서 정정으로 변경하지 않았다.
