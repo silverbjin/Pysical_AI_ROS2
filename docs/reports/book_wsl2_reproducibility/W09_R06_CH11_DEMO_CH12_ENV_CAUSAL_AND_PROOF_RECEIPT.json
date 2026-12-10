@@ -148,12 +148,34 @@
     },
     "pip_r02": {
       "job": "job_91d91aa2dda0",
-      "status": "DISPATCHED_TERMINAL_JOIN_REQUIRED",
-      "timeout_s": 180,
+      "status": "SUCCEEDED_TERMINAL_JOINED",
+      "rc": 0,
+      "duration_s": 15.51,
       "scope": "guide editable test,visual; no train extras",
+      "install_rc": 0,
+      "pip_check_rc": 0,
+      "versions": {
+        "mujoco": "3.3.7",
+        "gymnasium": "1.2.1",
+        "numpy": "2.5.5",
+        "pytest": "8.4.2",
+        "pillow": "13.0.0",
+        "package": "0.8.0"
+      },
+      "sha256s": {
+        "install": "68d71d2fe0e9a18cffafc8157c5dc48eb26cecac8a11ac0c9a89a0f703e1e98d",
+        "pip_check": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+      },
+      "no_broken_requirements": true,
+      "limitations": "No train extra, no system ROS ABI claim; selected NumPy 2.5.5 allowed by guide package but not ROS extra NumPy==1.26.4."
+    },
+    "new_runtime": {
+      "job": "job_6f223608bcef",
+      "status": "DISPATCHED_TERMINAL_JOIN_REQUIRED",
+      "timeout_s": 150,
+      "scope": "test_env.py and existing random/stand commands, no training or GUI",
       "no_duplicate": true
     },
-    "new_runtime": "NOT_RUN",
     "prior_replay": "200 steps scoped actual retained; no training/performance or rights claim"
   },
   "proof": {
@@ -220,5 +242,5 @@
   "owner_acceptance": false,
   "main_modified": false,
   "reader_modified": false,
-  "next": "WAIT_W09_R06_CH12_PIP_R02_TERMINAL_JOIN_AND_CH11_REQUIRED_SCOPE"
+  "next": "WAIT_W09_R06_CH12_1_ACTUAL_TERMINAL_JOIN_AND_CH11_REQUIRED_SCOPE"
 }
