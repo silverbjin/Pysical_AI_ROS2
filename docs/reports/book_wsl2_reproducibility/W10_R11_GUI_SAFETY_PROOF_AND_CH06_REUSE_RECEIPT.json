@@ -268,12 +268,12 @@
     "unique_targeted": 55
   },
   "ch06_gui": {
-    "job": "job_a202d7ca78d1",
+    "job": "job_ea4cd810b546",
     "status": "RUNNING_AT_ADMISSION",
     "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
     "source_compare": "58 files since old pin, only Ch06/07 guides changed, no runtime delta; old source root present but old install absent, isolated rebuild required",
     "scope": "Ch06 actual Gazebo/RViz windows and stationary joint/clock/controller readiness; no repeat of historical motion",
-    "correction": "Normalize CRLF on normal WSL Bash stdin; no product change"
+    "correction": "normal proven Python stdin route, standard ROS setup then isolated build; no security changes"
   },
   "abi": "HOLD_PRIOR_TOOL_ADMISSION_NOT_BYPASSED",
   "gate_promotion": false,
@@ -281,11 +281,18 @@
   "main_modified": false,
   "reader_modified": false,
   "new_paid_resources": 0,
-  "next": "WAIT_R11_CH06_GAZEBO_GUI_R02_TERMINAL_JOIN",
+  "next": "WAIT_R11_CH06_GAZEBO_GUI_R03_TERMINAL_JOIN",
   "ch06_gui_r01": {
     "job": "job_642aba3ac420",
     "status": "FAIL_WRAPPER_CRLF_BEFORE_BUILD",
     "rc": 2,
+    "output": "bash: line 1: set: pipefail\r: invalid option name",
+    "product_runtime": "NOT_RUN"
+  },
+  "ch06_gui_r02": {
+    "job": "job_a202d7ca78d1",
+    "status": "FAIL_WRAPPER_CRLF_BEFORE_BUILD",
+    "strict_rc": 2,
     "output": "bash: line 1: set: pipefail\r: invalid option name",
     "product_runtime": "NOT_RUN"
   }
