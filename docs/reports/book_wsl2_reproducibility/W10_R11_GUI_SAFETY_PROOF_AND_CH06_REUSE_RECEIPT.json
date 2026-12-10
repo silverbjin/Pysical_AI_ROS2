@@ -269,11 +269,13 @@
   },
   "ch06_gui": {
     "job": "job_ea4cd810b546",
-    "status": "RUNNING_AT_ADMISSION",
+    "status": "FAILED_TERMINAL_JOINED",
     "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
     "source_compare": "58 files since old pin, only Ch06/07 guides changed, no runtime delta; old source root present but old install absent, isolated rebuild required",
     "scope": "Ch06 actual Gazebo/RViz windows and stationary joint/clock/controller readiness; no repeat of historical motion",
-    "correction": "normal proven Python stdin route, standard ROS setup then isolated build; no security changes"
+    "correction": "normal proven Python stdin route, standard ROS setup then isolated build; no security changes",
+    "terminal_joined": true,
+    "strict_rc": 1
   },
   "abi": "HOLD_PRIOR_TOOL_ADMISSION_NOT_BYPASSED",
   "gate_promotion": false,
@@ -281,7 +283,7 @@
   "main_modified": false,
   "reader_modified": false,
   "new_paid_resources": 0,
-  "next": "WAIT_R11_CH06_GAZEBO_GUI_R03_TERMINAL_JOIN",
+  "next": "R12_CH06_MOVE_GROUP_SHUTDOWN_CAUSAL_AND_REMAINING_REQUIRED_GAPS_PROOF_55_JOIN",
   "ch06_gui_r01": {
     "job": "job_642aba3ac420",
     "status": "FAIL_WRAPPER_CRLF_BEFORE_BUILD",
@@ -295,5 +297,108 @@
     "strict_rc": 2,
     "output": "bash: line 1: set: pipefail\r: invalid option name",
     "product_runtime": "NOT_RUN"
-  }
+  },
+  "ch06_gui_r03": {
+    "job": "job_ea4cd810b546",
+    "status": "FAILED_TERMINAL_JOINED",
+    "strict_rc": 1,
+    "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "scope": "stationary Ch06 actual Gazebo/RViz, controller/clock/joint readiness; no repeated historic motion",
+    "build_rc": 0,
+    "functional": true,
+    "clock_span": 2.1270000000000002,
+    "joint_samples": 212,
+    "joint_names": [
+      "joint1",
+      "joint2",
+      "joint3",
+      "joint4",
+      "joint_wrist"
+    ],
+    "controllers": {
+      "rc": 0,
+      "out": "arm_group_controller    joint_trajectory_controller/JointTrajectoryController  active\njoint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster          active",
+      "err": ""
+    },
+    "hardware": {
+      "rc": 0,
+      "out": "Hardware Component 1\n\tname: GazeboSimSystem\n\ttype: \n\tplugin name: \n\tstate: id=3 label=active\n\tread/write rate: 0 Hz\n\tis_async: False\n\tcommand interfaces\n\t\tjoint1/position [available] [claimed]\n\t\tjoint2/position [available] [claimed]\n\t\tjoint3/position [available] [claimed]\n\t\tjoint4/position [available] [claimed]\n\t\tjoint_wrist/position [available] [claimed]",
+      "err": ""
+    },
+    "window_scope": [
+      "           0x600013 \"rviz2\": (\"rviz2\" \"rviz2\")  470x889+714+59  +766+86",
+      "        0x600106 \"/home/bookqa/bookqa-r11-ch06-gui-r03.1qbvahmv/install/my_robot_moveit_config/share/my_robot_moveit_config/config/moveit.rviz - RViz\": (\"rviz2\" \"rviz2\")  1200x975+38+59  +52+27",
+      "        0x800012 \"Gazebo Sim\": (\"gz-sim-gui\" \"Gazebo GUI\")  1000x845+38+59  +385+27",
+      "     0x600004 \"Qt Selection Owner for rviz2\": ()  3x3+0+0  +0+0",
+      "     0x600008 \"rviz2\": ()  1x1+0+0  +0+0",
+      "     0x800014 \"Gazebo GUI\": ()  1x1+0+0  +0+0"
+    ],
+    "manual_visual": "NOT_RUN",
+    "launch_rc": 0,
+    "move_group_exit": -11,
+    "vendor_exit": -15,
+    "clean_children": [
+      "[INFO] [create-5]: process has finished cleanly [pid 639]",
+      "[INFO] [spawner-7]: process has finished cleanly [pid 811]",
+      "[INFO] [spawner-8]: process has finished cleanly [pid 895]",
+      "[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 635]",
+      "[INFO] [parameter_bridge-6]: process has finished cleanly [pid 640]",
+      "[INFO] [rviz2-3]: process has finished cleanly [pid 637]"
+    ],
+    "diagnostics": [
+      "[move_group-2] [ERROR] [1796893619.851395770] [move_group.moveit.moveit.ros.occupancy_map_monitor]: No 3D sensor plugin(s) defined for octomap updates",
+      "[rviz2-3] [INFO] [1796893620.433899927] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)",
+      "[rviz2-3] [ERROR] [1796893623.788336234] [rviz2.moveit.ros.motion_planning_frame]: Action server: /recognize_objects not available",
+      "[ERROR] [move_group-2]: process has died [pid 636, exit code -11, cmd '/opt/ros/jazzy/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_o6v8x7k3 --params-file /tmp/launch_params_sofy_511'].",
+      "[ERROR] [gazebo-4]: process[gazebo-4] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'",
+      "[ERROR] [gazebo-4]: process has died [pid 638, exit code -15, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -r empty.sdf --force-version 8']."
+    ],
+    "remaining_before_cleanup": [
+      "641     631 S    ruby"
+    ],
+    "owned_remaining": [],
+    "after_graph": [
+      "move_group:/",
+      "move_group_private_104943338984992:/",
+      "moveit:/move_group",
+      "moveit_1926006344:/",
+      "moveit_simple_controller_manager:/",
+      "transform_listener_impl_5f72068b94d0:/"
+    ],
+    "after_transport": {
+      "rc": 0,
+      "out": "",
+      "err": ""
+    },
+    "after_windows": {
+      "rc": 0,
+      "out": "",
+      "err": ""
+    },
+    "manifest_sha256": "636ec4f6a5861a3a9038745236049fa43ba4549b8cd8bcc9fa48511d9dcb8a74",
+    "host_rehash": "3/3",
+    "evidence_directory": "bookqa-r11-ch06-gui-r03.1qbvahmv",
+    "late_observation": {
+      "rc": 0,
+      "graph_samples": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "gz_topics": [],
+      "gz_rc": 0,
+      "versions": [
+        "ros-jazzy-moveit-ros-move-group 2.12.4-1noble.20261105.180211",
+        "ros-jazzy-rclcpp 28.1.23-1noble.20261105.084818"
+      ],
+      "scope": "late observation only; not a new shutdown pass"
+    },
+    "classification": "STATIONARY_READY_AND_GUI_WINDOW_SCOPED_PASS_PRODUCT_SHUTDOWN_FAIL_VENDOR_RED",
+    "causal": "Upstream comparable MoveGroup shutdown report #3680; local stack trace not established; not proven same defect; distinct from MoveItPy #3721",
+    "upstream_reference": "https://github.com/moveit/moveit2/issues/3680",
+    "gate_promotion": false
+  },
+  "active_execution": null
 }
