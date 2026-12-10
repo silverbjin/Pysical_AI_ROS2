@@ -106,3 +106,7 @@ exit=0
 - 이미 검수한 Ch06 §6.4·§6.5는 새로운 CI에서 다시 실행하지 않는다.
 
 [이전 정적 검토](SECTION_6_6_REPORT_KO.md)의 결함 근거는 보존한다. 실제 CI에서 성공한 부분과 아직 검증되지 않은 부분을 분리하여 보고한다.
+
+## R11 원고 및 기존 통합 CI 정합성 (2026-12-10)
+
+원고 200~201쪽의 `demo_gazebo.launch.py` 및 `ros2 run my_robot_control hello_moveit`를 그대로 사용하지 않는다. 실제 launch는 위의 `Gazebo_moveit.launch.py`이며 `hello_node`는 6.4의 mock 전용 진입점이다. 실제 Gazebo 연결은 기존 [통합 CI #43347410213](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43347410213)의 `ci/ch06_66_moveit_gazebo_once.sh` 및 `ci/ch06_66_moveit_gazebo_probe.py`를 사용한 별도 검증 경로이다. 이 실행 로그에서 실제 MoveItPy OMPL 계획·GazeboSimSystem 액션 실행·5관절 피드백, 최대 오차 0.041380rad(기준 0.06rad 이하), 독립 receipt PASS를 확인했다. CI 전체 성공과 vendor SIGTERM 종료를 구분하고 MoveItPy destructor 미검수, GUI·실물·그리퍼 NOT_RUN을 유지한다. 기존 상단의 NOT_RUN 문구는 컨트롤러 전용 단계의 역사이며 이 후속 통합 CI의 성공과 구분한다. 동일 증거 범위의 계획/제어 반복 실행은 하지 않되 WSLg의 필수 GUI 및 해당 환경 복구 공백은 별도 검수한다. 실물 로봇 및 mock 전용 옵션의 Gazebo 혼용 금지.
