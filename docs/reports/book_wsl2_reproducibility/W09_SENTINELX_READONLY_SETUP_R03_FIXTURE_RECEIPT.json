@@ -1,0 +1,34 @@
+{
+  "status": "R03_NARROW_QUOTING_REPAIR_FIXTURE_PASS_OWNER_APPLY_NOT_RUN",
+  "prior_owner_error": "CONFIG_VALIDATION_FAILED_RC=3",
+  "actual_error_location": "NOT_PROVIDED",
+  "actual_error_phase": "NOT_PROVIDED",
+  "script_commit": "d8756e558fb16073afaf92cea08ad3602d5e1af9",
+  "script_blob": "e46ba7932e33c15d707a5d995da689f3048f9b04",
+  "windows_powershell": {
+    "pass": "19/19",
+    "rc": 0,
+    "duration_s": 14.85
+  },
+  "pwsh": {
+    "pass": "19/19",
+    "rc": 0,
+    "duration_s": 15.28
+  },
+  "new_fixtures": [
+    "exact approved path double quoted",
+    "exact approved bare string double quoted",
+    "unrelated malformed path reject",
+    "outside file_ops reject",
+    "additional syntax error reject",
+    "target rw reject"
+  ],
+  "root_cause": "ACTUAL_UNCONFIRMED; malformed Windows path quoting reproduced in fixture",
+  "limits": [
+    "active config not accessed or edited",
+    "task restart not performed",
+    "other malformed YAML not automatically repaired",
+    "prior R01/R02 failure preserved"
+  ],
+  "next": "OWNER_APPLY_R03_AND_OFFICIAL_CAPABILITIES_LIST_JOIN"
+}
