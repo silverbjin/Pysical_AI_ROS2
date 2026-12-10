@@ -1,0 +1,33 @@
+# 도서 실습 정오표 — Ch01~Ch14 (R10 인수 후보)
+
+이 문서는 출판사 3교 교정본과 실제 저장소 사이에서 확인한 필수 기술 차이를 설명한다. 인수 후보 브랜치의 수정 사항이며 전체 W10 승인 및 독자 저장소 배포는 아직 완료되지 않았다. 원고 원본을 복제하지 않는다. 실습 명령은 링크의 가이드를 우선한다. 기존 성공 범위를 확장하거나 미검수 항목을 PASS로 표시하지 않는다.
+
+| 원고 절 | 수정할 기술 사항 | 독자 실행 경로 / 현재 범위 |
+|---|---|---|
+| 6.5 (195~196쪽) | 원고의 0.2m Y-Z 사각형 및 compute_cartesian_path 예시는 현재 구현과 다르다. 실제 Pilz PTP 준비 후 0.04m X-Z 네 LIN 구간, 계획/실측 FK 직선도 및 폐합 검수. | [6.5 가이드](Ch06/docs/LAB_6_5_GUIDE_KO.md), mock 전용. |
+| 7.7 (237~242쪽) | G01 목표 수용은 계획·파지·배치 미션 전체 성공이 아니다. | [7.7 가이드](Ch07/docs/LAB_7_7_GUIDE_KO.md), 전체 미션 BLOCKED; 7.2~7.6 부분 실습. |
+| 8.4 (260~267쪽) | 현재 ReachEnv는 6DOF, 관측 18, 행동 6. 목표는 마지막 3개([15:18]), [6:9]는 속도 일부. | [8.4 가이드](Ch08/docs/LAB_8_4_GUIDE_KO.md). R10 시연 출력 수정, 실제 수정본 GUI는 미검수. |
+| 10.4 (339~342쪽) | thigh/calf 각 0.25m, URDF pitch 원점 +1.2/-2.4rad. IK는 도달 불가 시 None; clamp 성공으로 처리하지 않는다. | [10.4 가이드](Ch10/docs/LAB_10_4_GUIDE_KO.md). 별도 L4 인수 범위만 재사용. |
+| 11.2 (369~371쪽) | /imu/data_raw BEST_EFFORT, header.stamp dt, /imu/rpy_filtered 진단. alpha .98은 보편 최적값이 아니다. | [11.2 가이드](Ch11/docs/LAB_11_2_GUIDE_KO.md). |
+| 11.3 (372~375쪽) | **E1: LiDAR 경고는 자동 비상 정지가 아니다.** /lidar_safety/status의 OBSTACLE/CLEAR/UNKNOWN/STALE JSON 진단이며 /cmd_vel을 발행하지 않는다. | [11.3 가이드](Ch11/docs/LAB_11_3_GUIDE_KO.md). 실제 안전 장치 대체 금지. |
+| 11.4 (376~379쪽) | EKF 30Hz, /simulation/odom→/odom/raw 및 /imu/data_raw→/odom. 교육용 EKF 별도. 보정된 실제 엔코더·슬립 추정 아님. | [11.4 가이드](Ch11/docs/LAB_11_4_GUIDE_KO.md). |
+| 11.6 (384~386쪽) | 센서 timestamp·frame·TF gate, /scan_stabilized, profile은 검증된 성능 최적값 아님. | [11.6 가이드](Ch11/docs/LAB_11_6_GUIDE_KO.md). |
+| 11.7 (387~393쪽) | 공식 Nav2 CLI 15초/transient local 저장 경로. 자동 탐사·완전 지도·재로딩 및 Nav2 주행 성공과 다름. | [11.7 가이드](Ch11/docs/LAB_11_7_GUIDE_KO.md). |
+| 12.2 (397~400쪽) | packaged MJCF 사용, 각속도 qvel[3:6], 관측31과 50Hz 계약. | [12.2 가이드](Ch12/docs/LAB_12_2_GUIDE_KO.md). |
+| 12.3 (403~407쪽) | 관측 요약 45가 아니라 48. 몸체 선/각속도, 중력, 명령, 관절 위치 잔차·속도, 행동 이력. | [12.3 가이드](Ch12/docs/LAB_12_3_GUIDE_KO.md). |
+| 12.4 (408~413쪽) | 실제 학습/재생은 manifest와 번들 경로를 검증한다. 짧은 학습/재생은 안정 보행 성능 보장이 아니다. eval 간격은 총 전이 수. | [12.4 가이드](Ch12/docs/LAB_12_4_GUIDE_KO.md). |
+| 12.5 (416~417쪽) | 거리/sin/cos 3개로 관측 명령 슬롯 대체, 총48. | [12.5 가이드](Ch12/docs/LAB_12_5_GUIDE_KO.md). |
+| 12.6 (420~425쪽) | 실제 5m, 16/32 rays, obs64/80, 장애물 mask, 근접 페널티 및 충돌 판정. | [12.6 가이드](Ch12/docs/LAB_12_6_GUIDE_KO.md). 학습 성공 미입증. |
+| 12.7 (430쪽) | 몸체 외력은 xfrc_applied[base_id,:3]이며 qfrc_applied는 일반화 힘(nv). 적용 후 해제. | [12.7 가이드](Ch12/docs/LAB_12_7_GUIDE_KO.md). |
+| 12.8 (431~436쪽) | 이름 기반 FR/FL/RR/RL, 관측48·행동12, 실제 잔차 위치 명령·50Hz sim time, NumPy 1.26.4 ROS 환경 분리. 이미지 ABI는 별도 선택 진단. | [12.8 가이드](Ch12/docs/LAB_12_8_GUIDE_KO.md). 새 BookQA ROS ABI 미검수. |
+| 13.2 (443~447쪽) | 실제 관절20(12+6+2), 위치 인터페이스. 원고의 18축 및 다리 effort는 설계 예시이며 이 실행 계약이 아니다. | [13.2 가이드](Ch13/docs/LAB_13_2_GUIDE_KO.md). |
+| 13.3 (447~451쪽) | 50Hz 기립 기준 위치 명령, WALK 거부, lifecycle/측정 arm-safe/rollback, Pick dry-run 프로토콜. RT deadline/BT/PPO/MoveIt/실제 파지 보장 없음. | [13.3 가이드](Ch13/docs/LAB_13_3_GUIDE_KO.md). |
+| 13.4 (451~456쪽) | 촬영 시각 TF의 odom 변환, 유효·freshness 조건. fixture 기하와 YOLO 의미 검증 분리. 기립 중 두 관절 추적은 선택; 이동 중 항상 정확한 위치·파지 보장 아님. | [13.4 가이드](Ch13/docs/LAB_13_4_GUIDE_KO.md). |
+| 13.8 (473~475쪽) | 필수 범위는 Level2 Basic 이동·관측·종료. full pick/return/place, 10회90%,120초를 검증된 실습으로 주장하지 않는다. | [시작 가이드](Ch13/docs/START_HERE_13_8_KO.md). |
+| 14.7~14.9 (506~514쪽) | 저장소 14.7 CPU Docker, 14.8 PPO→ONNX/Shadow, 14.9 보조 CPU headless 검수. 임의 zero fill 금지, 정확한 48/12 계약, GPU/TensorRT/HW 신규 검수 없음. | [14.7](Ch14/docs/LAB_14_7_GUIDE_KO.md), [14.8](Ch14/docs/LAB_14_8_GUIDE_KO.md), [14.9](Ch14/docs/LAB_14_9_GUIDE_KO.md). |
+
+## 검수 및 배포 한계
+
+- 원고의 전체 의미 검수와 실제 출판사 반영은 진행 중이다. 이 정오표는 이미 확인한 오류를 독자에게 알리기 위한 후보이며 원고 전체의 합격을 뜻하지 않는다.
+- 모델과 영상·외부 자산은 명시된 취득 절차 및 권리를 확인한다. 해시는 재배포 허락이 아니다.
+- 실물 안전 기능과 시뮬레이션 실습을 구분한다. 과거 오류, 종료 RED, 선택 범위 미검수는 원본 기록에 남긴다.
