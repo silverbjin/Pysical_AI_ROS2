@@ -53,3 +53,7 @@ ros2 launch my_robot_system remap_fixed.launch.py
 
 ## PASS 조건
 정상 실행 3노드, 실패 상태의 두 분리된 토픽, 복구 상태의 pub/sub 연결, 서비스 readiness와 프로세스 실행 이벤트 차이를 입증한다. [코드 리뷰 보고서](SECTION_2_7_REPORT_KO.md).
+
+## R14 원고 대조 보충 (기존 검수 범위 유지)
+
+실제 generate_launch_description 소문자 함수, ROS 2 Python 외 XML/YAML frontend도 존재. 실제 remap_test는 한쪽만 변경하여 의도 미동작, remap_fixed는 양쪽 이름 복구 및 구독자 포함. 토픽 이름 일치가 주파수 동기화는 아님. OnProcessStart는 준비 완료가 아니고 실제 spawn client는 5회×1초 discovery 및 응답 5초 제한을 둔다.

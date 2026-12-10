@@ -65,3 +65,7 @@ ros2 service call /spawn turtlesim/srv/Spawn "{x: 2.0, y: 2.0, theta: 0.0, name:
 
 ## PASS 기준
 노드 2개, pose 수신, hz 값, 새로운 거북이 소환, Twist 계층 구조를 각각 설명·화면 기록. 오류 시 `echo`만으로 하드웨어 불량이라고 결론내리지 않는다. [리뷰 보고서](SECTION_2_2_REPORT_KO.md).
+
+## R14 원고 대조 보충 (기존 검수 범위 유지)
+
+CLI pub/service 인수는 YAML이며 JSON은 그 일부 문법이다. 노드 미발견·hz 미수신·정상 cmd_vel에도 미동작은 단독 원인 확정이 아니다. 동일 domain, discovery, 타입/QoS, 구독·제어권·정지 상태를 순서대로 확인한다. 키보드와 CLI 발행을 동시에 하지 않는다. turtlesim 전용 실습.

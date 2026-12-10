@@ -99,3 +99,7 @@ TF가 없는 경우 무작정 static transform으로 target_object를 만들어 
 관련 리뷰: [SECTION_7_7_REPORT_KO.md](SECTION_7_7_REPORT_KO.md).
 
 **BLOCKED 해소를 위한 단계별 개발·검수 계획:** [SECTION_7_7_BLOCKER_RESOLUTION_PLAN_20261114_KO.md](SECTION_7_7_BLOCKER_RESOLUTION_PLAN_20261114_KO.md) / [Issue #173](https://github.com/silverbjin/Pysical_AI_ROS2/issues/173). 이 계획은 구현/성공 증거가 아니며, §7.7은 실제 원본 물리 통합 인수가 끝날 때까지 BLOCKED다.
+
+## R14 출판 원고 범위 확정 필요
+
+3교 237~244쪽은 실제 자동 집기·이동·배치까지 성공한 것으로 설명한다. 그러나 예시 move_arm은 Constraints 및 MoveGroup Goal 전송이 생략되고 named target은 로그뿐이며 sleep과 단일 gripper_joint를 사용한다. 현재 실행 코드는 실제 stamped 3D 입력·유효성 기반 G01이며 전체 목표 전송을 하지 않는다. 243~244쪽의 시연·완료 표현은 [도서 정오표](../../BOOK_ERRATA_KO.md)의 정정 대상이다. 현재 가이드의 7.2~7.6 기본·7.7 후속 프로젝트 제안은 전체 원고의 필수 목표가 변경 승인되었다는 의미가 아니다. 실제 통합 파지 요구를 유지한다면 최소 한 개 물체의 안전 계획·접근·물리 lift/place 검증이 필요하다. 대체 교육 범위 채택은 명시적으로 결정하고 기존 FULL_PICK_BLOCKED를 보존한다. 신규 실행이나 PASS 승격 없음.

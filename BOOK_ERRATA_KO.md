@@ -1,11 +1,11 @@
-# 도서 실습 정오표 — Ch01~Ch14 (R13 인수 후보)
+# 도서 실습 정오표 — Ch01~Ch14 (R14 인수 후보)
 
 이 문서는 출판사 3교 교정본과 실제 저장소 사이에서 확인한 필수 기술 차이를 설명한다. 인수 후보 브랜치의 수정 사항이며 전체 W10 승인 및 독자 저장소 배포는 아직 완료되지 않았다. 원고 원본을 복제하지 않는다. 실습 명령은 링크의 가이드를 우선한다. 기존 성공 범위를 확장하거나 미검수 항목을 PASS로 표시하지 않는다.
 
 | 원고 절 | 수정할 기술 사항 | 독자 실행 경로 / 현재 범위 |
 |---|---|---|
 | 6.5 (195~196쪽) | 원고의 0.2m Y-Z 사각형 및 compute_cartesian_path 예시는 현재 구현과 다르다. 실제 Pilz PTP 준비 후 0.04m X-Z 네 LIN 구간, 계획/실측 FK 직선도 및 폐합 검수. | [6.5 가이드](Ch06/docs/LAB_6_5_GUIDE_KO.md), mock 전용. |
-| 7.7 (237~242쪽) | G01 목표 수용은 계획·파지·배치 미션 전체 성공이 아니다. | [7.7 가이드](Ch07/docs/LAB_7_7_GUIDE_KO.md), 전체 미션 BLOCKED; 7.2~7.6 부분 실습. |
+| 7.7 (237~244쪽) | 본문 move_arm의 Constraints/Goal 전송과 named target은 생략된 개념 골격이고 고정 좌표·sleep만으로 파지를 검증할 수 없다. 실제 G01 목표 수용은 계획·파지·배치 미션 전체 성공이 아니다. 243쪽 실행 예시와 244쪽 완료 주장도 정정 대상으로 보존한다. | [7.7 가이드](Ch07/docs/LAB_7_7_GUIDE_KO.md), 전체 미션 BLOCKED; 7.2~7.6 부분 실습. |
 | 8.4 (260~267쪽) | 현재 ReachEnv는 6DOF, 관측 18, 행동 6. 목표는 마지막 3개([15:18]), [6:9]는 속도 일부. | [8.4 가이드](Ch08/docs/LAB_8_4_GUIDE_KO.md). R10 시연 출력 수정, 실제 수정본 GUI는 미검수. |
 | 10.4 (339~342쪽) | thigh/calf 각 0.25m, URDF pitch 원점 +1.2/-2.4rad. IK는 도달 불가 시 None; clamp 성공으로 처리하지 않는다. | [10.4 가이드](Ch10/docs/LAB_10_4_GUIDE_KO.md). 별도 L4 인수 범위만 재사용. |
 | 11.2 (369~371쪽) | /imu/data_raw BEST_EFFORT, header.stamp dt, /imu/rpy_filtered 진단. alpha .98은 보편 최적값이 아니다. | [11.2 가이드](Ch11/docs/LAB_11_2_GUIDE_KO.md). |
@@ -42,6 +42,12 @@
 | 10.1 (319–324쪽) | 원고 /joint_commands JointState와 0.20m 링크는 개념 골격이다. 실제 100/50Hz 독립 진입점, 소문자 joint 12개 Float64 위치 명령, 측정 /joint_states. HIP_X=.25m, HIP_Y=.10m, lateral=.05m, thigh/calf=.25m, 원점 pitch +1.2/-2.4rad. ZMP는 지지면 수평축 전도 모멘트가 0인 점이며 단순 힘 평형이 아니다. 타이머는 실시간 보증 아님. | [가이드](Ch10/docs/LAB_10_1_GUIDE_KO.md). 기존 L4 범위 유지. |
 | 10.2 (324–329쪽) | 기본 GaitPlanner는 trot/walk/pace를 제공하며 get_leg_states()는 다리별 (구간 정규화 phase,is_swing) dict를 반환한다. False=stance 명령; 원고 contacts/phases 쌍 및 True=stance와 혼용 금지. FL/FR/RL/RR walk offsets [0,.5,.75,.25]. 시간은 modulo 갱신. duty만으로 실제 접촉 개수/비행을 보증하지 않는다. 확장 gait는 별도 구현 및 기존 검수 범위만 재사용. | [가이드](Ch10/docs/LAB_10_2_GUIDE_KO.md). 기존 L4 범위 유지. |
 | 10.3 (329–335쪽) | generate의 결과는 body 발끝 목표이며 IK 앞에서 hip 원점을 뺀다. 실제 generate_stance(nominal_pos,velocity_cmd,stance_phase,T_cycle,duty_factor) 및 stance_depth, swing 높이는 두 구간 cycloid이며 sin(pi*s)와 다르다. 기본 높이 .05m/stance_depth -.30m; test_trajectory.py는 별도 .10m/100샘플 예제, midpoint z=-.20m. 상대 swing 끝점 속도는 실제 무슬립이나 stance 경계 속도 연속성 보증이 아니다. | [가이드](Ch10/docs/LAB_10_3_GUIDE_KO.md). 기존 L4 범위 유지. |
+
+| 2.1 (32–37쪽) | 노드는 그래프의 논리적 실행 단위이며 프로세스와 1:1이 아니다. 노드 분리 자체는 장애 격리/물리 안전을 보증하지 않는다. 현재 timer_period=1.0, 로그 전용, battery 포화 0, 종료 시 rclpy.ok() 조건. 기존 두 패키지를 새로 생성하지 않는다. SingleThreadedExecutor에서 콜백이 직렬 처리된다는 뜻이며 DDS 스레드까지 하나라는 뜻은 아니다. | [가이드](Ch02/docs/LAB_2_1_GUIDE_KO.md). 기존 실행 범위 유지. |
+| 2.2 (37–43쪽) | CLI pub/service 인수는 YAML이며 JSON은 그 일부 문법이다. 노드 미발견·hz 미수신·정상 cmd_vel에도 미동작은 단독 원인 확정이 아니다. 동일 domain, discovery, 타입/QoS, 구독·제어권·정지 상태를 순서대로 확인한다. 키보드와 CLI 발행을 동시에 하지 않는다. turtlesim 전용 실습. | [가이드](Ch02/docs/LAB_2_2_GUIDE_KO.md). 기존 실행 범위 유지. |
+| 2.3 (43–47쪽) | 실제 0.5초/2Hz, Twist x=2.0 wz=1.0, Pose subscription과 정상 종료 경로. QoS depth10은 KEEP_LAST history 범위이며 지연 상한/안전 보증이 아니다. reliable 재전송·리소스 제한 때문에 publish가 항상 비차단·무손실인 것은 아니다. 가벼운 콜백은 부하를 줄이지 유실을 제거하지 않는다. 단순 토픽 순환은 폐루프 제어 알고리즘이 아니다. | [가이드](Ch02/docs/LAB_2_3_GUIDE_KO.md). 기존 실행 범위 유지. |
+| 2.7 (62–67쪽) | 실제 generate_launch_description 소문자 함수, ROS 2 Python 외 XML/YAML frontend도 존재. 실제 remap_test는 한쪽만 변경하여 의도 미동작, remap_fixed는 양쪽 이름 복구 및 구독자 포함. 토픽 이름 일치가 주파수 동기화는 아님. OnProcessStart는 준비 완료가 아니고 실제 spawn client는 5회×1초 discovery 및 응답 5초 제한을 둔다. | [가이드](Ch02/docs/LAB_2_7_GUIDE_KO.md). 기존 실행 범위 유지. |
+| 2.8 (67–70쪽) | 실제 String video_stream 1Hz BEST_EFFORT/KEEP_LAST1/VOLATILE과 subscriber reliability 비교. Reliable은 모든 메시지 전달·시간 보장 아님; BEST_EFFORT도 언제나 더 빠르다고 보장하지 않는다. KEEP_ALL은 middleware 리소스 제한 적용. Transient Local late join은 호환 durability와 history 필요. Deadline/liveliness 이벤트는 고장 원인·비상 정지를 자동 확정하지 않는다. AUTOMATIC liveliness는 각 메시지에 heartbeat 첨부라는 뜻이 아니며 이 실습은 해당 이벤트를 구현하지 않는다. | [가이드](Ch02/docs/LAB_2_8_GUIDE_KO.md). 기존 실행 범위 유지. |
 
 ## 검수 및 배포 한계
 

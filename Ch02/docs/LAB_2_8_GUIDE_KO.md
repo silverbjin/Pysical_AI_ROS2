@@ -65,3 +65,7 @@ A의 발행과 B의 `Received frame: Frame Data` 로그가 함께 관찰되어�
 
 ## 제출·PASS
 발행 로그 3줄, 불일치 상태에서 수신 로그 없음과 두 endpoint QoS, 복구 상태의 수신 로그 3줄, 네 칸의 QoS 호환성 표 설명을 제출한다. 종료 순서 B→A. [보고서](SECTION_2_8_REPORT_KO.md).
+
+## R14 원고 대조 보충 (기존 검수 범위 유지)
+
+실제 String video_stream 1Hz BEST_EFFORT/KEEP_LAST1/VOLATILE과 subscriber reliability 비교. Reliable은 모든 메시지 전달·시간 보장 아님; BEST_EFFORT도 언제나 더 빠르다고 보장하지 않는다. KEEP_ALL은 middleware 리소스 제한 적용. Transient Local late join은 호환 durability와 history 필요. Deadline/liveliness 이벤트는 고장 원인·비상 정지를 자동 확정하지 않는다. AUTOMATIC liveliness는 각 메시지에 heartbeat 첨부라는 뜻이 아니며 이 실습은 해당 이벤트를 구현하지 않는다.

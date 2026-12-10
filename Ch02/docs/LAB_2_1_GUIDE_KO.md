@@ -54,3 +54,7 @@ ros2 node info /joint_sensor
 
 ## 정리
 로그 3줄, `ros2 node info` 출력, 주기 변경 관찰을 Evidence로 남긴다. 본 실습은 가상 센서 상태 변화일 뿐 물리적 센서·관절 제한 검증은 아니다. 리뷰: [SECTION_2_1_REPORT_KO.md](SECTION_2_1_REPORT_KO.md).
+
+## R14 원고 대조 보충 (기존 검수 범위 유지)
+
+노드는 그래프의 논리적 실행 단위이며 프로세스와 1:1이 아니다. 노드 분리 자체는 장애 격리/물리 안전을 보증하지 않는다. 현재 timer_period=1.0, 로그 전용, battery 포화 0, 종료 시 rclpy.ok() 조건. 기존 두 패키지를 새로 생성하지 않는다. SingleThreadedExecutor에서 콜백이 직렬 처리된다는 뜻이며 DDS 스레드까지 하나라는 뜻은 아니다.

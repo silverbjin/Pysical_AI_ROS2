@@ -54,3 +54,7 @@ rqt_graph
 
 ## 평가 기준
 발행 토픽, 구독 토픽, 메시지 타입, 발행주기, ROS graph 경로를 노트로 정리. 실제 모터에 속도 명령을 복제하는 실습이 아니며, 안전 watchdog은 별개다. 정리는 C→B→A 순서로 Ctrl+C. [리뷰 보고서](SECTION_2_3_REPORT_KO.md).
+
+## R14 원고 대조 보충 (기존 검수 범위 유지)
+
+실제 0.5초/2Hz, Twist x=2.0 wz=1.0, Pose subscription과 정상 종료 경로. QoS depth10은 KEEP_LAST history 범위이며 지연 상한/안전 보증이 아니다. reliable 재전송·리소스 제한 때문에 publish가 항상 비차단·무손실인 것은 아니다. 가벼운 콜백은 부하를 줄이지 유실을 제거하지 않는다. 단순 토픽 순환은 폐루프 제어 알고리즘이 아니다.

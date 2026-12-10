@@ -25,3 +25,7 @@ G07 original archive downloaded and ZIP + 23 internal hashes checked. Keep exact
 - MakeHuman 공식 https://www.makehumancommunity.org/about/license.html : core assets CC0 안내. 실제 person_standing은 고정 osrf/gazebo_models revision 및 CC BY 3.0 source-level 표시; author Marina Kollmitz, 모델과 각 texture의 권리/attribution 확인 필요. CC0 안내만으로 특정 옛 자산의 모든 권리를 확정하지 않는다.
 - root/Ch11/Ch12/Ch14 최상위 목록에서 독립 LICENSE/COPYING/NOTICE 파일명을 확인하지 못함(하위 및 외부 원본 전체 권리 감사 아님). vendor manifests OWNER_RELEASE_REVIEW_PENDING 유지. 저자/출판사 권리와 third-party notices 확인 필요.
 - 원본 G07 모델 ZIP의 장기 private 보존 여부는 사용자 확인 필요. 배포/재학습 금지 유지.
+
+## R14 G07 실제 원본 재회수 (2026-12-10)
+
+[Run 45763347165 / artifact 15090667475](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/45763347165/artifacts/15090667475)에서 실제 ZIP 2,272,024 bytes를 다운로드. SHA256 `c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d`, ZIP CRC 정상, 내부 23/23 재검증. source 21d4281f825ed23938a399377b29bad5252fde25. smoke receipt는 새 local training 2048 transitions, SMOKE_ONLY, checkpoint 45b2450e95d68d258c5d437b3a59d04c37a7d84f5b9ac9cb119c6c2d2002f2ce, manifest f019c67de3aad30e4b020538546fc10154aabf5fb3d5bbb0d453a7512cbbe7a9. ZIP 내 모델은 역직렬화/실행하지 않았다. API상 만료 예정 2026-12-26T05:44:14Z. 이 원본은 G07 모델 번들이며 별도 G09 Owner evidence.tar.gz (3,155,152 bytes)와 다르다. 독자 영구 취득 가능성 및 공개 배포 권리 HOLD; 권리 승인 전 public release/모델 재업로드 금지. 허용된 private 보존이 필요한 대상, 권리 확인 후 공식 독자 취득 경로 지정. 원본 없어도 권리 확인 없이 대체 모델을 배포하지 않는다.
