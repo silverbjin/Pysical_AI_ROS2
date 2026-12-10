@@ -1,0 +1,241 @@
+{
+  "kind": "R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_PARTIAL_RECEIPT",
+  "date_kst": "2026-12-10",
+  "start_head": "74711b3ed7f7a62605fe57bc1b620d0d2203285a",
+  "review_head": "9ba48d2d10523a09db96e0be0b388c717e868625",
+  "policy": "W10_R10_GATE_POLICY_ADJUSTMENT_RECEIPT.json",
+  "owner_acceptance": false,
+  "active_execution": null,
+  "next": "R10_CH11_INTEGRATED_IMU_AND_GUI_CH12_AUTHORIZED_ABI_CH06_CH07_REQUIRED_PROOF_JOIN",
+  "motion": {
+    "job": "job_fa8ad0ae62d7",
+    "pin": "5e4898b69149f10dba26b9ce5a50bf72286418c6",
+    "strict_rc": 1,
+    "scope": "actual simulated movement with explicit zero and command expiry, nominal 0.05m/s, isolated domain185",
+    "samples": 459,
+    "phases": [
+      {
+        "phase": "baseline",
+        "n": 58,
+        "s": 1.938,
+        "max_displacement_m": 0.000076375308,
+        "max_speed_mps": 0.0001409567
+      },
+      {
+        "phase": "explicit_zero_moving",
+        "n": 48,
+        "s": 1.598,
+        "max_displacement_m": 0.045683282,
+        "max_speed_mps": 0.3395320788
+      },
+      {
+        "phase": "explicit_zero_transition",
+        "n": 88,
+        "s": 2.958,
+        "max_displacement_m": 0.0400924974,
+        "max_speed_mps": 0.3621399795
+      },
+      {
+        "phase": "explicit_zero_settled",
+        "n": 59,
+        "s": 1.972,
+        "max_displacement_m": 0.00010699799,
+        "max_speed_mps": 0.00041771123,
+        "max_angular_radps": 0.00070064245
+      },
+      {
+        "phase": "expiry_moving",
+        "n": 58,
+        "s": 1.938,
+        "max_displacement_m": 0.0332370453,
+        "max_speed_mps": 0.359948187
+      },
+      {
+        "phase": "expiry_transition",
+        "n": 88,
+        "s": 2.958,
+        "max_displacement_m": 0.04272122394
+      },
+      {
+        "phase": "expiry_settled",
+        "n": 60,
+        "s": 2.006,
+        "max_displacement_m": 0.000096486,
+        "max_speed_mps": 0.00041936543,
+        "max_angular_radps": 0.0008153513
+      }
+    ],
+    "product_rc0": true,
+    "imu_destructor_traceback": "Future.__del__ AttributeError Task missing _exception",
+    "vendor_rc": -15,
+    "residual_zero": true,
+    "host_rehash": "11/11",
+    "manifest_sha256": "cb49c157feeb56d50f980027e73d6db287e778bdc4e2f73f31c7f3f1053566ce",
+    "limit": "No invented stop threshold or proof of exact 0.5s physical stopping; GUI windows only; map save reused, not repeated"
+  },
+  "next_lab": {
+    "job": "job_5a7834037a4a",
+    "pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+    "rc": 0,
+    "section": "12.1",
+    "steps": 1000,
+    "falls": 0,
+    "timeouts": 1,
+    "physics_s": 10,
+    "numpy": "2.5.5",
+    "mujoco": "3.3.7",
+    "gymnasium": "1.2.1",
+    "min_height_m": 0.392276,
+    "max_tilt_deg": 0.572727,
+    "host_rehash": "6/6",
+    "manifest_sha256": "80a20b0db218a1313bcec497a9ade6aec9a31e1a41b95e692f7ac1b2f02a7812",
+    "scope": "same BookQA distro ordinary non-ROS stand, separate job; boot equality with motion not proven; not ROS ABI"
+  },
+  "imu": {
+    "fix_commit": "a0021f90fc4d21c86e706c2d3e72fa4023ed64b4",
+    "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+    "blob": "5d19d502363f6aa9213809fe2e33ca9cf7f35dd0",
+    "job": "job_f03abfc41d4c",
+    "rc": 0,
+    "rosdep_build_compile": "PASS",
+    "sigint": "3/3",
+    "sigterm": "3/3",
+    "samples_each": 25,
+    "traceback": false,
+    "host_rehash": "3/3",
+    "manifest_sha256": "13920782a51e2a28024d70c8fe6c835fc7d0674ba0b74593ce5b867c2c679256",
+    "scope": "actual DDS isolated; cooperative executor shutdown, filter unchanged; exact original cause not proven; integrated mapping_total retest pending"
+  },
+  "split": {
+    "job": "job_1d7d3d0f292f",
+    "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+    "strict_rc": 1,
+    "vendor_rc": -15,
+    "imu": 341,
+    "scan": 34,
+    "filtered": 3,
+    "odom": 102,
+    "map_size": [
+      137,
+      137
+    ],
+    "known_cells": 1502,
+    "slam_active": true,
+    "map_to_odom": true,
+    "product_rc0": true,
+    "traceback": false,
+    "graph_empty": true,
+    "gz_transport_empty": true,
+    "same_boot": true,
+    "next_ros_demo_rc": 0,
+    "next_demo_x_m": 0.06533694549,
+    "next_demo_expired_velocity": 0,
+    "host_rehash": "16/16",
+    "manifest_sha256": "fa56b59400f45878470fb45e9b6e3561593bd90220aa5edf72aa2f0df8578284",
+    "limit": "Ch11.5 split launch not mapping_total and does not exercise imu_processor; stationary map not repeated motion/map save; GLSL diagnostic and manual rendering pending; demo is educational odometry not physical ground truth; no blanket vendor waiver"
+  },
+  "abi": {
+    "status": "HOLD_PRIOR_SAFETY_BLOCK_NOT_RETRIED",
+    "guide_commit": "8139ad996cc11e5f5b1fa4314fd4706e0b98cdd0",
+    "guide_blob": "9f74328359fa31d142cc679c282f5b7f5a70e4b6",
+    "source_review": "cv_bridge/OpenCV not direct dependency of core PPO ROS nodes/package manifest; optional diagnostic, required NumPy1.26.4/rclpy/mujoco/gymnasium/torch/SB3 and ROS nodes retained; transitive runtime not verified"
+  },
+  "ch08": {
+    "fix_commit": "b2256c850fd3cf7c5d4954324fa91c0d91cce254",
+    "blob": "710df8fac3f9107495ead02c084581e014dc0e07",
+    "guide_commit": "3c7fd1da9c141f3f435cc799229092484f173fa0",
+    "guide_blob": "b6322d407406a5fd7f334d30cfabd791667684f3",
+    "fixture": "AST PASS, 5/5 target and distance output, missing distance raises KeyError and close verified",
+    "limit": "mock only, no native GUI"
+  },
+  "proof": {
+    "prior": 42,
+    "added": 5,
+    "total": 47,
+    "pending": 63,
+    "structural": 110,
+    "reviews": [
+      {
+        "id": "Ch06/6.5",
+        "printed_pages": "195–196",
+        "source_blob": "b94b53df0c90041ec4ae14ad08de04acacdf6203",
+        "guide_blob": "cb2b35a93f201f747f876c3b634aedc0ecc6cce8",
+        "severity": "E2",
+        "finding": "Printed 0.2m Y-Z Cartesian square vs actual PTP and four 0.04m X-Z LIN legs; use current guide and actual tolerances.",
+        "scope": "indexed targeted excerpt; not full semantic review; correction in BOOK_ERRATA_KO.md"
+      },
+      {
+        "id": "Ch12/12.4",
+        "printed_pages": "412–413; TOC 408–413",
+        "source_blob": "59cc383b8e8e0c9373af1f9812e2e545c5a6fbcf",
+        "guide_blob": "cb3455ea2d86266cc2aaba8e9695f2f937efaf74",
+        "severity": "E2/E3",
+        "finding": "Use manifest and bundle environment; evaluation frequency in transitions/n_envs; final evaluation and separate deterministic test; no guaranteed stable walking.",
+        "scope": "indexed targeted excerpt; not full semantic review; correction in BOOK_ERRATA_KO.md"
+      },
+      {
+        "id": "Ch13/13.2",
+        "printed_pages": "445–447; TOC 443–447",
+        "source_blob": "5e044a067fef2588af64a4c7a4d2a5d58741b46e",
+        "guide_blob": "490c2bd124e5189f67514936d8de548b4f23e46b",
+        "severity": "E2",
+        "finding": "Actual 20 joints (12+6+2) all position controlled, not 18 or effort leg control.",
+        "scope": "indexed targeted excerpt; not full semantic review; correction in BOOK_ERRATA_KO.md"
+      },
+      {
+        "id": "Ch13/13.3",
+        "printed_pages": "447–451",
+        "source_blob": "7c9a9553b03078d50026988f3423c5e85b2d8528",
+        "guide_blob": "41ad56ced8a04851251b5fa0cfd656eed3eb0e94",
+        "severity": "E2/E3",
+        "finding": "50Hz stand position control, WALK rejected, lifecycle arm-safe and rollback; no RT deadline guarantee or actual pick claim.",
+        "scope": "indexed targeted excerpt; not full semantic review; correction in BOOK_ERRATA_KO.md"
+      },
+      {
+        "id": "Ch13/13.4",
+        "printed_pages": "453–456",
+        "source_blob": "aad09c706c8d3377ad67539ba6f15fe738a406fa",
+        "guide_blob": "9bf88fe7ac45c67a055305c0380c71a8677bce16",
+        "severity": "E2/E3",
+        "finding": "Actual odom transform, capture freshness; fixture geometry vs YOLO semantics; standing two-joint tracking is not mobile pick.",
+        "scope": "indexed targeted excerpt; not full semantic review; correction in BOOK_ERRATA_KO.md"
+      }
+    ],
+    "raw_pdf": "not newly retrieved; indexed excerpts only",
+    "errata_commit": "182cb104abd3d99019579dcb6addac023a1a1bbf",
+    "readme_commit": "9ba48d2d10523a09db96e0be0b388c717e868625",
+    "guide_links": "23/23 matrix paths match"
+  },
+  "reuse": {
+    "ch10": {
+      "status": "REUSE_PRIOR_ACCEPTED_EVIDENCE",
+      "pin": "68c74e51c61746637b93a4647ec186147fdb4b54",
+      "comparison_files": 266,
+      "runtime_or_qa_changed": 0,
+      "runtime_tree": "962e9435b85f55b2ff5859524cc26532952f3f1a",
+      "qa_tree": "5b22e72a95e6251db4b49a73b70c784465671a0d",
+      "scope": "prior separately accepted L4 scope only; offhost original HOLD; book R4 not promoted"
+    },
+    "ch13": {
+      "pin": "e32391299dac032120ddf31e45ae29d2cbdc9e65",
+      "comparison_files": 75,
+      "ch13_changed": [
+        "Ch13/docs/START_HERE_13_8_KO.md"
+      ],
+      "basic": "reuse prior D08 scoped PASS; D07/D09 HOLD"
+    },
+    "ch06_ch07": "prior actual named mock and G00/G01/G02 scope preserved; Pose/Cartesian/Gazebo/GUI and required gripper/remaining G03/G04 scope joins pending; no full mission expansion"
+  },
+  "rights": {
+    "ch12": "provenance HOLD",
+    "ch13": "declared AGPL/Enterprise and image rights unresolved",
+    "ch14": "publisher-declared pending and unconfirmed model rights; owner ZIP 3155152 bytes SHA256 ff05c8c7c83808ecd24709d6c766c2abbff48ba0fd70f43d33243a40bd342568; not independently retrieved",
+    "originals": "no access policy bypass; official private provision if necessary"
+  },
+  "vendor_gate": "conditional policy applied, no final waiver because integrated safe stop/GUI/recovery chain incomplete",
+  "new_runtime_runs": 4,
+  "new_ci_runs": 0,
+  "new_paid_resources": 0,
+  "main_modified": false,
+  "reader_modified": false
+}
