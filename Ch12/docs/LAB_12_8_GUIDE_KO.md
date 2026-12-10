@@ -28,7 +28,7 @@ export ROS_DOMAIN_ID=89
 
 새 Bash 터미널을 사용하고 Ch12.1~12.7 학습용 venv를 그대로 ROS에 연결하지 않는다. ROS setup 및 ros_env.sh를 source할 때 검수 래퍼에 nounset(set -u)을 먼저 적용하지 않는다. AMENT_TRACE_SETUP_FILES 미설정 오류는 래퍼 초기화 문제일 수 있으며 그 자체가 ABI/DDS 실패는 아니다. 설치에 실패하면 활성 venv 및 실제 Python 경로를 먼저 확인한다.
 
-설치·overlay 구성 직후 아래 명령으로 NumPy 버전, ROS import 및 메모리 내부 이미지 메시지 변환을 각각 확인한다. cv_bridge는 별도 이미지 ABI 진단이며 PPO 48차원 추론의 성공 증거가 아니다. 필요한 ROS 이미지 패키지가 없다면 해당 진단은 미실행/의존성 미충족으로 기록한다.
+설치·overlay 구성 직후 필수 Python/ROS/PPO 의존성과 실제 모듈 경로를 확인한다. 아래 두 ROS console entry point는 이미지 메시지나 cv_bridge를 직접 사용하지 않는다. NumPy 1.26.4 계약은 유지한다.
 
 ```bash
 python -m pip check
@@ -36,11 +36,29 @@ python - <<'PY'
 import sys
 import numpy as np
 import rclpy
+import mujoco
+import gymnasium
+import torch
+import stable_baselines3
+from quadruped_rl_ros import rl_controller, mujoco_bridge
+assert np.__version__ == '1.26.4'
+print(sys.executable, np.__version__)
+for module in (np, rclpy, mujoco, gymnasium, torch, stable_baselines3,
+               rl_controller, mujoco_bridge):
+    print(module.__name__, module.__file__)
+print('CH12_REQUIRED_IMPORTS_OK')
+PY
+```
+
+**선택 진단 — 이미지 ABI:** Ch12.8의 핵심 관측/제어 경로는 IMU, JointState, Odometry, Twist, Marker 및 관절 위치 명령이며, cv_bridge/OpenCV는 이 두 노드 및 패키지 manifest의 직접 의존성이 아니다. 다른 장의 이미지 실습을 위해 이미지 라이브러리를 설치한 환경에서만 아래 검사를 수행한다. 미설치/미실행은 별도 기록하며 이미지 실습의 필수 검수나 실제 ROS 통신을 대체하지 않는다.
+
+```bash
+python - <<'PY'
+import numpy as np
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
 import cv2
-print(sys.executable, np.__version__, cv2.__version__)
-assert np.__version__ == '1.26.4'
+print(np.__version__, cv2.__version__)
 bridge = CvBridge()
 original = np.arange(12, dtype=np.uint8).reshape(2, 2, 3)
 msg = bridge.cv2_to_imgmsg(original, encoding='bgr8')
@@ -50,7 +68,7 @@ print('IMAGE_ABI_ROUNDTRIP_OK')
 PY
 ```
 
-이 사전 확인은 실제 ROS Graph 전달, simulator, 안전 정지 또는 후속 실습 복구를 검증하지 않는다. 각각 아래 기존 통합 검증으로 판정한다. BookQA의 학습용 NumPy 2.5.5 환경은 별개이며, R07 ROS ABI 사전 검수는 setup 단계에서 중단되었다. 위 추가 명령의 BookQA 실제 실행은 아직 미검수다.
+이 사전 확인은 실제 ROS Graph 전달, simulator, 안전 정지 또는 후속 실습 복구를 검증하지 않는다. 각각 아래 기존 통합 검증으로 판정한다. BookQA의 학습용 NumPy 2.5.5 환경은 별개이며, R07 ROS ABI 사전 검수는 setup 단계에서 중단되었다. 위 필수 명령의 BookQA 실제 실행은 아직 미검수다. 이미지 진단 분리는 R10 사용자 승인 정책에 따른 범위 정합성 개선이며 실제 ABI PASS가 아니다.
 
 ## 학습 번들 만들기
 
