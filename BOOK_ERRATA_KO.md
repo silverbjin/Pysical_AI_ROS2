@@ -25,7 +25,6 @@
 | 13.4 (451~456쪽) | 촬영 시각 TF의 odom 변환, 유효·freshness 조건. fixture 기하와 YOLO 의미 검증 분리. 기립 중 두 관절 추적은 선택; 이동 중 항상 정확한 위치·파지 보장 아님. | [13.4 가이드](Ch13/docs/LAB_13_4_GUIDE_KO.md). |
 | 13.8 (473~475쪽) | 필수 범위는 Level2 Basic 이동·관측·종료. full pick/return/place, 10회90%,120초를 검증된 실습으로 주장하지 않는다. | [시작 가이드](Ch13/docs/START_HERE_13_8_KO.md). |
 | 14.7~14.9 (506~514쪽) | 저장소 14.7 CPU Docker, 14.8 PPO→ONNX/Shadow, 14.9 보조 CPU headless 검수. 임의 zero fill 금지, 정확한 48/12 계약, GPU/TensorRT/HW 신규 검수 없음. | [14.7](Ch14/docs/LAB_14_7_GUIDE_KO.md), [14.8](Ch14/docs/LAB_14_8_GUIDE_KO.md), [14.9](Ch14/docs/LAB_14_9_GUIDE_KO.md). |
-
 | 6.2 (177~183쪽) | 실제 KDL timeout 0.005s, position_only_ik 미설정. 원고 0.05s/위치 전용 예시 및 없는 audit 스크립트는 현재 실행 계약이 아니다. | [6.2 가이드](Ch06/docs/LAB_6_2_GUIDE_KO.md). 솔버 비교 실측 별도. |
 | 6.3 (184~189쪽) | Ch06 모델과 SRDF의 실제 관절·체인을 사용하고 기존 설정은 덮어쓰지 않는다. 고정 virtual joint 및 ACM은 모델에 맞게 검토한다. | [6.3 가이드](Ch06/docs/LAB_6_3_GUIDE_KO.md). Setup Assistant GUI 미인수. |
 | 6.6 (198~201쪽) | 실제 Gazebo_moveit.launch.py와 통합 CI 실행기 사용. hello_moveit 실행명 및 mock 전용 hello_node를 Gazebo 경로로 혼용 금지. | [6.6 가이드](Ch06/docs/LAB_6_6_GUIDE_KO.md). 기존 CI 최대 관절 오차 0.041380rad, GUI/destructor 별도. |
