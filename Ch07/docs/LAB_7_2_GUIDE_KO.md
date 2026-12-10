@@ -123,3 +123,7 @@ RGB-D 구현을 택했다면 /camera/depth/image_raw의 encoding(32FC1/16UC1), �
 실습자는 git rev-parse HEAD, ros2 doctor --report, colcon build 종료 코드, 실행한 명령, topic/TF/action 확인 결과, 정상 및 실패 사례(스크린샷·로그)를 함께 남긴다. **정적 점검 결과와 실측 결과를 혼동하지 않는다.**
 
 관련 리뷰: [SECTION_7_2_REPORT_KO.md](SECTION_7_2_REPORT_KO.md).
+
+## R11 원고 대조 정정 (2026-12-10)
+
+원고 211~214쪽의 모델 내부 Sensors 플러그인과 단순 RGB 카메라 예시는 현재 RGB-D 모델의 실제 실행 계약이 아니다. `my_robot.ros2_camera_gazebo.urdf.xacro`, `ci/docker/fixtures/ch07_camera_world.sdf`, `ci/docker/ch07_camera_once.sh`를 기준으로 한다. 월드 Sensors 한 개만 로드하고 Gazebo `/camera/image`를 ROS `/camera/image_raw`로 remap한다. 설정 30Hz는 실측 보장값이 아니다. 별도 후속 [CI #43473755483](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43473755483)의 실제 로그에는 같은 stamp/pixel 70개 표본, depth/cloud/info 공유 stamp 2개, native camera_link 좌표를 optical TF로 변환한 median 오차 0.001064882m가 기록되어 있다. 이 결과는 가시 표적·해당 기하 검수 범위이며 전역 RGB-depth 정렬, GUI 및 물체 파지 PASS가 아니다. 원본 과거 BLOCKED 기록은 유지한다.
