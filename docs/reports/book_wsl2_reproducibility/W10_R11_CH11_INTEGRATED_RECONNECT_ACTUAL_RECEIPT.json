@@ -124,14 +124,60 @@
   "gui": "wmctrl absent, manual GUI NOT_RUN; GLSL diagnostic preserved",
   "recovery": {
     "job": "job_d5c14d3a9f33",
-    "status": "RUNNING_AT_ADMISSION",
-    "same_boot_required": true,
-    "scope": "prior raw host rehash and isolated domain 187 recovery only"
+    "status": "TERMINAL_FUNCTION_PASS_STRICT_FAIL",
+    "strict_rc": 1,
+    "actual": {
+      "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+      "boot": "ec1cf140-2b45-4e24-aa45-1b7f52ae1ec9",
+      "prior_manifest_rehash": "3/3",
+      "scope": "same-boot isolated domain recovery after prior integrated stationary run; no new Gazebo or motion",
+      "graph_before": [],
+      "transport_before": {
+        "rc": 0,
+        "out": "",
+        "err": ""
+      },
+      "graph_pre_demo": [],
+      "demo": {
+        "x_initial": 0,
+        "x_final": 0.12176881694999998,
+        "expired_velocity": 0,
+        "samples": 174,
+        "ground_truth": false
+      },
+      "functional": true,
+      "demo_rc": -15,
+      "owned_remaining": [
+        471
+      ],
+      "final_graph": [],
+      "final_transport": {
+        "rc": 0,
+        "out": "",
+        "err": ""
+      },
+      "same_boot": true
+    },
+    "manifest_sha256": "9f1e11f82fe642a11125709005335d84f9621c1542025449121138d52432cae8",
+    "host_rehash": "2/2",
+    "note": "prior integrated daemon no longer present by recovery entry; no daemon_stop needed; wrapper-only SIGINT followed by TERM, residual PID 471; no waiver"
   },
   "abi": "HOLD prior tool safety block, not bypassed",
   "owner_acceptance": false,
   "gate_promotion": false,
   "new_paid_resources": 0,
   "main_modified": false,
-  "reader_modified": false
+  "reader_modified": false,
+  "source_compare": {
+    "base": "885abb655a984ddd82a65712fbf33fb3eb567682",
+    "head": "b3ffea8fa39e87ebce2d470e223f8dacd3e5644e",
+    "files": 18,
+    "ch11_changed": 0,
+    "ch12_changed": 0
+  },
+  "recovery_shutdown_retest": {
+    "job": "job_cf7eb23aa66c",
+    "status": "RUNNING_AT_ADMISSION",
+    "scope": "terminal-style group SIGINT, old PID observation only, no Gazebo repeat"
+  }
 }
