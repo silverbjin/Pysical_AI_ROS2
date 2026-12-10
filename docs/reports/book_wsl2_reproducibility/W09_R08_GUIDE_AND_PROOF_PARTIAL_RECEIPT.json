@@ -1,0 +1,109 @@
+{
+  "schema": "BOOK_WSL2_R08_GUIDE_AND_PROOF_PARTIAL_V1",
+  "date_kst": "2026-12-10",
+  "parent": "b8f82ca5f676639aa5f6775e02f7802ac036b251",
+  "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+  "p00": {
+    "branch_head_match": true,
+    "developer_main": "34df56bfec11897bdf667d519347f88450c2994b",
+    "reader_main": "084c967bffa01f4690fc0c78b39ff39f116a0441",
+    "host_operational": true,
+    "active_jobs_at_query": 0,
+    "matrix_rows": 110,
+    "numbered_rows": 107,
+    "support_rows": 3,
+    "numbered_verdict_mismatches": 0
+  },
+  "guides": [
+    {
+      "path": "Ch11/docs/LAB_11_5_GUIDE_KO.md",
+      "old_blob": "465806085cac530362d495325d4c9094428c44fe",
+      "new_blob": "9eebfc35d057e5b369adbe01313deeb7c529a738",
+      "commit": "fe6b099286b4e7ac28315b96d1aef38f4fd5d3a4",
+      "change": "Replace relative 10s wrapper with verified official CLI 15s and explicit stop observation; separate integrated and split launch evidence."
+    },
+    {
+      "path": "Ch11/docs/LAB_11_7_GUIDE_KO.md",
+      "old_blob": "5392e3a673275bdfa67d83502ff55f7c76f0069a",
+      "new_blob": "8bf083004f07010be4088de8d7930fe183aa5758",
+      "commit": "c5762fd40b062f72ed57cf351223164f82f82696",
+      "change": "Required map-save before optional exploration; no scope downgrade; preserve RED and actual recovery gap."
+    },
+    {
+      "path": "Ch12/docs/LAB_12_8_GUIDE_KO.md",
+      "old_blob": "ebc86e1a326fb3e0737572f49099836a70e5e337",
+      "new_blob": "4415a7041e535e298b82210bb33d09ccca30fabb",
+      "commit": "92eefab1a9fb209daf9e9e941b08bcd70a37f824",
+      "change": "Separate ROS venv and setup nounset; add image ABI roundtrip diagnostic with explicit non-runtime boundary."
+    }
+  ],
+  "static_checks": {
+    "bash_syntax": "3/3 manually copied new/changed blocks",
+    "python_ast": "1/1",
+    "actual_ros_cv_bridge": "NOT_RUN",
+    "runtime_code_changed": false
+  },
+  "proof": {
+    "prior_targeted": 34,
+    "new_targeted": 4,
+    "targeted_total": 38,
+    "pending": 72,
+    "rows": [
+      {
+        "id": "Ch12/12.2",
+        "printed_pages": "397–400 (targeted excerpts)",
+        "source_blob": "89e5d01df8392433083cecd20eca84660bc83d58",
+        "base_blob": "6e76b740bd1d6af301b7ecb96d8c2fab70036a2e",
+        "guide_blob": "d6e23311496059d119545bc8b49d7a7c499b6d5d",
+        "severity": "E2",
+        "finding": "31-dimensional quaternion observation and 10×.002=0.02 s agree. Printed robot.xml example not shipped as such: use packaged MJCF via compatibility import and guide; position vs torque and angular velocity qvel[3:6] actual, not linear qvel[:3]. No raw PDF byte rehash."
+      },
+      {
+        "id": "Ch12/12.3",
+        "printed_pages": "403–407",
+        "source_blob": "f790a9d9d60957a563b2ac3e6bf8d13b8a7eb338",
+        "guide_blob": "7e53ecee7d6acb6d277c6f115c9f229a1830420d",
+        "severity": "E2",
+        "finding": "p403–404 example includes 3 user commands; p407 summary says 45 and omits commands. Correct 48; named joint indices, residual angles, action history and body-frame velocities. No new motion proof."
+      },
+      {
+        "id": "Ch12/12.5",
+        "printed_pages": "416–417",
+        "source_blob": "182b03c6fa41765604031b2a41083486f2922f14",
+        "guide_blob": "931b347f32b09f9166a72eee8e28e26d5eea4c73",
+        "severity": "E2",
+        "finding": "Printed 2 goal features yield 47 and different layout; actual 48 with distance/sin/cos replacing [9:12] command; default progress scale 50, arrival radius .3, bonus10. Distance reduction is not automatically discounted policy-invariant PBRS. Goal performance not established."
+      },
+      {
+        "id": "Ch12/12.6",
+        "printed_pages": "420–425",
+        "source_blob": "3c51b63376622640cb5eac3efc6bc4f5c12ad714",
+        "guide_blob": "51ff79455a1a0fc40db98b8b8879d21be0f59140",
+        "severity": "E2",
+        "finding": "p421 text 5m vs code 3m/all geoms. Actual 5m, 16/32 rays (64/80 obs), body origin +.12m, obstacle-only mask, seeded mocap layout; symmetric contact matching and clean-distance safety with dt, collision -100; inverse is linear proximity not reciprocal. No learned avoidance success."
+      }
+    ],
+    "raw_materialization": "DENIED_NO_AUTHORIZED_RAW_BYTE_PATH",
+    "new_pdf_sha256": null,
+    "scope": "Indexed excerpts targeted, not full semantics"
+  },
+  "ch11": {
+    "map_success_reused": true,
+    "required_scope": "REQUIRED_OFFICIAL_CLI_ONLY",
+    "safety_recovery": "NOT_RUN",
+    "vendor_red_preserved": true
+  },
+  "ch12": {
+    "prior_training_and_replay_reused": true,
+    "abi": "HOLD_PRIOR_TOOL_SAFETY_BLOCK",
+    "new_remote_dispatch": false
+  },
+  "original_access": "HOLD_PREVIOUS_OFFICIAL_ROOTS_ZERO_NOT_RECHECKED",
+  "new_runtime_runs": 0,
+  "new_ci_runs": 0,
+  "new_paid_resources": 0,
+  "gate_promotion": false,
+  "active_execution": null,
+  "a08": false,
+  "next": "W09_R08_CH11_POST_FUNCTION_RECOVERY_CH12_ROS_ABI_AND_REQUIRED_PROOF_GAP_JOIN"
+}
