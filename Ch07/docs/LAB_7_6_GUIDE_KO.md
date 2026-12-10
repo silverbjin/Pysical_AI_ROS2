@@ -101,3 +101,9 @@ CH07_76_INDEPENDENT_REAL_GAZEBO_FINGER_ACTION_AND_FINAL_JOINTS_PASS
 - 두 버전의 \`gripper_controller.py\`는 동일한 blob SHA \`1c104193f29940ba565cc3a32cd35c5bf4e51f38\`이다. 성공한 OPEN/CLOSE는 재실행하지 않았다.
 - **CI 모드:** 향후 그리퍼 소스/로봇 wrapper/검수기가 변경된 PR에서 전체 OPEN/CLOSE를 실행한다. 종료만 다시 분석할 경우 GitHub Actions의 \`Book Ch07 7.6 real Gazebo two-finger motion\`에서 **Run workflow → scope=teardown_only**를 선택한다. \`full\`은 실제 두 Goal 실행이다. 두 모드는 겹치는 증거를 생성하지 않는다.
 - 실습에서 실제 물체가 잡혔는지 확인하려면 손가락 관절 수치 외에 물체 pose, 접촉 및 리프트 증거가 필요하다. 이번 절의 범위 한정 PASS로 물리 파지를 승인하지 않는다.
+
+## R11 원고 대조 및 기존 기능 증거 재조회 (2026-12-10)
+
+원고 234~236쪽의 단일 `gripper_joint`, `/gripper_controller/follow_joint_trajectory`, 0.08m 열기/0.0m 닫기 및 spin 전 sleep 예시는 현 모델에 적용하지 않는다. 위 두 prismatic 관절, 실제 action 이름, 각 0.005m/0.020m 및 결과 대기 순서를 따른다. 마찰을 과도하게 높이거나 물체를 관통하도록 닫는 예를 일반적인 안전 파지 방법으로 사용하지 않는다. 현재 실습은 위치 제어이며 힘 제한 동작·실제 물체 파지·리프트는 검수하지 않았다.
+
+기존 기능 Job #43354355284 로그에서 OPEN 최대 오차 0.000250m, CLOSE 최대 오차 0.000499m, CLOSE 변화량 0.014726m, 독립 최종 위치 약 0.01999927m(양쪽)를 확인했다. 이 Job 전체는 종료 오류로 FAIL이다. 종료 전용 Job #43358805356의 세 소유 그룹 SIGTERM 회수 RC0은 별도 결과이며 액션 재실행은 NOT_RUN이다. 동일 그리퍼 소스 blob은 기존 기록과 일치한다. 기존 headless 검증 범위를 재사용하고 BookQA 독자 환경·GUI 등 아직 필요한 공백은 별도 유지한다. 실제 시뮬레이터를 기동하는 재현 절차는 기존 `ci/ch07_76_gripper_once.sh`의 RSP→Gazebo empty world→spawn→clock bridge→JSB→gripper spawner 순서이며 이 CI 실행기는 /work 컨테이너 전용이다. 단순히 1절 빌드 이후 액션만 보내서는 안 된다.
