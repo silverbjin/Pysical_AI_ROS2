@@ -44,3 +44,7 @@ Trac-IK는 필요한 경우 `sudo apt install ros-jazzy-trac-ik-kinematics-plugi
 | 결론 | 어떤 환경에서 어떤 조건이 효과적이었는가 |
 
 **주의:** 실측 없이 'Trac-IK는 99.9% 성공' 또는 'MoveIt이 곧 최단 경로를 보장'한다고 판단하지 않는다. 참고: [보고서](SECTION_6_2_REPORT_KO.md).
+
+## R11 원고 대조 정정 (2026-12-10)
+
+3교 원고 182~183쪽의 `timeout: 0.05` 및 `position_only_ik: true`는 현재 저장소 기본 설정이 아니다. 실제 `config/kinematics.yaml`은 KDL, search resolution 0.005, timeout 0.005이며 position_only_ik 키가 없다. 기존 검수된 설정을 그대로 사용하고, 위치 전용 IK는 별도 비교 실험으로만 취급한다. 원고의 `Ch06/scripts/audit_solver_config.py` 경로는 현재 기준 SHA에서 존재하지 않는다. 위 구성 읽기 절차와 SRDF/OMPL 파일 확인으로 대체한다. FK에서 생성한 도달 가능한 단일 pose 실습은 [6.4 가이드](LAB_6_4_GUIDE_KO.md)를 따른다. 비교 시험을 하지 않고 솔버 성공률 70%/99.9%를 일반화하지 않는다. 이번 대조는 정적 확인이며 실제 IK 재검수 PASS가 아니다.
