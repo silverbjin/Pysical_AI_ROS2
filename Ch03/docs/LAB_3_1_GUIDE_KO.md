@@ -42,3 +42,7 @@ check_urdf src/my_robot_description/urdf/simple_arm.urdf
 - [ ] 터미널 출력과 수정 전후 `git diff` 보관
 
 **문제 해결**: `check_urdf: command not found`면 `liburdfdom-tools` 설치, `package not found`면 ROS 환경 source, 시각화는 3.2절의 `display.launch.py` 수정 이후 연결한다. 참고: [코드 리뷰](SECTION_3_1_REPORT_KO.md).
+
+
+## 출판사 3교 정오표 — R15
+원고 74–75쪽의 `simple_arm.urdf`는 2축 완성 모델이 아니라 가동 관절 1개, 링크 2개인 예제이다. 현재 완성본은 base 관성 중심 z=0.025 m, 관성 대각 (0.0135416667, 0.0135416667, 0.025) kg·m²를 사용한다. 원고의 단순 예시 0.1과 구분한다. URDF 파싱은 물리 정확도를 보장하지 않으며 MuJoCo 변환/지원 범위는 별도다.

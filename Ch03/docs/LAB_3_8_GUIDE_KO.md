@@ -46,3 +46,7 @@ ros2 topic echo /joint_states
 - [ ] 명령값 제약 ±1.57rad(joint2), ±3.14rad(joint1) 준수
 
 `/joint_states`가 없다면 world 이름·Gazebo 플러그인·bridge YAML을 순차 확인. 관절이 움직이지 않으면 시뮬레이션 일시정지, Gazebo cmd_pos 토픽 및 컨트롤러 플러그인 로딩을 확인. [리뷰](SECTION_3_8_REPORT_KO.md).
+
+
+## 출판사 3교 정오표 — R15
+**필수 정오표(원고 99–102쪽)**: `/model/my_robot/joint/joint1/cmd_pos` 및 joint2 원고 경로는 현재 ROS 브리지 입력이 아니다. 이 가이드의 `/joint1/cmd_pos`, `/joint2/cmd_pos`를 사용한다. Gazebo 토픽은 `/model/my_robot/joint1/cmd_pos`, `/model/my_robot/joint2/cmd_pos`이며 YAML은 ros_topic_name과 gz_topic_name을 분리한다. 상태 경로는 `/world/my_first_world/model/my_robot/joint_state`이다. 현재 Xacro 출력 주기 설정은 50 Hz, 물리 step은 1 ms, joint2 P=500/D=5이다. 실제 주기와 추종 오차는 관측값으로 판단한다.

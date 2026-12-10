@@ -26,7 +26,7 @@ source /opt/ros/jazzy/setup.bash
 source ~/Pysical_AI_ROS2/Ch03/ros2_ws/install/setup.bash
 ros2 run my_robot_description simple_arm_teleop
 ```
-**실제 키 매핑**: W/S = joint1 ±0.05rad, A/D = joint2 ±0.05rad, Q = 정상 종료. 대소문자 모두 허용. 별도 Enter 없이 입력한다. 관절각 소프트웨어 제약은 각각 ±1.57rad이다. 키 이벤트 이외의 idle 구간에는 동일 명령을 재전송하지 않는다.
+**실제 키 매핑**: W/S = joint1 ±0.05rad, A/D = joint2 ±0.05rad, Q = 정상 종료. 대소문자 모두 허용. 별도 Enter 없이 입력한다. 관절각 소프트웨어 제약은 각각 ±1.57rad이다. 시작 때 두 목표 0 rad를 1회 발행하며 이후 유효 키 이벤트 이외의 idle 구간에는 동일 명령을 재전송하지 않는다.
 
 ## 4. 터미널 C — 계측
 ```bash
@@ -74,3 +74,7 @@ W를 5회 누르면 명령 목표가 +0.25rad로 증가한다. 실제 `/joint_st
 - PTY 입력, 실제 ROS 명령, 실제 Gazebo joint1/joint2 관절 상태, 시뮬레이션 `/clock`의 증거를 별도 receipt로 보관한다.
 - 기대 성공 식별자: `CH03_39_REAL_PTY_TO_GAZEBO_TWO_ACTUAL_JOINTS_MOVED_PASS`, `CH03_39_ACTUAL_INTERACTIVE_GAZEBO_FEEDBACK_SCOPED_PASS`.
 - 실제 공개 CI가 확인되기 전에는 **NOT_RUN**이며, 이 검수 이후에도 정착 오차·최적 PID·GUI·실물 하드웨어 안전성은 별개이다. Ch10 Issue #123 HOLD 유지.
+
+
+## 출판사 3교 정오표 — R15
+**필수 정오표(원고 103–106쪽)**: 원고의 생략된 teleop 코드를 복사해 덮어쓰지 않는다. 현재 실행기는 `/joint1/cmd_pos`, `/joint2/cmd_pos`에 발행하며 setup.py에 이미 등록되어 있다. 시작 때 두 목표 0 rad를 한 번 발행하고 이후 W/S/A/D 유효 키에만 갱신한다. 실제 초기 관절각을 읽어 동기화하는 기능은 아니다. Q/Ctrl+C는 teleop 종료 및 TTY 복구이며 마지막 위치 목표 취소나 물리 정지를 보장하지 않는다. 안전한 상태와 관절 상태를 확인한 뒤 teleop 및 해당 시뮬레이터를 종료한다. 기존 PTY/물리 CI와 수동 GUI 미검수 범위를 유지한다.

@@ -39,3 +39,7 @@ joint2의 `limit`을 좁힌 테스트 사본을 만들어 UI 범위가 변하는
 - [ ] TF/RViz 오류 로그와 화면 캡처를 보관
 
 **실패 진단**: `xacro: No such file`일 때 `model` 경로 및 install tree 재빌드; 화면에 모형이 없다면 Fixed Frame·RobotModel·`robot_description` 확인; WSLg OpenGL 문제는 `rviz2` 단독 실행으로 분리. 관련 [리뷰 보고서](SECTION_3_2_REPORT_KO.md).
+
+
+## 출판사 3교 정오표 — R15
+원고 76–79쪽의 직렬 체인은 링크 4개와 조인트 3개(가동 2개, 고정 1개)이다. 링크 길이 합 1.0 m를 모든 방향의 작업 반경으로 간주하지 않는다. joint1 Z축 회전만으로 수직인 link1 중심축의 방향이 바뀌지 않으며, RViz Fixed Frame은 Gazebo 물리 고정을 의미하지 않는다. 현재 `display.launch.py`의 model 인자를 사용한다.

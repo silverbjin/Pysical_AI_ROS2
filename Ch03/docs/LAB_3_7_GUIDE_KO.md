@@ -44,7 +44,11 @@ gz topic -l | grep -E 'clock|joint_state|cmd_pos'
 **예상**: RSP 존재, XML 발행, Clock 증분; joint state 및 cmd_pos 확인은 3.8 플러그인에 의존한다.
 
 ## 5. 고장 주입·복구
-`-name`을 기존 엔티티 이름과 동일하게 수동 스폰하면 중복 이름 에러가 나야 한다. 별도 월드 이름을 쓰면 브리지의 `/world/my_first_world/model/my_robot/joint_state` 경로도 바뀐다. 변경은 실습용 임시 파일에서만 수행.
+`-name`을 기존 엔티티 이름과 동일하게 수동 스폰하면 create 응답과 실제 엔티티 이름을 확인한다. 기존 모델을 대체한다고 가정하지 않는다. 별도 월드 이름을 쓰면 브리지의 `/world/my_first_world/model/my_robot/joint_state` 경로도 바뀐다. 변경은 실습용 임시 파일에서만 수행.
 
 ## 합격 조건
 Xacro/check_urdf, colcon, Gazebo create 응답, `/robot_description`, `/clock`, 모델 스크린샷 및 종료 로그 수집. 물리적으로 베이스가 고정인지 따로 확인한다. [리뷰](SECTION_3_7_REPORT_KO.md).
+
+
+## 출판사 3교 정오표 — R15
+원고 97–98쪽의 축약 LaunchDescription에는 `parameter_bridge` 노드가 누락되어 있다. 현재 완성본은 `ParameterValue(Command(...), value_type=str)` 및 `ros_gz_bridge/parameter_bridge`를 사용한다. 원고 축약 코드를 복사해 launch를 덮어쓰지 않는다. `my_first_world`와 `my_robot`은 bridge 경로와 일치해야 한다. 중복 생성은 실제 create 응답/엔티티 이름으로 판정한다. use_sim_time은 시간 기준 통일이지 물리 안전장치가 아니다.
