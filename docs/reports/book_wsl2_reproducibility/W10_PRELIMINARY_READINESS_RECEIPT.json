@@ -10,7 +10,9 @@
       "r10_receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
       "r10_note": "Physical zero/expiry settling, split SLAM and same-boot ROS recovery observed; integrated IMU after repair, required manual GUI, actual safety criterion join and vendor waiver pending; Ch06 Pose/Cartesian/Gazebo GUI, Ch07 gripper/required G03/G04 and Ch13 D07/D09 remaining",
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
-      "r11_note": "Historical four CI logs rejoined; no fresh execution or promotion."
+      "r11_note": "Historical four CI logs rejoined; no fresh execution or promotion.",
+      "r11_reconnect_receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
+      "r11_reconnect_note": "Scoped new Ch11 actual evidence; no overall gate promotion"
     },
     "A02": {
       "status": "HOLD",
@@ -26,7 +28,9 @@
       "r10_receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
       "r10_note": "Ch10 prior accepted scope reuse; Ch14 original and model rights HOLD; host hashes not independent offhost verification",
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
-      "r11_note": "Historical job log access only; original offhost access remains HOLD."
+      "r11_note": "Historical job log access only; original offhost access remains HOLD.",
+      "r11_reconnect_receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
+      "r11_reconnect_note": "Host manifests only, no offhost original access"
     },
     "A04": {
       "status": "HOLD",
@@ -34,7 +38,9 @@
       "r10_receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
       "r10_note": "Physical zero/expiry settling, split SLAM and same-boot ROS recovery observed; integrated IMU after repair, required manual GUI, actual safety criterion join and vendor waiver pending",
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
-      "r11_note": "Host offline before integrated execution; no new shutdown, safety, GUI or recovery proof."
+      "r11_note": "Host offline before integrated execution; no new shutdown, safety, GUI or recovery proof.",
+      "r11_reconnect_receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
+      "r11_reconnect_note": "Same boot next demo and clean owned group observed; manual GUI, physical safety and vendor RED remain HOLD"
     },
     "A05": {
       "status": "PRESERVED_NOT_FINAL_AUDIT",
@@ -42,7 +48,9 @@
       "r10_receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
       "r10_note": "Historical verdicts unchanged, final audit pending",
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
-      "r11_note": "Historical FAIL and RED preserved."
+      "r11_note": "Historical FAIL and RED preserved.",
+      "r11_reconnect_receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
+      "r11_reconnect_note": "Strict original failures preserved"
     },
     "A06": {
       "status": "HOLD_FINAL_SCOPE_AND_RIGHTS",
@@ -56,7 +64,9 @@
       "r10_receipt": "W10_R10_ACTUAL_MOTION_RECOVERY_AND_ERRATA_RECEIPT.json",
       "r10_note": "BookQA actual partial; full reader mandatory scope not accepted; BookQA actual ROS ABI blocked prior request not retried; Ch12.1 non-ROS recovery PASS only; guide mandatory/optional dependency split",
       "r11_receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json",
-      "r11_note": "Host offline; no new BookQA run, ABI not retried."
+      "r11_note": "Host offline; no new BookQA run, ABI not retried.",
+      "r11_reconnect_receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
+      "r11_reconnect_note": "Scoped new Ch11 actual evidence; no overall gate promotion"
     },
     "A08": {
       "status": "NOT_RUN",
@@ -89,7 +99,7 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "WAIT_R11_CH11_RECOVERY_GROUP_SIGINT_TERMINAL_JOIN",
+  "next": "R11_CH11_GUI_SAFETY_JOIN_CH12_AUTHORIZED_ABI_AND_OTHER_REQUIRED_GAPS_PROOF_58_JOIN",
   "latest_completed_ci": {
     "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
     "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -221,7 +231,7 @@
     "R10_04": "47/110 targeted, 63 pending; reader errata linked; original PDF bytes not newly retrieved",
     "R10_05": "Ch10 prior accepted scope reuse; Ch14 original and model rights HOLD; host hashes not independent offhost verification",
     "A07": "BookQA actual partial; full reader mandatory scope not accepted",
-    "R11_01": "Ch11 integrated IMU/manual GUI/safety and recovery NOT_RUN; authorized dispatch agent_offline, no job; prior vendor RED preserved",
+    "R11_01": "Integrated finite IMU/SLAM and product shutdown, same boot next demo RC0 scoped pass; manual GUI/GLSL, physical safety criterion JOIN and vendor exception remain HOLD. Strict historical RED and wrapper FAIL retained.",
     "R11_02": "Ch12 authorized ABI prior safety block not retried; mandatory scope pending",
     "R11_03": "Historical Ch06/07 exact scope logs rejoined; BookQA GUI and remaining required gaps not accepted",
     "R11_04": "52/110 targeted proof rows, 58 pending; no new original PDF digest",
@@ -957,14 +967,7 @@
     "job_id": "job_555c25a86b15",
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
-  "active_execution": {
-    "job_id": "job_cf7eb23aa66c",
-    "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-    "scope": "terminal-style group SIGINT, old PID observation only, no Gazebo repeat",
-    "status": "RUNNING_AT_ADMISSION",
-    "previous_terminal_job": "job_d5c14d3a9f33",
-    "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json"
-  },
+  "active_execution": null,
   "w10_required_gap_review": {
     "status": "W10_PRELIMINARY_UPDATED_REQUIRED_GAPS_REMAIN",
     "active_execution": null,
@@ -1327,9 +1330,10 @@
   },
   "r11_integrated_actual": {
     "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
-    "job": "job_6373a17f1787",
-    "strict_rc": 1,
-    "imu_clean_exit": true,
+    "receipt_commit": "ea5f0ecb9d5388bf132096a999b1e63a262a9155",
+    "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+    "integrated_job": "job_6373a17f1787",
+    "integrated_strict_rc": 1,
     "counts": {
       "imu": 72,
       "rpy": 71,
@@ -1342,56 +1346,24 @@
       197,
       1580
     ],
+    "imu_clean_exit": true,
+    "clean_children": 11,
     "vendor_red": true,
-    "gui": "NOT_RUN",
-    "new_motion": "NOT_RUN",
-    "recovery": {
-      "job": "job_d5c14d3a9f33",
-      "status": "TERMINAL_FUNCTION_PASS_STRICT_FAIL",
-      "strict_rc": 1,
-      "actual": {
-        "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-        "boot": "ec1cf140-2b45-4e24-aa45-1b7f52ae1ec9",
-        "prior_manifest_rehash": "3/3",
-        "scope": "same-boot isolated domain recovery after prior integrated stationary run; no new Gazebo or motion",
-        "graph_before": [],
-        "transport_before": {
-          "rc": 0,
-          "out": "",
-          "err": ""
-        },
-        "graph_pre_demo": [],
-        "demo": {
-          "x_initial": 0,
-          "x_final": 0.12176881694999998,
-          "expired_velocity": 0,
-          "samples": 174,
-          "ground_truth": false
-        },
-        "functional": true,
-        "demo_rc": -15,
-        "owned_remaining": [
-          471
-        ],
-        "final_graph": [],
-        "final_transport": {
-          "rc": 0,
-          "out": "",
-          "err": ""
-        },
-        "same_boot": true
-      },
-      "manifest_sha256": "9f1e11f82fe642a11125709005335d84f9621c1542025449121138d52432cae8",
-      "host_rehash": "2/2",
-      "note": "prior integrated daemon no longer present by recovery entry; no daemon_stop needed; wrapper-only SIGINT followed by TERM, residual PID 471; no waiver",
-      "shutdown_retest": {
-        "job_id": "job_cf7eb23aa66c",
-        "source_pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
-        "scope": "terminal-style group SIGINT, old PID observation only, no Gazebo repeat",
-        "status": "RUNNING_AT_ADMISSION",
-        "previous_terminal_job": "job_d5c14d3a9f33",
-        "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json"
-      }
-    }
+    "gui": "HOLD_MANUAL_AND_GLSL_DIAGNOSTIC",
+    "recovery_first_job": "job_d5c14d3a9f33",
+    "recovery_first_strict_rc": 1,
+    "recovery_final_job": "job_cf7eb23aa66c",
+    "recovery_final_rc": 0,
+    "same_boot": true,
+    "final_graph_empty": true,
+    "final_transport_empty": true,
+    "final_owned_group_empty": true,
+    "prior_pid_absent": true,
+    "demo_x_final": 0.062365858245,
+    "expired_velocity": 0,
+    "gate_promotion": false,
+    "active_execution": null,
+    "abi": "HOLD prior tool safety block, not bypassed",
+    "next": "R11_CH11_GUI_SAFETY_JOIN_CH12_AUTHORIZED_ABI_AND_OTHER_REQUIRED_GAPS_PROOF_58_JOIN"
   }
 }
