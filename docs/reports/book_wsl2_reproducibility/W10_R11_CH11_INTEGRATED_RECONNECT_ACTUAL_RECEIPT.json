@@ -119,7 +119,7 @@
     "same_boot": true
   },
   "scope": "integrated stationary, no fresh motion/map save, no manual GUI",
-  "classification": "SCOPED_FUNCTION_IMU_SHUTDOWN_PASS_STRICT_FAIL_VENDOR_RED_AND_OBSERVER_DAEMON",
+  "classification": "INTEGRATED_IMU_FUNCTION_AND_PRODUCT_SHUTDOWN_SCOPED_PASS_SAME_BOOT_NEXT_LAB_SCOPED_PASS_STRICT_ORIGINAL_FAILS_PRESERVED",
   "prior_motion_and_map": "R10/R07 receipts retained; no scope promotion",
   "gui": "wmctrl absent, manual GUI NOT_RUN; GLSL diagnostic preserved",
   "recovery": {
@@ -177,7 +177,60 @@
   },
   "recovery_shutdown_retest": {
     "job": "job_cf7eb23aa66c",
-    "status": "RUNNING_AT_ADMISSION",
-    "scope": "terminal-style group SIGINT, old PID observation only, no Gazebo repeat"
-  }
+    "status": "TERMINAL_SCOPED_PASS",
+    "strict_rc": 0,
+    "actual": {
+      "pin": "885abb655a984ddd82a65712fbf33fb3eb567682",
+      "boot": "ec1cf140-2b45-4e24-aa45-1b7f52ae1ec9",
+      "prior_manifest_rehash": "2/2",
+      "scope": "same-boot command_odometry_demo termination with terminal-style process group SIGINT; no Gazebo",
+      "prior_pid_observation": {
+        "rc": 1,
+        "out": "PID    PPID    PGID STAT COMMAND",
+        "err": ""
+      },
+      "before_graph": [],
+      "before_transport": {
+        "rc": 0,
+        "out": "",
+        "err": ""
+      },
+      "demo": {
+        "x_initial": 0,
+        "x_final": 0.062365858245,
+        "expired_velocity": 0,
+        "samples": 110,
+        "ground_truth": false
+      },
+      "functional": true,
+      "group_before_sigint": [
+        "481     481 Ssl  ros2",
+        "484     481 Sl   command_odometr"
+      ],
+      "demo_rc": 0,
+      "group_after": [],
+      "final_graph": [],
+      "final_transport": {
+        "rc": 0,
+        "out": "",
+        "err": ""
+      },
+      "same_boot": true,
+      "traceback": false
+    },
+    "manifest_sha256": "766b69c924f290b0e7a347625b8ca65e1e762a8148502fafce39643216138ac8",
+    "host_rehash": "2/2",
+    "scope": "same boot, normal terminal-style group SIGINT, educational demo only"
+  },
+  "next": "R11_CH11_GUI_SAFETY_JOIN_CH12_AUTHORIZED_ABI_AND_OTHER_REQUIRED_GAPS_PROOF_58_JOIN",
+  "active_execution": null,
+  "vendor_waiver": false,
+  "new_runtime_runs": 3,
+  "limits": [
+    "integrated stationary, prior motion/map saved evidence only; no new integrated motion/physical threshold or map save",
+    "required manual GUI and GLSL diagnostic remain HOLD; wmctrl absent",
+    "initial strict vendor RED, wrapper failure and residual PID preserved; final group SIGINT recovered, prior PID absent on recheck",
+    "host hash only, no independent offhost originals",
+    "Ch12 prior admission safety block not bypassed"
+  ]
 }
