@@ -1,7 +1,7 @@
 # 11.5절 실습 가이드 — SLAM Toolbox 2D 지도 생성
 
 ## 1. 이번 절의 목표
-단일 TF 소유자, SLAM lifecycle 실행 파일 포함, 센서 정합성을 고려한 스캔 필터 경로가 존재한다. 실제 지도 생성·저장과 loop closure 품질은 새 실험에서 미확인.
+단일 TF 소유자, SLAM lifecycle 실행 파일 포함, 센서 정합성을 고려한 스캔 필터 경로가 존재한다. 통합 launch의 지도 생성·저장은 실제 BookQA WSL2에서 기능 범위로 확인했다. 아래 분리 launch의 전체 재실행, 수동 주행 및 loop closure 품질은 별도 검수 범위다.
 
 실제 연결: 시뮬레이션+단일 EKF → /odom, odom→base_footprint 및 /scan. slam_scan_filter → /scan/slam → slam_toolbox (lifecycle activated) → /map + map→odom TF. 지도 저장은 nav2_map_server map_saver_cli 경로.
 
@@ -35,16 +35,22 @@ ros2 topic echo /map --once
 ros2 run tf2_ros tf2_echo map odom
 # 터미널 D: 천천히 키보드 제어 (보행 중 충돌 관찰)
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.05 -p turn:=0.15 -p stamped:=false
-# 제어가 끝나면 아래 명령으로 명시적으로 정지
+# 터미널 D의 teleop을 종료하고 다른 /cmd_vel publisher가 없는지 확인
+ros2 topic info /cmd_vel -v
+# 제어가 끝나면 명시적으로 영속도 명령을 발행하고 실제 정지를 관찰
 ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.0}, angular: {z: 0.0}}'
-# 충분한 특징을 관찰한 뒤 지도 저장
-bash Ch11/scripts/save_slam_map.sh "$HOME/Pysical_AI_maps/section_11_5"
+# 터미널 C: 동일 domain/overlay에서 공식 Nav2 CLI로 지도 저장
+mkdir -p "$HOME/Pysical_AI_maps"
+MAP_PREFIX="$HOME/Pysical_AI_maps/section_11_5_$(date +%Y%m%d_%H%M%S)"
+ros2 run nav2_map_server map_saver_cli -f "$MAP_PREFIX" --ros-args \
+  -p save_map_timeout:=15.0 -p map_subscribe_transient_local:=true
+test -s "$MAP_PREFIX.yaml" && test -s "$MAP_PREFIX.pgm"
 ~~~
 
 프로세스는 각기 다른 터미널에서 실행한다. 시뮬레이션·EKF·SLAM을 중복 실행하지 않는다. 움직이는 데모는 정지 명령과 터미널 종료 방법을 미리 확보하고 안전한 시뮬레이션에서만 수행한다.
 
 ## 4. 관찰 항목
-slam_toolbox 상태는 active, /map은 nav_msgs/OccupancyGrid, map→odom TF가 유효해야 한다. 저장 후 section_11_5.pgm과 .yaml이 실제 생겼는지 확인한다. 벽/장애물 특징과 루프 재방문을 통한 정렬은 GUI 실험으로만 평가한다.
+slam_toolbox 상태는 active, /map은 nav_msgs/OccupancyGrid, map→odom TF가 유효해야 한다. 저장 후 MAP_PREFIX에 대응하는 .pgm과 .yaml이 실제 생겼는지 확인한다. YAML의 image 경로가 PGM을 가리키는지 확인한다. 영속도 발행 자체는 물리 정지 증거가 아니므로 실제 자세·속도를 관찰한다. 벽/장애물 특징과 루프 재방문을 통한 정렬은 GUI 실험으로만 평가한다.
 
 ## 5. 문제 해결
 맵이 비면 /scan와 /scan/slam의 주기/헤더/frame을 확인하고 /clock 및 robot tf tree를 재점검. RViz Map QoS는 reliable/transient local 여부 확인. 중복 SLAM 또는 EKF 프로세스 제거.
@@ -65,4 +71,4 @@ python3 -m unittest discover -s Ch11/tests -p test_slam_mapping.py -v
 ## 8. 기존 구현 문서
 [SLAM_MAPPING_11_5_GUIDE_KO.md](SLAM_MAPPING_11_5_GUIDE_KO.md) · [절별 코드 리뷰](SECTION_11_5_REPORT_KO.md).
 
-**검증 범위 주의:** 이번 문서화 작업에서는 새 WSL2 Gazebo 통합 실행을 수행하지 않았다. 이전 evidence의 단위 테스트 통과와 실물/물리 시뮬레이션의 실측 결과를 구분한다.
+**검증 범위 주의 (2026-12-10):** R07-R02 통합 launch(탐사 비활성)에서는 197×197 지도, known 1,580셀, 공식 CLI RC0을 확보했다. Gazebo 종료 -15 RED, 안전 정지·후속 실습 복구 및 이 분리 launch 경로의 전체 재검수는 미완료다. 기존 10초 편의 래퍼는 공식 CLI 검수와 구분한다. 이 문서 수정은 정적 정합성 개선이며 신규 실행 PASS가 아니다.
