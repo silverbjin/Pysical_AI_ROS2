@@ -94,3 +94,7 @@ CH07_75_ACTUAL_ROS_SYNTHETIC_DEPTH_CAMERAINFO_TF_SCOPED_PASS
 기존 GHCR digest sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f를 그대로 사용하고 tf2_ros만 필요시 임시 설치한다. 실제 공개 Actions 원본 로그와 JSON 영수증, 소스 SHA, Artifact가 있어야 **Ch07 §7.5 synthetic ROS backprojection scoped PASS**를 선언할 수 있다.
 
 Ch07 §7.2 RGB-D 렌더링 BLOCKED #127, Ch11 SaveMap Service FAIL #130, Ch10 HOLD는 별도로 유지한다. 정확한 grasp pose/장애물/실물 구동, depth 정렬 성능은 NOT_RUN.
+
+## R12 원고 대조 (226~232쪽)
+
+원고의 `my_robot_vision`, Point 입력/출력, `/robot/target_position`, 깊이 누락 시 0.5m 고정값 및 latest TF를 그대로 적용하지 않는다. 실제 `vision_basics coord_transformer`는 `/camera/target_pixel` PointStamped, validity Bool, 깊이·CameraInfo를 검사하고 `/camera/target_3d_base` PointStamped를 발행한다. 실제 기본 최대 age 0.8초, 입력 간 stamp 허용차 0.08초, optical frame 일치, 0.15~6.0m 유효 깊이, 양수 유한 fx/fy, 원본 픽셀 시각 TF 조회(0.03초 timeout), 유한 출력 및 stamp 중복 방지 조건이다. RGB-D 센서가 제공하는 광학축 Z와 카메라로부터의 유클리드 거리를 구분한다. 원고의 예시 2mm 오차나 물체 파지 가능성은 실측 보장이 아니다. Gazebo world/model origin과 base_link의 관측 표면점을 동일 좌표·동일 물리점으로 바꾸어 비교해야 한다. 기존 합성 32FC1/16UC1·invalid test와 별도 G02 실제 센서 관측은 범위를 분리한다. validity Bool에는 Header가 없으므로 이 계약을 일반적인 안전 인증으로 확대하지 않는다.

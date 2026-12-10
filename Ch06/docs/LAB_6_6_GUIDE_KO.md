@@ -110,3 +110,7 @@ exit=0
 ## R11 원고 및 기존 통합 CI 정합성 (2026-12-10)
 
 원고 200~201쪽의 `demo_gazebo.launch.py` 및 `ros2 run my_robot_control hello_moveit`를 그대로 사용하지 않는다. 실제 launch는 위의 `Gazebo_moveit.launch.py`이며 `hello_node`는 6.4의 mock 전용 진입점이다. 실제 Gazebo 연결은 기존 [통합 CI #43347410213](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43347410213)의 `ci/ch06_66_moveit_gazebo_once.sh` 및 `ci/ch06_66_moveit_gazebo_probe.py`를 사용한 별도 검증 경로이다. 이 실행 로그에서 실제 MoveItPy OMPL 계획·GazeboSimSystem 액션 실행·5관절 피드백, 최대 오차 0.041380rad(기준 0.06rad 이하), 독립 receipt PASS를 확인했다. CI 전체 성공과 vendor SIGTERM 종료를 구분하고 MoveItPy destructor 미검수, GUI·실물·그리퍼 NOT_RUN을 유지한다. 기존 상단의 NOT_RUN 문구는 컨트롤러 전용 단계의 역사이며 이 후속 통합 CI의 성공과 구분한다. 동일 증거 범위의 계획/제어 반복 실행은 하지 않되 WSLg의 필수 GUI 및 해당 환경 복구 공백은 별도 검수한다. 실물 로봇 및 mock 전용 옵션의 Gazebo 혼용 금지.
+
+## R12 BookQA MoveGroup 종료 제한 (2026-12-10)
+
+R11 실제 GUI stationary readiness는 통과했으나 MoveGroup -11 및 Gazebo -15가 관측되었다. R12 `job_74d2c23595f0`는 같은 설치 launch blob을 확인한 뒤 RViz 없는 headless Gazebo에서 arm controller 활성화까지 기동하고 MoveGroup에만 SIGINT를 먼저 보냈다. MoveGroup -11이 재현되었고 Gazebo는 이후 -2, launch RC0, 소유 그룹 잔류 0이었다. 이 진단은 정상 종료 PASS가 아니다. RViz 및 동시 그룹 종료는 재현의 필수 조건이 아니며 로컬 원인 확정용 stack trace는 아직 없다. [MoveIt2 #3680](https://github.com/moveit/moveit2/issues/3680)의 별도 upstream 보고 및 2.12.4 소스의 Executor/플러그인 소멸 순서는 후보 원인이다. 검증되지 않은 라이브러리 preload·종료 오류 은폐·기능 제거를 적용하지 않는다. 기존 계획/실제 관절 동작 범위와 별도로 제품 노드 종료 FAIL 및 수동 GUI 미검수를 유지한다.

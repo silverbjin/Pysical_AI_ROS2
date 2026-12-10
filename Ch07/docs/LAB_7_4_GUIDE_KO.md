@@ -6,7 +6,7 @@
 
 한 이미지에서 HSV 빨강 두 구간, Morphology opening/closing 및 최대 contour를 이용하여 물체의 중심 픽셀 (u,v)을 구하고 실제 ROS PointStamped로 발행한다. **PointStamped.point.z는 거리(m)가 아니라 검출된 contour 면적(px²)**이라는 기존 코드 계약을 이해한다.
 
-미검출 시 기존 좌표가 이후 단계로 그대로 재사용되지 않도록 별도의 /camera/target_valid Bool이 매 이미지에 대해 true/false로 발행된다. 하위 단계에서는 이 값이 false이거나 오래되면 이전 좌표를 사용하지 않아야 한다. 실제 깊이와 물리 XYZ는 Ch07 §7.5의 별도 과제이다.
+미검출 시 기존 좌표가 이후 단계로 그대로 재사용되지 않도록 별도의 /camera/target_valid Bool이 정상 디코딩된 각 이미지에 대해 true/false로 발행된다. 하위 단계에서는 이 값이 false이거나 오래되면 이전 좌표를 사용하지 않아야 한다. 실제 깊이와 물리 XYZ는 Ch07 §7.5의 별도 과제이다.
 
 ## 터미널 A — 패키지 준비 및 노드 실행
 
@@ -73,3 +73,7 @@ exit=0
 - Ch07 §7.2 Gazebo RGB-D 렌더링: BLOCKED #127.
 - Depth/3D XYZ, 실제 카메라 인식률, GUI, 물체 파지 및 실물 로봇: NOT_RUN.
 - Ch10: HOLD.
+
+## R12 원고 대조 (218~225쪽)
+
+원고의 `my_robot_vision` 대신 실제 패키지 `vision_basics`와 위 실행 경로를 사용한다. `/camera/target_pixel`은 `Point`가 아닌 `PointStamped`이며 `point.x/y`는 픽셀, `point.z`는 면적(px²), header는 원본 영상 시각/프레임이다. 미검출 시 `/camera/target_valid=false`, 새 픽셀 없음이 현재 계약이다. CvBridge 디코딩 실패는 로그 후 반환하므로 해당 경로에서 즉시 false 발행이 보장되지는 않는다. 하위 노드는 freshness 검사도 유지한다. BEST_EFFORT는 손실 방지 보장이 아니며, HSV도 조명에 완전히 불변하지 않다. 최대 면적은 가장 가까운 물체라는 보장이 없다. 기존 synthetic 0/1/2 실제 ROS 검수 범위를 재사용하고, 별도 G02 실 RGB-D 관측 범위만 참조한다. 일반 카메라 성능이나 안전 파지를 주장하지 않는다.
