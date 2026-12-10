@@ -1,6 +1,9 @@
 """11.2.4: fuse acceleration and angular velocity, ignoring input orientation."""
+import signal
+
 import rclpy
-from rclpy.executors import ExternalShutdownException
+from rclpy.executors import SingleThreadedExecutor
+from rclpy.signals import SignalHandlerOptions
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSHistoryPolicy
 from rcl_interfaces.msg import ParameterDescriptor
@@ -60,19 +63,44 @@ class ImuProcessor(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = None
-    try:
-        node = ImuProcessor()
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        if node is not None:
-            node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+    # Cooperate with the executor on SIGINT/SIGTERM, as in sim_odometry.
+    # Do not interrupt creation of rclpy Tasks or suppress callback failures.
+    stop_requested = False
 
+    def request_stop(signum, frame):
+        nonlocal stop_requested
+        stop_requested = True
+
+    previous = {}
+    node = executor = None
+    initialized = False
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            previous[sig] = signal.signal(sig, request_stop)
+        rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
+        initialized = True
+        if not stop_requested:
+            node = ImuProcessor()
+            executor = SingleThreadedExecutor()
+            executor.add_node(node)
+            while not stop_requested and rclpy.ok():
+                executor.spin_once(timeout_sec=0.1)
+    finally:
+        try:
+            try:
+                if executor is not None:
+                    if not executor.shutdown(timeout_sec=5.0):
+                        raise RuntimeError('ROS executor shutdown timed out')
+            finally:
+                try:
+                    if node is not None:
+                        node.destroy_node()
+                finally:
+                    if initialized and rclpy.ok():
+                        rclpy.shutdown()
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
 
 if __name__ == '__main__':
     main()
