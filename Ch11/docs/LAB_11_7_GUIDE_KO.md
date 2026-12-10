@@ -32,11 +32,8 @@ ros2 lifecycle get /slam_toolbox
 ros2 topic info /scan_stabilized -v
 ros2 topic info /odom -v
 ros2 run tf2_ros tf2_echo map base_footprint
-# 준비 완료 후 종료하고 방법 B로 재실행 (동시 실행 금지)
-ros2 launch my_quadruped_bot mapping_total.launch.py start_explorer:=true duration:=300.0 output_dir:="$HOME/Pysical_AI_maps"
-# 상태 모니터링
-ros2 topic echo /exploration/status
-# 수동 지도 저장: 별도 터미널에서 같은 ROS_DOMAIN_ID, Jazzy와 Ch11 overlay 사용
+# 방법 A가 실행 중인 상태에서 수동 지도 저장 (필수 경로)
+# 별도 터미널에서 같은 ROS_DOMAIN_ID, Jazzy와 Ch11 overlay 사용
 # 아래 '검수 판정 및 재현 명령의 실제 경계' 절의 공식 Nav2 CLI를 정상 저장 경로로 사용
 mkdir -p "$HOME/Pysical_AI_maps"
 MAP_PREFIX="$HOME/Pysical_AI_maps/section_11_7_$(date +%Y%m%d_%H%M%S)"
@@ -45,7 +42,7 @@ ros2 run nav2_map_server map_saver_cli -f "$MAP_PREFIX" --ros-args \
 test -s "$MAP_PREFIX.yaml" && test -s "$MAP_PREFIX.pgm"
 ~~~
 
-프로세스는 각기 다른 터미널에서 실행한다. 시뮬레이션·EKF·SLAM을 중복 실행하지 않는다. 움직이는 데모는 정지 명령과 터미널 종료 방법을 미리 확보하고 안전한 시뮬레이션에서만 수행한다.
+프로세스는 각기 다른 터미널에서 실행한다. 방법 A의 지도 저장을 위해 방법 B를 실행할 필요는 없다. 시뮬레이션·EKF·SLAM을 중복 실행하지 않는다. 움직이는 데모는 정지 명령과 터미널 종료 방법을 미리 확보하고 안전한 시뮬레이션에서만 수행한다.
 
 ## 검수 판정 및 재현 명령의 실제 경계 (2026-11-14)
 
@@ -72,6 +69,18 @@ test -s "$MAP_PREFIX.yaml" && test -s "$MAP_PREFIX.pgm"
 기존 `Ch11/scripts/save_slam_map.sh`는 이름 중복을 거부하는 편의용 래퍼이고 자체 timeout은 **10초**입니다. R02 정상 수동 저장 경로는 위 공식 CLI로 통일하며, 래퍼와 자동 저장 서비스는 별도 미검수/실패 범위로 유지합니다. W06 실제 WSL2 R01에서도 CLI rc0, 68×68 지도, known cells 1,705, PGM 4,637 bytes를 확인했습니다(탐사 비활성). 이번 문서 변경 자체의 독자 명령 재실행 및 자동 탐사 검수는 아직 미실행입니다. 이 스크립트의 모든 경로를 새로 실측한 것은 아니므로, 위의 **15초 CLI 실측 PASS와 스크립트 자체 PASS를 혼동하지 않습니다**. 지도 정확도, 5분 자동 탐사 3회, 지도 재로딩 및 실제 Nav2 주행은 여전히 `NOT_RUN`입니다.
 
 실습을 끝낼 때는 원본 `mapping_total.launch.py` 터미널에서 Ctrl+C로 종료하고, 토픽/TF/프로세스가 해제됐는지 확인합니다. 첫 번째 launch를 종료하지 않은 채 두 번째 launch를 중복 실행하면 안 됩니다.
+
+## 선택 응용: 방법 B (시간 제한 자율 탐사)
+
+필수 지도 저장(방법 A)을 마친 뒤 기존 launch를 정상 종료하고 잔류 및 실제 정지를 확인한 경우에만 별도로 시도한다. 두 launch를 동시에 실행하지 않는다. 새 터미널의 domain/partition을 일치시킨다.
+
+~~~bash
+ros2 launch my_quadruped_bot mapping_total.launch.py start_explorer:=true duration:=300.0 output_dir:="$HOME/Pysical_AI_maps"
+# 별도 터미널
+ros2 topic echo /exploration/status
+~~~
+
+2026-12-10 R07-R02 BookQA 실제 실행에서는 방법 A에서 197×197 지도, known 1,580셀, 공식 CLI RC0을 확인했다. Gazebo 종료 -15 RED가 남아 있으며 실제 안전 정지·후속 실습 복구 및 방법 B는 미검수다. 필수 공식 CLI 계약과 5분 탐사 응용 과제는 구분한다.
 
 ## 4. 관찰 항목
 준비 완료 이전에는 /cmd_vel 탐사 명령이 나오지 않아야 한다. 탐사가 진행되면 전방 장애물에서 회전 및 정지 판단을 하고, 제한 시간이 지났거나 BLOCKED이면 명령이 0으로 돌아가야 한다. 지도는 partial일 수 있고 저장 파일의 실재·내용 검사까지 수행해야 한다.
