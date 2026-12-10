@@ -19,7 +19,8 @@
       "r12_followup_receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
       "r12_followup_note": "Ch07 G03A/B G04A/E2 historical logs reaccessed; full integrated pick BLOCKED; no new runtime promotion.",
       "r13_note": "R02 exact dependency version and patch applied, colcon CLI failure before compile; R12 product FAIL preserved. Ch13 native Basic scope reused with exact tree identity, not full acceptance.",
-      "r14_note": "Ch06 R03 Linux CI stationary candidate PASS only; prior WSL2 product FAIL preserved until actual regression."
+      "r14_note": "Ch06 R03 Linux CI stationary candidate PASS only; prior WSL2 product FAIL preserved until actual regression.",
+      "r14_followup_note": "Native R02 timed out acquiring upstream before compile; exact package versions and patch SHA confirmed. CI R03 success retained; prior local product shutdown FAIL preserved."
     },
     "A02": {
       "status": "HOLD",
@@ -152,7 +153,7 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "WAIT_R14_CH06_NATIVE_OVERLAY_R02_TERMINAL_JOIN_AND_PARALLEL_REQUIRED_PROOF_41",
+  "next": "R14_CH06_FETCH_CAUSE_AND_OFFICIAL_SOURCE_ACQUISITION_JOIN_CH11_CH12_CH14_PARALLEL_PROOF_41",
   "latest_completed_ci": {
     "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
     "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -1021,19 +1022,7 @@
     "job_id": "job_555c25a86b15",
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
-  "active_execution": {
-    "job_id": "job_d0b9f4dd8282",
-    "status": "RUNNING_LAST_CONFIRMED",
-    "scope": "same CI-qualified nonroot native isolated two-package build; Windows forward slash path transport fix only",
-    "host": "DESKTOP-4B51LPI",
-    "distro": "Ubuntu-24.04-BookQA",
-    "timeout_s": 600,
-    "prior_job": "job_cbcebdbfa912",
-    "prior_terminal": "RC1 wslpath stripped Windows backslashes before Bash; compiler NOT_RUN",
-    "patch_sha256": "93b41864a24d0485d66854a20bd95d719a5ce780eca51f471a47532b65715585",
-    "terminal_join_required": true,
-    "no_duplicate": true
-  },
+  "active_execution": null,
   "w10_required_gap_review": {
     "status": "W10_PRELIMINARY_UPDATED_REQUIRED_GAPS_REMAIN",
     "active_execution": null,
@@ -1760,5 +1749,41 @@
     },
     "gate_promotion": false,
     "next": "WAIT_R14_CH06_NATIVE_OVERLAY_R02_TERMINAL_JOIN_AND_PARALLEL_REQUIRED_PROOF_41"
+  },
+  "r14_ch06_native_r02_terminal": {
+    "receipt": "W10_R14_CH06_NATIVE_R02_TERMINAL_RECEIPT.json",
+    "terminal": {
+      "job_id": "job_d0b9f4dd8282",
+      "status": "FAILED_TERMINAL_JOINED",
+      "exit_code": 124,
+      "duration_s": 105.35,
+      "workspace": "/home/bookqa/bookqa-r14-ch06.LkbCLu",
+      "package_versions": "4/4 exact",
+      "patch_sha256": "93b41864a24d0485d66854a20bd95d719a5ce780eca51f471a47532b65715585",
+      "patch_rehash": "PASS",
+      "host_manifest_rehash": "4/4",
+      "stage": "UPSTREAM_FETCH_TIMEOUT_BEFORE_CHECKOUT_OR_BUILD",
+      "overlay_build": "NOT_RUN",
+      "motion_gui": "NOT_RUN",
+      "fetch_log_cause": "NOT_READ_YET",
+      "no_system_install": true,
+      "prior_r01": {
+        "job_id": "job_cbcebdbfa912",
+        "rc": 1,
+        "stage": "WSLPATH_TRANSPORT_BEFORE_BASH",
+        "build": "NOT_RUN"
+      }
+    },
+    "foreign_execution_observed": {
+      "job_id": "job_d06dc52749b1",
+      "status": "RUNNING_LAST_OBSERVED",
+      "scope": "UNATTRIBUTED_TO_THIS_R14_SESSION",
+      "decision": "Do not cancel or concurrently launch simulation; reconcile ownership and terminal before any host workload."
+    },
+    "active_execution": null,
+    "proof_targeted": 69,
+    "proof_remaining": 41,
+    "gate_promotion": false,
+    "next": "R14_CH06_FETCH_CAUSE_AND_OFFICIAL_SOURCE_ACQUISITION_JOIN_CH11_CH12_CH14_PARALLEL_PROOF_41"
   }
 }
