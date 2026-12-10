@@ -1,4 +1,4 @@
-# 도서 실습 정오표 — Ch01~Ch14 (R10 인수 후보)
+# 도서 실습 정오표 — Ch01~Ch14 (R11 인수 후보)
 
 이 문서는 출판사 3교 교정본과 실제 저장소 사이에서 확인한 필수 기술 차이를 설명한다. 인수 후보 브랜치의 수정 사항이며 전체 W10 승인 및 독자 저장소 배포는 아직 완료되지 않았다. 원고 원본을 복제하지 않는다. 실습 명령은 링크의 가이드를 우선한다. 기존 성공 범위를 확장하거나 미검수 항목을 PASS로 표시하지 않는다.
 
@@ -25,6 +25,12 @@
 | 13.4 (451~456쪽) | 촬영 시각 TF의 odom 변환, 유효·freshness 조건. fixture 기하와 YOLO 의미 검증 분리. 기립 중 두 관절 추적은 선택; 이동 중 항상 정확한 위치·파지 보장 아님. | [13.4 가이드](Ch13/docs/LAB_13_4_GUIDE_KO.md). |
 | 13.8 (473~475쪽) | 필수 범위는 Level2 Basic 이동·관측·종료. full pick/return/place, 10회90%,120초를 검증된 실습으로 주장하지 않는다. | [시작 가이드](Ch13/docs/START_HERE_13_8_KO.md). |
 | 14.7~14.9 (506~514쪽) | 저장소 14.7 CPU Docker, 14.8 PPO→ONNX/Shadow, 14.9 보조 CPU headless 검수. 임의 zero fill 금지, 정확한 48/12 계약, GPU/TensorRT/HW 신규 검수 없음. | [14.7](Ch14/docs/LAB_14_7_GUIDE_KO.md), [14.8](Ch14/docs/LAB_14_8_GUIDE_KO.md), [14.9](Ch14/docs/LAB_14_9_GUIDE_KO.md). |
+
+| 6.2 (177~183쪽) | 실제 KDL timeout 0.005s, position_only_ik 미설정. 원고 0.05s/위치 전용 예시 및 없는 audit 스크립트는 현재 실행 계약이 아니다. | [6.2 가이드](Ch06/docs/LAB_6_2_GUIDE_KO.md). 솔버 비교 실측 별도. |
+| 6.3 (184~189쪽) | Ch06 모델과 SRDF의 실제 관절·체인을 사용하고 기존 설정은 덮어쓰지 않는다. 고정 virtual joint 및 ACM은 모델에 맞게 검토한다. | [6.3 가이드](Ch06/docs/LAB_6_3_GUIDE_KO.md). Setup Assistant GUI 미인수. |
+| 6.6 (198~201쪽) | 실제 Gazebo_moveit.launch.py와 통합 CI 실행기 사용. hello_moveit 실행명 및 mock 전용 hello_node를 Gazebo 경로로 혼용 금지. | [6.6 가이드](Ch06/docs/LAB_6_6_GUIDE_KO.md). 기존 CI 최대 관절 오차 0.041380rad, GUI/destructor 별도. |
+| 7.2 (211~214쪽) | 실제 RGB-D 모델, 월드 Sensors 한 개, Gazebo image→ROS image_raw remap, camera_link native cloud→optical TF. 30Hz 설정은 성능 보장 아님. | [7.2 가이드](Ch07/docs/LAB_7_2_GUIDE_KO.md). 기존 기하 검수 범위만 재사용. |
+| 7.6 (232~236쪽) | 두 prismatic 관절 joint_finger1/2, 0.005/0.020m, gripper_group_controller/FJT, 결과·피드백 순차 확인. 단일 0.08m 목표·과도한 마찰 및 침투 권고는 현재 모델의 계약 아님. | [7.6 가이드](Ch07/docs/LAB_7_6_GUIDE_KO.md). 실제 물체 파지·힘 제어 미검수. |
 
 ## 검수 및 배포 한계
 
