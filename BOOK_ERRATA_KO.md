@@ -30,6 +30,9 @@
 | 6.6 (198~201쪽) | 실제 Gazebo_moveit.launch.py와 통합 CI 실행기 사용. hello_moveit 실행명 및 mock 전용 hello_node를 Gazebo 경로로 혼용 금지. | [6.6 가이드](Ch06/docs/LAB_6_6_GUIDE_KO.md). 기존 CI 최대 관절 오차 0.041380rad, GUI/destructor 별도. |
 | 7.2 (211~214쪽) | 실제 RGB-D 모델, 월드 Sensors 한 개, Gazebo image→ROS image_raw remap, camera_link native cloud→optical TF. 30Hz 설정은 성능 보장 아님. | [7.2 가이드](Ch07/docs/LAB_7_2_GUIDE_KO.md). 기존 기하 검수 범위만 재사용. |
 | 7.6 (232~236쪽) | 두 prismatic 관절 joint_finger1/2, 0.005/0.020m, gripper_group_controller/FJT, 결과·피드백 순차 확인. 단일 0.08m 목표·과도한 마찰 및 침투 권고는 현재 모델의 계약 아님. | [7.6 가이드](Ch07/docs/LAB_7_6_GUIDE_KO.md). 실제 물체 파지·힘 제어 미검수. |
+| 8.2 (249~253쪽) | 축약 MJCF의 grid 정의 누락: 저장소의 완전한 hello_mujoco.xml 및 실제 run_mujoco.py 경로를 사용한다. | [8.2 가이드](Ch08/docs/LAB_8_2_GUIDE_KO.md). 기존 공 낙하 범위만 재사용. |
+| 8.3 (254~259쪽) | 3DOF 관측12/행동3, 실제 0.01s×10=0.10s(10Hz), ctrl/gear/실제 토크 구별. 전역 RNG 및 시각 표적 한계 보존. | [8.3 가이드](Ch08/docs/LAB_8_3_GUIDE_KO.md). API 범위와 성능 별도. |
+| 8.5 (268~272쪽) | 실제 calculate_reward: 거리1.0, 제어0.01, 변화량0.05, 접촉0.01, 보너스10, distance 실제 반환. 이전 누락 및 가짜 0.0 성능 이력 보존. | [8.5 가이드](Ch08/docs/LAB_8_5_GUIDE_KO.md). 신규 학습 없음. |
 
 ## 검수 및 배포 한계
 
