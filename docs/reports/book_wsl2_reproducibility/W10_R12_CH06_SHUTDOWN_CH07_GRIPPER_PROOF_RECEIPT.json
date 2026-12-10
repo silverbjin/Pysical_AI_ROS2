@@ -1,0 +1,267 @@
+{
+  "kind": "R12_PARTIAL_ACTUAL_AND_PROOF_NOT_FINAL_ACCEPTANCE",
+  "date_kst": "2026-12-10",
+  "start_head": "f781fd76044a9e3592f2d5fbd424efbd18b1c2af",
+  "doc_pin": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+  "admission": {
+    "host": "DESKTOP-4B51LPI",
+    "agent": "0.23.60",
+    "operational": true,
+    "bookqa_uid": 1000,
+    "official_script_run": true,
+    "allowed_commands": 0,
+    "file_ops_roots": 0,
+    "policy_changed": false,
+    "initial_preflight_rc": 2,
+    "preflight_request": "hreq_4cbf531fb50a4d2c",
+    "corrected_readonly_preflight_rc": 0
+  },
+  "ch06": {
+    "job": "job_74d2c23595f0",
+    "job_rc": 0,
+    "duration_s": 19.35,
+    "raw": {
+      "scope": "headless stationary shutdown order diagnostic only",
+      "launch_blob": "fa4beac2a3629a05264440ec87dfeb7cdfc51485",
+      "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+      "ready": true,
+      "move_group_pid": 428,
+      "move_group_gone_before_group_stop": true,
+      "remaining_before_group_stop": [
+        [
+          "401",
+          "401",
+          "Ssl",
+          "ros2"
+        ],
+        [
+          "427",
+          "401",
+          "Sl",
+          "robot_state_pub"
+        ],
+        [
+          "429",
+          "401",
+          "S",
+          "sh"
+        ],
+        [
+          "431",
+          "401",
+          "Sl",
+          "parameter_bridg"
+        ],
+        [
+          "432",
+          "401",
+          "Sl",
+          "ruby"
+        ]
+      ],
+      "launch_rc": 0,
+      "remaining": [],
+      "diagnostics": [
+        "[move_group-2] \u001b[92mYou can start planning now!\u001b[0m",
+        "[INFO] [create-4]: process has finished cleanly [pid 430]",
+        "[INFO] [spawner-6]: process has finished cleanly [pid 526]",
+        "[spawner-7] [INFO] [1796902589.049570933] [spawner_arm_group_controller]: Configured and activated arm_group_controller",
+        "[INFO] [spawner-7]: process has finished cleanly [pid 584]",
+        "[ERROR] [move_group-2]: process has died [pid 428, exit code -11, cmd '/opt/ros/jazzy/lib/moveit_ros_move_group/move_group --ros-args --params-file /tmp/launch_params_1oowp8iz --params-file /tmp/launch_params_az7x6_bs'].",
+        "[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 427]",
+        "[INFO] [parameter_bridge-5]: process has finished cleanly [pid 431]",
+        "[ERROR] [gazebo-3]: process has died [pid 429, exit code -2, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -s -r empty.sdf --force-version 8']."
+      ],
+      "log_sha256": "289686a06d03566e1f2163a1da02967c80b9180f1e14a0e29750845d646d3119",
+      "evidence_dir": "/home/bookqa/bookqa-r12-ch06-order.d1zdncva"
+    },
+    "product_move_group_exit": -11,
+    "vendor_gazebo_exit": -2,
+    "classification": "DIAGNOSTIC_EXECUTION_PASS_PRODUCT_SHUTDOWN_FAIL_VENDOR_RED",
+    "gui": "NOT_RUN_HEADLESS",
+    "host_log_rehash": "PASS",
+    "independent_offhost": "HOLD",
+    "cause": "SIGSEGV after MoveGroup-only SIGINT before remaining process group stop; RViz and simultaneous group shutdown not required. Local stack trace absent. Upstream lifetime hypothesis only, no verified patch.",
+    "upstream": {
+      "issue": "https://github.com/moveit/moveit2/issues/3680",
+      "comment": "https://github.com/moveit/moveit2/issues/3680#issuecomment-7036450726",
+      "source_blob": "2389100756b420935a911a4b4764b196ec0a430f",
+      "source_refs": [
+        "2.12.4",
+        "jazzy"
+      ],
+      "source_path": "moveit_ros/move_group/src/move_group.cpp",
+      "installed_moveit": "2.12.4-1noble.20261105.180211",
+      "installed_rclcpp": "28.1.23-1noble.20261105.084818",
+      "ompl_config_blob": "5b1b29b930d27a3ea7575fc00f5ae3f6e081c723",
+      "note": "Executor declared before mge, mge resets context/plugin loader before executor destruction. Local RRTConnect config is not persistent PRM. Candidate only."
+    },
+    "repair": "NOT_RUN_NO_VERIFIED_LOCAL_CAUSE"
+  },
+  "ch07": {
+    "job": "job_c5744450a8d1",
+    "job_rc": 0,
+    "duration_s": 51.63,
+    "raw": {
+      "scope": "Ch07 7.6 actual BookQA two-finger Gazebo open/close, no object/no full pick",
+      "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+      "evidence_dir": "/home/bookqa/bookqa-r12-ch07-76.jbix0i_e",
+      "source_blobs": {
+        "urdf/my_robot.gripper_gazebo.urdf.xacro": "7ca011aeb3854ac980de02745f1f9176839ad715",
+        "urdf/my_robot.urdf.xacro": "7f033013947206f636ef31c0a2de232651853d9f",
+        "urdf/my_robot.ros2_control.xacro": "6f65fa6316c4665e1a7878945b199c425718eece",
+        "config/ros2_controllers.yaml": "85cb61d38e94d1ced9fbcfb3866060e036023d4e",
+        "gripper_controller": "1c104193f29940ba565cc3a32cd35c5bf4e51f38"
+      },
+      "function": "SCOPED_PASS",
+      "controllers": "gripper_group_controller joint_trajectory_controller/JointTrajectoryController  active\njoint_state_broadcaster  joint_state_broadcaster/JointStateBroadcaster          active\n",
+      "hardware": "GazeboSimSystem",
+      "markers": [
+        "CH07_76_REAL_JOINT_STATE_STREAM_READY",
+        "CH07_76_OPEN_ACTION_AND_MEASURED_JOINTS_PASS goal_m=0.00500 max_error_m=0.000182 max_joint_change_m=0.004818 joint1_m=0.004818 joint2_m=0.004818",
+        "CH07_76_CLOSE_ACTION_AND_MEASURED_JOINTS_PASS goal_m=0.02000 max_error_m=0.000552 max_joint_change_m=0.014612 joint1_m=0.019448 joint2_m=0.019448",
+        "CH07_76_SEQUENCE_OPEN_RESULT_THEN_CLOSE_REAL_FEEDBACK_PASS"
+      ],
+      "final_joints_m": {
+        "joint_finger1": 0.01999999999999984,
+        "joint_finger2": 0.019999999999999837
+      },
+      "shutdown": {
+        "bridge": {
+          "rc": 0,
+          "signals": [
+            "SIGINT"
+          ],
+          "remaining": []
+        },
+        "gazebo": {
+          "rc": 0,
+          "signals": [
+            "SIGINT"
+          ],
+          "remaining": []
+        },
+        "rsp": {
+          "rc": 0,
+          "signals": [
+            "SIGINT"
+          ],
+          "remaining": []
+        }
+      },
+      "late_graph": [
+        {
+          "rc": 0,
+          "nodes": ""
+        },
+        {
+          "rc": 0,
+          "nodes": ""
+        },
+        {
+          "rc": 0,
+          "nodes": ""
+        }
+      ],
+      "late_gz_topics": "",
+      "owned_empty": true,
+      "manifest_sha256": "d1d16e0c79afa052ee01cace6568d1ca98fa9e37f4bacb894a87a5e93e1598ed",
+      "host_rehash": "24/24"
+    },
+    "classification": "SCOPED_ACTUAL_BOOKQA_GRIPPER_FUNCTION_AND_CLEAN_SHUTDOWN_PASS",
+    "host_manifest_rehash": "24/24",
+    "independent_offhost": "HOLD",
+    "manual_gui": "NOT_RUN",
+    "object_grasp": "NOT_RUN",
+    "full_pick": "BLOCKED_UNCHANGED",
+    "guide_manual_full_sequence": "NOT_RUN",
+    "criteria_unchanged": true
+  },
+  "guide_revisions": {
+    "Ch06/6.6": {
+      "before": "dcbac9fa87f17a9491c8bb2faa853f35b16ceb21",
+      "after": "09589824c1b0681105fc2630ae4fe85119b440fb",
+      "fences_unchanged": 5
+    },
+    "Ch07/7.4": {
+      "before": "ced58b6c7b1c62647a287742a6a17d1997ffe2cc",
+      "after": "852db81d7201b621207a8eb02e15acab829faacd",
+      "fences_unchanged": 2
+    },
+    "Ch07/7.5": {
+      "before": "0439e2304deab7be4dbb02148722b3d6dcfe804f",
+      "after": "88cd98af1238a34affcdbba03365050d84057b77",
+      "fences_unchanged": 4
+    },
+    "Ch07/7.6": {
+      "before": "487bd72fc98d947a2cff8faad13e0df07529659e",
+      "after": "6b7b414d6d8b5825e38708eafa3818675cb5a508",
+      "startup_guide_commit": "e29f11f7ec66449c818c9a2a4ff3ea911ebc2b9f",
+      "bash_syntax": "12/12",
+      "python_ast": "PASS",
+      "actual_manual_full": "NOT_RUN"
+    }
+  },
+  "proof": {
+    "prior_targeted": 55,
+    "added": 2,
+    "total": 57,
+    "remaining": 53,
+    "structural": 110,
+    "source": "Indexed proof PDF pages 244–258, no new PDF byte rehash",
+    "reviews": [
+      {
+        "id": "Ch07/7.4",
+        "printed_pages": "218–225",
+        "pdf_pages": "244–251",
+        "source_blobs": [
+          "2803763b31d4161728d92069742bae77ced6f77e",
+          "5d40ec41b288abb7e50424ff27ed6bc7430b9644"
+        ],
+        "guide_before": "ced58b6c7b1c62647a287742a6a17d1997ffe2cc",
+        "guide_after": "852db81d7201b621207a8eb02e15acab829faacd",
+        "finding": "Actual vision_basics; PointStamped.header and pixel validity; false on no contour after decode, not guaranteed on decode failure; HSV not lighting invariant, largest contour not nearest, BEST_EFFORT not guaranteed delivery.",
+        "severity": "E1/E2/E3",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "guide_commit": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
+      },
+      {
+        "id": "Ch07/7.5",
+        "printed_pages": "226–232",
+        "pdf_pages": "252–258",
+        "source_blobs": [
+          "165a331e03770c78bd5a80f49d8e7243014b14a5"
+        ],
+        "guide_before": "0439e2304deab7be4dbb02148722b3d6dcfe804f",
+        "guide_after": "88cd98af1238a34affcdbba03365050d84057b77",
+        "finding": "PointStamped, /camera/target_3d_base, no 0.5m depth fallback; original stamp TF, age .8s, sync .08s, depth .15–6m, optical frame; surface target is not object origin; Bool validity not stamped; no safety certification.",
+        "severity": "E1/E2/E3",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "guide_commit": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
+      }
+    ],
+    "errata_blob": "6a3b1891031e3819f06c3a8a02f383d44ea8e274"
+  },
+  "remaining": {
+    "ch06": "LOCAL_BACKTRACE_OR_VERIFIED_UPSTREAM_FIX; PRODUCT_FAIL; no waiver",
+    "ch07": "G03/G04 scoped component joins; full mission BLOCKED",
+    "ch11": "Manual GUI, actual safety criteria, vendor waiver HOLD",
+    "ch12": "Prior tool admission HOLD, not retried",
+    "ch13": "D07/D09 remaining scope",
+    "ch14": "Original and distribution rights HOLD",
+    "proof": 53
+  },
+  "gate_promotion": false,
+  "owner_acceptance": false,
+  "main_modified": false,
+  "reader_modified": false,
+  "new_paid_resources": 0,
+  "new_ci_runs": 0,
+  "new_actual_runs": 2,
+  "active_execution": null,
+  "next": "R12_CH06_LOCAL_BACKTRACE_OR_VERIFIED_UPSTREAM_FIX_CH07_G03_G04_COMPONENT_REUSE_CH11_SAFETY_CH12_ABI_PROOF_53_JOIN"
+}

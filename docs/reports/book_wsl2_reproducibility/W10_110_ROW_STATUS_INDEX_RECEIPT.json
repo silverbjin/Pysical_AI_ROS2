@@ -9,8 +9,8 @@
     "ACTUAL_WSLG_WORLD_CLOCK_NORMAL_EXIT_SCOPED_PASS_HISTORY_RED": 1,
     "ACTUAL_WSLG_NEXT_RVIZ_JOINT_TF_RECOVERY_SCOPED_PASS_GUI_SIGINT_RED": 1,
     "LOCAL_FUNCTION_EVIDENCE_GAZEBO_TERMINATION_RED": 11,
-    "ACTUAL_WSL2_SCOPED_PASS": 11,
-    "NO_NEW_FULL_RUNTIME": 13,
+    "ACTUAL_WSL2_SCOPED_PASS": 12,
+    "NO_NEW_FULL_RUNTIME": 12,
     "ACTUAL_WSL2_SCOPED_PASS__GAZEBO_TERMINATION_RED": 11,
     "G01_ONLY_FULL_PICK_BLOCKED": 1,
     "NO_NEW_PPO_EVAL": 1,
@@ -793,6 +793,24 @@
         "scope": "TARGETED_NOT_EXHAUSTIVE",
         "runtime_promotion": false,
         "receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json"
+      },
+      "r12_guide_revision": {
+        "before": "dcbac9fa87f17a9491c8bb2faa853f35b16ceb21",
+        "after": "09589824c1b0681105fc2630ae4fe85119b440fb",
+        "fences_unchanged": 5,
+        "source_pin": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "history_preserved": true,
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
+      },
+      "r12_shutdown_diagnostic": {
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
+        "job": "job_74d2c23595f0",
+        "classification": "DIAGNOSTIC_EXECUTION_PASS_PRODUCT_SHUTDOWN_FAIL_VENDOR_RED",
+        "product_exit": -11,
+        "vendor_exit": -2,
+        "owned_empty": true,
+        "local_backtrace": "NOT_RUN",
+        "prior_r3_preserved": true
       }
     },
     {
@@ -918,6 +936,31 @@
         "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
         "scope": "G02 pixel detection 4, scope only",
         "runtime_promotion": false
+      },
+      "r12_guide_revision": {
+        "before": "ced58b6c7b1c62647a287742a6a17d1997ffe2cc",
+        "after": "852db81d7201b621207a8eb02e15acab829faacd",
+        "fences_unchanged": 2,
+        "source_pin": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "history_preserved": true,
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
+      },
+      "r12_targeted_semantic_review": {
+        "id": "Ch07/7.4",
+        "printed_pages": "218–225",
+        "pdf_pages": "244–251",
+        "source_blobs": [
+          "2803763b31d4161728d92069742bae77ced6f77e",
+          "5d40ec41b288abb7e50424ff27ed6bc7430b9644"
+        ],
+        "guide_before": "ced58b6c7b1c62647a287742a6a17d1997ffe2cc",
+        "guide_after": "852db81d7201b621207a8eb02e15acab829faacd",
+        "finding": "Actual vision_basics; PointStamped.header and pixel validity; false on no contour after decode, not guaranteed on decode failure; HSV not lighting invariant, largest contour not nearest, BEST_EFFORT not guaranteed delivery.",
+        "severity": "E1/E2/E3",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "guide_commit": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
       }
     },
     {
@@ -939,6 +982,30 @@
         "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
         "scope": "G02 3D target 2, scope only",
         "runtime_promotion": false
+      },
+      "r12_guide_revision": {
+        "before": "0439e2304deab7be4dbb02148722b3d6dcfe804f",
+        "after": "88cd98af1238a34affcdbba03365050d84057b77",
+        "fences_unchanged": 4,
+        "source_pin": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "history_preserved": true,
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
+      },
+      "r12_targeted_semantic_review": {
+        "id": "Ch07/7.5",
+        "printed_pages": "226–232",
+        "pdf_pages": "252–258",
+        "source_blobs": [
+          "165a331e03770c78bd5a80f49d8e7243014b14a5"
+        ],
+        "guide_before": "0439e2304deab7be4dbb02148722b3d6dcfe804f",
+        "guide_after": "88cd98af1238a34affcdbba03365050d84057b77",
+        "finding": "PointStamped, /camera/target_3d_base, no 0.5m depth fallback; original stamp TF, age .8s, sync .08s, depth .15–6m, optical frame; surface target is not object origin; Bool validity not stamped; no safety certification.",
+        "severity": "E1/E2/E3",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "guide_commit": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
       }
     },
     {
@@ -947,9 +1014,9 @@
       "r0": "INVENTORY_ONLY",
       "r1": "NOT_RUN",
       "r2": "HISTORICAL_SCOPE_OR_INSTALLED_MODEL_ONLY",
-      "r3": "NO_NEW_FULL_RUNTIME",
+      "r3": "ACTUAL_WSL2_SCOPED_PASS",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_LOCAL_AND_HISTORICAL_JOIN_REVIEWED",
+      "current_status": "SCOPED_ACTUAL_BOOKQA_GRIPPER_FUNCTION_AND_CLEAN_SHUTDOWN_PASS",
       "bookqa_r05_dependency_context": {
         "receipt": "W09_R05_CONTINUATION_BOOKQA_CH05_CH06_CH07_CH08_PROOF_RECEIPT.json",
         "scope": "CHAPTER_APT_PLAN_ONLY; row-specific actual function NOT_RUN",
@@ -973,6 +1040,28 @@
         "scope": "TARGETED_NOT_EXHAUSTIVE",
         "runtime_promotion": false,
         "receipt": "W10_R11_HISTORICAL_CI_PROOF_AND_HOST_ADMISSION_RECEIPT.json"
+      },
+      "r12_guide_revision": {
+        "before": "487bd72fc98d947a2cff8faad13e0df07529659e",
+        "after": "6b7b414d6d8b5825e38708eafa3818675cb5a508",
+        "startup_guide_commit": "e29f11f7ec66449c818c9a2a4ff3ea911ebc2b9f",
+        "bash_syntax": "12/12",
+        "python_ast": "PASS",
+        "actual_manual_full": "NOT_RUN",
+        "source_pin": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+        "history_preserved": true,
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json"
+      },
+      "r12_actual": {
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
+        "job": "job_c5744450a8d1",
+        "classification": "SCOPED_ACTUAL_BOOKQA_GRIPPER_FUNCTION_AND_CLEAN_SHUTDOWN_PASS",
+        "prior_r3": "NO_NEW_FULL_RUNTIME",
+        "prior_current_status": "SCOPED_LOCAL_AND_HISTORICAL_JOIN_REVIEWED",
+        "host_rehash": "24/24",
+        "criteria_unchanged": true,
+        "manual_gui": "NOT_RUN",
+        "full_pick": "BLOCKED_UNCHANGED"
       }
     },
     {
@@ -2502,5 +2591,19 @@
       "manual_gui": "NOT_RUN",
       "classification": "STATIONARY_READY_AND_GUI_WINDOW_SCOPED_PASS_PRODUCT_SHUTDOWN_FAIL_VENDOR_RED"
     }
+  },
+  "r12_ch06_ch07_proof": {
+    "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
+    "doc_pin": "fa981dce414fb2072d28bcfe1d8877de4e1780d1",
+    "ch06_job": "job_74d2c23595f0",
+    "ch06_classification": "DIAGNOSTIC_EXECUTION_PASS_PRODUCT_SHUTDOWN_FAIL_VENDOR_RED",
+    "ch07_job": "job_c5744450a8d1",
+    "ch07_classification": "SCOPED_ACTUAL_BOOKQA_GRIPPER_FUNCTION_AND_CLEAN_SHUTDOWN_PASS",
+    "ch07_host_rehash": "24/24",
+    "proof_targeted": 57,
+    "proof_remaining": 53,
+    "gate_promotion": false,
+    "active_execution": null,
+    "next": "R12_CH06_LOCAL_BACKTRACE_OR_VERIFIED_UPSTREAM_FIX_CH07_G03_G04_COMPONENT_REUSE_CH11_SAFETY_CH12_ABI_PROOF_53_JOIN"
   }
 }
