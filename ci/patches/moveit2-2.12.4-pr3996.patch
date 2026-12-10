@@ -1,0 +1,44 @@
+diff --git a/moveit_ros/move_group/src/move_group.cpp b/moveit_ros/move_group/src/move_group.cpp
+--- a/moveit_ros/move_group/src/move_group.cpp
++++ b/moveit_ros/move_group/src/move_group.cpp
+@@ -140,6 +140,11 @@ class MoveGroupExe
+     return context_;
+   }
+ 
++  std::shared_ptr<pluginlib::ClassLoader<MoveGroupCapability>> getCapabilityPluginLoader()
++  {
++    return capability_plugin_loader_;
++  }
++
+ private:
+   void configureCapabilities()
+   {
+@@ -231,6 +236,8 @@ int main(int argc, char** argv)
+ {
+   rclcpp::init(argc, argv);
+ 
++  std::shared_ptr<pluginlib::ClassLoader<move_group::MoveGroupCapability>> capability_plugin_loader;
++
+   rclcpp::NodeOptions opt;
+   opt.allow_undeclared_parameters(true);
+   opt.automatically_declare_parameters_from_overrides(true);
+@@ -326,6 +333,7 @@ int main(int argc, char** argv)
+     rclcpp::executors::MultiThreadedExecutor executor;
+ 
+     move_group::MoveGroupExe mge(moveit_cpp, default_planning_pipeline, debug);
++    capability_plugin_loader = mge.getCapabilityPluginLoader();
+ 
+     bool monitor_dynamics;
+     if (nh->get_parameter("monitor_dynamics", monitor_dynamics) && monitor_dynamics)
+diff --git a/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp b/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp
+--- a/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp
++++ b/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp
+@@ -90,6 +90,8 @@ TrajectoryExecutionManager::~TrajectoryExecutionManager()
+     private_executor_->cancel();
+   if (private_executor_thread_.joinable())
+     private_executor_thread_.join();
++  private_executor_.reset();
++  controller_mgr_node_.reset();
+ }
+ 
+ void TrajectoryExecutionManager::initialize()
