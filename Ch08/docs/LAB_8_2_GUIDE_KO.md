@@ -71,3 +71,7 @@ PY
 **통과 기준:** MJCF 세 파일 로드, 공 낙하 확인, 3DOF/6DOF 모델 차이를 설명. 실물 실행 결과가 없으면 미검증으로 표시한다.
 
 [리뷰 보고서](SECTION_8_2_REPORT_KO.md)
+
+## R11 원고 대조 정정 (2026-12-10)
+
+원고 251~252쪽의 축약 MJCF는 grid 재질 정의가 생략되어 있으므로 그대로 파일을 만들지 않는다. 저장소의 `src/my_robot_description/urdf/hello_mujoco.xml`에는 texture/material 정의가 포함되어 있으며 `run_mujoco.py`가 이 경로를 사용한다. 공 낙하 모델의 0.002s timestep과 팔 모델의 timestep은 별개다. `MjModel`은 컴파일된 모델/파라미터, `MjData`는 실행 상태이며 Model의 모든 파라미터가 절대 변경 불가능하다는 뜻은 아니다. 기존 낙하 및 뷰어 증거 범위만 재사용하며 마우스 조작/시각 인수는 별도다.
