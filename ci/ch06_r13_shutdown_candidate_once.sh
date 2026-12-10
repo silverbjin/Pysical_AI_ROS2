@@ -63,9 +63,8 @@ cd "$OVERLAY"
 timeout --signal=TERM --kill-after=20s 1500s colcon --log-base "$OUT/overlay_colcon" build \
   --base-paths "$UPSTREAM/moveit_ros/planning" "$UPSTREAM/moveit_ros/move_group" \
   --packages-select moveit_ros_planning moveit_ros_move_group \
-  --allow-overriding moveit_ros_planning moveit_ros_move_group \
   --merge-install --executor sequential --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release \
-  > "$OUT/overlay_build.log" 2>&1
+  > "$OUT/overlay_build.log" 2>&1 || { rc=$?; tail -120 "$OUT/overlay_build.log"; exit "$rc"; }
 set +u; source "$OVERLAY/install/setup.bash"; set -u
 test "$(ros2 pkg prefix moveit_ros_move_group)" = "$OVERLAY/install"
 test "$(ros2 pkg prefix moveit_ros_planning)" = "$OVERLAY/install"
