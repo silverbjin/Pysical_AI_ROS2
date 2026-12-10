@@ -2,7 +2,7 @@
   "kind": "W10_PREPARATION_ONLY_NOT_ACCEPTANCE",
   "date_kst": "2026-12-09",
   "source_pin": "ad0e75b9830380f19ac06cb76dc0974190cbf7cd",
-  "gate_policy": "R03 handover §9 A01–A08; no gate relaxation",
+  "gate_policy": "R10 user-approved scope policy; W10_R10_GATE_POLICY_ADJUSTMENT_RECEIPT.json; raw verdict and mandatory functional/safety criteria unchanged",
   "gates": {
     "A01": {
       "status": "HOLD",
@@ -59,7 +59,7 @@
   "developer_main_changed": false,
   "reader_changed": false,
   "new_paid_resources": 0,
-  "next": "W09_R09_CH11_POST_LAB_RECOVERY_CH12_AUTHORIZED_ABI_AND_REMAINING_REQUIRED_GAPS",
+  "next": "R10_01_CH11_MOTION_STOP_RECOVERY",
   "latest_completed_ci": {
     "receipt": "W08_D05_D06_BASIC_TERMINAL_CI_R02_TERMINAL_RECEIPT.json",
     "report": "W08_D05_D06_BASIC_TERMINAL_CI_R02_REVIEW_KO.md",
@@ -185,15 +185,12 @@
     "next": "W08_D07_REQUIRED_GAP_JOIN_AND_D08_NATIVE_EXECUTION_ADMISSION"
   },
   "blockers": {
-    "W08": "Actual scoped Basic PASS; process-only guide recovery note added, all 7 command fences unchanged; D07/D09 mandatory evidence gaps remain.",
-    "W09_R01": "Official file_ops root still absent after owner reported setup, path_not_allowed; raw originals not retrieved.",
-    "W09_R02": "Ch06/07 installation independently verified; scoped actual function joined, remaining pose/Gazebo/GUI and G03/G04 scopes not accepted.",
-    "W09_R03": "32 targeted semantic rows, 78 pending; full audit and correction approval HOLD.",
-    "W09_R04": "Representative WSLg automatic startup/function/recovery scoped PASS (R02 Gazebo+R03 RViz same boot); joint_state_publisher_gui -2 RED and manual collision review NOT_RUN preserved; whole A04 remains HOLD. Ch08 normal viewer close/reopen 2/2 scoped PASS; Ch05 repeat recovery scoped, manual and original raw gaps retained.",
-    "W09_R05": "Proof title/numbering admitted; material Ch10, Ch13, Ch14 scope differences, full 110-row comparison remains HOLD.",
-    "Ch14": "Exact owner archive size/hash known; owner local copy pending.",
-    "rights": "Existing model provenance and optional scope HOLD retained",
-    "A07": "Ch11 dependencies/build and 11.1 actual scoped PASS; Ch12 isolated minimal install/12.1 actual scoped PASS; Ch11 SLAM/CLI, Ch12 remaining mandatory scope/ROS ABI, Ch09 fresh stance, Ch06/07 remaining scope, Ch13/14 prior raw/manual gaps."
+    "R10_01": "Ch11 R09 product shutdown repaired and stationary PASS; actual moving-to-stop/expiry, required GUI and subsequent lab recovery pending; vendor RED preserved",
+    "R10_02": "BookQA Ch12 ROS ABI actual not run; prior tool safety block not retried; W07 scoped reuse",
+    "R10_03": "Ch06 Pose/Cartesian/Gazebo, Ch07 G03/G04, Ch13 D07/D09 and other row-specific gaps",
+    "R10_04": "42/110 targeted, 68 pending; resolve E1/required E2/essential E3; E4 separate",
+    "R10_05": "official original roots unavailable in prior audit; Ch10 prior accepted scope reuse candidate, Ch14 and model rights pending",
+    "A07": "BookQA exists; actual Ch09 stance and Ch11 map and shutdown fix joined; full mandatory reader scope not accepted"
   },
   "status": "PREPARATION_UPDATED_ACCEPTANCE_NOT_READY",
   "row_status_index": "W10_110_ROW_STATUS_INDEX_RECEIPT.json",
@@ -1219,5 +1216,22 @@
     "supporting": 3,
     "numbered_index_mismatches": 0,
     "prior_verdict_changes": 0
+  },
+  "previous_gate_policy": "R03 handover §9 A01–A08; no gate relaxation",
+  "previous_blockers_r09": {
+    "W08": "Actual scoped Basic PASS; process-only guide recovery note added, all 7 command fences unchanged; D07/D09 mandatory evidence gaps remain.",
+    "W09_R01": "Official file_ops root still absent after owner reported setup, path_not_allowed; raw originals not retrieved.",
+    "W09_R02": "Ch06/07 installation independently verified; scoped actual function joined, remaining pose/Gazebo/GUI and G03/G04 scopes not accepted.",
+    "W09_R03": "32 targeted semantic rows, 78 pending; full audit and correction approval HOLD.",
+    "W09_R04": "Representative WSLg automatic startup/function/recovery scoped PASS (R02 Gazebo+R03 RViz same boot); joint_state_publisher_gui -2 RED and manual collision review NOT_RUN preserved; whole A04 remains HOLD. Ch08 normal viewer close/reopen 2/2 scoped PASS; Ch05 repeat recovery scoped, manual and original raw gaps retained.",
+    "W09_R05": "Proof title/numbering admitted; material Ch10, Ch13, Ch14 scope differences, full 110-row comparison remains HOLD.",
+    "Ch14": "Exact owner archive size/hash known; owner local copy pending.",
+    "rights": "Existing model provenance and optional scope HOLD retained",
+    "A07": "Ch11 dependencies/build and 11.1 actual scoped PASS; Ch12 isolated minimal install/12.1 actual scoped PASS; Ch11 SLAM/CLI, Ch12 remaining mandatory scope/ROS ABI, Ch09 fresh stance, Ch06/07 remaining scope, Ch13/14 prior raw/manual gaps."
+  },
+  "r10_policy": {
+    "receipt": "W10_R10_GATE_POLICY_ADJUSTMENT_RECEIPT.json",
+    "commit": "053a618bce9503a892fa5bca611d233f93d5bf5d",
+    "a08": false
   }
 }
