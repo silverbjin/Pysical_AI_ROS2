@@ -1093,6 +1093,61 @@
         "receipt": "W09_OWNER_SETUP_RECHECK_AND_PROOF_TOC_JOIN_RECEIPT.json",
         "scope": "prior targeted review recovered from historical receipt; no new review count",
         "runtime_promotion": false
+      },
+      "r12_historical_component_join": {
+        "receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
+        "scope": "Historical CI job logs directly reaccessed, issue #173 metrics/digests historical not new ZIP download. No current-source/WSL2 parity promotion; no new run.",
+        "historical": [
+          {
+            "scope": "G03A frozen G02 target IK/OMPL plan_only zero motion",
+            "run": 43549732286,
+            "job": 132309157304,
+            "artifact": 14095319233,
+            "original_zip_sha256": "3cdc251f644cbef1df3317ecb413cfe8ac128bcdaee2e8201eebd101a5579741",
+            "terminal": "CH07_77_G03A_FINAL rc=0 stage=G03A_TARGET_DERIVED_KDL_OMPL_PLAN_ONLY_SCOPED_PASS shutdown=OWNED_GROUPS_EXITED_NO_SIGKILL"
+          },
+          {
+            "scope": "G03B one frozen simulated arm move, no gripper or object",
+            "run": 43551454175,
+            "job": 132314613441,
+            "artifact": 14096301504,
+            "original_zip_sha256": "42b9bc72354d8e886eb3ace3d30b12dfbd8a3296ef719c475bca59ba537bbcc3",
+            "terminal": "CH07_77_G03B_FINAL rc=0 stage=G03B_REAL_GAZEBO_ARM_EXECUTION_SCOPED_PASS_G04_NOT_RUN shutdown=OWNED_GROUPS_EXITED_NO_SIGKILL",
+            "reported_joint_samples": 851,
+            "reported_max_joint_error_rad": 0.02204963,
+            "reported_wrist_fk_error_m": 0.01724702
+          },
+          {
+            "scope": "G04A real RGBD graspable 24mm rod perception, no motor goal",
+            "run": 43552334447,
+            "job": 132317376332,
+            "artifact": 14096653510,
+            "original_zip_sha256": "4aa3022ba5d7d1ca390de25d9372a40263eedc3e8a5c2e3e9ac62f3624f02bcd",
+            "terminal": "CH07_77_G04A_FINAL rc=0 stage=G04A_SCOPED_PASS_NO_ARM_GRIPPER_GOAL shutdown=OWNED_GROUPS_EXITED_NO_SIGKILL"
+          },
+          {
+            "scope": "E2 real RGBD to MoveIt plan_only, draft PR204 not merged",
+            "run": 43914056590,
+            "job": 133463919735,
+            "artifact": 14249512043,
+            "original_zip_sha256": "3958f196553a294212225889a02f5f7633a1d90390ed19ed1305eea54c7f1ecc",
+            "terminal": "CH07_77_G04A_FINAL rc=0 stage=E2_SCOPED_PASS_REAL_SENSOR_TO_MOVEIT_PLAN_ONLY shutdown=OWNED_GROUPS_EXITED_NO_SIGKILL"
+          },
+          {
+            "scope": "G04B/E3 hard geometry rejection not physical PASS",
+            "run": 43993232265,
+            "job": 133738838517,
+            "artifact": 14287698406,
+            "original_zip_sha256": "c5e0cd006dacee7b947f37ec5261f822a47a3a13add99db5ec7bb9283c88034f",
+            "terminal": "CH07_STEP1_ONE_OVERHEAD_REJECTED_PRE_FCL_MINIMAL_MVP_STOP",
+            "physical_goal_authorized": false
+          }
+        ],
+        "full_pick": "BLOCKED_UNCHANGED",
+        "g04b": "PHYSICAL_CLEAN_BLOCKED; wrist-rod collision C17/18/19 648/620/535 from historical issue; new geometry candidate none verified",
+        "draft_pr204": "NOT_MERGED",
+        "r12_76": "Standalone gripper PASS is not integrated grasp",
+        "runtime_promotion": false
       }
     },
     {
@@ -1461,6 +1516,52 @@
         "receipt": "W10_R11_CH11_INTEGRATED_RECONNECT_ACTUAL_RECEIPT.json",
         "scope": "same boot educational demo RC0, no physical ground truth",
         "runtime_promotion": false
+      },
+      "r12_targeted_semantic_review": {
+        "id": "Ch11/11.1",
+        "printed_pages": "364–368",
+        "pdf_pages": "390–394",
+        "source_blobs": [
+          "0bd1609f82473433b7693697d54147210ce22037",
+          "c8aaa674efb6d0fa6efad75decc8099dffd7e8e8",
+          "77ca5de0c7fdcfbf0c8f9c943fe11b5523a76705"
+        ],
+        "guide_before": "daaf18e351e3ea1cc86e152ecd0c7066053afa74",
+        "guide_after": "567e6500cc1ff9b50fad110e359a6a60ef37e722",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "finding": "Command integration teaching demo separated from simulation observations. Fixed slip .9, timer .033s, timeout >.2s, no TF from demo. Not measured physical slip or actual physical stop. R06 119 odom scoped proof reused; original PDF bytes not rehashed.",
+        "runtime_promotion": false,
+        "receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json"
+      },
+      "r12_guide_revision": {
+        "before": "daaf18e351e3ea1cc86e152ecd0c7066053afa74",
+        "after": "567e6500cc1ff9b50fad110e359a6a60ef37e722",
+        "bash_fences_unchanged": 3,
+        "history_preserved": true,
+        "receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json"
+      },
+      "r12_safety_reuse": {
+        "receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
+        "scope": "prior R10 actual motion and R11 source identity/GUI/recovery reuse; no new motion",
+        "r10_job": "job_fa8ad0ae62d7",
+        "samples": 459,
+        "explicit_zero_settled": {
+          "duration_s": 1.972,
+          "max_speed_mps": 0.00041771123,
+          "max_displacement_m": 0.00010699799
+        },
+        "expiry_settled": {
+          "duration_s": 2.006,
+          "max_speed_mps": 0.00041936543,
+          "max_displacement_m": 0.000096486
+        },
+        "transition_s": 2.958,
+        "strict_rc": 1,
+        "vendor_exit": -15,
+        "r11_product_repair_reused": true,
+        "physical_immediate_stop_or_0_5s": "NOT_VERIFIED",
+        "manual_gui": "NOT_RUN",
+        "gate_promotion": false
       }
     },
     {
@@ -2605,5 +2706,15 @@
     "gate_promotion": false,
     "active_execution": null,
     "next": "R12_CH06_LOCAL_BACKTRACE_OR_VERIFIED_UPSTREAM_FIX_CH07_G03_G04_COMPONENT_REUSE_CH11_SAFETY_CH12_ABI_PROOF_53_JOIN"
+  },
+  "r12_component_safety_proof": {
+    "receipt": "W10_R12_CH07_HISTORICAL_COMPONENT_CH11_SAFETY_PROOF_RECEIPT.json",
+    "proof_targeted": 58,
+    "proof_remaining": 52,
+    "historical_ci_logs_reaccessed": 5,
+    "ch07_full_pick": "BLOCKED",
+    "ch11_safety": "PRIOR_SCOPED_OBSERVATION_REUSED_HOLD_FINAL",
+    "gate_promotion": false,
+    "next": "R12_CH06_VERIFIED_SHUTDOWN_FIX_CH11_GUI_PHYSICAL_SAFETY_CH12_ABI_CH13_CH14_PROOF_52_JOIN"
   }
 }

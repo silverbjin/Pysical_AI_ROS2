@@ -33,9 +33,10 @@
 | 8.2 (249~253쪽) | 축약 MJCF의 grid 정의 누락: 저장소의 완전한 hello_mujoco.xml 및 실제 run_mujoco.py 경로를 사용한다. | [8.2 가이드](Ch08/docs/LAB_8_2_GUIDE_KO.md). 기존 공 낙하 범위만 재사용. |
 | 8.3 (254~259쪽) | 3DOF 관측12/행동3, 실제 0.01s×10=0.10s(10Hz), ctrl/gear/실제 토크 구별. 전역 RNG 및 시각 표적 한계 보존. | [8.3 가이드](Ch08/docs/LAB_8_3_GUIDE_KO.md). API 범위와 성능 별도. |
 | 8.5 (268~272쪽) | 실제 calculate_reward: 거리1.0, 제어0.01, 변화량0.05, 접촉0.01, 보너스10, distance 실제 반환. 이전 누락 및 가짜 0.0 성능 이력 보존. | [8.5 가이드](Ch08/docs/LAB_8_5_GUIDE_KO.md). 신규 학습 없음. |
-
 | 7.4 (218~225쪽) | 실제 vision_basics, PointStamped의 원본 header 및 contour 면적(px²), validity Bool. BEST_EFFORT 손실 방지/HSV 조명 불변/최대 면적=최근접을 보장하지 않는다. | [7.4 가이드](Ch07/docs/LAB_7_4_GUIDE_KO.md). 정상 디코딩 프레임 validity 및 freshness 범위. |
 | 7.5 (226~232쪽) | 실제 PointStamped→/camera/target_3d_base; depth 누락 고정 0.5m 금지, 촬영 시각 TF 및 depth/K/프레임 검증. 관측 표면점과 물체 origin 구분. | [7.5 가이드](Ch07/docs/LAB_7_5_GUIDE_KO.md). 2mm 및 파지 성공 보장 없음. |
+
+| 11.1 (364~368쪽) | 교육 명령 적분과 Gazebo 관측 분리. 고정 slip_factor=0.9 및 0.2초 명령 expiry는 물리 슬립 추정·실제 정지시간 보증 아님. | [11.1 가이드](Ch11/docs/LAB_11_1_GUIDE_KO.md). 기존 BookQA 119 odom 실측 범위 재사용. |
 
 ## 검수 및 배포 한계
 

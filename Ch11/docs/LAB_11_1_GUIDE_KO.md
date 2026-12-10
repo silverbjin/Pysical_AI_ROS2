@@ -1,7 +1,7 @@
 # LAB 11.1 — 위치 추정·추측 항법
 
 ## 1. 목표와 핵심 개념
-교육용 명령 적분과 운영용 Gazebo 모델 관측 경로가 분리되어 있다. 구조 검토는 통과, WSL2/Gazebo 런타임 검증은 보류.
+교육용 명령 적분과 운영용 Gazebo 모델 관측 경로가 분리되어 있다. 교육용 명령 적분은 BookQA WSL2 실제 ROS 검수에서 범위 한정 통과했다. Gazebo 관측·SLAM 및 물리 안전정지는 별도 판정한다.
 
 데이터 흐름: 교육 데모: /demo/cmd_vel (Twist) → command_odometry_demo → /demo/odom (Odometry). 실제 시뮬레이션 추정: /simulation/odom → sim_odometry → /odom/raw → EKF → /odom. TF는 EKF가 odom → base_footprint 단독 발행.
 
@@ -31,7 +31,7 @@ ros2 topic echo /demo/odom
 ~~~
 
 ## 4. 기대 결과 및 판정
-정상 시 /demo/odom의 x 값이 명령 입력 동안 증가하고, 명령이 0.2초 이상 끊기면 보고 속도가 0으로 바뀐다. 적분 거리 = 실제 로봇 주행 거리라는 뜻은 아니다. 별도 실험에서는 SLAM_simulation.launch.py를 단독 실행하여 /simulation/odom과 /odom/raw를 비교한다.
+정상 시 /demo/odom의 x 값이 명령 입력 동안 증가하고, 마지막 명령 이후 0.2초를 초과하면 약 30Hz 타이머의 다음 계산에서 보고 속도가 0으로 바뀐다. slip_factor=0.9는 교육용 고정 계수이며 실측 슬립 보정이 아니다. 이 노드는 /demo/cmd_vel만 구독하고 TF를 발행하지 않는다. 적분 거리 = 실제 로봇 주행 거리라는 뜻은 아니다. 별도 실험에서는 SLAM_simulation.launch.py를 단독 실행하여 /simulation/odom과 /odom/raw를 비교한다.
 
 ## 5. 오류 진단
 토픽이 없으면 ros2 pkg executables my_quadruped_bot와 ros2 node info를 확인한다. 프레임/시간 문제가 있다면 다른 장의 install overlay, /clock, TF 발행자 수를 검사한다.
@@ -55,4 +55,4 @@ python3 -m unittest discover -s Ch11/tests -p test_localization_contract.py -v
 
 상세 구현 가이드 [CH11_LOCALIZATION_FIX_REPORT_KO.md](CH11_LOCALIZATION_FIX_REPORT_KO.md) · [절별 코드 리뷰](SECTION_11_1_REPORT_KO.md).
 
-이번 문서 작성 과정에서 실제 WSL2·Gazebo 실행을 새로 수행하지 않았으므로 결과 화면이나 성공 로그를 만들어내지 않았다.
+R06 기존 BookQA WSL2 실제 결과: 119개 odom, x 초기 0m, 최종 0.534590m, 마지막 publish 후 최초 보고속도 0 관측 0.230425초, 노드 RC0 및 소유 프로세스/graph 정리. 이는 명령 적분 데모의 범위 한정 실측이며 Gazebo 실제 이동거리 또는 0.2초 물리 정지 보증이 아니다. R10 실제 물리 정지 관측과 R11 복구 증거는 별도이며 통합 안전·수동 GUI·vendor RED 판정은 미완료다. R12에서 이 데모를 재실행하지 않았다.
