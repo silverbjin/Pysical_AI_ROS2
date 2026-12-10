@@ -24,6 +24,34 @@ export ROS_DOMAIN_ID=89
 
 `ros_env.sh`가 Python 패키지와 두 ROS overlay를 연결한다. 새 터미널마다 venv 활성화와 이 스크립트 source를 반복한다. `[ros]`는 NumPy 1.26.4를 사용한다. Ubuntu의 cv2 바이너리와 NumPy 2를 섞으면 import 과정에서 ABI 오류가 발생한다. 학습과 추론도 같은 NumPy 주버전을 사용한다. 다른 주버전에서 저장한 체크포인트는 원래 환경에서 실행하거나 다시 학습한다.
 
+### ROS 환경 사전 확인 (학습 환경과 분리)
+
+새 Bash 터미널을 사용하고 Ch12.1~12.7 학습용 venv를 그대로 ROS에 연결하지 않는다. ROS setup 및 ros_env.sh를 source할 때 검수 래퍼에 nounset(set -u)을 먼저 적용하지 않는다. AMENT_TRACE_SETUP_FILES 미설정 오류는 래퍼 초기화 문제일 수 있으며 그 자체가 ABI/DDS 실패는 아니다. 설치에 실패하면 활성 venv 및 실제 Python 경로를 먼저 확인한다.
+
+설치·overlay 구성 직후 아래 명령으로 NumPy 버전, ROS import 및 메모리 내부 이미지 메시지 변환을 각각 확인한다. cv_bridge는 별도 이미지 ABI 진단이며 PPO 48차원 추론의 성공 증거가 아니다. 필요한 ROS 이미지 패키지가 없다면 해당 진단은 미실행/의존성 미충족으로 기록한다.
+
+```bash
+python -m pip check
+python - <<'PY'
+import sys
+import numpy as np
+import rclpy
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2
+print(sys.executable, np.__version__, cv2.__version__)
+assert np.__version__ == '1.26.4'
+bridge = CvBridge()
+original = np.arange(12, dtype=np.uint8).reshape(2, 2, 3)
+msg = bridge.cv2_to_imgmsg(original, encoding='bgr8')
+assert isinstance(msg, Image)
+assert np.array_equal(original, bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8'))
+print('IMAGE_ABI_ROUNDTRIP_OK')
+PY
+```
+
+이 사전 확인은 실제 ROS Graph 전달, simulator, 안전 정지 또는 후속 실습 복구를 검증하지 않는다. 각각 아래 기존 통합 검증으로 판정한다. BookQA의 학습용 NumPy 2.5.5 환경은 별개이며, R07 ROS ABI 사전 검수는 setup 단계에서 중단되었다. 위 추가 명령의 BookQA 실제 실행은 아직 미검수다.
+
 ## 학습 번들 만들기
 
 ```bash
