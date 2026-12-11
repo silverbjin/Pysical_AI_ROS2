@@ -29,3 +29,9 @@ G07 original archive downloaded and ZIP + 23 internal hashes checked. Keep exact
 ## R14 G07 실제 원본 재회수 (2026-12-10)
 
 [Run 45763347165 / artifact 15090667475](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/45763347165/artifacts/15090667475)에서 실제 ZIP 2,272,024 bytes를 다운로드. SHA256 `c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d`, ZIP CRC 정상, 내부 23/23 재검증. source 21d4281f825ed23938a399377b29bad5252fde25. smoke receipt는 새 local training 2048 transitions, SMOKE_ONLY, checkpoint 45b2450e95d68d258c5d437b3a59d04c37a7d84f5b9ac9cb119c6c2d2002f2ce, manifest f019c67de3aad30e4b020538546fc10154aabf5fb3d5bbb0d453a7512cbbe7a9. ZIP 내 모델은 역직렬화/실행하지 않았다. API상 만료 예정 2026-12-26T05:44:14Z. 이 원본은 G07 모델 번들이며 별도 G09 Owner evidence.tar.gz (3,155,152 bytes)와 다르다. 독자 영구 취득 가능성 및 공개 배포 권리 HOLD; 권리 승인 전 public release/모델 재업로드 금지. 허용된 private 보존이 필요한 대상, 권리 확인 후 공식 독자 취득 경로 지정. 원본 없어도 권리 확인 없이 대체 모델을 배포하지 않는다.
+
+## R16 독자 취득 경로의 분리 판정 (2026-12-11)
+
+YOLO PT는 기존 publisher pin+hash의 직접 취득, ONNX는 독자 로컬 변환, COCO/scene은 각각 기존 fixture 및 source/notice 직접 취득을 사용한다. 다운로드 동의와 배포 조건 검토를 분리한다. G07은 같은 경로로 해결되지 않는다: owner-generated smoke artifact, exact 23/23 원본 및 11 payload 재사용 계약이며 2026-12-26T05:44:14Z 만료 예정인 Actions link는 영구 배포가 아니다. Ch12 vendor 19-file REUSE_MANIFEST.json license=OWNER_RELEASE_REVIEW_PENDING. 권리 승인 없이 public Release/재업로드/대체 checkpoint 생성·모델 역직렬화 금지.
+
+권리 승인 후보 범위: (1) 저자/출판사 권리자 확인 및 해당 원본 smoke ZIP의 독자 배포 허락/notice, (2) 승인된 원본만 지속 가능한 고정 asset ID/URL과 기존 SHA256으로 발행, (3) 권한 없는 일반 독자 입장에서 다운로드하고 ZIP 전체 및 11개 payload 재검증, (4) 출고본 guide와 기존 G09 bootstrap의 권리·hash 계약 연결. Ch12 기존 best_model bundle과 Ch14 final_model.zip은 서로 대체하지 않는다. A06 HOLD 유지. 현재 private 원본 보존 여부, 일반 독자 영구 취득 및 공개 권리는 확인되지 않았음. 신규 업로드/Release 없음.

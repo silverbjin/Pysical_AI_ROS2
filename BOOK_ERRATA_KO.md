@@ -1,4 +1,4 @@
-# 도서 실습 정오표 — Ch01~Ch14 (R14 인수 후보)
+# 도서 실습 정오표 — Ch01~Ch14 (R16 인수 후보)
 
 이 문서는 출판사 3교 교정본과 실제 저장소 사이에서 확인한 필수 기술 차이를 설명한다. 인수 후보 브랜치의 수정 사항이며 전체 W10 승인 및 독자 저장소 배포는 아직 완료되지 않았다. 원고 원본을 복제하지 않는다. 실습 명령은 링크의 가이드를 우선한다. 기존 성공 범위를 확장하거나 미검수 항목을 PASS로 표시하지 않는다.
 
@@ -48,6 +48,25 @@
 | 2.3 (43–47쪽) | 실제 0.5초/2Hz, Twist x=2.0 wz=1.0, Pose subscription과 정상 종료 경로. QoS depth10은 KEEP_LAST history 범위이며 지연 상한/안전 보증이 아니다. reliable 재전송·리소스 제한 때문에 publish가 항상 비차단·무손실인 것은 아니다. 가벼운 콜백은 부하를 줄이지 유실을 제거하지 않는다. 단순 토픽 순환은 폐루프 제어 알고리즘이 아니다. | [가이드](Ch02/docs/LAB_2_3_GUIDE_KO.md). 기존 실행 범위 유지. |
 | 2.7 (62–67쪽) | 실제 generate_launch_description 소문자 함수, ROS 2 Python 외 XML/YAML frontend도 존재. 실제 remap_test는 한쪽만 변경하여 의도 미동작, remap_fixed는 양쪽 이름 복구 및 구독자 포함. 토픽 이름 일치가 주파수 동기화는 아님. OnProcessStart는 준비 완료가 아니고 실제 spawn client는 5회×1초 discovery 및 응답 5초 제한을 둔다. | [가이드](Ch02/docs/LAB_2_7_GUIDE_KO.md). 기존 실행 범위 유지. |
 | 2.8 (67–70쪽) | 실제 String video_stream 1Hz BEST_EFFORT/KEEP_LAST1/VOLATILE과 subscriber reliability 비교. Reliable은 모든 메시지 전달·시간 보장 아님; BEST_EFFORT도 언제나 더 빠르다고 보장하지 않는다. KEEP_ALL은 middleware 리소스 제한 적용. Transient Local late join은 호환 durability와 history 필요. Deadline/liveliness 이벤트는 고장 원인·비상 정지를 자동 확정하지 않는다. AUTOMATIC liveliness는 각 메시지에 heartbeat 첨부라는 뜻이 아니며 이 실습은 해당 이벤트를 구현하지 않는다. | [가이드](Ch02/docs/LAB_2_8_GUIDE_KO.md). 기존 실행 범위 유지. |
+
+## R15–R16 추가 정오표
+
+| 원고 절 | 수정할 기술 사항 | 독자 실행 경로 |
+|---|---|---|
+| 3.1 (74–75쪽) | 1개 가동 관절/2링크 예시, 현재 관성 중심과 대각 값 사용. | [가이드](Ch03/docs/LAB_3_1_GUIDE_KO.md) |
+| 3.2 (76–79쪽) | 2개 가동 관절과 고정 EE, 링크 4개. RViz Fixed Frame은 물리 고정 아님. | [가이드](Ch03/docs/LAB_3_2_GUIDE_KO.md) |
+| 3.5 (87–89쪽) | 정적 URDF visual/collision 형상과 Xacro를 구분한다. | [가이드](Ch03/docs/LAB_3_5_GUIDE_KO.md) |
+| 3.7 (97–98쪽) | 원고 축약 LaunchDescription에 bridge 누락. 현재 전체 launch를 사용한다. | [가이드](Ch03/docs/LAB_3_7_GUIDE_KO.md) |
+| 3.8 (99–102쪽) | E1: 실제 ROS /joint1/cmd_pos, /joint2/cmd_pos. Gazebo /model/my_robot/joint1/cmd_pos 등; YAML ros/gz 이름 분리, 50Hz 설정. | [가이드](Ch03/docs/LAB_3_8_GUIDE_KO.md) |
+| 3.9 (103–106쪽) | E1: 현재 teleop publisher 경로 사용. Q 종료는 물리 정지/목표 취소 보장 아님. | [가이드](Ch03/docs/LAB_3_9_GUIDE_KO.md) |
+| 4.1 (108–111쪽) | 회전·병진 변환, map/odom 연속성 및 TF 단일 부모/보간 범위 구분. | [가이드](Ch04/docs/LAB_4_1_GUIDE_KO.md) |
+| 4.5 (125–129쪽) | Ch03 model 인자·실제 설치 파일·ParameterValue 사용. Mock JointState와 물리 상태 구분. | [가이드](Ch04/docs/LAB_4_5_GUIDE_KO.md) |
+| 4.6 (130–135쪽) | E1: 실제 empty 세계 joint_state remap, two_dof_arm.urdf.xacro/display.rviz. 관절 TF만으로 전체 base pose나 넘어짐을 동기화하지 않는다. | [가이드](Ch04/docs/LAB_4_6_GUIDE_KO.md) |
+| 5.1 (143–148쪽) | 기존 manipulation_basics 재사용. 4축 position 명령/position·velocity state, open_loop_control:true, 그리퍼는 미구동 설정. | [가이드](Ch05/docs/LAB_5_1_GUIDE_KO.md) |
+| 5.4 (157–162쪽) | effort는 미선언, 빈 velocity의 0.0 출력은 측정값 아님. joint 이름과 index, 0.5rad 단위. | [가이드](Ch05/docs/LAB_5_4_GUIDE_KO.md) |
+| 5.5 (162–167쪽) | E1: 패키지 루트 rviz/manipulation.rviz. 전체 pose/무지연 보장 없음. 늦은 description 수신 시 Transient Local 확인. | [가이드](Ch05/docs/LAB_5_5_GUIDE_KO.md) |
+| 5.6 (167–171쪽) | E1: 현재 50Hz ROS clock, 3초 시작 ramp/실측 오차 gate 유지, 원고 축약 wall-time 노드로 대체 금지. use_sim_time:=true. | [가이드](Ch05/docs/LAB_5_6_GUIDE_KO.md) |
+| 14.8 (가이드) | E1: Bash 줄 연결 역슬래시 4곳을 단일 문자로 교정. 기존 6개 파라미터 및 enabled=false 유지. 실제 ROS는 미실행. | [가이드](Ch14/docs/LAB_14_8_GUIDE_KO.md) |
 
 ## 검수 및 배포 한계
 

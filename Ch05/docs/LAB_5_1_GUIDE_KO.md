@@ -61,3 +61,7 @@ colcon test-result --verbose
 - 실행에 사용한 ROS/Gazebo 버전, 체크아웃 커밋, 빌드 성공/실패 및 종료코드, 사용 명령을 기록한다.
 - 예상 출력은 체크 조건이지 본 문서 작성자가 실제 관측했다는 뜻이 아니다. 오류 시 로그를 그대로 남기고 우회·추측으로 PASS 처리하지 않는다.
 - 5.1절 대응 리뷰: [SECTION_5_1_REPORT_KO.md](SECTION_5_1_REPORT_KO.md). 원고/구현 차이와 제한을 함께 읽는다.
+
+
+## 출판사 3교 정오표 — R16
+원고 146–148쪽의 패키지 생성·YAML·setup.py 축약은 새 예제를 작성하는 개념 설명이다. 현재 저장소에는 manipulation_basics와 세 console entry point가 이미 존재하므로 다시 생성하거나 덮어쓰지 않는다. 실제 arm_controller는 4개 관절 position command, position/velocity state, update_rate 100 Hz 설정, open_loop_control:true이다. 이 수치가 실제 제어 주기나 모든 하위 계층의 폐루프 동작을 보장하지 않는다. gripper_controller는 설정 예시이며 Ch05 URDF와 실제 spawner에 해당 관절/실행 경로가 없다. 실제 신호의 전달과 관절 관측은 5.2~5.6에서 구분한다.

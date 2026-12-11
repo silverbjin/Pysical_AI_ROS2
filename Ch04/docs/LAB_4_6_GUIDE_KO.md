@@ -73,3 +73,7 @@ RViz의 Fixed Frame은 `base_link`; Add → TF + RobotModel을 확인한다. Rob
 제출 자료: Gazebo·bridge 실행 로그, `gz topic -l`, `ros2 topic list -t`, `/clock`, `/joint_states`, `view_frames`, RViz 캡처. **합격은 관절 동기화까지만** 판정하고 전체 몸체 pose는 개선 과제로 남긴다.
 
 [4.6절 리뷰 보고서](SECTION_4_6_REPORT_KO.md)
+
+
+## 출판사 3교 정오표 — R16
+**필수 정오표(원고 131–135쪽):** 현재 Ch03의 모델과 RViz 파일명은 two_dof_arm.urdf.xacro / display.rviz이다. 기존 sim_sync.launch.py는 Gazebo `/world/empty/model/my_robot/joint_state`를 ROS `/joint_states`로 remap하고 `/model/my_robot/joint2/cmd_pos`를 ROS `/joint2/cmd_pos`로 연결한다. 원고 축약 `/joint_states` bridge 인자나 `<topic>joint_states</topic>` 추가로 원본 경로를 덮어쓰지 않는다. `empty`와 `my_first_world`는 별도 launch의 세계 이름이다. Gazebo 전체 base 자세는 현재 RSP 관절 TF만으로 전달되지 않으므로 Apply Force/Torque로 쓰러뜨린 화면 일치를 필수 성공 조건으로 삼지 않는다. 관절 명령–실측–TF 변화만 판단하고, 동일 시간 기준은 필요조건이지 무지연 보장은 아니다.

@@ -63,3 +63,7 @@ ros2 run rqt_plot rqt_plot
 - 실행에 사용한 ROS/Gazebo 버전, 체크아웃 커밋, 빌드 성공/실패 및 종료코드, 사용 명령을 기록한다.
 - 예상 출력은 체크 조건이지 본 문서 작성자가 실제 관측했다는 뜻이 아니다. 오류 시 로그를 그대로 남기고 우회·추측으로 PASS 처리하지 않는다.
 - 5.4절 대응 리뷰: [SECTION_5_4_REPORT_KO.md](SECTION_5_4_REPORT_KO.md). 원고/구현 차이와 제한을 함께 읽는다.
+
+
+## 출판사 3교 정오표 — R16
+원고 158–161쪽의 effort 출력은 예시이며 현재 Ch05 ros2_control 모델은 position/velocity state만 선언한다. JointState의 선택 배열은 비어 있을 수 있다. 실제 joint_listener는 이름으로 joint2 위치를 읽고 velocity가 비어 있으면 0.0을 표시하지만 이는 실제 속도 0 측정이 아니다. QoS 정수 10은 queue depth 설정이지 10Hz나 센서 Best Effort 보장이 아니다. 비정상 배열 길이 보호는 개선 과제로 남긴다. simple_controller는 2초마다 0↔0.5 rad joint2 목표를 1초 궤적으로 발행한다. 0.5는 도가 아니라 rad이며 실측 그래프와 목표 파형을 구분한다. rqt_plot은 name 배열을 먼저 확인하여 올바른 index를 선택한다.

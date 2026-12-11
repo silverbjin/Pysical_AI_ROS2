@@ -63,3 +63,7 @@ TF가 조회되지 않으면 robot_state_publisher, joint_state_broadcaster, 메
 - 실행에 사용한 ROS/Gazebo 버전, 체크아웃 커밋, 빌드 성공/실패 및 종료코드, 사용 명령을 기록한다.
 - 예상 출력은 체크 조건이지 본 문서 작성자가 실제 관측했다는 뜻이 아니다. 오류 시 로그를 그대로 남기고 우회·추측으로 PASS 처리하지 않는다.
 - 5.5절 대응 리뷰: [SECTION_5_5_REPORT_KO.md](SECTION_5_5_REPORT_KO.md). 원고/구현 차이와 제한을 함께 읽는다.
+
+
+## 출판사 3교 정오표 — R16
+**필수 정오표(원고 163–166쪽):** rviz/manipulation.rviz는 Python 모듈 내부가 아니라 Ch05/ros2_ws/src/manipulation_basics/rviz/manipulation.rviz이다. 현재 setup.py의 glob('rviz/*.rviz')와 Launch FindPackageShare가 이 경로를 사용한다. 이미 설치된 파일이 있으므로 중복 mkdir이나 기존 launch 덮어쓰기를 하지 않는다. 저장된 Fixed Frame은 base_link, RobotModel Topic은 /robot_description이며 현재 RViz 설정은 Volatile이다. 모델이 안 보일 경우 RobotModel Description Topic의 Durability를 Transient Local로 변경하여 늦게 연결된 구독자가 저장된 description을 수신할 수 있는지 확인한다. 전체 몸체·충돌/물체 pose 미러링 및 무지연 보장은 이 관절 TF 실습의 성공 조건이 아니다.

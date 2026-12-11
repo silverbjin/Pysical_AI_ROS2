@@ -14,3 +14,6 @@ R13 R03 Linux CI (48559876224)의 두 패키지 패치 성공 증거를 유지�
 
 ## 검수 범위
 원본/트리/patch 적용 가능성만 확인한다. R03 CI로 검증된 독립 두 패키지 overlay 빌드 계약과 패키지 버전, 실제 executable/library maps 확인 및 WSL2 motion/GUI/종료 회귀는 그대로 유지한다. 미승인 archive나 대체 코드 사용 금지. R14 실패, 기존 move_group SIGSEGV 및 Gazebo vendor RED 보존. 일반 독자에게 패치 설치를 필수화하거나 시스템 MoveIt 패키지를 교체하지 않는다.
+
+## R16 source-only CI 종료 (2026-12-11)
+Run 48681389343, job 149632865588, source baafe8571b7a7f527dac3fadc307f0e49d61244e, conclusion success. 공식 tar.gz 실제 약 7.7MiB, SHA256 05ef2aab39a163a455741e98b2c619d44d007d13e687450ce45e95390cd885fa. 두 패키지 49+140 files/tree exact, 두 blob exact, patch SHA256 및 git apply --check PASS. Artifact 16471921840 (1092 bytes), API digest sha256:6509329fcea0c69d15a01e4f637b192e0afb8e20b780822dcc89d811f062f504, job raw log independently reaccessed; archive bytes not independently rehashed. Source-only scope. Reader WSL2 network/overlay/physical regression still HOLD. No further duplicate source CI needed.

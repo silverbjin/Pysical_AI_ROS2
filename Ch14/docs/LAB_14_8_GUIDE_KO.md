@@ -49,10 +49,10 @@ source install/setup.bash
 두 터미널에서 동일 underlay/overlay/venv, ROS_DOMAIN_ID를 사용한다. 먼저 `ros2 run ch14_rl_deployment mujoco_bridge`로 물리를 실행한다. 다른 터미널에서 controller를 실행한다. 모델/계약은 위 원본 archive를 사용한다. 기본은 disabled; 실제 시뮬레이션만 명시적으로 enable한다. 다른 명령 발행 노드와 동시에 사용 금지.
 ```bash
 EXPORT=/absolute/extracted_g07/export
-ros2 run ch14_rl_deployment rl_controller --ros-args \\
-  -p use_sim_time:=true -p backend:=mujoco -p enabled:=false \\
-  -p onnx_path:="$EXPORT/quadruped_policy.onnx" \\
-  -p contract_path:="$EXPORT/policy_contract.json" \\
+ros2 run ch14_rl_deployment rl_controller --ros-args \
+  -p use_sim_time:=true -p backend:=mujoco -p enabled:=false \
+  -p onnx_path:="$EXPORT/quadruped_policy.onnx" \
+  -p contract_path:="$EXPORT/policy_contract.json" \
   -p contract_sha256:=1209b04f0d6f31d12249b7fd355ba4ed7d45789cfee8d94486d869608c48d168
 ```
 실제 명령 실습은 disabled 실행을 종료한 다음 동일 명령에서 enabled:=true로 재실행. /rl/controller_status, /rl/joint_targets, /joint_states, /simulation/odom을 별도로 관측한다. `ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.2}}'`는 관측 명령의 변화를 확인하기 위한 것이며 보행 거리 성공 판정 아님. 명령 발행 중단 후 .5 sim seconds에 관측 command가 0으로 돌아오는지 확인. 먼저 controller를 종료하고 이어 bridge를 종료한다. 
@@ -77,3 +77,7 @@ G08-D 실제 CI: 45799511462. Ch11/Ch12 exact source 9개는 vendor/ch11_g08/REU
 - 왜 50Hz와 ONNX parity가 안정적 보행을 보장하지 않는가? 짧은 SMOKE_ONLY policy의 물리 연결 확인과 학습 품질 평가의 목표가 다르다.
 
 G08 CPU T19 SCOPED_PASS; both normal physics engines, MuJoCo protection and synthetic reset. WSL2 L3/GPU/learned locomotion NOT_ACCEPTED or NOT_RUN as applicable. 기존 G01 및 전체 배포 HOLD 유지. 자세한 데이터 및 출처는 reports/G08_EXECUTION_REPORT_KO.md.
+
+
+## R16 독자 실행 명령 정오표
+8절 Bash 줄 연결 문자 4곳을 단일 역슬래시로 정정했다. 수정 전 bash -n은 통과했지만 실제 Bash 인수 fixture에서 역슬래시가 독립 인수로 전달되고 다음 줄 -p가 명령으로 실행되어 RC127이었다. 수정 후 모의 ros2 함수에 6개 파라미터가 온전히 전달되어 RC0이며 enabled:=false와 계약 SHA는 변경하지 않았다. 실제 ROS/물리 재실행은 NOT_RUN. 기존 G08/G09 성공 및 제약 범위를 유지한다.

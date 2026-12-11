@@ -72,3 +72,7 @@ ros2 run tf2_tools view_frames
 `xacro` 성공 로그, `git diff`(수정 필요 시), `/joint_states` 실제 출력, RViz 슬라이더 전후 캡처, `view_frames` 트리, 미해결 로그. 실습용 사본 외의 원본 파일을 변경하지 않는다.
 
 [리뷰 보고서](SECTION_4_5_REPORT_KO.md)
+
+
+## 출판사 3교 정오표 — R16
+원고 127–129쪽 축약 launch로 기존 파일을 덮어쓰지 않는다. 실제 Ch03 display.launch.py는 ParameterValue(Command(...), value_type=str)로 XML을 전달하며 model 인자와 설치된 display.rviz를 사용한다. 기본 모델은 정적 two_dof_arm.urdf, Xacro는 model:=two_dof_arm.urdf.xacro로 명시한다. JointState velocity/effort는 비어 있을 수 있으며 있는 배열은 name과 대응해야 한다. RSP는 가동 관절 상태가 없으면 동적 TF 갱신을 보장하지 않으며, 고정 TF는 별도로 존재할 수 있다. TF 파일명과 broadcaster 표시 문자열은 실제 view_frames 출력에 따른다. GUI는 mock이므로 물리 움직임과 구분한다.
