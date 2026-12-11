@@ -1,5 +1,7 @@
 # 13.7 Behavior Tree 미션 오케스트레이션 실습
 
+> **W10 독자 범위 정정 (2026-12-11):** 배터리 조건 FAILURE는 다음 가지 실행을 유발할 수 있고 자동 취소 보장 없음. 안전 중단 가지·cancel/settle·latch 우선. mock과 실제 정상/저전압/held-cancel 분리. Basic navigate/find/finish만 인정. 원고 인쇄쪽 467–472. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+
 이 실습은 기존 Go2+Piper의 Nav2 접근·RGB-D 관측·MoveIt 파지를 하나의 BT에서 지휘한다. 실제 기본 mission은 같은 engine에서 **이동→정착→새 관측→파지·lift·hold→권한 회수·정상 종료**다. 운반 귀환·기립·충전은 별도 모의 실습이다. 실제 배터리 센서·YOLO 일반 객체 인식·실기 검증으로 해석하지 않는다.
 
 ## 다운로드와 준비

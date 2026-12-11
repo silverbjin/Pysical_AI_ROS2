@@ -1,5 +1,7 @@
 # 13.5 저속 crawl·navigation 검증 실습
 
+> **W10 독자 범위 정정 (2026-12-11):** 범용 Nav2 설명과 실제 reuse gateway TwistStamped·fail-stop·정착 검증 구분. G1/G2 실패 실험은 역사 자료. 독자는 LAB_13_5_REUSE_GUIDE_KO.md 및 START_HERE_13_8_KO.md 우선. R5 및 Basic 범위를 확대하지 않는다. 원고 인쇄쪽 457–461. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+
 현재 문서는 Task8 검증 단계의 실습 가이드다. **G2 전체와 Nav2 종단 인수는 아직 미완료**다.
 하중 전환 부분 재설계는 [설계·검증 기록](SECTION_13_5_LOAD_TRANSFER_REDESIGN_KO.md)을 따른다.
 명시적 Gazebo G2만 수치 자식에서 선택발XY 고정·지지발XYZ 보정을 계산한다. 발별 벡터2mm/s·

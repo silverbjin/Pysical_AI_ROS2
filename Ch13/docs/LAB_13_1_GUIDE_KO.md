@@ -1,5 +1,7 @@
 # 13.1 단계별 통합 로봇 실습
 
+> **W10 독자 범위 정정 (2026-12-11):** 통합 구조는 설계 해설. 기존 ch13_robot_description/ch13_control MuJoCo fixture 및 Gazebo 실패를 분리. 독자 Basic은 START_HERE_13_8_KO.md 우선, 전체 MoveIt 파지 성공을 주장하지 않는다. 원고 인쇄쪽 439–442. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+
 ## 1. 무엇을 검증하는가
 
 이 실습은 교육용 primitive 모델의 결합, 관절·TF·명령 소유권과 두 물리 엔진의 실행을 검증한다. 제품 Go1의 정밀 CAD 모델이나 실제 하드웨어 보정값이 아니다. 팔 장착은 `base_link → arm_mount`, 위치 `(-0.10, 0, 0.095)m`, 회전 `(0,0,0)rad`다. +X 전방, +Y 좌측, +Z 상방을 사용한다.

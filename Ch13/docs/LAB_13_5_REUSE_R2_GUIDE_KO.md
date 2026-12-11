@@ -1,5 +1,7 @@
 # R2 최소 연결 실행 가이드
 
+> **W10 독자 범위 정정 (2026-12-11):** 저자 Windows 절대경로를 현재 Git checkout root로 변경. R2는 지원 자료이며 독립 필수 실제 실행으로 중복 집계하지 않는다. 원고 인쇄쪽 457–461 (연계). 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+
 현재 PC의 고정 A checkout·격리 venv·Jazzy를 사용하는 R2 기술 검증 실습이다. Ch05–12 빌드는 필요 없다. 새 컴퓨터용 배포/자산 설치 절차는 R5에서 정리한다.
 
 ## 실행 흐름
@@ -13,7 +15,7 @@
 Ubuntu-24.04 WSL shell의 현재 경로 예:
 
 ```bash
-reuse_repo=/mnt/c/Users/Jinho/.codex/.chatgpt-projects/g-p-6ad1e56cf8f881919fe23e1ab94d2855/work/Pysical_AI_ROS2_reuse
+reuse_repo="$(git rev-parse --show-toplevel)"
 bash "$reuse_repo/Ch13/scripts/reuse_13_5/build_r2.sh"
 reuse_run=$(python3 -c 'import uuid; print(uuid.uuid4())')
 reuse_evidence="$reuse_repo/Ch13/evidence/section_13_5_reuse/$reuse_run"

@@ -109,3 +109,53 @@
 - 3교 인쇄면 237–244쪽: 제목을 「인식 기반 조작 파이프라인 설계와 계획 검증」으로 변경. 기존 전체 자동 집기/이동/배치 완료 표현을 삭제하고 아래 문안으로 대체할 것을 요청한다. 본문 상태 머신은 심화 설계 예시로, 실제 구현된 Basic은 RGB-D→3D→G01→MoveIt plan_only에서 종료한다. 7.6 독립 그리퍼 개폐는 실제 검수된 별도 실습이다.
 - 대체 문안: 본 절은 인식된 목표의 좌표와 시각을 검증하고 MoveIt으로 pregrasp·approach·grasp 후보를 각각 계획한다. 계획 성공은 실제 팔이나 물체 이동을 보증하지 않는다. 별도 그리퍼 실습에서는 두 손가락 관절의 Action 결과와 피드백을 확인한다. 자동 파지·운반·배치는 심화 프로젝트이며 현재 물리 통합은 미완성이다. 물체 접촉·관절 제한·충돌·정지·실패 복구 기준을 충족한 경우에만 실제 조작 성공으로 판정한다.
 - 원고의 move_arm/로그만 남기는 named target/단일 gripper_joint/sleep 예시는 실행 성공 예제로 배포하지 않는다. 실제 코드와 가이드는 Ch07 Basic 경로를 참조한다. 기존 충돌·기구학 실패를 해설로 보존한다. 실제 출판사 조판 수정 확인은 별도 HOLD이며 원본 PDF 자체를 수정하지 않았다.
+
+
+## W10 R21 — 잔여 15개 행 집중 교정 (2026-12-11)
+
+### Ch09/9.3 — 인쇄쪽 294–296
+실제 thigh/calf 길이 .25m, 질량 .70/.50kg, 관성 원점 z=-.05m와 충돌 중심 z=-.125m를 구분한다. 균일 밀도 및 물리적 완벽성은 보장하지 않는다.
+
+### Ch09/9.6 — 인쇄쪽 305–310
+실제 hip=0, thigh=-.6, calf=+1.2rad, 10Hz. 최초 12관절 실측 후 6초 smoothstep. hip P/D/I=20/1/.1, thigh·calf=70/2/.1. 본문 PD/부호/100Hz 설명 정정.
+
+### Ch09/9.7 — 인쇄쪽 310–314
+ROS cmd_pos에는 /0/이 없고 Gazebo 쪽에만 있다. sine 중심 -.6, 진폭 .3rad, 요청 100Hz. JointState 이름으로 대응, stand_up 동시 실행 금지.
+
+### Ch09/9.8 — 인쇄쪽 315–318
+현재 9.5 기본 launch use_sim_time=True. base_footprint 및 실제 관절 이름·축을 확인한다. R20 12관절/4 foot TF 증거만 인정, 외란·동적 미끄럼 미검수.
+
+### Ch10/10.5 — 인쇄쪽 342–346 (집중)
+본문 미정의 변수와 문자열 R 판정(RL 포함), IK 실패 임의 자세 적용은 개념 예시. 실제 trot_controllerFSM, G08 프로파일 gait_period .8, step_height .07, crouch .06, x_bias .15 및 저속 .05m/s부터 확인.
+
+### Ch10/10.6 — 인쇄쪽 346–353
+위상표와 실제 중립 자세 전환을 구분. /set_gait my_robot_interfaces/srv/SetGait 요청 및 실제 적용 상태 확인. pace/bound/crawl 독립 동적 성능 미검수.
+
+### Ch10/10.7 — 인쇄쪽 353–359
+본문 문자열 인덱싱 및 /joint_commands JointState 예시는 실제 계약 아님. quadruped_controller_ros2 50Hz, 12 Float64 cmd_pos, .5초 명령 만료 및 파라미터 검증. 명령 적분 odom은 실측 이동과 다르다.
+
+### Ch10/10.8 — 인쇄쪽 359–361
+bridge 12 Float64 계약과 G08 프로파일 사용. 무명령 STAND와 제자리 보행 구분. .5m/s 고속·10/50N 외란 성공 보장하지 않으며 기존 FAIL/HOLD/NOT_RUN 유지.
+
+### Ch13/13.1 — 인쇄쪽 439–442
+통합 구조는 설계 해설. 기존 ch13_robot_description/ch13_control MuJoCo fixture 및 Gazebo 실패를 분리. 독자 Basic은 START_HERE_13_8_KO.md 우선, 전체 MoveIt 파지 성공을 주장하지 않는다.
+
+### Ch13/13.5 — 인쇄쪽 457–461
+범용 Nav2 설명과 실제 reuse gateway TwistStamped·fail-stop·정착 검증 구분. G1/G2 실패 실험은 역사 자료. 독자는 LAB_13_5_REUSE_GUIDE_KO.md 및 START_HERE_13_8_KO.md 우선. R5 및 Basic 범위를 확대하지 않는다.
+
+### Ch13/13.6 — 인쇄쪽 462–467
+MoveItPy plan().execute()는 개념 예시. 실제 GetMotionPlan/GetCartesianPath, fraction=1 및 trajectory 검증 사용. collision padding 0 또는 ACM 무조건 해제 금지. M4 20g lift>=9cm, hold>=2sim s, 상대편차<=2cm, 접촉>=90%는 과거 해당 scope만 인정. Basic은 MoveIt 미실행.
+
+### Ch13/13.7 — 인쇄쪽 467–472
+배터리 조건 FAILURE는 다음 가지 실행을 유발할 수 있고 자동 취소 보장 없음. 안전 중단 가지·cancel/settle·latch 우선. mock과 실제 정상/저전압/held-cancel 분리. Basic navigate/find/finish만 인정.
+
+### Ch13/support/LAB_13_5_REUSE_GUIDE_KO.md — 인쇄쪽 457–461 (연계)
+upstream 94개 고정 해시와 verify-only 사용. 최신 START_HERE 우선, 반복 빌드 불필요. 예전 feature branch/저자 경로는 역사 기록.
+
+### Ch13/support/LAB_13_5_REUSE_R2_GUIDE_KO.md — 인쇄쪽 457–461 (연계)
+저자 Windows 절대경로를 현재 Git checkout root로 변경. R2는 지원 자료이며 독립 필수 실제 실행으로 중복 집계하지 않는다.
+
+### Ch13/support/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md — 인쇄쪽 472–475 (연계)
+전체 미션·지표는 과거 개발 범위. 독자 Basic은 START_HERE_13_8_KO.md 우선. 10/10은 검사 항목이지 독립 미션 성공 10회가 아니다. 과거 actuator/lease 재생 금지.
+
+PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증 및 출판사 교정본 실반영은 미확인이다. 지원 문서 3개는 관련 본문과 독자 명령 계약만 대조한다.

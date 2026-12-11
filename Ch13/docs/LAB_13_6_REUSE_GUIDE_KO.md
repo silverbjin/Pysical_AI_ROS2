@@ -1,5 +1,7 @@
 # 13.6 Go2+Piper 정밀 조작 실습
 
+> **W10 독자 범위 정정 (2026-12-11):** MoveItPy plan().execute()는 개념 예시. 실제 GetMotionPlan/GetCartesianPath, fraction=1 및 trajectory 검증 사용. collision padding 0 또는 ACM 무조건 해제 금지. M4 20g lift>=9cm, hold>=2sim s, 상대편차<=2cm, 접촉>=90%는 과거 해당 scope만 인정. Basic은 MoveIt 미실행. 원고 인쇄쪽 462–467. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+
 최신 실행 소스는 v14다. 입력 손실은 수정된 정식 판정기로 새 실행 PASS를 확인했다. 정상 pick과 다른15개 대표 인수는 v13 이력이며 v14 전체 matrix를 반복한 것으로 해석하지 않는다. [정식 수정 결과](SECTION_13_6_RAW_LOSS_FORMAL_FIX_REPORT_KO.md)를 함께 확인한다. 실제 인수 판정·대표 UUID·제한은 [최종 보고서](SECTION_13_6_REUSE_REPORT_KO.md)를 함께 확인한다.
 
 
