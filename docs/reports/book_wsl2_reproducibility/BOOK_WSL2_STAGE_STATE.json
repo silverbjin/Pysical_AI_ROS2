@@ -5,8 +5,8 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R25_CH13_BOOKQA_FIXED_SOURCE_STAGED_APT_OS_AUTH_REQUIRED",
-  "next": "R25_CH13_BOOKQA_MINIMUM_APT_CONFIRMATION_THEN_FIXED_UNDERLAY_BUILD_AND_CURRENT_SMOKE",
+  "status": "W10_R25_CH13_BOOKQA_FIXED_UNDERLAY_AND_CURRENT_BUILD_ACTIVE",
+  "next": "R25_CH13_BOOKQA_BUILD_TERMINAL_JOIN_THEN_REPRESENTATIVE_CURRENT_SMOKE",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -344,7 +344,8 @@
     "R25_CH06_NEW_OVERLAY_ACTUAL_MOTION_R01_R02_AND_RECOVERY_TERMINALS_JOINED_RAW_FAIL_PRESERVED",
     "R25_CH13_BOOKQA_APT_ADMISSION_DENIED_OWNER_EXISTING_PREREQUISITES_READONLY_CONFIRMED",
     "R25_CH13_BOOKQA_FIXED_SOURCE_AND_UPSTREAM_ACTUAL_STAGE_PASS",
-    "R25_CH13_EXACT_SIX_PACKAGE_APT_SIMULATION_AND_COLCON_IMPORTS_PASS"
+    "R25_CH13_EXACT_SIX_PACKAGE_APT_SIMULATION_AND_COLCON_IMPORTS_PASS",
+    "R25_CH13_BOOKQA_SIX_APT_PACKAGES_ACTUAL_VERIFIED_AND_UPSTREAM_ROSDEP_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -6343,7 +6344,14 @@
     "job_id": "job_555c25a86b15",
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
-  "active_execution": null,
+  "active_execution": {
+    "job_id": "job_053b800bbdc8",
+    "stage": "R25_CH13_BOOKQA_FIXED_UPSTREAM_AND_SIX_PACKAGE_BUILD",
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "timeout_s": 1200,
+    "status": "RUNNING_AT_SUBMISSION",
+    "scope": "official pinned upstream and six current legacy packages; sequential build, no simulation; single ament_python rosdep mapping exception after actual imports, no global change"
+  },
   "w09_proof_access_setup": {
     "receipt": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_RECEIPT.json",
     "report": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_KO.md",
@@ -9268,5 +9276,21 @@
     "new_runtime_runs": 0,
     "new_ci_runs": 0,
     "gate_promotion": false
+  },
+  "r25_ch13_bookqa_installed_confirmation": {
+    "owner_reported": true,
+    "actual_dpkg": {
+      "libglfw3": "3.3.10-1build1",
+      "libglfw3-dev": "3.3.10-1build1",
+      "python3-pip": "24.0+dfsg-1ubuntu1.3",
+      "python3-wheel": "0.42.0-2",
+      "ros-jazzy-mujoco-ros2-control-msgs": "0.1.4-1noble.20261105.061605",
+      "ros-jazzy-mujoco-vendor": "0.1.2-1noble.20261106.001359"
+    },
+    "upstream_rosdep": "ALL_SATISFIED_RC0",
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
+    "workspace": "/home/bookqa/bookqa-r25-ch13.Btq8KN7Z",
+    "sudo_change_by_agent": false
   }
 }
