@@ -5,7 +5,7 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R22_FIRST_REQUIRED_SCOPE_AUDIT_COMPLETE_EXTERNAL_CONFIRMATION_AND_EVIDENCE_HOLD",
+  "status": "W10_R22_OWNER_LOCAL_G07_RETENTION_PASS_RIGHTS_PUBLISHER_REQUIRED_EVIDENCE_HOLD",
   "next": "W10_R22_REQUIRED_SCOPE_EVIDENCE_JOIN_AND_EXTERNAL_CONFIRMATION",
   "inventory": {
     "verified": 110,
@@ -329,7 +329,8 @@
     "R22_CH13_2_3_4_HISTORICAL_TERMINAL_SUMMARY_AND_GUIDE_REVIEW",
     "R22_RECONNECT_CONFIRMED_POLICY_EMPTY",
     "R22_CH13_2_THREE_HISTORICAL_RESULT_JSON_AND_13_3_LEGACY_TERMINALS_REJOIN",
-    "R22_SECOND_AGENT_RECONNECT_POLICY_EMPTY_AND_CH13_8_PATH_LAUNCH_DELTA_STATIC_REVIEW"
+    "R22_SECOND_AGENT_RECONNECT_POLICY_EMPTY_AND_CH13_8_PATH_LAUNCH_DELTA_STATIC_REVIEW",
+    "R22_G07_OWNER_REPORTED_TWO_EXACT_ORIGINAL_LOCAL_HASH_MATCHES"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -8671,5 +8672,65 @@
     "gate_promotion": false,
     "owner_acceptance": false,
     "next": "W10_R22_REQUIRED_SCOPE_EVIDENCE_JOIN_AND_EXTERNAL_CONFIRMATION"
+  },
+  "r22_g07_owner_retention": {
+    "kind": "W10_R22_G07_OWNER_REPORTED_LOCAL_HASH_MATCH_NOT_DISTRIBUTION_APPROVAL",
+    "date_kst": "2026-12-11",
+    "source_pin": "85a614009e1aac57b7d53d31e4394903d290348d",
+    "artifact": {
+      "run": 45763347165,
+      "id": 15090667475,
+      "bytes": 2272024,
+      "sha256": "c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d",
+      "expires_utc": "2026-12-26T05:44:14Z"
+    },
+    "evidence": {
+      "method": "owner supplied actual PowerShell Get-FileHash SHA256 output",
+      "directory": "Downloads",
+      "files": [
+        {
+          "name": "ch14-g07-evidence.zip",
+          "bytes": 2272024,
+          "sha256": "c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d",
+          "status": "PASS"
+        },
+        {
+          "name": "CH14_G07_ORIGINAL_SMOKE_EVIDENCE.zip",
+          "bytes": 2272024,
+          "sha256": "c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d",
+          "status": "PASS"
+        }
+      ],
+      "terminal": "G07_ORIGINAL_RETENTION_PASS",
+      "matched": 2,
+      "prior_archive_integrity": "R21 CRC and 23/23 member hashes reused",
+      "independent_remote_rehash": false
+    },
+    "decision": {
+      "owner_local_retention": "PASS_OWNER_REPORTED_EXACT_HASH_MATCH",
+      "independent_backup": "NOT_VERIFIED_SAME_DIRECTORY",
+      "sentinelx_policy": "PRIOR_PATH_NOT_ALLOWED_PRESERVED; no repeat needed for this scope",
+      "public_distribution": "HOLD",
+      "reader_persistent_acquisition": "HOLD",
+      "A06": "LOCAL_RETENTION_PASS_OWNER_REPORTED; RIGHTS_AND_READER_ACQUISITION_HOLD",
+      "owner_final_acceptance": false
+    },
+    "new_runtime_runs": 0,
+    "new_ci_runs": 0,
+    "new_paid_resources": 0,
+    "next": "W10_R22_REQUIRED_SCOPE_EVIDENCE_JOIN_AND_EXTERNAL_CONFIRMATION",
+    "receipt_commit": "9e3edccc71dfc0d2577961e8d77b7f34e43fe15c",
+    "receipt_blob": "a8caeca544e4d5fdbe4e18204bb53f87010b08a5",
+    "route_manifest_commit": "ab7e605e2ea8f518bca5e8583a4ac566a2293057"
+  },
+  "r22_current_gate_status": {
+    "A01": "HOLD_OTHER_REQUIRED_SCOPE; CH07_BASIC_ACTUAL_PASS",
+    "A02": "TARGETED_110_OF_110_COMPLETE; PUBLISHER_CORRECTION_CONFIRMATION_HOLD",
+    "A03": "G07_RAW_23_OF_23_VERIFIED; REMAINING_REQUIRED_EVIDENCE_AUDIT_HOLD",
+    "A04": "HOLD_REPRESENTATIVE_OWNER_GUI_AND_RECOVERY_AS_REQUIRED",
+    "A05": "PRESERVED_NOT_FINAL_AUDIT",
+    "A06": "LOCAL_RETENTION_PASS_OWNER_REPORTED; RIGHTS_AND_READER_ACQUISITION_HOLD",
+    "A07": "BOOKQA_SCOPED_NEW_PATHS_PASS; FULL_READER_HOLD",
+    "A08": "NOT_RUN_OWNER_ACCEPTANCE_NOT_GRANTED"
   }
 }
