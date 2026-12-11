@@ -1,0 +1,69 @@
+name: Book WSL2 R18 Ch06 clock QoS causal fixture
+on:
+  push:
+    branches:
+      - 'feat/book-ch01-ch14-wsl2-reproducibility'
+    paths:
+      - '.github/workflows/book-wsl2-r18-ch06-clock-qos.yml'
+      - 'ci/ch06_r18_clock_qos/**'
+      - 'ci/patches/moveit2-2.12.4-r18-clock-init-candidate.patch'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  causal-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci/ch06_r18_clock_qos
+            ci/ch06_r16_stage_upstream.py
+            ci/patches
+          sparse-checkout-cone-mode: false
+      - name: Exact upstream patch context
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source_sha.txt
+          curl --proto '=https' --proto-redir '=https' -fL --connect-timeout 15 --max-time 120 'https://codeload.github.com/moveit/moveit2/tar.gz/1ade0e9dcf50dbbbc3a984b995c786cf12736235' -o "$RUNNER_TEMP/moveit2.tar.gz"
+          python3 ci/ch06_r16_stage_upstream.py --archive "$RUNNER_TEMP/moveit2.tar.gz" --output "$RUNNER_TEMP/ch06-source" | tee evidence/source_receipt.json
+          (cd "$RUNNER_TEMP/ch06-source"; git init -q; git apply "$GITHUB_WORKSPACE/ci/patches/moveit2-2.12.4-pr3996.patch"; git apply --check "$GITHUB_WORKSPACE/ci/patches/moveit2-2.12.4-r18-clock-init-candidate.patch")
+          sha256sum ci/patches/moveit2-2.12.4-r18-clock-init-candidate.patch > evidence/candidate_sha256.txt
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run focused real rclcpp RED and GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE='ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f'
+          docker pull "$IMAGE"
+          timeout --signal=TERM --kill-after=10s 420s docker run --rm --pull=never -v "$PWD":/work -w /work "$IMAGE" bash -ec '
+            set +u; source /opt/ros/jazzy/setup.bash; set -u
+            dpkg-query -W ros-jazzy-rclcpp | tee /work/evidence/rclcpp_version.txt
+            grep -q "28\.1\.23-" /work/evidence/rclcpp_version.txt
+            cmake -S ci/ch06_r18_clock_qos -B /tmp/clock-fixture
+            cmake --build /tmp/clock-fixture -j2
+            export ROS_DOMAIN_ID=173 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+            /tmp/clock-fixture/clock_qos_fixture late
+            /tmp/clock-fixture/clock_qos_fixture early
+          ' 2>&1 | tee evidence/fixture.log
+          grep -q LATE_CLOCK_QOS_REJECTION_REPRODUCED evidence/fixture.log
+          grep -q EARLY_CLOCK_42S_AND_PARAMETER_FILTER_PRESERVED evidence/fixture.log
+          echo 'RCLCPP_CAUSAL_FIXTURE_ONLY; PATCHED_MOVEITPY_AND_WSL2_NOT_RUN' > evidence/terminal.txt
+      - name: Evidence digest
+        if: always()
+        run: |
+          if test -d evidence; then (cd evidence; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS); fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch06-r18-clock-qos
+          path: evidence/
+          retention-days: 14

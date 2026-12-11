@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(ch06_r18_clock_qos_fixture LANGUAGES CXX)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rosgraph_msgs REQUIRED)
+add_executable(clock_qos_fixture clock_qos_fixture.cpp)
+target_compile_features(clock_qos_fixture PRIVATE cxx_std_17)
+ament_target_dependencies(clock_qos_fixture rclcpp rosgraph_msgs)

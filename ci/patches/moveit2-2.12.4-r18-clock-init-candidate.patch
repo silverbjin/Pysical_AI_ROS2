@@ -1,0 +1,23 @@
+diff --git a/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp b/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp
+--- a/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp
++++ b/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp
+@@ -167,12 +167,18 @@ void TrajectoryExecutionManager::initialize()
+         rclcpp::NodeOptions opt;
+         opt.allow_undeclared_parameters(true);
+         opt.automatically_declare_parameters_from_overrides(true);
++        // Initialize TimeSource before installing the trajectory parameter callback.
++        // Late use_sim_time events can otherwise declare /clock QoS parameters.
++        opt.append_parameter_override("use_sim_time", node_->get_parameter("use_sim_time").as_bool());
+         controller_mgr_node_ =
+             std::make_shared<rclcpp::Node>("moveit_simple_controller_manager", node_->get_namespace(), opt);
+ 
+         auto all_params = node_->get_node_parameters_interface()->get_parameter_overrides();
+         for (const auto& param : all_params)
+-          controller_mgr_node_->set_parameter(rclcpp::Parameter(param.first, param.second));
++        {
++          if (param.first != "use_sim_time")
++            controller_mgr_node_->set_parameter(rclcpp::Parameter(param.first, param.second));
++        }
+ 
+         controller_manager_ = controller_manager_loader_->createUniqueInstance(controller);
+         controller_manager_->initialize(controller_mgr_node_);
