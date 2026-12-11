@@ -144,3 +144,27 @@ ros2 launch my_robot_moveit_config Gazebo_moveit.launch.py use_sim_time:=true
 ~~~
 
 추가 터미널도 동일한 순서로 ROS → 후보 overlay → Ch06 overlay를 source한다. GUI의 RViz를 먼저 닫고 MoveGroup/launch를 종료한다. 강제 전역 kill이나 실물 로봇에서는 적용하지 않는다. 일반 소스 설치를 복구하려면 새 터미널에서 후보 overlay를 source하지 않는다. 기존 설치를 삭제하지 않는다.
+
+### 실제 계획·동작 및 정상 종료 — 후보 overlay가 검증된 경우
+
+시뮬레이션 전용의 별도 ROS domain과 Gazebo partition을 터미널 A/B에서 **동일하게** 설정한다. 다른 ROS/실물 로봇 그래프와 연결하지 않는다. A에서 위 launch를 실행하기 전에 다음 환경을 설정하고, B도 같은 값을 사용한다.
+
+~~~bash
+export ROS_DOMAIN_ID=69 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST GZ_PARTITION=ch06_reader_lab
+~~~
+
+B에서 앞의 GazeboSimSystem/active controllers/clock/joint_states 확인을 완료한 뒤, 새 증거 폴더에서 실제 MoveItPy 계획을 실행한다. 이전 direct controller probe는 별도 단계이며 동시에 실행하지 않는다.
+
+~~~bash
+cd ~/Pysical_AI_ROS2  # 실제 clone 경로
+OUT=$(mktemp -d "$HOME/ch06-reader-motion.XXXXXX")
+CH06_66_GAZEBO_VERIFIED=1 CH06_66_NORMAL_EXIT=1 \\
+  CH06_66_EXPECTED_OVERLAY="$HOME/ch06-moveit-overlay/install" \\
+  CH06_66_MOVEIT_RECEIPT="$OUT/motion.json" \\
+  python3 ci/ch06_66_moveit_gazebo_probe.py
+rc=$?
+printf 'exit=%s\\n' "$rc"
+python3 -m json.tool "$OUT/motion.json"
+~~~
+
+정상 종료 코드 0과 실제 execution SUCCEEDED, 최대 오차 0.06rad 이하를 모두 확인한다. JSON의 PENDING_PROCESS_EXIT_VERIFICATION은 **프로세스 종료 전 저장한 상태**이며 종료 코드를 별도로 확인해야 한다. 이전 CI의 execv 종료 경로와 구별한다. RViz 먼저 닫고 launch를 Ctrl+C로 종료하여 실제 그래프가 비어 있는지 확인한다.

@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 import rclpy
 import xacro
@@ -43,6 +44,28 @@ def main():
         print("CH06_66_GAZEBO_HARDWARE_PREFLIGHT_REQUIRED", flush=True)
         return 2
 
+    # The reader path uses the tested isolated overlay and normal teardown.
+    # The historical CI path remains unchanged for evidence compatibility.
+    normal_exit = os.environ.get("CH06_66_NORMAL_EXIT") == "1"
+    expected_overlay = None
+    if normal_exit:
+        expected = os.environ.get("CH06_66_EXPECTED_OVERLAY")
+        if not expected:
+            raise RuntimeError("CH06_66_EXPECTED_OVERLAY_REQUIRED")
+        expected_overlay = Path(expected).resolve(strict=True)
+        for pkg in ("moveit_ros_planning", "moveit_ros_move_group"):
+            prefix = subprocess.check_output(["ros2", "pkg", "prefix", pkg],
+                                             text=True, timeout=8).strip()
+            if Path(prefix).resolve() != expected_overlay:
+                raise RuntimeError("CH06_66_OVERLAY_PREFIX_MISMATCH")
+        hardware = subprocess.check_output(
+            ["ros2", "control", "list_hardware_components", "-c", "/controller_manager"],
+            text=True, timeout=8)
+        if (hardware.count("Hardware Component ") != 1
+                or "name: GazeboSimSystem" not in hardware
+                or "label=active" not in hardware or "FakeSystem" in hardware):
+            raise RuntimeError("CH06_66_SIMULATION_HARDWARE_REQUIRED")
+
     # Both Python observer and MoveItCpp get the same advancing /clock.
     rclpy.init(args=["--ros-args", "-p", "use_sim_time:=true"])
     robot = None
@@ -59,6 +82,15 @@ def main():
         )
         # This code path is accepted as a MoveItPy named-state implementation
         # in #133; here its execution target is verified actual GazeboSimSystem.
+        if normal_exit:
+            maps = Path("/proc/self/maps").read_text()
+            libs = [line.split()[-1] for line in maps.splitlines()
+                    if "libmoveit_trajectory_execution_manager.so" in line]
+            if not libs or not all(Path(p).resolve().is_relative_to(expected_overlay) for p in libs):
+                raise RuntimeError("CH06_66_PATCHED_LIBRARY_NOT_LOADED")
+            receipt_path = Path(os.environ["CH06_66_MOVEIT_RECEIPT"])
+            receipt_path.parent.mkdir(parents=True, exist_ok=True)
+            (receipt_path.parent / "moveitpy_maps.txt").write_text(maps)
         errors = run_named_ready(robot, observer)
         max_error = max(errors.values())
         if max_error > 0.06 or len(errors) != len(ARM_JOINTS):
@@ -84,7 +116,8 @@ def main():
             "max_joint_error_rad": max_error,
             "controller_hardware": "REQUIRES_INDEPENDENT_GAZEBO_PLUGIN_PREFLIGHT",
             "controller_only_previous_case": "NOT_RERUN_CI_43346594160",
-            "moveitpy_destructor": "NOT_RUN_UPSTREAM_MOVEIT2_3721",
+            "moveitpy_destructor": ("PENDING_PROCESS_EXIT_VERIFICATION" if normal_exit
+                                    else "NOT_RUN_UPSTREAM_MOVEIT2_3721"),
             "rviz_gui": "NOT_RUN",
             "real_hardware": "NOT_RUN",
             "gripper": "NOT_RUN",
@@ -98,7 +131,8 @@ def main():
             os.fsync(handle.fileno())
         os.replace(temp, receipt)
         print("CH06_66_MOVEIT_TO_GAZEBO_SCOPED_PASS", flush=True)
-        print("CH06_66_UPSTREAM_3721_TEARDOWN_NOT_RUN_AFTER_GAZEBO_VERIFIED_PASS",
+        print(("CH06_66_NORMAL_DESTRUCTOR_ATTEMPT" if normal_exit else
+               "CH06_66_UPSTREAM_3721_TEARDOWN_NOT_RUN_AFTER_GAZEBO_VERIFIED_PASS"),
               flush=True)
         observer.destroy_node()
         observer = None
@@ -106,6 +140,8 @@ def main():
             rclpy.shutdown()
         sys.stdout.flush()
         sys.stderr.flush()
+        if normal_exit:
+            return 0
         # ONLY CI-verified simulation Gazebo hardware, evidence already saved.
         # Do not run this mock-style workaround on actual robot hardware.
         os.execv("/usr/bin/true", ["true"])
