@@ -328,7 +328,8 @@
     "R22_OWNER_READONLY_PERMISSION_OFFICIAL_ACCESS_HELP_RECHECK",
     "R22_CH13_2_3_4_HISTORICAL_TERMINAL_SUMMARY_AND_GUIDE_REVIEW",
     "R22_RECONNECT_CONFIRMED_POLICY_EMPTY",
-    "R22_CH13_2_THREE_HISTORICAL_RESULT_JSON_AND_13_3_LEGACY_TERMINALS_REJOIN"
+    "R22_CH13_2_THREE_HISTORICAL_RESULT_JSON_AND_13_3_LEGACY_TERMINALS_REJOIN",
+    "R22_SECOND_AGENT_RECONNECT_POLICY_EMPTY_AND_CH13_8_PATH_LAUNCH_DELTA_STATIC_REVIEW"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -8624,6 +8625,46 @@
       "historical_native": "PASS 22/22",
       "scope": "historical snapshot/EGL and Gazebo only",
       "compare_old_pin": "1095 commits ahead; 300 file output cap, no complete identity conclusion"
+    },
+    "new_runtime_runs": 0,
+    "new_ci_runs": 0,
+    "gate_promotion": false,
+    "owner_acceptance": false,
+    "next": "W10_R22_REQUIRED_SCOPE_EVIDENCE_JOIN_AND_EXTERNAL_CONFIRMATION"
+  },
+  "r22_owner_policy_recheck_and_ch13_launch_delta": {
+    "kind": "R22_SCOPED_STATIC_EVIDENCE_JOIN_NO_GATE_PROMOTION",
+    "source_pin": "916d3b8af72ade812f7191f597090fec85640dbf",
+    "host": "DESKTOP-4B51LPI",
+    "session": "sess_64ef5ffa57ac",
+    "connected_at": "2026-12-11T09:23:54.572030+00:00",
+    "path_count": 0,
+    "writable_paths": 0,
+    "allowed_commands": 0,
+    "list_request": "hreq_77554048bb2d401b",
+    "list_result": "path_not_allowed",
+    "owner_reported_setup_complete": true,
+    "config_cause": "UNCONFIRMED",
+    "owner_local_retention": "HOLD_NOT_VERIFIED",
+    "ch13": {
+      "historical_pin": "f2fa0eba4c042b00bb70f15b4066869ed370d84f",
+      "sampled_files": 8,
+      "matching_blobs": 6,
+      "changed_launch_files": [
+        {
+          "path": "Ch13/ros2_ws/src/integrated_robot_description/launch/gazebo.launch.py",
+          "old": "60d99da06a64bd4191bd8f89082cc654038b93e8",
+          "current": "90190acf9a670d6301a379a76d6e15a8e603f97f",
+          "finding": "new default-false navigation branch, world/controller/description/spawn/bridge changes only on scene/navigation, use_sim_time true for legacy; new imports and helper, no new runtime validation"
+        },
+        {
+          "path": "Ch13/ros2_ws/src/integrated_robot_description/launch/mujoco.launch.py",
+          "old": "ef4cd6221eedb05e5d0c203d44be78d6ac4d3374",
+          "current": "c630e325767eb47994f737fc51b5a73b5a02f198",
+          "finding": "new default-false navigation branch selects snapshot scene/plugin/model/controllers/description; legacy use_sim_time true; no new runtime validation"
+        }
+      ],
+      "decision": "historical 22/22 and legacy 2/2 evidence remains reuse candidate for non-navigation scope only; sample not full source identity; compare file list capped at 300"
     },
     "new_runtime_runs": 0,
     "new_ci_runs": 0,
