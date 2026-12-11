@@ -19,7 +19,7 @@ ros2 pkg prefix my_quadruped_bot
 PKG="$(ros2 pkg prefix --share my_quadruped_bot)"
 ```
 
-패키지 prefix는 **Ch09**의 `install`이어야 한다. 다른 장의 `my_quadruped_bot`이 조회되면 새 터미널에서 source를 다시 수행한다. `package.xml`의 실행 의존성 선언은 불충분하므로 `rosdep`만으로 모든 프로그램이 설치된다고 가정하지 말고 `ros2 pkg executables ros_gz_sim`, `ros2 pkg executables ros_gz_bridge` 등을 점검한다.
+패키지 prefix는 **Ch09**의 `install`이어야 한다. 다른 장의 `my_quadruped_bot`이 조회되면 새 터미널에서 source를 다시 수행한다. R20에서 필요한 런치/GUI/브리지 실행 의존성을 선언했다. `rosdep` 결과와 `ros2 pkg executables ros_gz_sim`, `ros2 pkg executables ros_gz_bridge` 등을 점검한다.
 
 ## 2. 두 시뮬레이션 런치 비교
 
@@ -38,7 +38,7 @@ ros2 param get /robot_state_publisher use_sim_time
 ros2 node list
 ```
 
-**기대:** `/clock`과 `/joint_states`가 실제 출력될 것. 현재 기본 simulation 런치는 `use_sim_time`을 설정하지 않았으므로 false 결과는 문서화해야 할 결함이다. 이 런치를 종료한 뒤 대안 런치를 별도로 실행한다.
+**기대:** `/clock`과 `/joint_states`가 실제 출력될 것. 현재 기본 simulation 런치는 `use_sim_time=True`를 명시한다. false라면 다른 overlay나 실행 버전을 확인한다. 아래 대안 런치는 선택 비교이며 기본 경로가 종료된 뒤에만 실행한다.
 
 ```bash
 ros2 launch my_quadruped_bot 9-5_simulation.launch.py use_sim_time:=true
@@ -67,7 +67,7 @@ test -f "$PKG/rviz/display.rviz"
 ros2 pkg executables my_quadruped_bot
 ```
 
-`display.launch.py`가 Ch08의 `my_robot_description`에 잘못 의존한다는 점을 기록한다. 원고의 `source install/setup.`는 오타이므로 `source install/setup.bash`를 사용한다.
+`display.launch.py`는 R20 수정 후 Ch09 자체 설치 share를 조회한다. 원고의 `source install/setup.`는 오타이므로 `source install/setup.bash`를 사용한다.
 
 ## 6. 과제 및 제출 Evidence
 
@@ -82,7 +82,7 @@ ros2 pkg executables my_quadruped_bot
 
 ## 7. 원고 대비 유의점
 
-원고의 경로·launch 명칭·ROS 파라미터를 현재 두 런치의 차이와 비교해야 한다. ROS 시간 true 설정이 기본 simulation 런치에 자동 적용된다고 가정하지 않는다.
+원고의 경로·launch 명칭·ROS 파라미터를 현재 두 런치의 차이와 비교해야 한다. 기본 simulation 런치의 명시적 true와 실제 파라미터 조회 결과를 비교한다.
 
 연습 환경에서 실제 Gazebo 물리·ROS 연결을 실행하지 못했다면 모든 런타임 지표를 **NOT_RUN**으로 남긴다. 섣부른 수치 추정이나 과거 장의 증거 재사용은 금지한다.
 

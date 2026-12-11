@@ -38,9 +38,8 @@ def generate_launch_description():
     )
     
     # 5. 패키지 경로를 동적으로 획득
-    package_name = 'my_robot_description'
     rviz_config_path = os.path.join(                # setup.py의 data_files 설정에 따라 'rviz/' 폴더 내의 파일을 찾습니다.
-        get_package_share_directory(package_name),  # 패키지 공유 디렉토리 경로 확보
+        pkg_share,  # 현재 Ch09 패키지의 설치 공유 경로
         'rviz',
         'display.rviz'
     )

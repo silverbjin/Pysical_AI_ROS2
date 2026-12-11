@@ -50,7 +50,9 @@ test -f "$PKG/rviz/display.rviz" && echo "RViz asset installed"
 ros2 launch my_quadruped_bot display.launch.py
 ```
 
-**주의:** 마지막 명령은 현재 코드의 `my_robot_description` 잘못된 의존성 때문에 실패할 수 있다. 이것은 알려진 정적 리뷰 이슈다. `display.launch.py`에서 `package_name = 'my_robot_description'` 행을 확인하고, 실행 실패 로그를 증거로 남긴다. 해결 전까지 성공이라고 기록하지 않는다.
+**주의:** R20에서 다른 장 패키지를 참조하던 RViz 설정 경로를 Ch09 자체 share로 수정했다. 독립 overlay에서 실제 실행 결과를 확인한다.
+
+원고 예시의 `hip_limit_min`이 아니라 실제 `robot_properties.xacro`의 `hip_min`/`hip_max`를 사용한다. FR/FL/RR/RL 좌표 반사와 회전축 부호를 혼동하지 않는다.
 
 ## 4. 파라미터 변경 실험
 
@@ -64,7 +66,7 @@ ros2 launch my_quadruped_bot display.launch.py
 | 2. robot_properties.xacro 한 곳의 변수 변경이 4개 다리에 모두 반영되는가? | 실행 명령, 콘솔 출력 또는 스크린샷, PASS/FAIL과 이유 |
 | 3. Ch09 단독 overlay에서 display.launch.py가 작동하는가? 실패한다면 정확히 어떤 패키지 조회가 원인인가? | 실행 명령, 콘솔 출력 또는 스크린샷, PASS/FAIL과 이유 |
 
-**수용 기준:** Xacro 확장, 링크/조인트 고유성, 설치된 파일 위치가 확인되어야 한다. RViz 실행은 현재 교차 패키지 참조 문제를 분리해 판정한다.
+**수용 기준:** Xacro 확장, 링크/조인트 고유성, 설치된 파일 위치가 확인되어야 한다. RViz 실행 및 모델 표시 여부는 별도 실제 증거로 판정한다.
 
 ## 7. 흔한 오류와 교정 포인트
 

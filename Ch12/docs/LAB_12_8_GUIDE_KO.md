@@ -173,3 +173,8 @@ python -m pip check
 
 ## R18 기존 실제 PPO 증거와 신규 ABI 증거의 적용 범위
 기존 W07/CI 48224183124의 active MuJoCo 401/Gazebo 387, sim 50Hz 및 명령 만료 PASS, Gazebo vendor139/OS 잔류 독립 미검수를 R14 receipt에서 재사용한다. Ch12 runtime 소스 동일성은 확인되었지만 Ch11 sensor/odometry 의존성 변경이 있어 R17 ABI 및 DDS 4/4와 조합해 신규 BookQA 전체 PPO closed loop PASS로 승격하지 않는다. 기존 검증된 신뢰 best_model 및 manifest/hash와 `verify_reader_ros.sh`가 입수될 때 필요한 실제 결선만 검수한다. Ch14 G07 final_model.zip은 대체물이 아니다. 선택 image ABI나 신규 재학습은 필수 ABI 재검수에 추가하지 않는다.
+
+
+## R20 BookQA 실제 정책 제어 검수 (2026-12-11)
+
+기존 신뢰된 locomotion bundle의 manifest 및 best_model.zip SHA256 일치와 ZIP CRC 확인 후, 현재 Ch11 의존성 및 Ch12 전용 NumPy 1.26.4 환경을 사용했다. `job_cb9b0e74c785`: Gazebo 실제 정책 활성 387회, sim 기준 49.9935Hz, 관측 48/행동 12, 최대 추론 4.044ms, overrun 0, 명령 만료 및 STOP 응답 PASS, Gazebo/제품 노드 exit 0, owned residual 0. 이전 MuJoCo 실제 증거는 재사용했다. 이 검수는 짧은 시뮬레이션 정책 연동에 한정하며 학습 수렴, 실물 성능 또는 독자 공개 배포 권리를 보증하지 않는다. 배포 허가 및 합법적인 모델 취득 경로는 별도 확인 사항이다. 기존 실패 기록은 보존한다.

@@ -38,3 +38,8 @@ YOLO PT는 기존 publisher pin+hash의 직접 취득, ONNX는 독자 로컬 변
 
 ## R18 G07 원본 보존 기한 재확인 (2026-12-11)
 Run 45763347165 artifact list API: 15090667475 expired=false, size 2272024, digest sha256:c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d, expires_at 2026-12-26T05:44:14Z. R14 검증값과 일치. 이는 신규 ZIP 다운로드·독자 anonymous 접근·장기 private 백업 또는 배포권 승인이 아니다. 승인된 기존 private 저장 경로 원본 확인 및 권리자 release 범위 확정 필요; 새 public 업로드 없음. A06 HOLD 유지.
+
+
+## R20 확인 (2026-12-11)
+
+기존 G07 원본 artifact 15090667475 (run 45763347165)의 API 메타데이터: expired=false, 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d, 만료 2026-12-26T05:44:14Z. R14 원본 검증 재사용이며 이번 새 ZIP 다운로드/독립 재해시/내구 보존은 아니다. 저작권자/라이선스/모델 재배포 허용 조건을 확인한 뒤 승인된 지속 가능한 독자 취득 경로를 고정해야 한다. 현재 공개 업로드·배포 금지 및 A06 HOLD 유지. Ch12 원본 best_model과 Ch14 G07 artifact는 서로 대체하지 않는다.

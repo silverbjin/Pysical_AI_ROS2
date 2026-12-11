@@ -158,12 +158,12 @@ B에서 앞의 GazeboSimSystem/active controllers/clock/joint_states 확인을 �
 ~~~bash
 cd ~/Pysical_AI_ROS2  # 실제 clone 경로
 OUT=$(mktemp -d "$HOME/ch06-reader-motion.XXXXXX")
-CH06_66_GAZEBO_VERIFIED=1 CH06_66_NORMAL_EXIT=1 \\
-  CH06_66_EXPECTED_OVERLAY="$HOME/ch06-moveit-overlay/install" \\
-  CH06_66_MOVEIT_RECEIPT="$OUT/motion.json" \\
+CH06_66_GAZEBO_VERIFIED=1 CH06_66_NORMAL_EXIT=1 \
+  CH06_66_EXPECTED_OVERLAY="$HOME/ch06-moveit-overlay/install" \
+  CH06_66_MOVEIT_RECEIPT="$OUT/motion.json" \
   python3 ci/ch06_66_moveit_gazebo_probe.py
 rc=$?
-printf 'exit=%s\\n' "$rc"
+printf 'exit=%s\n' "$rc"
 python3 -m json.tool "$OUT/motion.json"
 ~~~
 
