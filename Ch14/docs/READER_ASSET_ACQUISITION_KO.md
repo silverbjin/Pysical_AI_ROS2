@@ -10,6 +10,9 @@
 - Ch14: 원본 YOLO PT의 조건 확인 후 기존 python/export_yolo.py --manifest models/model_manifest.json --cache /절대경로/cache --model yolov8n --output /절대경로/new_output --threads 1. 생성 ONNX의 실제 hash 기록; 기존 G07 PPO 원본과 혼동 금지.
 
 ## 3. 승인 자산 배포
-G07 원본 ZIP 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d. 원본 23/23 확인, G09 기존 11 payload 계약 재사용. Actions 만료 2026-12-26 05:44:14 UTC. 저자 비공개 보존용 다운로드 확보, PC 장기 보존 확인 필요. 승인된 영구 URL 및 배포 권리 문서가 없으므로 독자 공개 취득 상태 HOLD. 원본 유실 또는 권리 불명시 대체 모델 재학습/배포 금지. Ch12 신규 모델은 대체물이 아니다.
+G07 원본 ZIP 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d. 원본 23/23 확인, G09 기존 11 payload 계약 재사용. Actions 만료 2026-12-26 05:44:14 UTC. 저자 PC의 정확한 원본 보유 2/2 확인(저자 제공 PowerShell 해시 출력); 별도 장치 백업 미확인. 승인된 영구 URL 및 배포 권리 문서가 없으므로 독자 공개 취득 상태 HOLD. 원본 유실 또는 권리 불명시 대체 모델 재학습/배포 금지. Ch12 신규 모델은 대체물이 아니다.
 
 권리 검토: AGPL/별도 계약, COCO annotation과 개별 이미지 구분, scene 및 texture, vendor 코드 각각 G09 register를 따른다. 공개 Release와 공개 업로드는 하지 않았다. 기계 판독 명세: ../models/reader_asset_routes.json.
+
+## W10 R22 — 저자 PC 원본 확인 (2026-12-11)
+저자 제공 PowerShell Get-FileHash 실제 출력에서 Downloads 내 `ch14-g07-evidence.zip`, `CH14_G07_ORIGINAL_SMOKE_EVIDENCE.zip` 각각 2,272,024 bytes 및 기존 SHA256 완전 일치(2/2). `G07_ORIGINAL_RETENTION_PASS`. 저자 로컬 보유 범위의 PASS이며 SentinelX 독립 재해시/별도 장치 백업은 미검증. 원본 23/23 및 11 payload 기존 검수 재사용. 기간제 Actions 원본 만료가 로컬 보유를 없애지는 않음. 독자 영구 취득/공개 배포 권리 HOLD 유지. 이전 HOLD 기록은 역사로 보존. [Receipt](../../docs/reports/book_wsl2_reproducibility/W10_R22_G07_OWNER_RETENTION_RECEIPT.json).
