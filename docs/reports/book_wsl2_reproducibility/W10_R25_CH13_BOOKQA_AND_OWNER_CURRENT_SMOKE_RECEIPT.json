@@ -1,0 +1,187 @@
+{
+  "kind": "W10_R25_CH13_INSTALLED_DEPENDENCY_AND_COMPATIBLE_OWNER_CURRENT_SMOKE_TERMINAL",
+  "date_kst": "2026-12-11",
+  "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+  "bookqa_installed": {
+    "owner_reported": true,
+    "actual_dpkg": {
+      "libglfw3": "3.3.10-1build1",
+      "libglfw3-dev": "3.3.10-1build1",
+      "python3-pip": "24.0+dfsg-1ubuntu1.3",
+      "python3-wheel": "0.42.0-2",
+      "ros-jazzy-mujoco-ros2-control-msgs": "0.1.4-1noble.20261105.061605",
+      "ros-jazzy-mujoco-vendor": "0.1.2-1noble.20261106.001359"
+    },
+    "upstream_rosdep": "ALL_SATISFIED_RC0",
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
+    "workspace": "/home/bookqa/bookqa-r25-ch13.Btq8KN7Z",
+    "sudo_change_by_agent": false
+  },
+  "bookqa_build": {
+    "job_id": "job_053b800bbdc8",
+    "rc": 5,
+    "duration_s": 212.17,
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
+    "runner_sha256": "48a754db966d03e7c6067482e4f222e349a224cc0549fa64809eb97b98f634f4",
+    "underlay": "6/6_BUILD_PASS_WITH_STDERR_WARNINGS",
+    "ch13_rosdep": "PASS_AFTER_EXACT_AMENT_PYTHON_MAPPING_EXCEPTION_AND_IMPORT_CHECK",
+    "camera": "BUILD_PASS",
+    "controller": "FAIL_CMAKE_EXACT_VERSION",
+    "required": {
+      "jtc": "4.42.1",
+      "realtime_tools": "3.13.0"
+    },
+    "installed": {
+      "jtc": "4.43.1",
+      "realtime_tools": "3.14.1",
+      "controller_interface": "4.50.0"
+    },
+    "unprocessed": 4,
+    "raw_log": "/home/bookqa/bookqa-r25-ch13.Btq8KN7Z/build_r01/ch13_build.log",
+    "no_source_or_safety_relaxation": true,
+    "decision": "Required fresh reader version compatibility blocker. Do not downgrade or load mixed old realtime library in new controller manager without full ABI review."
+  },
+  "owner_build": {
+    "job_id": "job_722ac2ac4d39",
+    "rc": 0,
+    "duration_s": 283.68,
+    "workspace": "/home/jinho/book-r25-ch13-compatible.GItrQLVb",
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
+    "runner_sha256": "6a4690ca2e07ef1fb93679f62fcd207b23cdb28d0e20497606b3a359d417005f",
+    "exact_versions": "4.42.1 / 3.13.0",
+    "underlay_packages": 6,
+    "ch13_packages": 6,
+    "rosdep": "PASS",
+    "installed_prefixes": "6/6",
+    "tracked_target_interface": "ACTUAL_CLI_PASS",
+    "build_manifest": "4/4",
+    "build_manifest_sha256": "0128ec431534b172a79389545cafa2761b28352b0f5d47c1f0ffe4f7da3d6a8c",
+    "warnings": "upstream optional lidar/deprecation and integrated controller warnings preserved",
+    "scope": "compatible owner actual fresh build, not BookQA new reader pass",
+    "system_mutation": false
+  },
+  "owner_smoke_r01": {
+    "job_id": "job_0df634e7399d",
+    "rc": 1,
+    "duration_s": 126.47,
+    "runner_sha256": "a1c1adebca3bc11df737f7626799b588c2c29cc77c6cf51b05cfe416f721b89e",
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "manifest_count": 17,
+    "manifest_sha256": "119282cb62617756024caa14a965c15452391f7b4b98db61105257127b936a27",
+    "ch13_2": {
+      "mujoco": "FAIL only three controllers active at probe; arm spawner interrupted; clean group rc0",
+      "gazebo": "FAIL only three controllers active at probe; gripper subsequently activated in launch log; confirmed pause and native exit, clean group rc0",
+      "decision": "readiness gap; R02 wait for all four; no command issued until existing probe"
+    },
+    "ch13_3": {
+      "engine": "gazebo",
+      "rc": 0,
+      "status": "PASS",
+      "startup": "READY, arm_configured/legs_configured/arm_active/arm_safe/legs_active",
+      "startup_elapsed_s": 2.982984807998946,
+      "command_samples": 425,
+      "synchronized_samples": 61,
+      "median_period_s": 0.021491481000339263,
+      "cancel": "PASS",
+      "overlap_rejection": "PASS",
+      "unimplemented_grasp_failure": "PASS",
+      "stale_pair_rejection": "PASS",
+      "inactive_output_gate": "PASS",
+      "mission_preserves_task_failure": "PASS",
+      "runtime_shutdown": "PASS",
+      "engine_shutdown": "PASS",
+      "graph_after": "EMPTY",
+      "forced_cleanup": false,
+      "scope": "current Gazebo architecture, historical MuJoCo regression not newly run"
+    },
+    "ch13_4": {
+      "engine": "gazebo",
+      "rc": 0,
+      "status": "PASS_SENSOR_SMOKE_ONLY",
+      "counts": {
+        "rgb": 39,
+        "depth": 38,
+        "info": 40,
+        "odom": 129
+      },
+      "camera": "320x240 32FC1 camera_optical_frame",
+      "checks": "7/7 dimensions/headers/advancing/one clock/one odom/finite depth/rectification",
+      "capture_tf_stamp": 2.51,
+      "launch_rc": 0,
+      "forced_cleanup": false,
+      "residual": "EMPTY",
+      "graph_after": "EMPTY",
+      "scope": "existing sensor smoke; not paired timestamp skew/age, geometric RMS, YOLO or new snapshot/EGL MuJoCo acceptance"
+    },
+    "historical_raw_status_preserved": true
+  },
+  "owner_13_2_r02": {
+    "job": "job_6d5e18d80631",
+    "rc": 0,
+    "seconds": 60.2,
+    "runner_sha256": "aaafb8cbe262f30f103d474a5d7c1ade0ad22f1499b89bf2218c8eebe974a2dc",
+    "manifest_count": 7,
+    "manifest_sha256": "69e59e534452062a590a8e8f05259250ef9c30e822c89ff8d26d618cc22f67ac",
+    "mujoco": {
+      "domain": 205,
+      "joints": 20,
+      "active_controllers": 4,
+      "arm_joint_2_delta_rad": 0.08487906373772516,
+      "probe_rc": 0,
+      "launch_rc": 0,
+      "forced_cleanup": false,
+      "graph_after": [],
+      "residual": []
+    },
+    "gazebo": {
+      "domain": 206,
+      "joints": 20,
+      "active_controllers": 4,
+      "arm_joint_2_delta_rad": 0.07682458514603266,
+      "probe_rc": 0,
+      "launch_rc": 0,
+      "forced_cleanup": false,
+      "graph_after": [],
+      "residual": [],
+      "pause_ack": true,
+      "server_stop_ack": true,
+      "native_exited": true
+    },
+    "threshold_rad": 0.04,
+    "original_r01_preserved": true,
+    "change": "readiness barrier using ListControllers before invoking unchanged existing probe; no product or safety change"
+  },
+  "reader_compatibility": {
+    "jtc_old": "aacd842600a09d556b983ac3d53a0983e9ebcbb1",
+    "jtc_new": "bee185cbb98815116af9cfb00ff595b0b800e91a",
+    "jtc_diff": "26 commits ahead; controller cpp 87 additions/39 removals, hpp +3, parameter YAML +12, upstream test changes",
+    "rt_old": "459776c99f1f80606f7b9616496166ccaf207cf8",
+    "rt_new": "d337e72dab82ec3e74e44af2529370cbaf8673b7",
+    "rt_diff": "9 commits ahead; lock-free queue changes; realtime_server_goal_handle.hpp not in changed list",
+    "decision": "port candidate to current BookQA version needs exact new source/manifest and cancellation race/ABI tests; exact version guard remains; alternatively coherent known-good pinned dependency stack without in-place downgrade; no approval or implementation yet",
+    "recommended": "Exact supported pair profiles; retain old 4.42.1/3.13.0 source/manifest; derive new 4.43.1/3.14.1 from official pinned new JTC sources with only same namespace/include/plugin remapping; existing realtime goal header API includes trySetFeedback and three-arg constructor and upstream goal header unchanged per compare. Keep terminal/cancel repair; retain upstream timeout default and remap semantics; audit installed selected source and new profile identity; build and cancel race tests + representative actual simulator integration in BookQA before reader release. No new port implementation or ABI certification this turn. Never remove exact guard or mix old RT library into newer controller manager.",
+    "upstream_jtc_semantic_delta": [
+      "trySetFeedback replaces raw preallocated feedback write",
+      "action_execution_timeout_ parameter and timeout branch",
+      "clear stale ordered interfaces on activation",
+      "trajectory remap without shared static vector including effort"
+    ],
+    "alternative": "Official ROS snapshots are fixed package sets with at least six-month retention, no guaranteed cross-snapshot ABI; only use a coherent signed snapshot in isolated environment if actual versions and availability verified. No existing distro downgrade, snapshot installation or repository settings modified."
+  },
+  "disposition": {
+    "ch13_2": "CURRENT_COMPATIBLE_OWNER_ACTUAL_TWO_ENGINE_SCOPED_PASS",
+    "ch13_3": "CURRENT_COMPATIBLE_OWNER_ACTUAL_GAZEBO_ARCHITECTURE_PASS",
+    "ch13_4": "CURRENT_COMPATIBLE_OWNER_GAZEBO_SENSOR_SMOKE_PASS_ONLY; timestamp age/skew and full vision historical scope separate",
+    "bookqa": "REQUIRED_READER_EXACT_VERSION_COMPATIBILITY_HOLD",
+    "ch13_basic": "prior D08 Basic 10/10 retained; no new full/Level2 rerun",
+    "A01_A07": "NO_GLOBAL_PROMOTION",
+    "A08": "NOT_RUN"
+  },
+  "no_new_ci": true,
+  "owner_acceptance": false,
+  "active_execution": null,
+  "next": "R25_CH13_BOOKQA_EXACT_NEW_PROFILE_PORT_AND_CANCEL_REGRESSION_THEN_REQUIRED_ROW_JOIN_R25P"
+}
