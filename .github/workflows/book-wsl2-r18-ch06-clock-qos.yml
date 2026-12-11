@@ -46,8 +46,13 @@ jobs:
           docker pull "$IMAGE"
           timeout --signal=TERM --kill-after=10s 420s docker run --rm --pull=never -v "$PWD":/work -w /work "$IMAGE" bash -ec '
             set +u; source /opt/ros/jazzy/setup.bash; set -u
+            REQUIRED=28.1.23-1noble.20261105.084818
+            if test "$(dpkg-query -W -f="\${Version}" ros-jazzy-rclcpp)" != "$REQUIRED"; then
+              apt-get update -qq
+              apt-get install -y --no-install-recommends "ros-jazzy-rclcpp=$REQUIRED"
+            fi
             dpkg-query -W ros-jazzy-rclcpp | tee /work/evidence/rclcpp_version.txt
-            grep -q "28\.1\.23-" /work/evidence/rclcpp_version.txt
+            grep -Fq "$REQUIRED" /work/evidence/rclcpp_version.txt
             cmake -S ci/ch06_r18_clock_qos -B /tmp/clock-fixture
             cmake --build /tmp/clock-fixture -j2
             export ROS_DOMAIN_ID=173 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
