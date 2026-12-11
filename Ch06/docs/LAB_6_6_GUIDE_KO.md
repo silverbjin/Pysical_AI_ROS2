@@ -168,3 +168,5 @@ python3 -m json.tool "$OUT/motion.json"
 ~~~
 
 정상 종료 코드 0과 실제 execution SUCCEEDED, 최대 오차 0.06rad 이하를 모두 확인한다. JSON의 PENDING_PROCESS_EXIT_VERIFICATION은 **프로세스 종료 전 저장한 상태**이며 종료 코드를 별도로 확인해야 한다. 이전 CI의 execv 종료 경로와 구별한다. RViz 먼저 닫고 launch를 Ctrl+C로 종료하여 실제 그래프가 비어 있는지 확인한다.
+
+R20 단일 overlay 빌드 RC0 및 R02 실제 검수 RC0. 첫 R01 `/clock` 자동 타입 검색 실패는 보존한다. 시뮬레이터 기동 후 실제 수신을 확인할 때 `ros2 topic echo /clock rosgraph_msgs/msg/Clock --qos-reliability best_effort --once` 및 `ros2 topic echo /joint_states sensor_msgs/msg/JointState --qos-reliability best_effort --once`를 사용한다. R02 최대 오차 0.041766rad, MoveItPy/MoveGroup/RViz exit0, graph 및 소유 잔류 없음. Gazebo vendor -2 보존. 이미 확보한 공식 아카이브 재사용 및 기존 설치 의존성 환경의 범위 한정 검수다.
