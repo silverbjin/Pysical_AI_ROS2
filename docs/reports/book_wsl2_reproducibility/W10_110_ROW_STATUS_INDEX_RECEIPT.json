@@ -1539,6 +1539,44 @@
         "draft_pr204": "NOT_MERGED",
         "r12_76": "Standalone gripper PASS is not integrated grasp",
         "runtime_promotion": false
+      },
+      "r21_scoped_evidence_join": {
+        "receipt": "W10_R21_BASIC_ASSETS_PROOF_JOIN_RECEIPT.json",
+        "author_scope": "BASIC_PLAN_ONLY_PLUS_INDEPENDENT_GRIPPER",
+        "status": "ACTUAL_BOOKQA_BASIC_SCOPED_PASS",
+        "runtime_source": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "job": "job_c39bc2585c1b",
+        "rc": 0,
+        "seconds": 67.8,
+        "unit_tests": "7/7",
+        "packages_built": 3,
+        "plans": 3,
+        "trajectory_points": [
+          57,
+          57,
+          58
+        ],
+        "target_base_link_m": [
+          0.7880663657,
+          0.0013493681,
+          1.9429922527
+        ],
+        "motor_goals": 0,
+        "physical_full_mission": "HISTORICAL_BLOCKED_ADVANCED_NOT_REQUIRED_BY_AUTHOR_SCOPE",
+        "gazebo_exit": 0,
+        "graph_after": "EMPTY",
+        "host_manifest_verified": "10/10",
+        "host_manifest_sha256": "151eb6f6b044f85dbd64bebc8e262ce16700b6af0f47c84892934f77fd370a8e",
+        "gripper_reuse_job": "job_c5744450a8d1",
+        "prior_failure": {
+          "job": "job_d7fa8d95cfed",
+          "rc": 127,
+          "phase": "staging",
+          "preserved": true
+        },
+        "publisher_corrected_pdf_verified": false,
+        "guide": "Ch07/docs/LAB_7_7_GUIDE_KO.md",
+        "final_acceptance": false
       }
     },
     {
@@ -1849,6 +1887,22 @@
         "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
         "scope": "Xacro/SDF static only",
         "runtime_promotion": false
+      },
+      "r21_targeted_semantic_review": {
+        "id": "Ch09/9.3",
+        "printed_pages": "294–296",
+        "pdf_pages": "320–322",
+        "guide": "Ch09/docs/LAB_9_3_GUIDE_KO.md",
+        "guide_before": "30ee6dfce71ac39fb13a3f2fc3a5fae85210ec6d",
+        "source_blobs": [
+          "18a8992107c46444602758c62544d3662c021cb6"
+        ],
+        "finding": "실제 thigh/calf 길이 .25m, 질량 .70/.50kg, 관성 원점 z=-.05m와 충돌 중심 z=-.125m를 구분한다. 균일 밀도 및 물리적 완벽성은 보장하지 않는다.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
       }
     },
     {
@@ -1929,6 +1983,22 @@
         "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
         "job": "job_b1f89ec09b86",
         "scope": "actual stance; strict vendor RED; no contact or visual acceptance"
+      },
+      "r21_targeted_semantic_review": {
+        "id": "Ch09/9.6",
+        "printed_pages": "305–310",
+        "pdf_pages": "331–336",
+        "guide": "Ch09/docs/LAB_9_6_GUIDE_KO.md",
+        "guide_before": "f5d296effca978b33aa78a67cc4f7722d62739b0",
+        "source_blobs": [
+          "3daa90afa8c2cce177a347150b6c7ea8aec4e56c"
+        ],
+        "finding": "실제 hip=0, thigh=-.6, calf=+1.2rad, 10Hz. 최초 12관절 실측 후 6초 smoothstep. hip P/D/I=20/1/.1, thigh·calf=70/2/.1. 본문 PD/부호/100Hz 설명 정정.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
       }
     },
     {
@@ -1939,7 +2009,23 @@
       "r2": "HISTORICAL_SCOPE_REUSED_OR_MODEL_BUILD_ONLY",
       "r3": "NO_NEW_FULL_RUNTIME",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_LOCAL_AND_HISTORICAL_JOIN_REVIEWED"
+      "current_status": "SCOPED_LOCAL_AND_HISTORICAL_JOIN_REVIEWED",
+      "r21_targeted_semantic_review": {
+        "id": "Ch09/9.7",
+        "printed_pages": "310–314",
+        "pdf_pages": "336–340",
+        "guide": "Ch09/docs/LAB_9_7_GUIDE_KO.md",
+        "guide_before": "c5343e49a209823448c210e184874b040ca05353",
+        "source_blobs": [
+          "7b735c4ed2fd414c4e6dd79c90f89d440856e83d"
+        ],
+        "finding": "ROS cmd_pos에는 /0/이 없고 Gazebo 쪽에만 있다. sine 중심 -.6, 진폭 .3rad, 요청 100Hz. JointState 이름으로 대응, stand_up 동시 실행 금지.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch09/9.8",
@@ -1949,7 +2035,23 @@
       "r2": "HISTORICAL_SCOPE_REUSED_OR_MODEL_BUILD_ONLY",
       "r3": "NO_NEW_FULL_RUNTIME",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_LOCAL_AND_HISTORICAL_JOIN_REVIEWED"
+      "current_status": "SCOPED_LOCAL_AND_HISTORICAL_JOIN_REVIEWED",
+      "r21_targeted_semantic_review": {
+        "id": "Ch09/9.8",
+        "printed_pages": "315–318",
+        "pdf_pages": "341–344",
+        "guide": "Ch09/docs/LAB_9_8_GUIDE_KO.md",
+        "guide_before": "f920af2414185cae841a66f462e2e56132d4b9ee",
+        "source_blobs": [
+          "a820e06f0f75a2463f8341f77a3162fb2b6afd63"
+        ],
+        "finding": "현재 9.5 기본 launch use_sim_time=True. base_footprint 및 실제 관절 이름·축을 확인한다. R20 12관절/4 foot TF 증거만 인정, 외란·동적 미끄럼 미검수.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch10/10.1",
@@ -2063,7 +2165,23 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE"
+      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE",
+      "r21_targeted_semantic_review": {
+        "id": "Ch10/10.5",
+        "printed_pages": "342–346 (집중)",
+        "pdf_pages": "369–372",
+        "guide": "Ch10/docs/LAB_10_5_GUIDE_KO.md",
+        "guide_before": "1c6dd0c4b75f34f251f00d3027995a170b6c7b3e",
+        "source_blobs": [
+          "cbe905859057f7bd2d57feeb6dbf8f311af44556"
+        ],
+        "finding": "본문 미정의 변수와 문자열 R 판정(RL 포함), IK 실패 임의 자세 적용은 개념 예시. 실제 trot_controllerFSM, G08 프로파일 gait_period .8, step_height .07, crouch .06, x_bias .15 및 저속 .05m/s부터 확인.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch10/10.6",
@@ -2073,7 +2191,23 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE"
+      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE",
+      "r21_targeted_semantic_review": {
+        "id": "Ch10/10.6",
+        "printed_pages": "346–353",
+        "pdf_pages": "372–379",
+        "guide": "Ch10/docs/LAB_10_6_GUIDE_KO.md",
+        "guide_before": "e92c95100100aadb6e67798b2e9cf8203c8438e6",
+        "source_blobs": [
+          "cbe905859057f7bd2d57feeb6dbf8f311af44556"
+        ],
+        "finding": "위상표와 실제 중립 자세 전환을 구분. /set_gait my_robot_interfaces/srv/SetGait 요청 및 실제 적용 상태 확인. pace/bound/crawl 독립 동적 성능 미검수.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch10/10.7",
@@ -2083,7 +2217,23 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE"
+      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE",
+      "r21_targeted_semantic_review": {
+        "id": "Ch10/10.7",
+        "printed_pages": "353–359",
+        "pdf_pages": "379–385",
+        "guide": "Ch10/docs/LAB_10_7_GUIDE_KO.md",
+        "guide_before": "fb604a8f70a3a36c3cc694314ad35ccd34da8e48",
+        "source_blobs": [
+          "17b7b3966ddc136cba5eb99db4d7b865d98ee65f"
+        ],
+        "finding": "본문 문자열 인덱싱 및 /joint_commands JointState 예시는 실제 계약 아님. quadruped_controller_ros2 50Hz, 12 Float64 cmd_pos, .5초 명령 만료 및 파라미터 검증. 명령 적분 odom은 실측 이동과 다르다.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch10/10.8",
@@ -2093,7 +2243,23 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE"
+      "current_status": "SCOPED_EVIDENCE_JOINED_NOT_FULL_ACCEPTANCE",
+      "r21_targeted_semantic_review": {
+        "id": "Ch10/10.8",
+        "printed_pages": "359–361",
+        "pdf_pages": "385–387",
+        "guide": "Ch10/docs/LAB_10_8_GUIDE_KO.md",
+        "guide_before": "98592d630d9158a54fa3afdc69e010b9bb1d0633",
+        "source_blobs": [
+          "f744c3f1cf72fdfd95f7446c3c10c49e366c690c"
+        ],
+        "finding": "bridge 12 Float64 계약과 G08 프로파일 사용. 무명령 STAND와 제자리 보행 구분. .5m/s 고속·10/50N 외란 성공 보장하지 않으며 기존 FAIL/HOLD/NOT_RUN 유지.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch11/11.1",
@@ -2588,6 +2754,48 @@
         "note": "R20 actual Gazebo policy 387 samples 49.9935Hz, expiry/STOP, all exits0; lawful reader acquisition HOLD",
         "runtime_scope_only": true,
         "final_acceptance": false
+      },
+      "r21_scoped_evidence_join": {
+        "receipt": "W10_R21_BASIC_ASSETS_PROOF_JOIN_RECEIPT.json",
+        "status": "ACTUAL_NEW_LOCAL_MODEL_TWO_BACKEND_SCOPED_PASS",
+        "job": "job_69625562ffa5",
+        "rc": 0,
+        "seconds": 63.12,
+        "seed": 42,
+        "transitions": 2048,
+        "obs": 48,
+        "act": 12,
+        "manifest_sha256": "fdaf6ea54b12aa63487b1e19a3087440429e4205441572d860aa90861e0dae2f",
+        "final_model_sha256": "3e72e20a9d2ae9bf71b73f137518b16f7434415bac780164f4088787c08139aa",
+        "verifier_blob": "8ba69d3f81ee2fcf2d209b390c41a8685dec279e",
+        "mujoco": {
+          "active": 401,
+          "sim_hz": 50,
+          "max_inference_ms": 1.389325,
+          "expiry": "PASS",
+          "pause_watchdog": true,
+          "graph": "EMPTY",
+          "launch_rc": 0,
+          "overrun": 0
+        },
+        "gazebo": {
+          "active": 281,
+          "sim_hz": 50,
+          "max_inference_ms": 12.384536,
+          "expiry": "PASS",
+          "stop_ack": true,
+          "graph": "EMPTY",
+          "launch_rc": 0,
+          "overrun": 0,
+          "raw_joint_state_count": 13,
+          "controlled": 12
+        },
+        "host_manifest_sha256": "5ba36363d6881322ff87718420a50167176841d38dc23bea1d424e7832b88626",
+        "new_independent_os_residual_audit": false,
+        "old_model_required_for_reader": false,
+        "walking_performance": "NOT_ACCEPTED_SMOKE_ONLY",
+        "g07_substitution": false,
+        "final_acceptance": false
       }
     },
     {
@@ -2598,7 +2806,21 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/13.1",
+        "printed_pages": "439–442",
+        "pdf_pages": "465–468",
+        "guide": "Ch13/docs/LAB_13_1_GUIDE_KO.md",
+        "guide_before": "97010cabf12759b64ccac002f249ca78eb95e24e",
+        "source_blobs": [],
+        "finding": "통합 구조는 설계 해설. 기존 ch13_robot_description/ch13_control MuJoCo fixture 및 Gazebo 실패를 분리. 독자 Basic은 START_HERE_13_8_KO.md 우선, 전체 MoveIt 파지 성공을 주장하지 않는다.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch13/13.2",
@@ -2677,7 +2899,21 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/13.5",
+        "printed_pages": "457–461",
+        "pdf_pages": "483–487",
+        "guide": "Ch13/docs/LAB_13_5_GUIDE_KO.md",
+        "guide_before": "0303c8181a13b242824e453981cc2c81ca106b0b",
+        "source_blobs": [],
+        "finding": "범용 Nav2 설명과 실제 reuse gateway TwistStamped·fail-stop·정착 검증 구분. G1/G2 실패 실험은 역사 자료. 독자는 LAB_13_5_REUSE_GUIDE_KO.md 및 START_HERE_13_8_KO.md 우선. R5 및 Basic 범위를 확대하지 않는다.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch13/13.6",
@@ -2687,7 +2923,23 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/13.6",
+        "printed_pages": "462–467",
+        "pdf_pages": "488–493",
+        "guide": "Ch13/docs/LAB_13_6_REUSE_GUIDE_KO.md",
+        "guide_before": "507a231e4baedad131cb08c9079617b33dd74659",
+        "source_blobs": [
+          "5f567b199281ad4c09c8f8efa438314109687d08"
+        ],
+        "finding": "MoveItPy plan().execute()는 개념 예시. 실제 GetMotionPlan/GetCartesianPath, fraction=1 및 trajectory 검증 사용. collision padding 0 또는 ACM 무조건 해제 금지. M4 20g lift>=9cm, hold>=2sim s, 상대편차<=2cm, 접촉>=90%는 과거 해당 scope만 인정. Basic은 MoveIt 미실행.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch13/13.7",
@@ -2697,7 +2949,21 @@
       "r2": "NOT_RUN",
       "r3": "NOT_RUN",
       "r4": "NOT_RUN",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/13.7",
+        "printed_pages": "467–472",
+        "pdf_pages": "493–498",
+        "guide": "Ch13/docs/LAB_13_7_BT_GUIDE_KO.md",
+        "guide_before": "c072af4992cb67e22bc1292cf8df04b084ad29aa",
+        "source_blobs": [],
+        "finding": "배터리 조건 FAILURE는 다음 가지 실행을 유발할 수 있고 자동 취소 보장 없음. 안전 중단 가지·cancel/settle·latch 우선. mock과 실제 정상/저전압/held-cancel 분리. Basic navigate/find/finish만 인정.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch13/13.8",
@@ -3017,7 +3283,24 @@
       "r2": "UNSET",
       "r3": "UNSET",
       "r4": "UNSET",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/support/LAB_13_5_REUSE_GUIDE_KO.md",
+        "printed_pages": "457–461 (연계)",
+        "pdf_pages": "483–487",
+        "guide": "Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md",
+        "guide_before": "7a156ac6a513916cdf49515ba243c27b0ddbcbcc",
+        "source_blobs": [
+          "e05bd386438a59bd086489f3d467c0c417b8b74b",
+          "ee377a67c37f7a8c0c0462e6b0f8f1dd2dcb4823"
+        ],
+        "finding": "upstream 94개 고정 해시와 verify-only 사용. 최신 START_HERE 우선, 반복 빌드 불필요. 예전 feature branch/저자 경로는 역사 기록.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch13/support/LAB_13_5_REUSE_R2_GUIDE_KO.md",
@@ -3027,7 +3310,21 @@
       "r2": "UNSET",
       "r3": "UNSET",
       "r4": "UNSET",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/support/LAB_13_5_REUSE_R2_GUIDE_KO.md",
+        "printed_pages": "457–461 (연계)",
+        "pdf_pages": "483–487",
+        "guide": "Ch13/docs/LAB_13_5_REUSE_R2_GUIDE_KO.md",
+        "guide_before": "73e8724e66c32bae4c0390748070c85551c9bcb3",
+        "source_blobs": [],
+        "finding": "저자 Windows 절대경로를 현재 Git checkout root로 변경. R2는 지원 자료이며 독립 필수 실제 실행으로 중복 집계하지 않는다.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     },
     {
       "id": "Ch13/support/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md",
@@ -3037,7 +3334,24 @@
       "r2": "UNSET",
       "r3": "UNSET",
       "r4": "UNSET",
-      "current_status": "NOT_RUN"
+      "current_status": "NOT_RUN",
+      "r21_targeted_semantic_review": {
+        "id": "Ch13/support/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md",
+        "printed_pages": "472–475 (연계)",
+        "pdf_pages": "498–501",
+        "guide": "Ch13/docs/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md",
+        "guide_before": "7ca6f23680e188de6a88f02ec17fbf9e3a90d0e2",
+        "source_blobs": [
+          "78dfb3b56ae75b0ee16cee5f5c80a44e5bfb57c9",
+          "ee377a67c37f7a8c0c0462e6b0f8f1dd2dcb4823"
+        ],
+        "finding": "전체 미션·지표는 과거 개발 범위. 독자 Basic은 START_HERE_13_8_KO.md 우선. 10/10은 검사 항목이지 독립 미션 성공 10회가 아니다. 과거 actuator/lease 재생 금지.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "source_pin": "1f401d8f872cb61927329c4044a164e7d78fc9a0",
+        "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json",
+        "guide_revision_commit": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13"
+      }
     }
   ],
   "criteria_unchanged": true,
@@ -4923,5 +5237,133 @@
     "paid_resources": 0,
     "active_execution": null,
     "next": "W10_R01_CH07_AUTHOR_SCOPE_OR_SAFE_INTEGRATION_AND_R02_ASSET_RIGHTS_R03_PROOF_15_R04_REQUIRED_JOIN"
+  },
+  "r21_basic_assets_proof_terminal": {
+    "kind": "W10_R21_SCOPED_ACTUAL_AND_TARGETED_PROOF_JOIN_NOT_ACCEPTANCE",
+    "date_kst": "2026-12-11",
+    "source_pin": "1315b27c2a8af9cb7b2f298ee7f4821c10373a13",
+    "prior_receipt": "W10_R20_FINAL_GATE_ASSESSMENT_RECEIPT.json",
+    "ch07": {
+      "status": "ACTUAL_BOOKQA_BASIC_SCOPED_PASS",
+      "runtime_source": "9c3f0279efed0f501ee2ebc59ed3b311ed09cad9",
+      "job": "job_c39bc2585c1b",
+      "rc": 0,
+      "seconds": 67.8,
+      "unit_tests": "7/7",
+      "packages_built": 3,
+      "plans": 3,
+      "trajectory_points": [
+        57,
+        57,
+        58
+      ],
+      "target_base_link_m": [
+        0.7880663657,
+        0.0013493681,
+        1.9429922527
+      ],
+      "motor_goals": 0,
+      "physical_full_mission": "HISTORICAL_BLOCKED_ADVANCED_NOT_REQUIRED_BY_AUTHOR_SCOPE",
+      "gazebo_exit": 0,
+      "graph_after": "EMPTY",
+      "host_manifest_verified": "10/10",
+      "host_manifest_sha256": "151eb6f6b044f85dbd64bebc8e262ce16700b6af0f47c84892934f77fd370a8e",
+      "gripper_reuse_job": "job_c5744450a8d1",
+      "prior_failure": {
+        "job": "job_d7fa8d95cfed",
+        "rc": 127,
+        "phase": "staging",
+        "preserved": true
+      },
+      "publisher_corrected_pdf_verified": false,
+      "guide": "Ch07/docs/LAB_7_7_GUIDE_KO.md"
+    },
+    "ch12": {
+      "status": "ACTUAL_NEW_LOCAL_MODEL_TWO_BACKEND_SCOPED_PASS",
+      "job": "job_69625562ffa5",
+      "rc": 0,
+      "seconds": 63.12,
+      "seed": 42,
+      "transitions": 2048,
+      "obs": 48,
+      "act": 12,
+      "manifest_sha256": "fdaf6ea54b12aa63487b1e19a3087440429e4205441572d860aa90861e0dae2f",
+      "final_model_sha256": "3e72e20a9d2ae9bf71b73f137518b16f7434415bac780164f4088787c08139aa",
+      "verifier_blob": "8ba69d3f81ee2fcf2d209b390c41a8685dec279e",
+      "mujoco": {
+        "active": 401,
+        "sim_hz": 50,
+        "max_inference_ms": 1.389325,
+        "expiry": "PASS",
+        "pause_watchdog": true,
+        "graph": "EMPTY",
+        "launch_rc": 0,
+        "overrun": 0
+      },
+      "gazebo": {
+        "active": 281,
+        "sim_hz": 50,
+        "max_inference_ms": 12.384536,
+        "expiry": "PASS",
+        "stop_ack": true,
+        "graph": "EMPTY",
+        "launch_rc": 0,
+        "overrun": 0,
+        "raw_joint_state_count": 13,
+        "controlled": 12
+      },
+      "host_manifest_sha256": "5ba36363d6881322ff87718420a50167176841d38dc23bea1d424e7832b88626",
+      "new_independent_os_residual_audit": false,
+      "old_model_required_for_reader": false,
+      "walking_performance": "NOT_ACCEPTED_SMOKE_ONLY",
+      "g07_substitution": false
+    },
+    "asset": {
+      "route_manifest": "Ch14/models/reader_asset_routes.json",
+      "guide": "Ch14/docs/READER_ASSET_ACQUISITION_KO.md",
+      "run": 45763347165,
+      "artifact": 15090667475,
+      "actual_download": true,
+      "bytes": 2272024,
+      "sha256": "c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d",
+      "crc": "PASS",
+      "member_hashes": "23/23",
+      "manifest_sha256": "4693e03782b9bc5cbed3e4f94cc266114576e3a6b8ef2584683dadcad434fb0d",
+      "model_deserialized": false,
+      "owner_pc_transfer": "BLOCKED_FETCH_POLICY",
+      "owner_durable_retention": "UNCONFIRMED",
+      "private_download_provided": true,
+      "expires_utc": "2026-12-26T05:44:14Z",
+      "public_release": false,
+      "rights": "HOLD"
+    },
+    "proof": {
+      "prior": 95,
+      "additional": 15,
+      "reviewed": 110,
+      "remaining": 0,
+      "scope": "TARGETED_NOT_EXHAUSTIVE",
+      "indexed_pdf": true,
+      "new_raw_pdf_rehash": false,
+      "publisher_corrected_pdf_verified": false,
+      "receipt": "W10_R21_PROOF_15_TARGETED_REVIEW.json"
+    },
+    "row_identity_verified": true,
+    "gate_status": {
+      "A01": "HOLD_OTHER_REQUIRED_SCOPE; CH07_BASIC_ACTUAL_PASS",
+      "A02": "TARGETED_110_OF_110_COMPLETE; PUBLISHER_CORRECTION_CONFIRMATION_HOLD",
+      "A03": "G07_RAW_23_OF_23_VERIFIED; REMAINING_REQUIRED_EVIDENCE_AUDIT_HOLD",
+      "A04": "HOLD_REPRESENTATIVE_OWNER_GUI_AND_RECOVERY_AS_REQUIRED",
+      "A05": "PRESERVED_NOT_FINAL_AUDIT",
+      "A06": "HOLD_G07_DURABLE_RETENTION_AND_RIGHTS",
+      "A07": "BOOKQA_SCOPED_NEW_PATHS_PASS; FULL_READER_HOLD",
+      "A08": "NOT_RUN_OWNER_ACCEPTANCE_NOT_GRANTED"
+    },
+    "owner_acceptance": false,
+    "developer_main_changed_this_round": false,
+    "reader_changed_this_round": false,
+    "paid_resources": 0,
+    "active_execution": null,
+    "next": "W10_R22_G07_PRIVATE_RETENTION_RIGHTS_PUBLISHER_CORRECTION_AND_FINAL_REQUIRED_SCOPE_AUDIT"
   }
 }
