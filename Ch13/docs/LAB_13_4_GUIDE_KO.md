@@ -25,10 +25,13 @@
 검증 환경은 Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic / MuJoCo 3.3.7 / Python 3.12다. Windows에서는 이 명령을 PowerShell이 아닌 WSL Ubuntu 안에서 실행한다. 원래 Ch05~Ch12의 workspace나 설치 결과를 source하지 않는다. OpenGL/EGL 또는 WSLg 렌더링이 작동해야 한다. GUI 확인과 실로봇 검증은 별도다.
 
 **버전 주의:** 아래 apt 예시는 의존성 목록이지 현재 검증 버전을 자동 고정하는 명령이 아니다.
-비전 전용 controller 파생본은 `joint_trajectory_controller 4.42.1`과 `realtime_tools 3.13.0`을
-정확히 요구한다. 기존 설치의 각 package.xml 버전을 먼저 확인한다. 다른 버전이면 빌드가
-의도적으로 실패하며, CMake 제한을 지우거나 시스템 패키지를 임의로 내리지 않는다.
-검증 버전 환경을 별도로 준비하거나 새 버전의 ABI·취소 경쟁·전체 인수를 다시 검토해야 한다.
+비전 전용 controller 파생본은 아래 두 정확 버전 조합만 선택한다. 기존 설치의 각 package.xml 버전을 먼저 확인한다.
+
+- 기존 검증 프로파일: `joint_trajectory_controller 4.42.1` / `realtime_tools 3.13.0`.
+- BookQA 호환 프로파일: `joint_trajectory_controller 4.43.1` / `realtime_tools 3.14.1` (관측된 controller_interface 4.50.0). 6개 패키지 빌드 및 기존 C++ 취소 경쟁 2건 검수 완료. 실제 비전 안전 fixture 범위와 전체 검수 결과는 W10 권위 원장을 확인한다. 모든 비전 시나리오의 새 환경 합격을 뜻하지 않는다.
+
+그 밖의 조합은 의도적으로 빌드가 실패한다. CMake 제한을 지우거나 시스템 패키지를 임의로 내리지 않는다. 기존 프로파일 소스와 취소 처리 래퍼는 그대로 보존하며, 신규 프로파일은 공식 고정 upstream 소스를 사용한다. [신규 원본 명세](../ros2_ws/src/integrated_robot_controller/UPSTREAM_SOURCES_R25.json)를 참조한다.
+아래 venv는 원래의 비전 실습 의존성이다. BookQA의 최소 apt 환경에서 Gazebo color fixture 기능을 검수한 결과와 전체 venv 및 YOLO 검수는 구분한다.
 
 Windows에서 깊은 evidence 원본보존 경로가 `Filename too long` 또는 삭제처럼 보이면
 파일을 복구/삭제하지 말고 `git -c core.longpaths=true status`로 먼저 확인한다.
@@ -388,8 +391,8 @@ worker에 넘기고 비동기로 결과를 기다린다. 상위 mission 노드�
 세션 generation을 다시 확인한다. 새 입력으로 만료된 계산의 시간을 갱신하지 않는다.
 정적 기구학 정보는 모델 수명에 한 번 준비하며, robot_description이 바뀌면 새 모델을 만든다.
 비전 경로는 별도 `integrated_robot_controller/JointTrajectoryController`를 사용한다.
-이 파생 패키지는 JTC4.42.1·realtime_tools3.13.0의 공개 API를 요구하며 다른 버전에서는
-호환성을 자동 가정하지 않고 빌드를 거절한다. 외부 원본은 바꾸지 않는다.
+이 파생 패키지는 위 두 정확 JTC/realtime_tools 조합의 공개 API만 선택하며 그 밖의 버전에서는
+호환성을 자동 가정하지 않고 빌드를 거절한다. 외부 원본이나 설치된 underlay는 바꾸지 않는다.
 `checks.controller_backend_loaded`와 `controller_backend_audit`에서 실제 엔진 PID/PGID,
 라이브러리 경로·해시를 확인한다. vision=false13.2/13.3은 기존 controller를 사용한다.
 
