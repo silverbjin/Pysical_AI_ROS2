@@ -43,3 +43,7 @@ Run 45763347165 artifact list API: 15090667475 expired=false, size 2272024, dige
 ## R20 확인 (2026-12-11)
 
 기존 G07 원본 artifact 15090667475 (run 45763347165)의 API 메타데이터: expired=false, 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d, 만료 2026-12-26T05:44:14Z. R14 원본 검증 재사용이며 이번 새 ZIP 다운로드/독립 재해시/내구 보존은 아니다. 저작권자/라이선스/모델 재배포 허용 조건을 확인한 뒤 승인된 지속 가능한 독자 취득 경로를 고정해야 한다. 현재 공개 업로드·배포 금지 및 A06 HOLD 유지. Ch12 원본 best_model과 Ch14 G07 artifact는 서로 대체하지 않는다.
+
+
+## W10 R21 — 독자 취득 3분류
+[독자 자산 취득 가이드](READER_ASSET_ACQUISITION_KO.md) 및 [취득 명세](../models/reader_asset_routes.json) 참조. G07 artifact 실제 원본 재다운로드, 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d, ZIP CRC 및 내부23/23 검증. 저자 PC 전송은 fetch_blocked; 비공개 보존용 파일 제공, 장기 보존 확인 HOLD. 공개 배포 금지 유지. Ch12 신규 reader smoke 경로는 G07 대체가 아니다.

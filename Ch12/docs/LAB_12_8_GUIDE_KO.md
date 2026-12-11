@@ -178,3 +178,14 @@ python -m pip check
 ## R20 BookQA 실제 정책 제어 검수 (2026-12-11)
 
 기존 신뢰된 locomotion bundle의 manifest 및 best_model.zip SHA256 일치와 ZIP CRC 확인 후, 현재 Ch11 의존성 및 Ch12 전용 NumPy 1.26.4 환경을 사용했다. `job_cb9b0e74c785`: Gazebo 실제 정책 활성 387회, sim 기준 49.9935Hz, 관측 48/행동 12, 최대 추론 4.044ms, overrun 0, 명령 만료 및 STOP 응답 PASS, Gazebo/제품 노드 exit 0, owned residual 0. 이전 MuJoCo 실제 증거는 재사용했다. 이 검수는 짧은 시뮬레이션 정책 연동에 한정하며 학습 수렴, 실물 성능 또는 독자 공개 배포 권리를 보증하지 않는다. 배포 허가 및 합법적인 모델 취득 경로는 별도 확인 사항이다. 기존 실패 기록은 보존한다.
+
+
+## W10 R21 — 독자 자체 생성 경로 (기존 모델 불필요)
+
+새 출력 디렉터리에서 CPU seed42로 기존 smoke 명령을 실행한다. 기존 결과 디렉터리를 덮어쓰지 않는다.
+
+```bash
+quadruped-train --task locomotion --output Ch12/runs/ros-smoke-r21 --total-timesteps 2048 --n-envs 2 --n-steps 64 --batch-size 64 --n-epochs 2 --eval-every 1024 --eval-episodes 1 --device cpu --seed 42
+```
+
+실제 BookQA `job_69625562ffa5` RC0 63.12s: 신규 bundle 생성 후 기존 verify_ros_integration.py의 MuJoCo·Gazebo 경로 모두 PASS. 관측 48/행동 12, sim 50Hz, active401/281, inference max1.389/12.385ms, 만료 PASS, clean launch0 및 graph empty. 별도 OS 잔류 감사 신규 수행 아님. 충분한 학습 보행 성능이 아닌 smoke 기능 증거이며 Ch14 G07의 정확 원본을 대체하지 않는다. 과거 원본 모델 배포 의존성은 Ch12 독자 기본 경로에서 제외한다. 코드·외부 자산 권리 검토는 별개다.

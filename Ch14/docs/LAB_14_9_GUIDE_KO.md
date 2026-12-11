@@ -40,3 +40,6 @@ G07 원본 artifact 15090667475 ZIP SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b01
 
 ## 7. 검수된 사용자 출고 PIN
 6c458e345236b124c9aa60f65788f35cfed74e62. [WSL2 사용자 인수 안내](G09_WSL2_OWNER_ACCEPTANCE_KO.md)에서 정확한 SHA256 및 단일 명령을 사용한다. Build45815645513 and physical45816276822 actual SUCCESS, same source. Four selected paths separately tested; no redundant combined all CI. Headless Docker only; user WSL2 L3 scoped PASS (82/82 hashes, 4/4). See reports/G09_WSL2_OWNER_ACCEPTANCE_REVIEW_20261126_KO.md. Existing owner need not repeat. 
+
+
+> W10 자산 정책: [독자 취득 가이드](READER_ASSET_ACQUISITION_KO.md)를 우선한다. 정확한 G07 원본 및 승인된 영구 취득 경로가 없으면 중단. Ch12 신규 smoke는 G07 대체물이 아니다.

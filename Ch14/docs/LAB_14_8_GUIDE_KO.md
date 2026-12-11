@@ -81,3 +81,6 @@ G08 CPU T19 SCOPED_PASS; both normal physics engines, MuJoCo protection and synt
 
 ## R16 독자 실행 명령 정오표
 8절 Bash 줄 연결 문자 4곳을 단일 역슬래시로 정정했다. 수정 전 bash -n은 통과했지만 실제 Bash 인수 fixture에서 역슬래시가 독립 인수로 전달되고 다음 줄 -p가 명령으로 실행되어 RC127이었다. 수정 후 모의 ros2 함수에 6개 파라미터가 온전히 전달되어 RC0이며 enabled:=false와 계약 SHA는 변경하지 않았다. 실제 ROS/물리 재실행은 NOT_RUN. 기존 G08/G09 성공 및 제약 범위를 유지한다.
+
+
+> W10 자산 정책: [독자 취득 가이드](READER_ASSET_ACQUISITION_KO.md)를 우선한다. 정확한 G07 원본 및 승인된 영구 취득 경로가 없으면 중단. Ch12 신규 smoke는 G07 대체물이 아니다.

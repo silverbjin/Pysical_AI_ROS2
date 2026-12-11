@@ -61,3 +61,7 @@ Basic A를 종료하고 [7.6절 가이드](LAB_7_6_GUIDE_KO.md)의 새 세션에
 
 ## 6. 제출물 및 판정
 실제 센서/목표/계획 결과 JSON, 명령과 소스 SHA, 7.6 개별 동작 결과와 종료 기록. plan_only SUCCESS와 실제 물체 파지를 구분한다. 기존 Full Mission BLOCKED 및 과거 FAIL/RED/NOT_RUN을 보존한다. Basic 인수는 기존 E2 및 새 독자 실행기 검수와 W10 승인으로 별도 판정한다.
+
+
+## W10 R21 실제 독자 Basic 검수
+BookQA WSL2, source `9c3f0279efed0f501ee2ebc59ed3b311ed09cad9`, SentinelX `job_c39bc2585c1b`, RC0 67.8s. 7/7 unit tests, 3 packages build, 실제 RGB-D/G01→MoveGroup plan_only 3/3 (57/57/58 points), motor goals 0, Gazebo 자연 exit0, graph empty, 10/10 host hash. R12 별도 그리퍼 실제 동작 증거 재사용. 세 계획은 독립 후보이며 물리 Full Mission 성공이 아니다. 최초 staging 실패 job_d7fa8d95cfed RC127 보존.
