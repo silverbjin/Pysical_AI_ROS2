@@ -105,3 +105,8 @@ python3 -m unittest discover -s Ch11/tests -p test_autonomous_mapping.py -v
 [AUTONOMOUS_MAPPING_11_7_GUIDE_KO.md](AUTONOMOUS_MAPPING_11_7_GUIDE_KO.md) · [절별 코드 리뷰](SECTION_11_7_REPORT_KO.md).
 
 **검증 범위 주의:** 이번 문서화 작업에서는 새 WSL2 Gazebo 통합 실행을 수행하지 않았다. 이전 evidence의 단위 테스트 통과와 실물/물리 시뮬레이션의 실측 결과를 구분한다.
+
+
+## R17 실제 BookQA WSL2 검수 (2026-12-11)
+
+기존 실행 소스와 동일한 빌드를 재사용하여 하나의 통합 mapping 세션에서 실제 Gazebo/RViz 창, 0.05m/s 명령에 따른 운동, 명시적 영속도와 명령 만료 후 정착, 공식 `map_saver_cli` 저장, 동일 부팅 환경의 후속 ROS 실습을 확인했다. 지도 197×197셀(0.05m/cell), 알려진 셀 1580개, PGM 38824 bytes, 저장 RC0. 정착 관찰 구간에서 최대 속도는 명시적 영속도 0.000384151m/s, 명령 만료 0.000140603m/s, 최대 변위 각각 0.108372mm, 0.078265mm였다. 관찰 길이 1.972s/1.938s는 정지까지의 시간이 아니다. 0.5s watchdog은 명령 만료 기준이지 물리 정지 시간 보증이 아니다. 제품 ROS 노드 종료 로그 및 잔류 그룹/ROS Graph/Gazebo transport 복구, 후속 `command_odometry_demo` 실행과 동일 boot ID를 확인했다. 원본 Gazebo vendor SIGTERM(-15)과 RViz GLSL link 오류를 보존하며, 실제 지도 화면의 사람에 의한 시각 검수는 미수행이다. 따라서 지도 저장·정착·복구 범위의 실측 성공이며 전체 GUI/종료/최종 인수 PASS가 아니다.

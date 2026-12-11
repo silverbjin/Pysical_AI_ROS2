@@ -114,3 +114,10 @@ exit=0
 ## R12 BookQA MoveGroup 종료 제한 (2026-12-10)
 
 R11 실제 GUI stationary readiness는 통과했으나 MoveGroup -11 및 Gazebo -15가 관측되었다. R12 `job_74d2c23595f0`는 같은 설치 launch blob을 확인한 뒤 RViz 없는 headless Gazebo에서 arm controller 활성화까지 기동하고 MoveGroup에만 SIGINT를 먼저 보냈다. MoveGroup -11이 재현되었고 Gazebo는 이후 -2, launch RC0, 소유 그룹 잔류 0이었다. 이 진단은 정상 종료 PASS가 아니다. RViz 및 동시 그룹 종료는 재현의 필수 조건이 아니며 로컬 원인 확정용 stack trace는 아직 없다. [MoveIt2 #3680](https://github.com/moveit/moveit2/issues/3680)의 별도 upstream 보고 및 2.12.4 소스의 Executor/플러그인 소멸 순서는 후보 원인이다. 검증되지 않은 라이브러리 preload·종료 오류 은폐·기능 제거를 적용하지 않는다. 기존 계획/실제 관절 동작 범위와 별도로 제품 노드 종료 FAIL 및 수동 GUI 미검수를 유지한다.
+
+
+## R17 실제 BookQA WSL2 패치 후보 검수 (2026-12-11)
+
+공식 MoveIt2 고정 아카이브(1ade0e9dcf50dbbbc3a984b995c786cf12736235)의 189개 파일·2개 Git tree를 검증하고 기존 R13 패치를 격리 overlay에 적용했다. 시스템 APT 패키지를 교체하지 않았으며 planning/move_group 두 패키지 빌드 RC0. 실제 패치 executable/library maps, GazeboSimSystem, Gazebo/RViz 창 및 MoveGroup 직접 /move_action의 OMPL named-ready 실행을 검수했다. R17 R02는 385개 JointState 샘플, joint3 0→1.560111rad, 최대 오차 0.010689rad(기존 0.06rad 기준), action status4/MoveIt SUCCESS1, MoveGroup child exit0, owned residual0, ROS Graph/Gazebo transport 복구를 확인했다. 결과는 **패치 후보의 실제 직접 MoveGroup 액션·정상 종료 범위 PASS**이며 전체 GUI 인수 또는 독자 기본 설치 변경이 아니다.
+
+R17 R01의 MoveItPy 클라이언트 초기화는 `qos_overrides./clock.subscription.durability` InvalidParameterValueException, RC -6으로 실패했다. R02에서는 독립적인 공식 MoveGroup 액션을 사용했으므로 MoveItPy 경로를 수리했다는 뜻이 아니다. 또한 R02 명시적 MoveGroup 종료 후 RViz -11, Gazebo vendor -2 원본 RED가 남았다. 수동 화면 관찰 및 RViz 종료 순서 회귀는 미검수다. 원고와 독자 기본 설치는 기존 승인 범위만 사용하고 검증되지 않은 시스템 패키지 교체·실물 제어를 금지한다. 기존 R12/R14 실패는 보존한다.

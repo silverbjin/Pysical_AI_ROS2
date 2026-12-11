@@ -6,7 +6,7 @@
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W09",
   "status": "W09_IN_PROGRESS_REQUIRED_GAPS_HOLD",
-  "next": "WAIT_R17_CH06_MOVE_GROUP_ACTION_R02_TERMINAL_JOIN_THEN_CH11_GUI_STOP_MAP_CH12_ABI_SCOPE",
+  "next": "R17_CH06_MOVEITPY_CLOCK_QOS_RVIZ_SHUTDOWN_CH11_GUI_VISUAL_VENDOR_REVIEW_CH12_SCOPE_CH14_RIGHTS_CH07_SCOPE_PROOF_28",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -299,7 +299,10 @@
     "R17_OFFICIAL_SCRIPT_RUN_ACTUAL_BOOKQA_ADMISSION",
     "R17_CH06_OFFICIAL_SOURCE_AND_TWO_PACKAGE_WSL2_OVERLAY_BUILD_PASS",
     "R17_CH06_R01_MOVEITPY_CLOCK_QOS_FAIL_AND_MOVE_GROUP_CLEANUP_EXIT_OBSERVED",
-    "R17_CH12_REQUIRED_ABI_AND_DDS_4_OF_4_SCOPED_PASS"
+    "R17_CH12_REQUIRED_ABI_AND_DDS_4_OF_4_SCOPED_PASS",
+    "R17_CH06_REAL_WSL2_DIRECT_MOVE_GROUP_ACTION_385_SAMPLES_EXPLICIT_CHILD_EXIT_ZERO_SCOPED_PASS",
+    "R17_CH11_ACTUAL_WSL2_MOTION_ZERO_EXPIRY_MAP_AND_SAME_BOOT_RECOVERY_SCOPED_PASS",
+    "R17_CH06_RVIZ_MINUS11_AND_CH11_GAZEBO_MINUS15_RED_PRESERVED"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -6291,11 +6294,7 @@
     "job_id": "job_555c25a86b15",
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
-  "active_execution": {
-    "job_id": "job_9f5f967b1d3c",
-    "scope": "R17 Ch06 direct MoveGroup action",
-    "status": "RUNNING_LAST_OBSERVED"
-  },
+  "active_execution": null,
   "w09_proof_access_setup": {
     "receipt": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_RECEIPT.json",
     "report": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_KO.md",
@@ -7433,6 +7432,123 @@
     },
     "proof_targeted": 82,
     "proof_remaining": 28,
+    "gate_promotion": false,
+    "owner_acceptance": false,
+    "main_modified": false,
+    "reader_modified": false
+  },
+  "r17_actual_motion_map_stop": {
+    "receipt": "W10_R17_ACTUAL_WSL2_MOVE_GROUP_MOTION_CH11_MAP_STOP_RECOVERY_RECEIPT.json",
+    "source_pin": "003cf9f94fe5fd5b4948789eacb19a66eaeeb321",
+    "ch06": {
+      "job_id": "job_9f5f967b1d3c",
+      "rc": 0,
+      "duration_s": 47.92,
+      "scope": "ACTUAL_WSL2_MOVE_GROUP_ACTION_AND_EXPLICIT_MOVE_GROUP_SHUTDOWN",
+      "workspace": "/home/bookqa/bookqa-r17-ch06.78rB1z/runtime-r02",
+      "action_status": 4,
+      "moveit_error": 1,
+      "planning": "PASS",
+      "execution": "SUCCEEDED",
+      "joint3_before_rad": 0,
+      "joint3_after_rad": 1.560111023245778,
+      "samples": 385,
+      "max_joint_error_rad": 0.01068897675422198,
+      "tolerance_rad": 0.06,
+      "move_group_child_exit": 0,
+      "launch_rc": 0,
+      "owned_residual": [],
+      "dds_and_gz_transport_recovery": "PASS",
+      "gui_windows": "PRESENCE_ONLY",
+      "rviz_child_exit": -11,
+      "gazebo_vendor_exit": -2,
+      "moveitpy_r01": "FAIL_-6_CLOCK_QOS_PARAMETER_INITIALIZATION_PRESERVED",
+      "moveitpy_destructor": "NOT_RUN",
+      "manual_visual": "NOT_RUN",
+      "host_rehash": "14/14",
+      "hashes": {
+        "motion_py": "64adf8f459c19b86041eaed3ccb985b441244af5ac69bd655bbda88fd28ae336",
+        "runtime_probe_py": "83458732758ec203de6efa12a044f54d0bbef52200802227f12b32f964a6dedb",
+        "motion_json": "66a39941679624e38aec9ae36faf8ad1683c135b60fc0575f90528cfd023ee71",
+        "launch_log": "04d19bd98d45c51164276fc4a98d580dd4382d9a963995f5cecdcd01eef48648"
+      },
+      "tested_motion_git_blob": "7d25fd9bfca0ee9648f1b697aed244a2f2800851"
+    },
+    "ch11": {
+      "job_id": "job_6837f2244852",
+      "rc": 0,
+      "duration_s": 92.86,
+      "scope": "ACTUAL_WSL2_INTEGRATED_MAPPING_MOTION_SETTLING_MAP_SAVE_AND_SAME_BOOT_RECOVERY",
+      "workspace": "/home/bookqa/bookqa-r17-ch11.VYdEmW",
+      "command_m_s": 0.05,
+      "baseline": {
+        "samples": 58,
+        "max_xy_displacement_m": 0.00007636659877687686,
+        "max_linear_m_s": 0.00014315516281817345
+      },
+      "explicit_zero": {
+        "moving_max_xy_displacement_m": 0.051842178666330285,
+        "transition_span_s": 2.992,
+        "settled_samples": 59,
+        "settled_span_s": 1.972,
+        "settled_max_speed_m_s": 0.0003841509692549303,
+        "settled_max_xy_displacement_m": 0.00010837177948820525
+      },
+      "expiry": {
+        "moving_max_xy_displacement_m": 0.03592068850687931,
+        "transition_span_s": 2.992,
+        "settled_samples": 58,
+        "settled_span_s": 1.938,
+        "settled_max_speed_m_s": 0.00014060252040389885,
+        "settled_max_xy_displacement_m": 0.00007826473950271862
+      },
+      "watchdog_wall_s": 0.5,
+      "criteria": "observations not a new acceptance threshold; no physical 0.5s stop guarantee",
+      "map": {
+        "width": 197,
+        "height": 197,
+        "resolution_m": 0.05,
+        "known_cells": 1580,
+        "pgm_bytes": 38824,
+        "map_save_rc": 0
+      },
+      "next_ros_demo": {
+        "rc": 0,
+        "x_initial": 0,
+        "x_final": 0.06533582796000001,
+        "expired_velocity": 0,
+        "ground_truth": false
+      },
+      "same_boot": "PASS",
+      "graph_after": [],
+      "transport_after": "EMPTY",
+      "owned_residual": false,
+      "ros_product_child_shutdown": "CLEAN_LOGS",
+      "rviz_child_exit": 0,
+      "gazebo_vendor_exit": -15,
+      "forced_cleanup": true,
+      "gui_windows": "PRESENCE_ONLY",
+      "glsl_link_error": "PRESERVED",
+      "manual_visual": "NOT_RUN",
+      "host_rehash": "17/17",
+      "hashes": {
+        "result": "5a72a40b90dbdcaade26351b275adfe6ceabb37a4d6e2602634cb2b90194c42d",
+        "samples": "cab3cbd4fd72efa9989bc7ccf089b29679598aad92ff4df19067d893066368d7",
+        "yaml": "6c6ad9140206fca32b5564e58b1682b476cbb6b29de557e1f0188e5ffc60601e",
+        "pgm": "ada80c85c744412073b17effda25ba11b72f8b1c0e49c4836680827afcee652e",
+        "launch_log": "59cfc50eb1ec22506f9586053f3e239bd575c3a8da9d68041ba5f09c0d7688de",
+        "probe": "118f61cfc71ca2e788811b4b8cf3c47e2d9cf39586dab8c8bac785c07fa8ceb6"
+      }
+    },
+    "ch12": {
+      "prior_r17_receipt": "W10_R17_ACTUAL_WSL2_SOURCE_BUILD_ABI_AND_ACTIVE_MOTION_RECEIPT.json",
+      "required_abi_and_dds": "SCOPED_PASS",
+      "new_closed_loop": "NOT_RUN",
+      "guide_cffi_conditional_fix": true
+    },
+    "proof_targeted": 82,
+    "proof_remaining": 28,
+    "raw_offhost_export": "NOT_RUN_HOST_REHASH_ONLY",
     "gate_promotion": false,
     "owner_acceptance": false,
     "main_modified": false,

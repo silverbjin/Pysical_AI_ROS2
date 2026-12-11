@@ -157,3 +157,15 @@ ros2 launch quadruped_rl_ros rl_simulation.launch.py backend:=mujoco bundle_path
 - **합격선:** 기본 dry_run에서 정책 타깃 미발행, 12관절 이름 및 48차원 규격, 준비 후 시뮬레이터 enabled=true의 active/hold/만료 상태를 구별한다. Gazebo 비교 실행은 ROS overlay 분리와 별도 도메인을 사용한다.
 - 실습을 수행하지 못했거나 해당 장치/GUI/ROS를 사용할 수 없다면 **미실행**으로 기록하며 기존 `evidence/`의 통과 기록을 자신의 결과로 사용하지 않는다.
 - 코드 2차 리뷰는 [SECTION_12_8_REPORT_KO.md](SECTION_12_8_REPORT_KO.md)를 참조한다.
+
+
+## R17 실제 BookQA ROS 가상환경 설치 장애 처리 (2026-12-11)
+
+학습 전용 환경(NumPy 2.5.5)과 ROS 전용 환경을 분리한다. 실제 Ubuntu 24.04.5/Jazzy `--system-site-packages` venv에서 `torch==2.5.1+cpu`, SB3 2.7.1, MuJoCo 3.3.7, Gymnasium 1.2.1 설치 후 `pip check`가 상속된 PyNaCl의 CFFI 누락(`pynacl 1.5.0 requires cffi, which is not installed`)만 보고했다. **이 정확한 오류가 발생하는 경우에만** 활성화된 ROS 전용 venv에서 다음과 같이 보완한다. 시스템 Python 및 다른 장 venv는 수정하지 않는다.
+
+```bash
+python -m pip install cffi
+python -m pip check
+```
+
+실제 결과 No broken requirements found, NumPy 1.26.4, 필수 8개 모듈 import 및 quadruped_rl_ros colcon build PASS. 독립된 ROS domain에서 IMU·JointState·Odometry·Twist 4종 실제 DDS 전송/수신을 확인했다. JointState.position은 array 형식일 수 있으므로 검수에서 `list(msg.position)`과 기대값을 비교한다. 원래 array와 list를 직접 비교한 fixture의 실패도 이력에 보존한다. ROS Graph 복구 PASS. 이 결과는 ABI 및 메시지 송수신 범위이며 모델 학습, 실제 두 엔진의 PPO 폐루프 제어, 이미지 ABI 및 실물 안전 합격으로 승격하지 않는다. 기존 증거는 별도 범위로 재사용한다.
