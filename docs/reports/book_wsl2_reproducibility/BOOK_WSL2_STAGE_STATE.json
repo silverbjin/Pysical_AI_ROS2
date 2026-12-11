@@ -5,8 +5,8 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R25_CH06_SOURCE_INSTALL_FUNCTION_PASS_RAW_TERMINALS_RETAINED_CH13_ALTERNATE_ADMISSION_HOLD",
-  "next": "R25_CH13_EXISTING_OWNER_ISOLATED_INSTALL_ADMISSION_AND_MINIMAL_CURRENT_SMOKE_R26_REUSE_JOIN_R25P_EXTERNAL_CONFIRMATION",
+  "status": "W10_R25_CH13_BOOKQA_FIXED_SOURCE_STAGED_APT_OS_AUTH_REQUIRED",
+  "next": "R25_CH13_BOOKQA_MINIMUM_APT_CONFIRMATION_THEN_FIXED_UNDERLAY_BUILD_AND_CURRENT_SMOKE",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -342,7 +342,9 @@
     "R26_CH01_CH02_15_ROW_CORE_AUTOMATED_SCOPE_TREE_REUSE_JOIN",
     "R25_CH13_MINIMUM_APT_SIMULATION_5_NEW_ZERO_UPGRADE_REMOVE",
     "R25_CH06_NEW_OVERLAY_ACTUAL_MOTION_R01_R02_AND_RECOVERY_TERMINALS_JOINED_RAW_FAIL_PRESERVED",
-    "R25_CH13_BOOKQA_APT_ADMISSION_DENIED_OWNER_EXISTING_PREREQUISITES_READONLY_CONFIRMED"
+    "R25_CH13_BOOKQA_APT_ADMISSION_DENIED_OWNER_EXISTING_PREREQUISITES_READONLY_CONFIRMED",
+    "R25_CH13_BOOKQA_FIXED_SOURCE_AND_UPSTREAM_ACTUAL_STAGE_PASS",
+    "R25_CH13_EXACT_SIX_PACKAGE_APT_SIMULATION_AND_COLCON_IMPORTS_PASS"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -9207,6 +9209,64 @@
     },
     "core_reuse": "15 rows scoped W02 reuse",
     "publisher_and_rights": "prepared not approved or sent",
+    "gate_promotion": false
+  },
+  "r25_ch13_bookqa_owner_authorized_minimum_apt": {
+    "date_kst": "2026-12-11",
+    "user_authorization": "Explicit approval to install necessary Ch13 dependencies with noninteractive sudo in BookQA only",
+    "actual_sudo_admission": {
+      "rc": 1,
+      "request": "hreq_47861330ae4e4867",
+      "reason": "sudo: a password is required",
+      "policy_changed": false,
+      "privilege_bypass": false
+    },
+    "fixed_source_staging": {
+      "status": "PASS_ONLY",
+      "workspace": "/home/bookqa/bookqa-r25-ch13.Btq8KN7Z",
+      "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+      "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
+      "actual_clone": true,
+      "new_runtime": false
+    },
+    "rosdep": {
+      "upstream_missing": [
+        "python3-pip",
+        "libglfw3-dev",
+        "ros-jazzy-mujoco-vendor"
+      ],
+      "chapter_missing_same": true,
+      "unresolved_key": "ament_python in integrated_robot_runtime and integrated_robot_vision",
+      "actual_imports": "setuptools 68.1.2, colcon_core, colcon_ros PASS; no global rosdep bypass"
+    },
+    "apt_exact_simulation": {
+      "rc": 0,
+      "options": [
+        "--no-install-recommends",
+        "--no-upgrade",
+        "--no-remove"
+      ],
+      "requested": [
+        "ros-jazzy-mujoco-vendor",
+        "ros-jazzy-mujoco-ros2-control-msgs",
+        "libglfw3-dev",
+        "python3-pip"
+      ],
+      "new_packages": [
+        "libglfw3",
+        "libglfw3-dev",
+        "python3-pip",
+        "python3-wheel",
+        "ros-jazzy-mujoco-ros2-control-msgs",
+        "ros-jazzy-mujoco-vendor"
+      ],
+      "upgraded": 0,
+      "removed": 0,
+      "actual_install": false
+    },
+    "operator_action": "One-time interactive sudo install of exact listed packages in BookQA; no broad NOPASSWD rule, no credential solicitation, no root-policy bypass. Recheck dpkg and rosdep, then build fixed upstream and representative Ch13.",
+    "new_runtime_runs": 0,
+    "new_ci_runs": 0,
     "gate_promotion": false
   }
 }
