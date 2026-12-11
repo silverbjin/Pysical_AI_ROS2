@@ -17527,5 +17527,121 @@
     "new_runtime_runs": 0,
     "gate_promotion": false,
     "next": "R16_CH06_NATIVE_OVERLAY_READER_REGRESSION_CH11_GUI_STOP_MAP_CH12_REQUIRED_ABI_CH14_RIGHTS_CH07_SCOPE_PROOF_28"
+  },
+  "r17_actual_source_build_abi": {
+    "receipt": "W10_R17_ACTUAL_WSL2_SOURCE_BUILD_ABI_AND_ACTIVE_MOTION_RECEIPT.json",
+    "source_pin": "c3ec919f30abf059ed8366e73fe6b3c34fe3c644",
+    "host": {
+      "distro": "Ubuntu-24.04-BookQA",
+      "version": "24.04.5 LTS",
+      "wsl": 2,
+      "user_uid": 1000,
+      "display": ":0",
+      "cpu": 8,
+      "mem_gib": 31,
+      "ordinary_exec": "DENIED_EMPTY_ALLOWLIST",
+      "official_script_run": "PASS",
+      "agent_policy_changed": false
+    },
+    "ch06": {
+      "scope": "ACTUAL_BOOKQA_WSL2_SOURCE_AND_OVERLAY_BUILD",
+      "workspace": "/home/bookqa/bookqa-r17-ch06.78rB1z",
+      "upstream": "1ade0e9dcf50dbbbc3a984b995c786cf12736235",
+      "archive_sha256": "05ef2aab39a163a455741e98b2c619d44d007d13e687450ce45e95390cd885fa",
+      "source_receipt_sha256": "2eef19e88cbb78837c0cc382c31baefc3c2578664d0840ebd48f51f780ca7e8b",
+      "files": 189,
+      "trees_match": "2/2",
+      "target_blobs": "2/2",
+      "patch_apply_check": "PASS",
+      "build": {
+        "job_id": "job_f3a11c8905db",
+        "rc": 0,
+        "packages": 2,
+        "duration_s": 460.21,
+        "log_sha256": "0f6b83311836db788706b7ce31a7f30776093772539ad615d549d55082e43f7c"
+      },
+      "r01": {
+        "job_id": "job_ca0a1fcfebda",
+        "rc": 1,
+        "moveitpy_rc": -6,
+        "reason": "InvalidParameterValueException qos_overrides./clock.subscription.durability",
+        "phase": "initialization before planning",
+        "candidate_executable_and_library_maps": "PASS",
+        "gui_windows": "PASS_PRESENCE_ONLY",
+        "move_group_child_exit": "CLEAN_EXIT_OBSERVED_DURING_FAILURE_CLEANUP",
+        "rviz_child_exit": 0,
+        "launch_rc": 0,
+        "owned_residual": [],
+        "gazebo_vendor_exit": -2,
+        "result_sha256": "0bd3f3815cfce92ff2df77aecd0a5e12a860e3323db01d95793c3aabcdf2db42",
+        "manual_gui": "NOT_RUN"
+      },
+      "r02": {
+        "job_id": "job_9f5f967b1d3c",
+        "status": "RUNNING_LAST_OBSERVED",
+        "scope": "direct MoveGroup action real Gazebo named ready joint feedback and explicit child shutdown; not MoveItPy repair"
+      }
+    },
+    "ch12": {
+      "scope": "ACTUAL_BOOKQA_WSL2_REQUIRED_PYTHON_ABI_AND_DDS_FIXTURE",
+      "source_runtime_diff": "Ch12 non-doc/evidence files identical between 280f456112674f3dedb5b331a3ccd5aa31d7486e and R16",
+      "copied_source_blobs": 61,
+      "workspace": "/home/bookqa/bookqa-r17-ch12-r02.Cmb957",
+      "r01": {
+        "job_id": "job_93429ea6cf42",
+        "rc": 2,
+        "reason": "partial-clone git archive lazy fetch hung; owned git archive process tree terminated; no environment install"
+      },
+      "r02": {
+        "job_id": "job_7fd396c40387",
+        "rc": 1,
+        "reason": "pip check system-site PyNaCl missing cffi; all required learning packages installed"
+      },
+      "r03": {
+        "job_id": "job_45353675d615",
+        "rc": 1,
+        "pip_check": "PASS",
+        "colcon": "PASS",
+        "required_imports": "PASS",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cpu",
+        "sb3": "2.7.1",
+        "mujoco": "3.3.7",
+        "gymnasium": "1.2.1",
+        "reason": "JointState array('d') direct equality against list falsely rejected actual .25; fixture failure preserved"
+      },
+      "r04": {
+        "rc": 0,
+        "pip_check": "PASS",
+        "dds_messages": [
+          "Imu",
+          "JointState",
+          "Odometry",
+          "Twist"
+        ],
+        "dds": "4/4",
+        "actual_joint_received": 0.25,
+        "graph_restored": true,
+        "host_rehash": "6/6",
+        "evidence": "/home/bookqa/bookqa-r17-ch12-r02.Cmb957/abi-r04",
+        "classification": "ABI_DDS_SCOPED_PASS_NOT_PPO_PHYSICS"
+      },
+      "system_python_modified": false,
+      "closed_loop": "NOT_RUN_NEW"
+    },
+    "ch11": {
+      "status": "PREPARED_NOT_RUN",
+      "runtime_tree": "6cbf8e99bc7255882226fba6e1406bde5d7aca29",
+      "existing_build": "/home/bookqa/bookqa-r10-imu-fix.P23yUt/Ch11/ros2_ws/install",
+      "workspace": "/home/bookqa/bookqa-r17-ch11.VYdEmW",
+      "probe_sha256": "118f61cfc71ca2e788811b4b8cf3c47e2d9cf39586dab8c8bac785c07fa8ceb6",
+      "scope": "one representative mapping motion/stop/map saver/recovery; manual visual NOT_RUN"
+    },
+    "proof_targeted": 82,
+    "proof_remaining": 28,
+    "gate_promotion": false,
+    "owner_acceptance": false,
+    "main_modified": false,
+    "reader_modified": false
   }
 }
