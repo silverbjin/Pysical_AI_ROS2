@@ -14517,6 +14517,51 @@
         "scope": "HISTORICAL_SCOPED_REUSE_CANDIDATE_NO_NEW_RUNTIME",
         "evidence": "Historical 3 JSON results: 20 joints, 4 active controllers, arm delta 0.0764/0.0869 rad, native finite 2000 steps",
         "remaining": "current installed reader route and exact required criteria join; not fresh WSL2 acceptance"
+      },
+      "r25_current_compatible_owner_join": {
+        "receipt": "W10_R25_CH13_BOOKQA_AND_OWNER_CURRENT_SMOKE_RECEIPT.json",
+        "receipt_commit": "a9bd46f6a08aa40d09af5278915771fdff979be3",
+        "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+        "actual": {
+          "job": "job_6d5e18d80631",
+          "rc": 0,
+          "seconds": 60.2,
+          "runner_sha256": "aaafb8cbe262f30f103d474a5d7c1ade0ad22f1499b89bf2218c8eebe974a2dc",
+          "manifest_count": 7,
+          "manifest_sha256": "69e59e534452062a590a8e8f05259250ef9c30e822c89ff8d26d618cc22f67ac",
+          "mujoco": {
+            "domain": 205,
+            "joints": 20,
+            "active_controllers": 4,
+            "arm_joint_2_delta_rad": 0.08487906373772516,
+            "probe_rc": 0,
+            "launch_rc": 0,
+            "forced_cleanup": false,
+            "graph_after": [],
+            "residual": []
+          },
+          "gazebo": {
+            "domain": 206,
+            "joints": 20,
+            "active_controllers": 4,
+            "arm_joint_2_delta_rad": 0.07682458514603266,
+            "probe_rc": 0,
+            "launch_rc": 0,
+            "forced_cleanup": false,
+            "graph_after": [],
+            "residual": [],
+            "pause_ack": true,
+            "server_stop_ack": true,
+            "native_exited": true
+          },
+          "threshold_rad": 0.04,
+          "original_r01_preserved": true,
+          "change": "readiness barrier using ListControllers before invoking unchanged existing probe; no product or safety change"
+        },
+        "scope": "compatible existing owner WSL2 fresh isolated build; scoped actual only",
+        "reader_blocker": "BookQA 4.43.1/3.14.1 exact version mismatch; new profile not verified",
+        "history_unchanged": true,
+        "gate_promotion": false
       }
     },
     {
@@ -14665,6 +14710,36 @@
         "scope": "HISTORICAL_SCOPED_REUSE_CANDIDATE_NO_NEW_RUNTIME",
         "evidence": "Historical later legacy two-engine PASS 2/2; actual terminal/cancel/stale checks",
         "remaining": "current installed reader route and exact required criteria join; not fresh WSL2 acceptance"
+      },
+      "r25_current_compatible_owner_join": {
+        "receipt": "W10_R25_CH13_BOOKQA_AND_OWNER_CURRENT_SMOKE_RECEIPT.json",
+        "receipt_commit": "a9bd46f6a08aa40d09af5278915771fdff979be3",
+        "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+        "actual": {
+          "engine": "gazebo",
+          "rc": 0,
+          "status": "PASS",
+          "startup": "READY, arm_configured/legs_configured/arm_active/arm_safe/legs_active",
+          "startup_elapsed_s": 2.982984807998946,
+          "command_samples": 425,
+          "synchronized_samples": 61,
+          "median_period_s": 0.021491481000339263,
+          "cancel": "PASS",
+          "overlap_rejection": "PASS",
+          "unimplemented_grasp_failure": "PASS",
+          "stale_pair_rejection": "PASS",
+          "inactive_output_gate": "PASS",
+          "mission_preserves_task_failure": "PASS",
+          "runtime_shutdown": "PASS",
+          "engine_shutdown": "PASS",
+          "graph_after": "EMPTY",
+          "forced_cleanup": false,
+          "scope": "current Gazebo architecture, historical MuJoCo regression not newly run"
+        },
+        "scope": "compatible existing owner WSL2 fresh isolated build; scoped actual only",
+        "reader_blocker": "BookQA 4.43.1/3.14.1 exact version mismatch; new profile not verified",
+        "history_unchanged": true,
+        "gate_promotion": false
       }
     },
     {
@@ -14893,6 +14968,34 @@
         "scope": "HISTORICAL_SCOPED_REUSE_CANDIDATE_NO_NEW_RUNTIME",
         "evidence": "Historical native 22/22; 160/168 tracked old files same; eight changed reviewed",
         "remaining": "current installed reader route and exact required criteria join; not fresh WSL2 acceptance"
+      },
+      "r25_current_compatible_owner_join": {
+        "receipt": "W10_R25_CH13_BOOKQA_AND_OWNER_CURRENT_SMOKE_RECEIPT.json",
+        "receipt_commit": "a9bd46f6a08aa40d09af5278915771fdff979be3",
+        "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+        "actual": {
+          "engine": "gazebo",
+          "rc": 0,
+          "status": "PASS_SENSOR_SMOKE_ONLY",
+          "counts": {
+            "rgb": 39,
+            "depth": 38,
+            "info": 40,
+            "odom": 129
+          },
+          "camera": "320x240 32FC1 camera_optical_frame",
+          "checks": "7/7 dimensions/headers/advancing/one clock/one odom/finite depth/rectification",
+          "capture_tf_stamp": 2.51,
+          "launch_rc": 0,
+          "forced_cleanup": false,
+          "residual": "EMPTY",
+          "graph_after": "EMPTY",
+          "scope": "existing sensor smoke; not paired timestamp skew/age, geometric RMS, YOLO or new snapshot/EGL MuJoCo acceptance"
+        },
+        "scope": "compatible existing owner WSL2 fresh isolated build; scoped actual only",
+        "reader_blocker": "BookQA 4.43.1/3.14.1 exact version mismatch; new profile not verified",
+        "history_unchanged": true,
+        "gate_promotion": false
       }
     },
     {
