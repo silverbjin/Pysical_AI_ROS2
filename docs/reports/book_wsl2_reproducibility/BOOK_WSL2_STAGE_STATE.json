@@ -326,7 +326,9 @@
     "R22_G07_METADATA_PRIVATE_RETENTION_READONLY_ADMISSION_RECHECK",
     "R22_PUBLISHER_CORRECTION_DELIVERY_INDEX_PREPARED_NOT_SENT",
     "R22_OWNER_READONLY_PERMISSION_OFFICIAL_ACCESS_HELP_RECHECK",
-    "R22_CH13_2_3_4_HISTORICAL_TERMINAL_SUMMARY_AND_GUIDE_REVIEW"
+    "R22_CH13_2_3_4_HISTORICAL_TERMINAL_SUMMARY_AND_GUIDE_REVIEW",
+    "R22_RECONNECT_CONFIRMED_POLICY_EMPTY",
+    "R22_CH13_2_THREE_HISTORICAL_RESULT_JSON_AND_13_3_LEGACY_TERMINALS_REJOIN"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -8570,6 +8572,62 @@
     },
     "new_runtime_runs": 0,
     "new_ci_runs": 0,
+    "owner_acceptance": false,
+    "next": "W10_R22_REQUIRED_SCOPE_EVIDENCE_JOIN_AND_EXTERNAL_CONFIRMATION"
+  },
+  "r22_owner_config_reload_and_ch13_evidence": {
+    "kind": "R22_RECONNECT_PASS_POLICY_NOT_APPLIED_HISTORICAL_EVIDENCE_REJOIN",
+    "source_pin": "6db7ac335a63ec20eda0f5f79daa9da28909a562",
+    "owner_reported_configuration_complete": true,
+    "host": "DESKTOP-4B51LPI",
+    "session": "sess_ca031bc0dcca",
+    "connected_at": "2026-12-11T09:20:33.514087+00:00",
+    "path_count": 0,
+    "allowed_commands_count": 0,
+    "list_request": "hreq_8c7ecd0d20c945ca",
+    "list_result": "path_not_allowed",
+    "config_file_content_verified": false,
+    "actual_policy_changed": false,
+    "g07_durable_retention": "HOLD_NOT_VERIFIED",
+    "ch13_2": {
+      "gazebo": {
+        "blob": "07dd68eee43056288b60e7f08ce410fd0475e246",
+        "status": "PASS",
+        "joints": 20,
+        "active_controllers": 4,
+        "arm_joint_2_delta_rad": 0.07639851759390365
+      },
+      "mujoco_native": {
+        "blob": "0a178048c9c631ad76251595466a28660ca2fe63",
+        "status": "PASS",
+        "finite_state": true,
+        "steps": 2000,
+        "actuator_count": 20
+      },
+      "mujoco_ros": {
+        "blob": "e1e2f3f3b9c24a92c7765f515eb6cd7bdf0b540f",
+        "status": "PASS",
+        "joints": 20,
+        "active_controllers": 4,
+        "arm_joint_2_delta_rad": 0.08693492829820205
+      },
+      "scope": "historical JSON results fetched directly, raw finite ROS samples and exact reader source/installed join not established"
+    },
+    "ch13_3": {
+      "summary_blob": "33ec001f8f1df3f9830346ad9b3b7c05f72f9d1f",
+      "legacy_actual_both": "PASS 2/2",
+      "cancel_overlap_stale_inactive_and_failure_preservation": "PASS per historical summary",
+      "clean_runtime_engine": "PASS per historical summary"
+    },
+    "ch13_4": {
+      "summary_blob": "33ec001f8f1df3f9830346ad9b3b7c05f72f9d1f",
+      "historical_native": "PASS 22/22",
+      "scope": "historical snapshot/EGL and Gazebo only",
+      "compare_old_pin": "1095 commits ahead; 300 file output cap, no complete identity conclusion"
+    },
+    "new_runtime_runs": 0,
+    "new_ci_runs": 0,
+    "gate_promotion": false,
     "owner_acceptance": false,
     "next": "W10_R22_REQUIRED_SCOPE_EVIDENCE_JOIN_AND_EXTERNAL_CONFIRMATION"
   }
