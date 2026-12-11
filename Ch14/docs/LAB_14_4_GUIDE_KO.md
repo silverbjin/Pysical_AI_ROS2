@@ -18,3 +18,7 @@
 실측 L2: 45751598173 / artifact15086325815 / internal 21/21. ONNX actual SHA `7a0036fa3389769f62f48fae0b26e0acec937cee0e3c8d78e0bab31a7dbcfc4e`; 기존 L1 binary와 구분한다. 정답 silhouette IoU .921768, RGB-depth alignment .993447, confidence .830920; odom point [2.253160,-.085880,.940894] m. 정상 10 + resume3 모두 PASS, source emits27 max Age86ms. 13개 독립 GT 대조만 성공 범위이며 모든 센서 프레임 보장 아님. 일시정지 후 새 출력 0, resume3, 4 owned processes exit0/force0. 원본 검수 경로는 `scripts/g03_gazebo_ci.sh` (CI pinned container), witness `scripts/g03_gazebo_witness.py`. G03_DDS push는 verifier/core 경로에 제한하며 기본 final_faults; 다음 변경 시 영향 phase를 명시, 전체 검수 성공으로 오인 금지. 60초 비교는 G05, GUI/WSL2 L3/ROS OV NOT_RUN. 외부 모델 배포권 별도.
 
 G04 이후 설치된 통합 launch `robot_ai_system.launch.py profile:=sim`의 actual path PASS (45755020128). 기존 G03 direct-run 증거와 구분. 자세한 준비·모델 registry는 [14.5 guide](LAB_14_5_GUIDE_KO.md).
+
+
+## 출판사 3교 정오표 — R18
+**필수 정오표(493–496쪽):** 원고의 주석 처리된 추론과 빈 `Detection2DArray` 발행 템플릿을 실제 탐지기로 사용하지 않는다. 현재 설치된 `ch14_ai_perception`의 `perception.launch.py`와 ORT CPU 실제 backend를 사용한다. `LatestSlot`은 pending 1개와 in-flight 1개를 분리하고 새 입력으로 pending을 교체한다. 단순 새 프레임 drop과 다르다. RGB·Depth·CameraInfo 세 입력을 queue10, slop 0.050000001초로 연결하고 50ms 경계, optical frame/정렬/단위·K, oldest stamp와 300ms freshness, clock epoch 및 촬영 시각 TF를 따로 검증한다. 스레드 분리 자체로 실시간 보장되지 않으며 heartbeat 실측과 실패 경계를 확인한다. 출력 header는 원본 촬영 시각을 계승하며 worker/loader 종료 결과를 확인한다. `start_rviz` 등의 실제 launch 인자는 해당 가이드에 따른다.

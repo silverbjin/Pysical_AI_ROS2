@@ -62,3 +62,7 @@ mkdir -p /absolute/shutdown-evidence
 python scripts/g06_shutdown_probe.py --onnx /absolute/yolov8n.onnx --sha256 VERIFIED_SHA --assets /absolute/ch14-assets --out /absolute/shutdown-evidence
 ```
 기존 G04 일반 Ctrl+C와 WSL2 GUI의 간헐적 종료 문제 원인 확정은 아님. 별도 profile, 같은 시험의 불필요한 반복 금지. [종료 보고서](reports/G04_SHUTDOWN_BOUNDARY_DEBUG_KO.md).
+
+
+## 출판사 3교 정오표 — R18
+**필수 정오표(497–500쪽):** 실제 파라미터 이름은 `confidence_threshold`, `iou_threshold`이며 원고의 `conf_thresh` CLI는 현재 노드 계약이 아니다. 두 threshold만 동적 변경하며 유한 [0,1] 범위와 타입을 검증한다. validator는 부수효과 없이 요청을 검증하고 승인된 파라미터의 snapshot을 사용한다. 원고 예시처럼 검증 도중 내부 변수를 먼저 변경하면 묶음 요청 실패 시 상태 불일치가 발생할 수 있다. `model_path`, 장치·토픽 등은 startup-only이며 모델 변경은 승인된 registry ID의 `/ch14/swap_model` 서비스를 사용하고 heartbeat generation/request_id의 terminal을 확인한다. service accepted는 교체 완료가 아니다. 실제 패키지/launch는 `ch14_ai_perception robot_ai_system.launch.py`, `profile:=replay` 또는 `sim`이다. rqt 시각 검수는 별도이며 기존 CLI 수락/거부 결과와 구분한다.

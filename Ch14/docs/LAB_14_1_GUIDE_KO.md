@@ -6,3 +6,7 @@
 
 ## 실제 CPU 검증
 Run 45744146299: 1 thread 147.36367963ms 평균, 2 threads 96.65377883ms, 각 100 samples, 10 warmups. P95 155.2705937/103.3305025ms. 실제 GitHub Actions 4 affinity CPU, transfer 제외. [원본 CSV/plot](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/45744146299/artifacts/15081689764). WSL2 성능 보장 아님.
+
+
+## 출판사 3교 정오표 — R18
+**필수 정오표(480–481쪽):** 원고의 축약 `YOLO(model_name)` 호출은 device 문자열을 정했다고 해당 장치로 실행됨을 보장하지 않는다. 기존 `benchmark_torch.py` 실행 명령을 사용한다. 현재 CPU 기본/명시적 CUDA 선택, 실제 모델 `.to(device).float().eval()`, 고정 seed FP32 [1,3,640,640] 입력, 워밍업 10회 이상과 100회 이상 실측, 단조 perf_counter_ns 및 GPU 동기화를 사용한다. 전송·전처리·후처리 제외 모델 forward와 전체 파이프라인을 구분한다. 1000/평균 ms는 직렬 처리 추정치이지 동시 처리량이 아니다. 원고 5~10ms·2~4배·RTX4090 등은 일반 예시이며 실제 독자 환경의 성공 기준이 아니다. Ch13 전체 모바일 매니퓰레이션 성공이나 실제 로봇 안전 보장으로 확대하지 않는다.

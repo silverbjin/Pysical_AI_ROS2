@@ -68,6 +68,17 @@
 | 5.6 (167–171쪽) | E1: 현재 50Hz ROS clock, 3초 시작 ramp/실측 오차 gate 유지, 원고 축약 wall-time 노드로 대체 금지. use_sim_time:=true. | [가이드](Ch05/docs/LAB_5_6_GUIDE_KO.md) |
 | 14.8 (가이드) | E1: Bash 줄 연결 역슬래시 4곳을 단일 문자로 교정. 기존 6개 파라미터 및 enabled=false 유지. 실제 ROS는 미실행. | [가이드](Ch14/docs/LAB_14_8_GUIDE_KO.md) |
 
+## R18 Ch14 추가 정오표
+
+| 원고 절 | 실제 실행 기준 | 독자 실행 경로 |
+|---|---|---|
+| 14.1 (477–482쪽) | CPU/명시 CUDA·실제 device와 forward 전용 시간 구분. 예상 성능 아님. | [가이드](Ch14/docs/LAB_14_1_GUIDE_KO.md) |
+| 14.2 (482–486쪽) | CPU ORT lock, opset13, 고정 shape/hash. 미학습 MLP·semantic FAIL 보존. | [가이드](Ch14/docs/LAB_14_2_GUIDE_KO.md) |
+| 14.3 (486–492쪽) | ORT/OpenVINO CPU FP32. TensorRT/FP16/INT8 미구현·선택 범위. | [가이드](Ch14/docs/LAB_14_3_GUIDE_KO.md) |
+| 14.4 (492–496쪽) | 빈 메시지 템플릿이 아닌 실제 detector, RGB+Depth+CameraInfo/신선도/worker 종료. | [가이드](Ch14/docs/LAB_14_4_GUIDE_KO.md) |
+| 14.5 (496–500쪽) | confidence_threshold/iou_threshold, atomic validator, 승인 registry swap terminal. | [가이드](Ch14/docs/LAB_14_5_GUIDE_KO.md) |
+| 14.6 (500–506쪽) | CPU A/B/C, monotonic/ROS age 구분. Jetson/GPU 예시와 실제 CI 구분. | [가이드](Ch14/docs/LAB_14_6_GUIDE_KO.md) |
+
 ## 검수 및 배포 한계
 
 - 원고의 전체 의미 검수와 실제 출판사 반영은 진행 중이다. 이 정오표는 이미 확인한 오류를 독자에게 알리기 위한 후보이며 원고 전체의 합격을 뜻하지 않는다.

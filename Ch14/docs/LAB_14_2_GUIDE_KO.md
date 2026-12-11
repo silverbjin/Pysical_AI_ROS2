@@ -36,3 +36,7 @@ Run 45745101023: 두 실제 모델 20개씩 raw allclose PASS, paired n30/s41, u
 
 ## 두 실패 사례 실측 원시 점수 (교육용)
 진단 Run 45746373267: Bus n/s GT 영역 최고 .001084/.000669 (<.5); 위치 IoU>=.5 후보 17/31개 존재. Dog n 최고 .211315 (<.5), 최종 cat .528898 vs dog .149248; s dog .785238. Ultralytics NMS와 공통 NMS 동일. 원본과 ORT의 동일 실패를 정상 변환 결과와 구분한다. 모든 64 GT 중 실제 매칭 집합은 n26/26, s36/36, 새 누락 0. 절대 필수 표적 기준 FAIL은 보존. 실습 기술 범위 SCOPED_PASS, 전체 Gate/배포 HOLD. [검수 범위](G01_ACCEPTANCE_SCOPE_KO.md).
+
+
+## 출판사 3교 정오표 — R18
+**필수 정오표(483–486쪽):** 현재 검증 환경은 CPU용 `onnxruntime`이며 원고의 `onnxruntime-gpu`를 추가 설치하지 않는다. 검증된 CPU lock과 해시 확인된 publisher PT 및 현재 export CLI를 사용한다. 현재 YOLO export는 opset13, FP32 [1,3,640,640]→[1,84,8400], COCO80, NMS 미포함, CPUExecutionProvider 명시다. 원고의 opset12/자동 CUDA 우선 provider/단순 resize 예시로 실제 backend를 덮어쓰지 않는다. 미학습 9→64→64→6 MLP는 100개 입력의 allclose 검증용이며 실제 학습 정책/로봇 제어기가 아니다. ONNX 그래프를 열었다는 사실은 수치 동등성이나 의미 정확도 보장이 아니다. T04 절대 표적 FAIL과 원본/변환 수치 동등성을 구분한다. 변환된 모델의 실제 SHA를 receipt에서 읽고 예시 해시를 복사하지 않는다.

@@ -68,7 +68,7 @@ print('IMAGE_ABI_ROUNDTRIP_OK')
 PY
 ```
 
-이 사전 확인은 실제 ROS Graph 전달, simulator, 안전 정지 또는 후속 실습 복구를 검증하지 않는다. 각각 아래 기존 통합 검증으로 판정한다. BookQA의 학습용 NumPy 2.5.5 환경은 별개이며, R07 ROS ABI 사전 검수는 setup 단계에서 중단되었다. 위 필수 명령의 BookQA 실제 실행은 아직 미검수다. 이미지 진단 분리는 R10 사용자 승인 정책에 따른 범위 정합성 개선이며 실제 ABI PASS가 아니다.
+이 사전 확인은 실제 ROS Graph 전달, simulator, 안전 정지 또는 후속 실습 복구를 검증하지 않는다. 각각 아래 기존 통합 검증으로 판정한다. BookQA의 학습용 NumPy 2.5.5 환경은 별개이며, R07 ROS ABI 사전 검수는 setup 단계에서 중단되었다. R07 당시에는 위 필수 명령의 BookQA 실제 실행이 미검수였으며, 이후 R17 필수 ABI/실제 DDS 4종 범위가 검수되었다(아래 R17 기록 참조). 이미지 진단 분리는 R10 사용자 승인 정책에 따른 범위 정합성 개선이며 실제 ABI PASS가 아니다.
 
 ## 학습 번들 만들기
 
@@ -169,3 +169,7 @@ python -m pip check
 ```
 
 실제 결과 No broken requirements found, NumPy 1.26.4, 필수 8개 모듈 import 및 quadruped_rl_ros colcon build PASS. 독립된 ROS domain에서 IMU·JointState·Odometry·Twist 4종 실제 DDS 전송/수신을 확인했다. JointState.position은 array 형식일 수 있으므로 검수에서 `list(msg.position)`과 기대값을 비교한다. 원래 array와 list를 직접 비교한 fixture의 실패도 이력에 보존한다. ROS Graph 복구 PASS. 이 결과는 ABI 및 메시지 송수신 범위이며 모델 학습, 실제 두 엔진의 PPO 폐루프 제어, 이미지 ABI 및 실물 안전 합격으로 승격하지 않는다. 기존 증거는 별도 범위로 재사용한다.
+
+
+## R18 기존 실제 PPO 증거와 신규 ABI 증거의 적용 범위
+기존 W07/CI 48224183124의 active MuJoCo 401/Gazebo 387, sim 50Hz 및 명령 만료 PASS, Gazebo vendor139/OS 잔류 독립 미검수를 R14 receipt에서 재사용한다. Ch12 runtime 소스 동일성은 확인되었지만 Ch11 sensor/odometry 의존성 변경이 있어 R17 ABI 및 DDS 4/4와 조합해 신규 BookQA 전체 PPO closed loop PASS로 승격하지 않는다. 기존 검증된 신뢰 best_model 및 manifest/hash와 `verify_reader_ros.sh`가 입수될 때 필요한 실제 결선만 검수한다. Ch14 G07 final_model.zip은 대체물이 아니다. 선택 image ABI나 신규 재학습은 필수 ABI 재검수에 추가하지 않는다.
