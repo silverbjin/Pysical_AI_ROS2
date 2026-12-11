@@ -5,8 +5,8 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R25_CH13_BOOKQA_FIXED_UNDERLAY_AND_CURRENT_BUILD_ACTIVE",
-  "next": "R25_CH13_BOOKQA_BUILD_TERMINAL_JOIN_THEN_REPRESENTATIVE_CURRENT_SMOKE",
+  "status": "W10_R25_CH13_BOOKQA_EXACT_VERSION_FAIL_OWNER_COMPATIBLE_BUILD_ACTIVE",
+  "next": "R25_CH13_OWNER_COMPATIBLE_BUILD_TERMINAL_AND_CURRENT_SMOKE_READER_VERSION_COMPATIBILITY_REVIEW",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -345,7 +345,10 @@
     "R25_CH13_BOOKQA_APT_ADMISSION_DENIED_OWNER_EXISTING_PREREQUISITES_READONLY_CONFIRMED",
     "R25_CH13_BOOKQA_FIXED_SOURCE_AND_UPSTREAM_ACTUAL_STAGE_PASS",
     "R25_CH13_EXACT_SIX_PACKAGE_APT_SIMULATION_AND_COLCON_IMPORTS_PASS",
-    "R25_CH13_BOOKQA_SIX_APT_PACKAGES_ACTUAL_VERIFIED_AND_UPSTREAM_ROSDEP_PASS"
+    "R25_CH13_BOOKQA_SIX_APT_PACKAGES_ACTUAL_VERIFIED_AND_UPSTREAM_ROSDEP_PASS",
+    "R25_CH13_BOOKQA_UPSTREAM_SIX_PACKAGE_BUILD_AND_CAMERA_PASS_CONTROLLER_VERSION_FAIL_PRESERVED",
+    "R26_CH03_CH05_CH08_18_ROW_SCOPED_EXISTING_EVIDENCE_JOIN",
+    "R25_CH13_EXISTING_OWNER_VERSION_COMPATIBILITY_AND_OFFICIAL_DELTA_REVIEW"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -6345,12 +6348,12 @@
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
   "active_execution": {
-    "job_id": "job_053b800bbdc8",
-    "stage": "R25_CH13_BOOKQA_FIXED_UPSTREAM_AND_SIX_PACKAGE_BUILD",
+    "job_id": "job_722ac2ac4d39",
+    "stage": "R25_CH13_OWNER_COMPATIBLE_CURRENT_SOURCE_AND_UNDERLAY_BUILD",
     "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
-    "timeout_s": 1200,
     "status": "RUNNING_AT_SUBMISSION",
-    "scope": "official pinned upstream and six current legacy packages; sequential build, no simulation; single ament_python rosdep mapping exception after actual imports, no global change"
+    "timeout_s": 1200,
+    "scope": "fresh owner workspace, exact existing JTC and RT versions, six legacy packages, no system modifications"
   },
   "w09_proof_access_setup": {
     "receipt": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_RECEIPT.json",
@@ -9292,5 +9295,58 @@
     "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
     "workspace": "/home/bookqa/bookqa-r25-ch13.Btq8KN7Z",
     "sudo_change_by_agent": false
+  },
+  "r25_ch13_bookqa_current_build_r01": {
+    "job_id": "job_053b800bbdc8",
+    "rc": 5,
+    "duration_s": 212.17,
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "upstream_pin": "c261f5552edf124d1000a23fb25b6c07cadeb807",
+    "runner_sha256": "48a754db966d03e7c6067482e4f222e349a224cc0549fa64809eb97b98f634f4",
+    "underlay": "6/6_BUILD_PASS_WITH_STDERR_WARNINGS",
+    "ch13_rosdep": "PASS_AFTER_EXACT_AMENT_PYTHON_MAPPING_EXCEPTION_AND_IMPORT_CHECK",
+    "camera": "BUILD_PASS",
+    "controller": "FAIL_CMAKE_EXACT_VERSION",
+    "required": {
+      "jtc": "4.42.1",
+      "realtime_tools": "3.13.0"
+    },
+    "installed": {
+      "jtc": "4.43.1",
+      "realtime_tools": "3.14.1",
+      "controller_interface": "4.50.0"
+    },
+    "unprocessed": 4,
+    "raw_log": "/home/bookqa/bookqa-r25-ch13.Btq8KN7Z/build_r01/ch13_build.log",
+    "no_source_or_safety_relaxation": true,
+    "decision": "Required fresh reader version compatibility blocker. Do not downgrade or load mixed old realtime library in new controller manager without full ABI review."
+  },
+  "r25_ch13_compatible_owner_admission": {
+    "distro": "Ubuntu-24.04",
+    "owner_jtc": "4.42.1",
+    "owner_realtime_tools": "3.13.0",
+    "owner_controller_interface": "4.48.1",
+    "owner_mujoco_vendor": "0.1.0-1noble.20260826.114141",
+    "observed_no_sim_process": true,
+    "python_numpy": "1.26.4",
+    "cv2": "4.6.0",
+    "display": ":0",
+    "decision": "isolated new checkout and current source build using existing version-compatible underlay; no system changes; not BookQA new reader success"
+  },
+  "r25_ch13_reader_version_delta_review": {
+    "jtc_old": "aacd842600a09d556b983ac3d53a0983e9ebcbb1",
+    "jtc_new": "bee185cbb98815116af9cfb00ff595b0b800e91a",
+    "jtc_diff": "26 commits ahead; controller cpp 87 additions/39 removals, hpp +3, parameter YAML +12, upstream test changes",
+    "rt_old": "459776c99f1f80606f7b9616496166ccaf207cf8",
+    "rt_new": "d337e72dab82ec3e74e44af2529370cbaf8673b7",
+    "rt_diff": "9 commits ahead; lock-free queue changes; realtime_server_goal_handle.hpp not in changed list",
+    "decision": "port candidate to current BookQA version needs exact new source/manifest and cancellation race/ABI tests; exact version guard remains; alternatively coherent known-good pinned dependency stack without in-place downgrade; no approval or implementation yet"
+  },
+  "r26_scoped_sim_tf_reuse": {
+    "receipt": "docs/reports/book_wsl2_reproducibility/W10_R26_CH03_CH05_CH08_SCOPED_REUSE_RECEIPT.json",
+    "receipt_commit": "98199f11b2f0d2d7ef791971bd32b6e78d1b55b5",
+    "matrix_commit": "22341478eaca1052a78d7b71314932cf41d074d9",
+    "rows": 18,
+    "gate_promotion": false
   }
 }
