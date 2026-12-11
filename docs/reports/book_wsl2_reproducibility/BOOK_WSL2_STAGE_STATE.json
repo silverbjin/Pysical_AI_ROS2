@@ -5,8 +5,8 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R25_CH13_COMPATIBLE_OWNER_BUILD_PASS_CURRENT_SMOKE_ACTIVE_BOOKQA_ABI_HOLD",
-  "next": "R25_CH13_COMPATIBLE_CURRENT_SMOKE_TERMINAL_JOIN_AND_BOOKQA_EXACT_READER_PROFILE_REPAIR",
+  "status": "W10_R25_CH13_OWNER_ARCHITECTURE_SENSOR_PASS_13_2_READINESS_R02_ACTIVE_BOOKQA_VERSION_HOLD",
+  "next": "R25_CH13_OWNER_13_2_R02_TERMINAL_JOIN_AND_BOOKQA_PROFILE_REPAIR",
   "inventory": {
     "verified": 110,
     "total": 110,
@@ -349,7 +349,8 @@
     "R25_CH13_BOOKQA_UPSTREAM_SIX_PACKAGE_BUILD_AND_CAMERA_PASS_CONTROLLER_VERSION_FAIL_PRESERVED",
     "R26_CH03_CH05_CH08_18_ROW_SCOPED_EXISTING_EVIDENCE_JOIN",
     "R25_CH13_EXISTING_OWNER_VERSION_COMPATIBILITY_AND_OFFICIAL_DELTA_REVIEW",
-    "R25_CH13_EXISTING_OWNER_EXACT_VERSION_FRESH_BUILD_12_OF_12"
+    "R25_CH13_EXISTING_OWNER_EXACT_VERSION_FRESH_BUILD_12_OF_12",
+    "R25_CH13_CURRENT_OWNER_GAZEBO_ARCHITECTURE_AND_RGBD_SENSOR_SMOKE_PASS_R01_READINESS_FAIL_PRESERVED"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -6349,13 +6350,13 @@
     "next": "W09_REQUIRED_ORIGINAL_ACCESS_MANUSCRIPT_AND_FRESH_OS_ADMISSION_W10_REVIEW"
   },
   "active_execution": {
-    "job_id": "job_0df634e7399d",
-    "stage": "R25_CH13_OWNER_COMPATIBLE_REPRESENTATIVE_CURRENT_SMOKE",
+    "job_id": "job_6d5e18d80631",
+    "stage": "R25_CH13_OWNER_CURRENT_13_2_READINESS_R02",
     "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
     "workspace": "/home/jinho/book-r25-ch13-compatible.GItrQLVb",
+    "timeout_s": 600,
     "status": "RUNNING_AT_SUBMISSION",
-    "timeout_s": 1200,
-    "scope": "serial 13.2 MuJoCo and Gazebo model/controller probe, 13.3 Gazebo existing architecture runner, 13.4 Gazebo RGB-D/TF sensor smoke only; stop on residual; no full grasp, no model/YOLO run, no GUI promotion"
+    "scope": "only 13.2 both engines; wait all 4 active via ROS service before original probe; no product/source/safety change"
   },
   "w09_proof_access_setup": {
     "receipt": "W09_PROOF_ADMISSION_AND_OWNER_ACCESS_SETUP_RECEIPT.json",
@@ -9370,5 +9371,60 @@
     "warnings": "upstream optional lidar/deprecation and integrated controller warnings preserved",
     "scope": "compatible owner actual fresh build, not BookQA new reader pass",
     "system_mutation": false
+  },
+  "r25_ch13_owner_current_smoke_r01": {
+    "job_id": "job_0df634e7399d",
+    "rc": 1,
+    "duration_s": 126.47,
+    "runner_sha256": "a1c1adebca3bc11df737f7626799b588c2c29cc77c6cf51b05cfe416f721b89e",
+    "source_pin": "9b5c13c7ca582a973f2f04e766d5b129f6a5e056",
+    "manifest_count": 17,
+    "manifest_sha256": "119282cb62617756024caa14a965c15452391f7b4b98db61105257127b936a27",
+    "ch13_2": {
+      "mujoco": "FAIL only three controllers active at probe; arm spawner interrupted; clean group rc0",
+      "gazebo": "FAIL only three controllers active at probe; gripper subsequently activated in launch log; confirmed pause and native exit, clean group rc0",
+      "decision": "readiness gap; R02 wait for all four; no command issued until existing probe"
+    },
+    "ch13_3": {
+      "engine": "gazebo",
+      "rc": 0,
+      "status": "PASS",
+      "startup": "READY, arm_configured/legs_configured/arm_active/arm_safe/legs_active",
+      "startup_elapsed_s": 2.982984807998946,
+      "command_samples": 425,
+      "synchronized_samples": 61,
+      "median_period_s": 0.021491481000339263,
+      "cancel": "PASS",
+      "overlap_rejection": "PASS",
+      "unimplemented_grasp_failure": "PASS",
+      "stale_pair_rejection": "PASS",
+      "inactive_output_gate": "PASS",
+      "mission_preserves_task_failure": "PASS",
+      "runtime_shutdown": "PASS",
+      "engine_shutdown": "PASS",
+      "graph_after": "EMPTY",
+      "forced_cleanup": false,
+      "scope": "current Gazebo architecture, historical MuJoCo regression not newly run"
+    },
+    "ch13_4": {
+      "engine": "gazebo",
+      "rc": 0,
+      "status": "PASS_SENSOR_SMOKE_ONLY",
+      "counts": {
+        "rgb": 39,
+        "depth": 38,
+        "info": 40,
+        "odom": 129
+      },
+      "camera": "320x240 32FC1 camera_optical_frame",
+      "checks": "7/7 dimensions/headers/advancing/one clock/one odom/finite depth/rectification",
+      "capture_tf_stamp": 2.51,
+      "launch_rc": 0,
+      "forced_cleanup": false,
+      "residual": "EMPTY",
+      "graph_after": "EMPTY",
+      "scope": "existing sensor smoke; not paired timestamp skew/age, geometric RMS, YOLO or new snapshot/EGL MuJoCo acceptance"
+    },
+    "historical_raw_status_preserved": true
   }
 }
