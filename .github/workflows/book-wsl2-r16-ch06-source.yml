@@ -1,0 +1,47 @@
+name: Book WSL2 R16 Ch06 official source admission
+on:
+  push:
+    branches:
+      - 'feat/book-ch01-ch14-wsl2-reproducibility'
+    paths:
+      - '.github/workflows/book-wsl2-r16-ch06-source.yml'
+      - 'ci/ch06_r16_stage_upstream.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci/ch06_r16_stage_upstream.py
+            ci/patches/moveit2-2.12.4-pr3996.patch
+          sparse-checkout-cone-mode: false
+      - name: Official archive, exact two package trees, patch applicability
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source_sha.txt
+          python3 -m py_compile ci/ch06_r16_stage_upstream.py
+          printf '%s  %s\n' '93b41864a24d0485d66854a20bd95d719a5ce780eca51f471a47532b65715585' ci/patches/moveit2-2.12.4-pr3996.patch | sha256sum -c -
+          curl --proto '=https' --proto-redir '=https' -fL --connect-timeout 15 --max-time 120 --retry 1 --retry-max-time 150 'https://codeload.github.com/moveit/moveit2/tar.gz/1ade0e9dcf50dbbbc3a984b995c786cf12736235' -o "$RUNNER_TEMP/moveit2.tar.gz"
+          python3 ci/ch06_r16_stage_upstream.py --archive "$RUNNER_TEMP/moveit2.tar.gz" --output "$RUNNER_TEMP/ch06-source" | tee evidence/source_receipt.json
+          test "$(git hash-object "$RUNNER_TEMP/ch06-source/moveit_ros/move_group/src/move_group.cpp")" = 2389100756b420935a911a4b4764b196ec0a430f
+          test "$(git hash-object "$RUNNER_TEMP/ch06-source/moveit_ros/planning/trajectory_execution_manager/src/trajectory_execution_manager.cpp")" = 126469542aa546046e6e305b18b56213e91d69a8
+          (cd "$RUNNER_TEMP/ch06-source"; git init -q; git apply --check "$GITHUB_WORKSPACE/ci/patches/moveit2-2.12.4-pr3996.patch")
+          echo 'SOURCE_TREE_AND_PATCH_APPLICABILITY_ONLY; BUILD_AND_WSL2_NOT_RUN' > evidence/terminal.txt
+      - name: Evidence digest
+        if: always()
+        run: |
+          if test -d evidence; then (cd evidence; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS); fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ch06-r16-source-receipt
+          path: evidence/
+          retention-days: 14
