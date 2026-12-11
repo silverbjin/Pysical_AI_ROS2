@@ -14468,5 +14468,138 @@
     "paid_resources": 0,
     "active_execution": null,
     "next": "W10_R22_G07_PRIVATE_RETENTION_RIGHTS_PUBLISHER_CORRECTION_AND_FINAL_REQUIRED_SCOPE_AUDIT"
+  },
+  "r23_source_rights_deploy_preflight": {
+    "receipt": "W10_R23_SOURCE_RIGHTS_DEPLOY_PREFLIGHT_RECEIPT.json",
+    "receipt_blob": "82d084f36b313224aecb84f7ce6a4984a0394e9a",
+    "receipt_commit": "8b5712e223b0002244acedaa1416e2eee730af46",
+    "matrix_joined_rows": 12,
+    "ch13": {
+      "historical_pin": "f2fa0eba4c042b00bb70f15b4066869ed370d84f",
+      "recursive_tree_complete": true,
+      "tracked_comparison_not_frozen_working_byte_manifest": true,
+      "groups": [
+        {
+          "dir": "ros2_ws",
+          "old": 123,
+          "current": 782,
+          "same": 117,
+          "changed": 6,
+          "removed": 0
+        },
+        {
+          "dir": "scripts",
+          "old": 16,
+          "current": 158,
+          "same": 15,
+          "changed": 1,
+          "removed": 0
+        },
+        {
+          "dir": "tests",
+          "old": 29,
+          "current": 38,
+          "same": 28,
+          "changed": 1,
+          "removed": 0
+        }
+      ],
+      "total": 168,
+      "same": 160,
+      "changed": 8,
+      "removed": 0,
+      "delta_review": [
+        [
+          "gazebo.launch.py",
+          "opt-in navigation branch, legacy default false"
+        ],
+        [
+          "mujoco.launch.py",
+          "opt-in navigation branch, legacy default false"
+        ],
+        [
+          "quadruped_base.xacro",
+          "hip_mount_y default .10 retained"
+        ],
+        [
+          "robot_system.urdf.xacro",
+          "default false navigation and hip .10; new included xacro"
+        ],
+        [
+          "integrated_robot_interfaces/CMakeLists.txt",
+          "added FootContacts/MotionState/ApproachObject interfaces"
+        ],
+        [
+          "runtime/common.py",
+          "optional executor_factory; legacy executor selection retained"
+        ],
+        [
+          "verify_architecture_13_3.py",
+          "synthetic probe .1s pump, original header retained"
+        ],
+        [
+          "tests/conftest.py",
+          "navigation package added to test discovery"
+        ]
+      ],
+      "decision": "Historical 13.2 result JSONs, 13.3 2/2 and 13.4 22/22 retained; no blanket source identity; new include/build dependency and current installed behavior not exercised"
+    },
+    "ch14": {
+      "historical_pin": "6c458e345236b124c9aa60f65788f35cfed74e62",
+      "historical_tree": "884d85feddc0ed3571092ac517671a9b21b24a2c",
+      "current_tree": "a5591b2454b97b834667941386b44cc239d3dc03",
+      "identical_top_entries": [
+        ".dockerignore",
+        "dependencies",
+        "docker",
+        "fixtures",
+        "pytest.ini",
+        "python",
+        "requirements",
+        "ros2_ws",
+        "scripts",
+        "tests",
+        "vendor"
+      ],
+      "changed_top_entries": [
+        "README.md",
+        "docs",
+        "evidence",
+        "models"
+      ],
+      "removed": 0,
+      "decision": "reuse previous four Linux rehearsal raw artifacts with 133 outer/98 inner verified entries; no new owner WSL2/GUI, G09 owner raw not reacquired, G07 distinct exact owner copy verified by owner output"
+    },
+    "rights": {
+      "source_manifest_blobs": {
+        "yolo": "3c8e3e36cc656926518f144283cacf97a0a6861b",
+        "coco": "c66fd35e55d3aa78bb39b244b774cd1daaa83275",
+        "scene": "b60c0b2fa34af8664589ff1762aac0224dbf3ccf"
+      },
+      "vendor_manifests": [
+        {
+          "path": "Ch14/vendor/ch11_g08/REUSE_MANIFEST.json",
+          "blob": "2840e721a84964225ff431d115d9dc1884447df3",
+          "files": 9,
+          "license": "OWNER_RELEASE_REVIEW_PENDING"
+        },
+        {
+          "path": "Ch14/vendor/ch12/REUSE_MANIFEST.json",
+          "blob": "7cb77612b9256959b5c16539008323bc54e0a21a",
+          "files": 19,
+          "license": "OWNER_RELEASE_REVIEW_PENDING"
+        },
+        {
+          "path": "Ch14/vendor/ch12/G08_REUSE_MANIFEST.json",
+          "blob": "765db5b17b654b18d1cd9348bb83d465a2b20ed1",
+          "files": 4,
+          "license": "NO_EXPLICIT_LICENSE_FIELD; derivative scope; not an additional unique-file count"
+        }
+      ],
+      "g07": "OWNER_LOCAL_RETENTION_PASS_OWNER_REPORTED; independent backup and public distribution HOLD",
+      "approval": false
+    },
+    "publisher_errata_commit": "eee5efae58c57955fdcc7996143e4dbfaec6e32f",
+    "gate_promotion": false
   }
 }
