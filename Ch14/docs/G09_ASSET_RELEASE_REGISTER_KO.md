@@ -47,3 +47,6 @@ Run 45763347165 artifact list API: 15090667475 expired=false, size 2272024, dige
 
 ## W10 R21 — 독자 취득 3분류
 [독자 자산 취득 가이드](READER_ASSET_ACQUISITION_KO.md) 및 [취득 명세](../models/reader_asset_routes.json) 참조. G07 artifact 실제 원본 재다운로드, 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d, ZIP CRC 및 내부23/23 검증. 저자 PC 전송은 fetch_blocked; 비공개 보존용 파일 제공, 장기 보존 확인 HOLD. 공개 배포 금지 유지. Ch12 신규 reader smoke 경로는 G07 대체가 아니다.
+
+## W10 R22 — 저자 PC 원본 확인 (2026-12-11)
+저자 제공 PowerShell Get-FileHash 실제 출력에서 Downloads 내 `ch14-g07-evidence.zip`, `CH14_G07_ORIGINAL_SMOKE_EVIDENCE.zip` 각각 2,272,024 bytes 및 기존 SHA256 완전 일치(2/2). `G07_ORIGINAL_RETENTION_PASS`. 저자 로컬 보유 범위의 PASS이며 SentinelX 독립 재해시/별도 장치 백업은 미검증. 원본 23/23 및 11 payload 기존 검수 재사용. 기간제 Actions 원본 만료가 로컬 보유를 없애지는 않음. 독자 영구 취득/공개 배포 권리 HOLD 유지. 이전 HOLD 기록은 역사로 보존. [Receipt](../../docs/reports/book_wsl2_reproducibility/W10_R22_G07_OWNER_RETENTION_RECEIPT.json).
