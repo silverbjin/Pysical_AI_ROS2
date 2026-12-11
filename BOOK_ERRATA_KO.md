@@ -79,6 +79,15 @@
 | 14.5 (496–500쪽) | confidence_threshold/iou_threshold, atomic validator, 승인 registry swap terminal. | [가이드](Ch14/docs/LAB_14_5_GUIDE_KO.md) |
 | 14.6 (500–506쪽) | CPU A/B/C, monotonic/ROS age 구분. Jetson/GPU 예시와 실제 CI 구분. | [가이드](Ch14/docs/LAB_14_6_GUIDE_KO.md) |
 
+## R19 Ch08 추가 정오표
+
+| 원고 절 | 기술 정정 및 필수 범위 |
+|---|---|
+| [8.1](Ch08/docs/LAB_8_1_GUIDE_KO.md) (246–249쪽) | agent.learn(state,action,reward,next_state)는 설명용 의사코드이며 SB3 API가 아니다. Gymnasium의 terminated와 truncated를 구분하고 둘 중 하나면 새 에피소드로 전환한다. 3DOF 12/3과 6DOF 18/6, ROS 불필요, 전역 RNG 한계. |
+| [8.6](Ch08/docs/LAB_8_6_GUIDE_KO.md) (273–277쪽) | 원고 100만 스텝과 현재 full 200만은 다르다. 기본 256-step smoke, 300-step TimeLimit, 6DOF, 독립 저장/재로드 경로 사용. 버전 제약은 셸에서 인용한다. PPO clipping은 모든 정책 변화량의 절대 상한이나 수렴 보장이 아니다. |
+| [8.7](Ch08/docs/LAB_8_7_GUIDE_KO.md) (278–280쪽) | 현재 smoke_runs의 tb 로그와 실제 거리 평가를 사용한다. PPO 0/10 성능 FAIL 유지. 이벤트 파일 생성과 브라우저 확인 분리. rgb_array 렌더링 미구현으로 RecordVideo는 BLOCKED, 핵심 평가와 별도의 선택 확장. |
+| [8.8](Ch08/docs/LAB_8_8_GUIDE_KO.md) (280–283쪽) | reset 내부에서 직전 랜덤화 배열을 다시 복사하면 배율이 누적된다. 원본을 초기 한 번 저장하는 설계 과제이며 현재 랜덤화/지연 미구현. 실제 수치 필터 clip/EMA/latch와 물리 안전 구분. |
+
 ## 검수 및 배포 한계
 
 - 원고의 전체 의미 검수와 실제 출판사 반영은 진행 중이다. 이 정오표는 이미 확인한 오류를 독자에게 알리기 위한 후보이며 원고 전체의 합격을 뜻하지 않는다.

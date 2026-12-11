@@ -7768,6 +7768,25 @@
         "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
         "scope": "THREE_DOF_GYM_STEP_SCOPED_PASS",
         "existing_status_preserved": true
+      },
+      "r19_targeted_semantic_review": {
+        "id": "Ch08/8.1",
+        "printed_pages": "246–249",
+        "pdf_pages": "272–275",
+        "guide": "Ch08/docs/LAB_8_1_GUIDE_KO.md",
+        "guide_before": "5cad48b7ffa145cfa5dd10cf3d4b44fd7f27e2cb",
+        "guide_after": "5cad48b7ffa145cfa5dd10cf3d4b44fd7f27e2cb",
+        "source_blobs": [
+          "09c3462f47783c7f6f462549a68914141f9d5f6b",
+          "a54be84d748e8d88b60ffaceac6691ef2d2f34ea"
+        ],
+        "finding": "E1: manuscript agent.learn(state,action,reward,next_state) is pseudocode, not SB3 API; reset on terminated OR truncated. Reader 3DOF obs12/action3, 6DOF obs18/action6; ROS not required; global RNG in 3DOF not fully seed-deterministic.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+        "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+        "fences_unchanged": true,
+        "correction": "central errata; existing guide contracts retained"
       }
     },
     {
@@ -8281,6 +8300,25 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "r19_targeted_semantic_review": {
+        "id": "Ch08/8.6",
+        "printed_pages": "273–277",
+        "pdf_pages": "299–303",
+        "guide": "Ch08/docs/LAB_8_6_GUIDE_KO.md",
+        "guide_before": "b40c0505c77dd2ab42b4c353480696f55cb2478f",
+        "guide_after": "b40c0505c77dd2ab42b4c353480696f55cb2478f",
+        "source_blobs": [
+          "0f74cf8a03b164ee2ab6e444c88b4ff16fd21e37",
+          "a54be84d748e8d88b60ffaceac6691ef2d2f34ea"
+        ],
+        "finding": "E1: manuscript 1M steps differs from current full 2M; default 256-step smoke, 6DOF/18 obs, bounded 300-step TimeLimit, isolated output, real gradient/save/reload. Do not run unquoted pip version comparison or overwrite existing model. Clipped surrogate not a hard bound on all policy updates; smoke no convergence.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+        "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+        "fences_unchanged": true,
+        "correction": "central errata; existing guide contracts retained"
       }
     },
     {
@@ -8403,6 +8441,26 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "r19_targeted_semantic_review": {
+        "id": "Ch08/8.7",
+        "printed_pages": "278–280",
+        "pdf_pages": "304–306",
+        "guide": "Ch08/docs/LAB_8_7_GUIDE_KO.md",
+        "guide_before": "1805edcc54de10552b0724caa93e5a40608c0110",
+        "guide_after": "1805edcc54de10552b0724caa93e5a40608c0110",
+        "source_blobs": [
+          "b721a12269b15ec1c4bed31f554c762af53372ec",
+          "a54be84d748e8d88b60ffaceac6691ef2d2f34ea",
+          "0f74cf8a03b164ee2ab6e444c88b4ff16fd21e37"
+        ],
+        "finding": "E1: actual smoke_runs/*/tb not manuscript logs; finite real distance and explicit termination; frozen PPO 0/10 performance FAIL retained, evaluation scoped PASS only. RGB renderer returns no rgb_array so RecordVideo cannot be claimed; optional recording extension excluded from core gate. TensorBoard events vs actual browser separate.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+        "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+        "fences_unchanged": true,
+        "correction": "central errata; existing guide contracts retained"
       }
     },
     {
@@ -8516,6 +8574,25 @@
         "inventory": "PRESENT",
         "index": "PENDING_BOTH_FENCE_TYPES",
         "history_preserved": true
+      },
+      "r19_targeted_semantic_review": {
+        "id": "Ch08/8.8",
+        "printed_pages": "280–283",
+        "pdf_pages": "306–309",
+        "guide": "Ch08/docs/LAB_8_8_GUIDE_KO.md",
+        "guide_before": "cc014bd8d722bed770afff505d91ea4c8b38e3b6",
+        "guide_after": "cc014bd8d722bed770afff505d91ea4c8b38e3b6",
+        "source_blobs": [
+          "6ec32f1642aab2bd7050a75119140abf6a57cdc2",
+          "a54be84d748e8d88b60ffaceac6691ef2d2f34ea"
+        ],
+        "finding": "E1: manuscript copies already-randomized mass/friction/damping inside each reset, cumulative drift; current guide stores original once, randomization/noise/delay not implemented. Actual offline clip/EMA alpha .2, age and latch; no ROS actuator or hardware E-stop claim.",
+        "scope": "TARGETED_NOT_EXHAUSTIVE",
+        "runtime_promotion": false,
+        "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+        "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+        "fences_unchanged": true,
+        "correction": "central errata; existing guide contracts retained"
       }
     },
     {
@@ -18090,5 +18167,140 @@
     "main_modified": false,
     "reader_modified": false,
     "next": "R18_CH06_PATCHED_MOVEITPY_REGRESSION_RVIZ_FIRST_ORDER_CH11_GUI_VISUAL_CH12_BUNDLE_SCOPE_CH14_RIGHTS_CH07_GEOMETRY_PROOF_22"
+  },
+  "r19_gate_scope_ch08_proof_build_admission": {
+    "kind": "R19_INTERIM_NOT_ACCEPTANCE",
+    "date_kst": "2026-12-11",
+    "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+    "policy": {
+      "authority": "User 2026-12-11: 도서 실습에 큰 영향을 끼치지 않는 문제는 검수 게이트에서 삭제",
+      "scope": "Refine gate method, not outcomes. R14 A01–A08 and safety preserved.",
+      "exclude_from_mandatory": [
+        "Post-function Gazebo vendor nonzero exit alone: only where safe stop, required output, product shutdown, owned graph/process cleanup and same-boot recovery are proven; R17 Ch11 -15 qualifies for exit-code-only exclusion, not visual approval.",
+        "Post-function RViz exit code alone: conditional on valid function, visual objective evidence, safe stop, owned cleanup and next lab recovery; R17 -11 preserved, no automatic promotion. One RViz-first sequence only if needed; no upstream bug hunt for exit code alone.",
+        "Ch08 long 2M training convergence, repeated successful fixture runs, optional RecordVideo/portfolio export and extra GUI cosmetic perfection outside core evaluation; 0/10 PPO performance FAIL and RGB BLOCKED remain visible; not evidence of reaching success.",
+        "Independent raw re-export of already independently validated exact unchanged scope per R14; required missing evidence not waived."
+      ],
+      "retain": [
+        "Ch06 MoveItPy initialization/planning/execution and normal reader exit or safe documented recovery; no fake action substitution.",
+        "Ch07 actual integrated pick/place or explicit author reconciliation, geometry/collision safety; no scope waiver by components alone.",
+        "Ch11 GUI content (not just window), safe stop, map output, recovery; GLSL only nonblocking if visible objective verified.",
+        "Ch12 required model provenance, lawful acquisition, current ROS closed-loop applicability; no ABI-to-physics promotion.",
+        "Ch14 durable lawful model acquisition and rights; no public release without rights.",
+        "A02 remaining required manuscript review, A05 history, A08 final acceptance."
+      ],
+      "gate_promotion": false
+    },
+    "host": {
+      "hostname": "DESKTOP-4B51LPI",
+      "connected": true,
+      "official_script_run": "PASS_READONLY",
+      "ordinary_exec_allowlist_empty": true,
+      "distro": "Ubuntu-24.04-BookQA",
+      "uid": 1000,
+      "display": ":0",
+      "rclcpp": "28.1.23-1noble.20261105.084818",
+      "system_changes": false
+    },
+    "ch06": {
+      "job_id": "job_9b2a453cd1ff",
+      "status": "RUNNING_LAST_OBSERVED",
+      "patch_blob": "b10005747ee873cd0fefaf515e67b17872146648",
+      "workspace_candidate": "/home/bookqa/bookqa-r19-ch06.MUkCBu",
+      "scope": "separate planning package overlay over R17, no motion or acceptance yet",
+      "build_rc": null
+    },
+    "proof": {
+      "prior": 88,
+      "added": 4,
+      "total": 92,
+      "remaining": 18,
+      "raw_pdf_rehash": false,
+      "indexed_pdf_pages": true,
+      "reviews": [
+        {
+          "id": "Ch08/8.1",
+          "printed_pages": "246–249",
+          "pdf_pages": "272–275",
+          "guide": "Ch08/docs/LAB_8_1_GUIDE_KO.md",
+          "guide_before": "5cad48b7ffa145cfa5dd10cf3d4b44fd7f27e2cb",
+          "guide_after": "5cad48b7ffa145cfa5dd10cf3d4b44fd7f27e2cb",
+          "source_blobs": [
+            "09c3462f47783c7f6f462549a68914141f9d5f6b",
+            "a54be84d748e8d88b60ffaceac6691ef2d2f34ea"
+          ],
+          "finding": "E1: manuscript agent.learn(state,action,reward,next_state) is pseudocode, not SB3 API; reset on terminated OR truncated. Reader 3DOF obs12/action3, 6DOF obs18/action6; ROS not required; global RNG in 3DOF not fully seed-deterministic.",
+          "scope": "TARGETED_NOT_EXHAUSTIVE",
+          "runtime_promotion": false,
+          "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+          "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+          "fences_unchanged": true,
+          "correction": "central errata; existing guide contracts retained"
+        },
+        {
+          "id": "Ch08/8.6",
+          "printed_pages": "273–277",
+          "pdf_pages": "299–303",
+          "guide": "Ch08/docs/LAB_8_6_GUIDE_KO.md",
+          "guide_before": "b40c0505c77dd2ab42b4c353480696f55cb2478f",
+          "guide_after": "b40c0505c77dd2ab42b4c353480696f55cb2478f",
+          "source_blobs": [
+            "0f74cf8a03b164ee2ab6e444c88b4ff16fd21e37",
+            "a54be84d748e8d88b60ffaceac6691ef2d2f34ea"
+          ],
+          "finding": "E1: manuscript 1M steps differs from current full 2M; default 256-step smoke, 6DOF/18 obs, bounded 300-step TimeLimit, isolated output, real gradient/save/reload. Do not run unquoted pip version comparison or overwrite existing model. Clipped surrogate not a hard bound on all policy updates; smoke no convergence.",
+          "scope": "TARGETED_NOT_EXHAUSTIVE",
+          "runtime_promotion": false,
+          "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+          "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+          "fences_unchanged": true,
+          "correction": "central errata; existing guide contracts retained"
+        },
+        {
+          "id": "Ch08/8.7",
+          "printed_pages": "278–280",
+          "pdf_pages": "304–306",
+          "guide": "Ch08/docs/LAB_8_7_GUIDE_KO.md",
+          "guide_before": "1805edcc54de10552b0724caa93e5a40608c0110",
+          "guide_after": "1805edcc54de10552b0724caa93e5a40608c0110",
+          "source_blobs": [
+            "b721a12269b15ec1c4bed31f554c762af53372ec",
+            "a54be84d748e8d88b60ffaceac6691ef2d2f34ea",
+            "0f74cf8a03b164ee2ab6e444c88b4ff16fd21e37"
+          ],
+          "finding": "E1: actual smoke_runs/*/tb not manuscript logs; finite real distance and explicit termination; frozen PPO 0/10 performance FAIL retained, evaluation scoped PASS only. RGB renderer returns no rgb_array so RecordVideo cannot be claimed; optional recording extension excluded from core gate. TensorBoard events vs actual browser separate.",
+          "scope": "TARGETED_NOT_EXHAUSTIVE",
+          "runtime_promotion": false,
+          "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+          "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+          "fences_unchanged": true,
+          "correction": "central errata; existing guide contracts retained"
+        },
+        {
+          "id": "Ch08/8.8",
+          "printed_pages": "280–283",
+          "pdf_pages": "306–309",
+          "guide": "Ch08/docs/LAB_8_8_GUIDE_KO.md",
+          "guide_before": "cc014bd8d722bed770afff505d91ea4c8b38e3b6",
+          "guide_after": "cc014bd8d722bed770afff505d91ea4c8b38e3b6",
+          "source_blobs": [
+            "6ec32f1642aab2bd7050a75119140abf6a57cdc2",
+            "a54be84d748e8d88b60ffaceac6691ef2d2f34ea"
+          ],
+          "finding": "E1: manuscript copies already-randomized mass/friction/damping inside each reset, cumulative drift; current guide stores original once, randomization/noise/delay not implemented. Actual offline clip/EMA alpha .2, age and latch; no ROS actuator or hardware E-stop claim.",
+          "scope": "TARGETED_NOT_EXHAUSTIVE",
+          "runtime_promotion": false,
+          "receipt": "W10_R19_GATE_SCOPE_CH08_PROOF_AND_CH06_BUILD_ADMISSION_RECEIPT.json",
+          "source_pin": "644a204a8cf8f7b3e4ba2db051ed3c26c69c4946",
+          "fences_unchanged": true,
+          "correction": "central errata; existing guide contracts retained"
+        }
+      ]
+    },
+    "gate_promotion": false,
+    "owner_acceptance": false,
+    "main_modified": false,
+    "reader_modified": false,
+    "next": "WAIT_R19_CH06_PATCHED_PLANNING_BUILD_JOB_9B2A453CD1FF_TERMINAL_THEN_MOVEITPY_REGRESSION_GUI_BUNDLE_RIGHTS_CH07_PROOF_18"
   }
 }
