@@ -121,3 +121,26 @@ R11 실제 GUI stationary readiness는 통과했으나 MoveGroup -11 및 Gazebo 
 공식 MoveIt2 고정 아카이브(1ade0e9dcf50dbbbc3a984b995c786cf12736235)의 189개 파일·2개 Git tree를 검증하고 기존 R13 패치를 격리 overlay에 적용했다. 시스템 APT 패키지를 교체하지 않았으며 planning/move_group 두 패키지 빌드 RC0. 실제 패치 executable/library maps, GazeboSimSystem, Gazebo/RViz 창 및 MoveGroup 직접 /move_action의 OMPL named-ready 실행을 검수했다. R17 R02는 385개 JointState 샘플, joint3 0→1.560111rad, 최대 오차 0.010689rad(기존 0.06rad 기준), action status4/MoveIt SUCCESS1, MoveGroup child exit0, owned residual0, ROS Graph/Gazebo transport 복구를 확인했다. 결과는 **패치 후보의 실제 직접 MoveGroup 액션·정상 종료 범위 PASS**이며 전체 GUI 인수 또는 독자 기본 설치 변경이 아니다.
 
 R17 R01의 MoveItPy 클라이언트 초기화는 `qos_overrides./clock.subscription.durability` InvalidParameterValueException, RC -6으로 실패했다. R02에서는 독립적인 공식 MoveGroup 액션을 사용했으므로 MoveItPy 경로를 수리했다는 뜻이 아니다. 또한 R02 명시적 MoveGroup 종료 후 RViz -11, Gazebo vendor -2 원본 RED가 남았다. 수동 화면 관찰 및 RViz 종료 순서 회귀는 미검수다. 원고와 독자 기본 설치는 기존 승인 범위만 사용하고 검증되지 않은 시스템 패키지 교체·실물 제어를 금지한다. 기존 R12/R14 실패는 보존한다.
+
+## R19/R20 독자용 격리 MoveIt overlay (후보)
+
+R19 실제 WSL2에서 두 패치 적용 후 MoveItPy의 OMPL 계획, Gazebo 실제 관절 구동(최대 오차 0.041383rad ≤ 0.06), 정상 소멸자 및 MoveGroup/RViz exit0, 동일 부팅 ROS 복구를 확인했다. Gazebo vendor -2는 기록 보존. 수동 화면 및 다른 버전은 미검수다.
+
+R20 설치 스크립트는 기존 ROS Jazzy 패키지를 교체하지 않고 두 패치를 **새 디렉터리**에 빌드한다. 정확한 R19 검증 버전만 허용한다. 버전이 다르면 중단하고 기존 공식 패키지에서 문제가 재현되는지 확인한다. 임의 다운그레이드나 시스템 패키지 덮어쓰기는 하지 않는다. ROS 2/MoveIt/Gazebo 및 빌드 의존성은 먼저 준비되어 있어야 한다. 아래는 후보 설치 경로이며 새로운 독자 설치 검수 결과는 R20 원장을 참조한다.
+
+~~~bash
+# 새 Ubuntu 터미널, 다른 장/venv overlay 없음
+cd ~/Pysical_AI_ROS2  # 실제 clone 경로
+bash ci/ch06_reader_moveit_overlay.sh "$HOME/ch06-moveit-overlay"
+source /opt/ros/jazzy/setup.bash
+source "$HOME/ch06-moveit-overlay/install/local_setup.bash"
+cd Ch06/ros2_ws
+rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
+colcon build --symlink-install --packages-select my_robot_description my_robot_moveit_config my_robot_control
+source install/local_setup.bash
+ros2 pkg prefix moveit_ros_planning
+ros2 pkg prefix moveit_ros_move_group
+ros2 launch my_robot_moveit_config Gazebo_moveit.launch.py use_sim_time:=true
+~~~
+
+추가 터미널도 동일한 순서로 ROS → 후보 overlay → Ch06 overlay를 source한다. GUI의 RViz를 먼저 닫고 MoveGroup/launch를 종료한다. 강제 전역 kill이나 실물 로봇에서는 적용하지 않는다. 일반 소스 설치를 복구하려면 새 터미널에서 후보 overlay를 source하지 않는다. 기존 설치를 삭제하지 않는다.
