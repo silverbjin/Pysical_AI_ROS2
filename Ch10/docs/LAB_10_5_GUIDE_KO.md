@@ -38,7 +38,7 @@ ros2 run my_quadruped_bot trot_controllerFSM --ros-args -p gait_period:=0.8 -p s
 # 터미널 C: 짧은 저속 명령으로 초기 점검
 ros2 topic echo /trot_controller/state
 # STAND 확인 후 별도 터미널에서 20Hz로 4초간 전진 명령, Ctrl-C 후 만료 정지 확인
-ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.15}}"
+ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.05}}"
 ros2 topic info -v /model/my_quadruped/joint/fl_thigh_joint/cmd_pos
 ```
 

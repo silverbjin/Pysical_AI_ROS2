@@ -166,11 +166,11 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - 7.7 기본 실습은 R21 실제 계획 전용 3/3, 모터 goal 0 및 별도 그리퍼 기능이다. 실제 자동 파지·운반·배치 성공으로 서술하지 않는다. 원고 237–244쪽의 완료 주장 정정.
 - 12.8 신규 CPU 모델 2048 transition의 두 엔진 50Hz 연동은 기능 smoke 범위이며 학습 수렴·보행 성능과 구분한다.
 - Ch14 G07 원본은 저자 PC 해시 일치 확인 2/2. 독립 백업, 승인된 영구 독자 취득 URL 및 권리 승인과 구분한다. Ch11/Ch12 재사용·파생 코드, YOLO, COCO, scene/texture 권리 검토 유지.
-- [R23 검수 및 배포 사전 감사](docs/reports/book_wsl2_reproducibility/W10_R23_SOURCE_RIGHTS_DEPLOY_PREFLIGHT_RECEIPT.json). 실제 원고 반영·신규 runtime·최종 인수 또는 공개 배포 완료를 의미하지 않는다.
+- [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md). 실제 원고 반영·신규 runtime·최종 인수 또는 공개 배포 완료를 의미하지 않는다.
 
 ## W10 R26-CODE — 신규 실제 실행 확인 (부분)
 
-- **1.5.2 (21쪽, PDF 47페이지)**: 패키지 생성 명령과 옵션 설명의 `--node_name`을 `--node-name`으로 수정한다. BookQA Ubuntu 24.04.5 / Jazzy ros2pkg 0.32.14에서 원래 옵션은 인식 실패(RC 2), 옵션만 수정한 명령은 패키지 생성(RC 0), colcon 빌드 및 생성 노드 실행(`Hi from my_robot_controller.`) 성공. [코드별 신규 실행 기록](docs/reports/book_wsl2_reproducibility/BOOK_CODE_EXECUTION_MATRIX.json)의 임시 ID `CH01-S05-P0021-C001` 참조. 원고 색인 본문 기준이며 PDF 원본 해시/시각 확인, 기존 54건 DOCX 대조 및 전체 절 신규 인수는 HOLD. 기존 교정 및 이력은 보존한다.
+- **1.5.2 (21쪽, PDF 47페이지)**: 패키지 생성 명령과 옵션 설명의 `--node_name`을 `--node-name`으로 수정한다. BookQA Ubuntu 24.04.5 / Jazzy ros2pkg 0.32.14에서 원래 옵션은 인식 실패(RC 2), 옵션만 수정한 명령은 패키지 생성(RC 0), colcon 빌드 및 생성 노드 실행(`Hi from my_robot_controller.`) 성공. [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md)의 임시 ID `CH01-S05-P0021-C001` 참조. 원고 색인 본문 기준이며 PDF 원본 해시/시각 확인, 기존 54건 DOCX 대조 및 전체 절 신규 인수는 HOLD. 기존 교정 및 이력은 보존한다.
 
 
 ## W10 R26-CODE — 원본 확보 후 신규 실행 중간 교정 (2026-12-12)
@@ -222,7 +222,7 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 
 ## W10 R26-CLOSE-03 — 추가 증분 교정 (2026-12-12)
 
-기존 69건 후보 원장 및 저자 전용 문서 이력을 유지한다. 다음 4건은 추가 후보 ADD-16~19이며, 통합 73건 DOCX나 전체 의미 검토 완료를 뜻하지 않는다. 원본 552쪽 SHA256 재확인. [증거 영수증](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_03_DELTA02_RECEIPT.json).
+기존 69건 후보 원장 및 저자 전용 문서 이력을 유지한다. 다음 4건은 추가 후보 ADD-16~19이며, 통합 73건 DOCX나 전체 의미 검토 완료를 뜻하지 않는다. 원본 552쪽 SHA256 재확인. [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md).
 
 - **ADD-16 (2.8, 68–70쪽):** Reliable은 무조건 수신·지연·제동을 보장하지 않으며 Best Effort는 항상 더 빠르지 않다. KEEP_ALL은 미들웨어 자원 제한, Transient Local은 보관 및 호환 QoS 전제. 호환성 표는 연결 가능 여부이며 Deadline/Liveliness는 자동 고장 진단·비상정지가 아니다. AUTOMATIC은 개별 메시지 heartbeat 첨부를 의미하지 않는다. 실제 가이드는 reliability 호환성 실습이다. [가이드](Ch02/docs/LAB_2_8_GUIDE_KO.md), 공식 Jazzy 문서 원본 blob `a3bef6c9033667a940406ac90414e3a438a6b206`.
 - **ADD-17 (9.5, 302–304쪽):** 현재 simulation.launch.py의 use_sim_time=True 및 Xacro 파싱 경로를 사용하고 기존 launch 명령 유지. TF root는 base_footprint, 고정 child base_link. view_frames 결과 파일명은 실제 출력을 확인. [가이드](Ch09/docs/LAB_9_5_GUIDE_KO.md). 신규 GUI 실행 없음.
@@ -234,7 +234,7 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 
 ## W10 R26-CLOSE-03 — DELTA03 (2026-12-12)
 
-기존 73건 보존, ADD-20~31 추가로 85건 후보(KEEP 37 / REVISE 17 / ADD 31). 전수 의미 검토 및 통합 출판 교정서는 미완료. [검수 Receipt](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_03_DELTA03_RECEIPT.json).
+기존 73건 보존, ADD-20~31 추가로 85건 후보(KEEP 37 / REVISE 17 / ADD 31). 전수 의미 검토 및 통합 출판 교정서는 미완료. [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md).
 
 - **ADD-20 (2.1/2.3/2.4/2.5, 35,45–46,50,56쪽):** Guard shutdown after context check; complete subscriber/server teardown; preserve entry points. Three extracted main functions reproduced duplicate shutdown in stubs and completed after guard. [실습 가이드](Ch02/docs/LAB_2_1_GUIDE_KO.md).
 - **ADD-21 (2.4, 49–50쪽):** Bound service discovery (five 1-second attempts), response wait (5s configured), future outcome and empty-name checks, finally cleanup using actual turtle_spawn_client. Original absent-service stub reached sixth wait; stop by harness. [실습 가이드](Ch02/docs/LAB_2_4_GUIDE_KO.md).
@@ -249,7 +249,7 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - **ADD-30 (14.6, 501–506쪽):** Monotonic timing and separate publication accounting; ROS age distinct; Jetson system pip/jtop not mandatory WSL2. Injected wall reversal yields -100ms; count increments despite zero publications. [실습 가이드](Ch14/docs/LAB_14_6_GUIDE_KO.md).
 - **ADD-31 (14.7.1, 507–508쪽):** Use actual SB3 ZIP and manifest export contract, deterministic clipped action, static CPU FP32 ONNX opset13; remove arbitrary state_dict and mandatory FP16; no repeat training/export of accepted bundle; preserve 53/54. [실습 가이드](Ch14/docs/LAB_14_8_GUIDE_KO.md).
 
-신규 국소 Python 스텁 시험 7개, 실제 ROS/WSL2/CI/학습 신규 실행 0. 기존 110행, 48/48 범위 연결 및 FAIL/HOLD/RED/NOT_RUN 이력 유지. [CLOSE-05 잔여 Gate 감사](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_05_RESIDUAL_GATE_AUDIT.json). R26 종료 HOLD, A08 미승인, main/독자 배포 변경 없음.
+신규 국소 Python 스텁 시험 7개, 실제 ROS/WSL2/CI/학습 신규 실행 0. 기존 110행, 48/48 범위 연결 및 FAIL/HOLD/RED/NOT_RUN 이력 유지. [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md). R26 종료 HOLD, A08 미승인, main/독자 배포 변경 없음.
 
 
 ## W10 R26-CLOSE-05 — 필수 실행 차단 오류 집중 정정 (2026-12-12)
@@ -258,4 +258,4 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - **교정 47/48 범위 명확화:** 13.6/13.7의 전체 파지·held-cancel은 역사적 범위 한정 증거와 선택 심화로 명시하고, 13.8 Level2 Basic navigate/find/finish를 필수 실제 실행으로 유지한다. 469쪽 전역 `pip3 install py_trees` 삭제; 기존 ROS apt 또는 고정 BT deb 준비 경로를 사용한다. 현재 BookQA에서 고정 deb 5/5 실제 취득 및 SHA256 확인. 전체 새 Basic 빌드 또는 실행 PASS 아님.
 - **13.1:** 기존 Gazebo 파지 FAIL을 실패 분석으로 보존한다. 새 파지 성공을 기본 필수 조건으로 추가하지 않는다.
 
-기존 85건 유지 + ADD-32 = 86건 후보(통합 DOCX 미작성). [Receipt](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_05_REQUIRED_READER_BLOCKER_DELTA04_RECEIPT.json). 기존 110행 및 48/48 집중 증거 연결과 모든 FAIL/HOLD/RED/NOT_RUN 보존. A01~A07 전체 합격, R26 종료 및 A08 인수는 선언하지 않는다.
+기존 85건 유지 + ADD-32 = 86건 후보(통합 DOCX 미작성). [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md). 기존 110행 및 48/48 집중 증거 연결과 모든 FAIL/HOLD/RED/NOT_RUN 보존. A01~A07 전체 합격, R26 종료 및 A08 인수는 선언하지 않는다.
