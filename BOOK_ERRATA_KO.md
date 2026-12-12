@@ -171,3 +171,22 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 ## W10 R26-CODE — 신규 실제 실행 확인 (부분)
 
 - **1.5.2 (21쪽, PDF 47페이지)**: 패키지 생성 명령과 옵션 설명의 `--node_name`을 `--node-name`으로 수정한다. BookQA Ubuntu 24.04.5 / Jazzy ros2pkg 0.32.14에서 원래 옵션은 인식 실패(RC 2), 옵션만 수정한 명령은 패키지 생성(RC 0), colcon 빌드 및 생성 노드 실행(`Hi from my_robot_controller.`) 성공. [코드별 신규 실행 기록](docs/reports/book_wsl2_reproducibility/BOOK_CODE_EXECUTION_MATRIX.json)의 임시 ID `CH01-S05-P0021-C001` 참조. 원고 색인 본문 기준이며 PDF 원본 해시/시각 확인, 기존 54건 DOCX 대조 및 전체 절 신규 인수는 HOLD. 기존 교정 및 이력은 보존한다.
+
+
+## W10 R26-CODE — 원본 확보 후 신규 실행 중간 교정 (2026-12-12)
+
+원본 PDF/DOCX 해시 일치 및 54개 위치 확인. 전문 후보 추출만 완료, 전수 실행·출판사 반영·A08 미완료. 기존 이력 유지.
+
+- ADD-04 (17쪽): 공식 examples clone에 `--branch jazzy` 지정. Rolling 기본 clone 빌드 실패, Jazzy 의존성 검사 및 22개 패키지 빌드, 새 overlay 발행 3회 확인. 최초 200초 제한 및 공식 publisher 종료 RC254/Traceback 보존. 설치 전체 재검수 아님.
+- KEEP 01 (21쪽): `--node-name` 수정 유지. 실제 생성/빌드/실행 성공, 원본 해시 및 페이지 확인 완료.
+- ADD-01 (25쪽): 종료 로그 및 shutdown 호출을 `rclpy.ok()`로 보호. 원본 heartbeat 후 중복 종료 RC1, 수정 후 정상 RC0.
+- REVISE 02 (58–59쪽): 원본과 이전 콜백 그룹 수정안 모두 단일 취소 시험 성공. 음수 주기 수락 및 종료 실패는 두 형상 모두 재현. 현재 저장소 서버의 입력 검증 및 종료 경로로 교정안 보완; 모든 동시성 조건의 성공 보장 아님.
+- ADD-02 (60–61쪽): 서버 부재 대기 제한 및 정상 종료 경로를 검증된 저장소 클라이언트와 일치시킨다. 원본 7.5초 이상 대기 후 중단, 저장소 5.636초 오류 보고 및 RC0; 정상 결과 양쪽 성공.
+- 175–176쪽: 독립 IK 원고 예제 48회 반복, 0.960mm 오차. 기본 예제 불필요 수정 금지.
+- 16/25/34/42번: Python 주석, 셸 인수, 우측 다리 판정, MuJoCo 외력 API의 오류·교정 방향 부분 확인. 전체 대응 실습 미검수로 HOLD.
+- KEEP 22 (251쪽): 실제 grid 재질 누락으로 XML 로드 실패. 저장소 수정 모델 250 step, 0.5s 물리 실행 성공. Viewer는 별도.
+- REVISE 32 (327–329쪽): 독립 원고 GaitPlanner의 배열 반환은 자체 소비 코드와 정상 동작. 저장소 dict 반환 및 정규화 위상과 혼용하지 않도록 구분한다. 물리 접촉 미검수.
+- ADD-03 (334쪽): `test_trajectory.py`에 `import numpy as np` 추가. 원본 NameError, 수정 50 샘플 PNG 렌더링 성공(Agg, 실제 WSLg 창 미검수).
+- 314쪽 rqt_plot 캡처에 `/0/` 포함 관절 토픽 표시 확인. 기존 교정 30번에 화면-본문 일치 검수 추가, 최종 교정 판정 HOLD.
+
+신규 실행 증거: BOOK_CODE_EXECUTION_MATRIX.json. 기존 54건 KEEP 2 / REVISE 2 / WITHDRAW 0 / HOLD 50, ADD 4(범위 한정 포함). 최종 교정 건수 미확정.
