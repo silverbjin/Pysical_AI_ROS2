@@ -1,15 +1,12 @@
-# 6.7절 실습 가이드 — 고장 재현 → 원인 분리 → 해결책 평가
+# LAB 6.7 — 고장 재현 → 원인 분리 → 해결책 평가
 
-> 기준일 2026-10-20 KST | 기준 main `1b9e8215e213` | 첨부 원고 6.7절 | Ubuntu 24.04 · ROS 2 Jazzy · MoveIt 2
-> 판정 수준: **정적 검토**. 실제 ROS 2/WSLg/Gazebo 실행·테스트 로그가 이 작업에는 없으므로 동적 검증은 미수행/미검증으로 표시한다.
-> 원본 경로: https://github.com/silverbjin/Pysical_AI_ROS2/tree/1b9e8215e2130c492969bb0da52a82e707c3a16f/Ch06
 
 ## 목표
 역운동학 실패를 '알고리즘 문제'로 단정하지 않고 **관측 → 가설 → 최소 재현 → 계측 → 수정안 비교 → 회귀검증** 단계로 진단한다. **ROS 실제 하드웨어 연결 금지**; 개념 실험은 2축 Python, 로봇 실험은 유효성 확인된 mock/Gazebo에서만.
 
 ## 준비 (시각화용, ROS 불필요)
 ```bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 python3 -m venv /tmp/ch06-ik-debug
 source /tmp/ch06-ik-debug/bin/activate
 pip install numpy matplotlib
@@ -47,18 +44,18 @@ python3 Ch06/4_divergence.py
 - 시뮬레이터 실행 결과가 없다면 '재현 미검증'으로 남김.
 - IK 알고리즘의 수렴과 물리 실행 성공을 같은 용어로 혼용하지 않음.
 
-**핵심 교훈:** 빠르게 푼 IK가 곧 안전한 경로는 아니며, 특이점·케이블·관절 한계는 모델과 제어기의 공동 책임이다. [보고서](SECTION_6_7_REPORT_KO.md).
+**핵심 교훈:** 빠르게 푼 IK가 곧 안전한 경로는 아니며, 특이점·케이블·관절 한계는 모델과 제어기의 공동 책임이다.
 
 ---
 
-## 2026-11 — 실측 수치 진단: 원본 Planar2DOF 실패를 재현하는 CI
+## 실측 수치 진단 — Planar2DOF 실패 재현
 
-기존 위 가이드는 2026-10 당시 **정적 검토 이력**이다. Ch06 §6.4 Pose IK, §6.5 Pilz LIN, §6.6 MoveIt→Gazebo 실제 인수는 이미 별도로 통과했으므로 이 절에서 중복 실행하지 않는다. 새 검수는 `Ch06/4_divergence.py`에 실제 포함된 **원본 Planar2DOF** 수치 계산만 확인한다.
+앞선 MoveIt 실습과 별도로 여기서는 `Ch06/4_divergence.py`에 실제 포함된 **원본 Planar2DOF** 수치 계산만 확인한다.
 
 ### 한 번에 실행
 
 ~~~bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 python3 -m venv /tmp/ch06-67-numeric
 source /tmp/ch06-67-numeric/bin/activate
 pip install 'numpy==2.2.6'
@@ -93,14 +90,18 @@ CH06_67_INDEPENDENT_BOOK_SOURCE_HASH_FAILURE_AND_DLS_RECEIPT_PASS
 
 ### 판정 범위와 제외 조건
 
-- 공개 workflow: `.github/workflows/book-ch06-67-ik-diagnosis.yml`
 - 전용 실행기: `ci/ch06_67_numeric_diagnostics_once.py`
 - 독립 원본 SHA·수치 증거 검사: `ci/ch06_67_verify_receipt.py`
 - **PASS 가능 범위:** 원본 Jacobian 기반 IK의 특이점/폭발 재현과 실험용 DLS의 유한·제한 스텝 수치 비교, 실제 Ch06 Xacro joint limits.
 - **NOT_RUN:** Matplotlib GUI 슬라이더·롤백 시각화, MoveItPlanningScene 충돌/실행, 실제 ROS 기구학, 실물 로봇, Ch10.
-- Ch07 §7.2 원본 OGRE2 카메라 Image/CameraInfo는 기존 #127 **BLOCKED**, Ch10 #123 **HOLD**를 보존한다.
 
-실제 CI 최종 결과와 수치 영수증은 [§6.7 수치 검수 보고서](SECTION_6_7_NUMERIC_ACCEPTANCE_KO.md)에 기록했다.
+실제 생성한 JSON과 출력으로 수치 비교 결과를 확인합니다.
 
-## R13 원고 기술 정정 (2026-12-10)
+## 원고의 기술 설명과 적용 한계
 특이점은 해당 작업 Jacobian의 rank 저하이며 `det(J)=0`은 정방 Jacobian에 대한 표현이다. 일반 로봇에서는 최소 특잇값 및 조건수도 사용한다. DLS는 별도 수치 기법이고 TRAC-IK와 동일한 알고리즘이라고 설명하지 않는다. 이 절의 DLS는 기존 CI 내부 제한 스텝 비교일 뿐 실제 MoveIt solver 교체가 아니다. MoveIt Servo의 특이점 감속/정지와 일반 계획 파이프라인의 경로 검증을 구분한다. ACM은 충돌 검사 허용 쌍을 정의하며 padding 자체가 아니다. 임의 padding 값이 모든 링크/자기충돌/케이블에 대해 5cm 여유를 보장하지 않는다. 기계적 관절 한계는 유지한다. 5ms timeout, 작업반경 90%, visual servoing은 설계 후보이지 보편적 안전 기준 또는 유일한 해법이 아니다. 실제 API/충돌/지연/물리 실행은 별도 증거 없이 승격하지 않는다.
+
+## 종료 및 다음 학습
+
+이 실습에서 실행한 프로그램과 노드는 해당 터미널에서 정상 종료합니다. Python venv 실습은 종료 후 deactivate하고 다른 ROS overlay를 섞지 않습니다. 가상 제어기 전용 우회를 실제 로봇 또는 Gazebo에 사용하지 않습니다.
+
+[이전 실습](LAB_6_6_GUIDE_KO.md) · [다음 장](../../Ch07/README.md) · [6장 목차](../README.md)

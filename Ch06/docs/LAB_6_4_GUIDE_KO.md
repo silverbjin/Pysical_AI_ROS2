@@ -1,4 +1,4 @@
-# Ch06 §6.4 — MoveItPy 경로 계획과 실제 컨트롤러 실행
+# LAB 6.4 — MoveItPy 가상 제어기 계획과 실행
 
 **기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
 
@@ -20,7 +20,7 @@
 터미널 A:
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
+cd ~/physical_ai_ros2/Ch06/ros2_ws
 rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
 colcon build --symlink-install --packages-select \
   my_robot_description my_robot_moveit_config my_robot_control
@@ -43,7 +43,7 @@ ros2 launch my_robot_moveit_config moveit_64_headless.launch.py
 터미널 B:
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
+cd ~/physical_ai_ros2/Ch06/ros2_ws
 source install/setup.bash
 ros2 control list_controllers -c /controller_manager
 ros2 control list_hardware_components -c /controller_manager
@@ -95,16 +95,15 @@ exit=0
 
 우회 모드에서 계획·실행·관절 도달 어느 하나라도 실패하면 JSON 성공 증거가 기록되지 않으며, 이때는 PASS가 아니다. CI는 로그 세 항목, 실제 컨트롤러 상태, JSON 5관절 오차와 종료 코드를 **독립적으로 교차 확인**한다.
 
-**공개 CI 성공 범위**: 실제 ROS 2 Jazzy·MoveItPy 및 fake ros2_control에서 모델 로드→계획→FollowJointTrajectory→관절 목표값까지 검증한다. Gazebo 물리 시뮬레이션, 실제 로봇 하드웨어, RViz GUI, 물체 파지, 포즈 IK는 **NOT_RUN**이다.
-
-[기존 문제 #126](https://github.com/silverbjin/Pysical_AI_ROS2/issues/126) · [실행 검수 PR #133](https://github.com/silverbjin/Pysical_AI_ROS2/pull/133)
-
-**2026-11-13 공개 CI:** [실제 성공 run #43337790267](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43337790267)에서 named `ready` 계획 및 컨트롤러 `SUCCEEDED`, 최대 관절 오차 **0.005494rad**를 측정했다. 정상 MoveItCpp destructor / Gazebo 물리 / 포즈 IK / WSL2 GUI는 **NOT_RUN**. 최신 재검/셧다운 상태는 해당 PR의 마지막 Actions Artifact를 기준으로 판단한다.
+**기존 named-ready 검수 범위**: 실제 ROS 2 Jazzy·MoveItPy 및 fake ros2_control에서 모델 로드→계획→FollowJointTrajectory→관절 목표값까지 검증한다. Gazebo 물리 시뮬레이션, 실제 로봇 하드웨어, RViz GUI, 물체 파지, 포즈 IK는 **NOT_RUN**이다.
 
 
-## 6. Pose IK 추가 검수 — FK에서 생성한 도달 가능한 단일 목표 (Issue #134)
+기존 named ready 가상 제어기 검수에서 최대 관절 오차 0.005494rad를 측정했습니다. 이는 Gazebo 물리, 정상 MoveItCpp destructor 또는 실물 검수가 아닙니다. Pose IK는 아래 별도 실행으로 확인합니다.
 
-**기존 1~5절의 named `ready` 성공 결과는 다시 실행하지 않는다.** 별도 CLI `pose_ik_node`는 임의의 6차원 목표를 추측하지 않고, 설치된 MoveIt `RobotState`에 다음 유효한 5관절 각도를 넣어 `link_wrist`의 FK Pose를 만든다.
+
+## 6. Pose IK — FK에서 생성한 도달 가능한 단일 목표
+
+Named `ready`와 Pose IK는 독립적으로 결과를 확인합니다. 별도 CLI `pose_ik_node`는 임의의 6차원 목표를 추측하지 않고, 설치된 MoveIt `RobotState`에 다음 유효한 5관절 각도를 넣어 `link_wrist`의 FK Pose를 만든다.
 
 - FK seed: `joint1=0.25`, `joint2=-0.25`, `joint3=0.95`, `joint4=0.20`, `joint_wrist=-0.15` rad. 각도는 현재 URDF의 한계 안이며, 절대 Cartesian 목표를 임의로 하드코딩하지 않는다.
 - `world` 좌표계의 `PoseStamped`를 `arm_group.set_goal_state(pose_stamped_msg=..., pose_link="link_wrist")`로 전달한다.
@@ -118,7 +117,7 @@ exit=0
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch06/ros2_ws
+cd ~/physical_ai_ros2/Ch06/ros2_ws
 source install/setup.bash
 
 ros2 control list_hardware_components -c /controller_manager # FakeSystem 확인
@@ -154,4 +153,10 @@ exit=0
 
 `Planning PASS`만 나오거나, 실행 상태가 `SUCCEEDED`이더라도 **실측 FK 위치·방향 잔차가 기준 초과**라면 Pose IK는 FAIL이다. JSON 증거 없이 종료코드만 0이라면 성공으로 처리하지 않는다. `--ci-mock-verified-exit`는 기존 [MoveIt 2 #3721](https://github.com/moveit/moveit2/issues/3721) 소멸자 문제를 피하기 위한 **가상 컨트롤러 전용 우회**이며 정상 destructor 종료는 **NOT_RUN**이다.
 
-[Issue #134](https://github.com/silverbjin/Pysical_AI_ROS2/issues/134) · 공개 CI `.github/workflows/book-ch06-pose-ik.yml`. 이 절의 실제 CI PASS/FAIL 판정은 해당 PR의 **실행 로그 및 Artifact**를 기준으로 하며, 이전 named-ready run #43338734506의 성공을 재사용하여 Pose IK까지 PASS로 승격하지 않는다. GUI/물리/실물 하드웨어는 계속 NOT_RUN이다.
+Named-ready 성공과 Pose IK의 성공을 구분합니다. 이 절은 가상 제어기 전용이며 GUI·물리·실물 하드웨어는 이 실행 범위에 포함하지 않습니다.
+
+## 종료 및 다음 학습
+
+이 실습에서 실행한 프로그램과 노드는 해당 터미널에서 정상 종료합니다. Python venv 실습은 종료 후 deactivate하고 다른 ROS overlay를 섞지 않습니다. 가상 제어기 전용 우회를 실제 로봇 또는 Gazebo에 사용하지 않습니다.
+
+[이전 실습](LAB_6_3_GUIDE_KO.md) · [다음 실습](LAB_6_5_GUIDE_KO.md) · [6장 목차](../README.md)
