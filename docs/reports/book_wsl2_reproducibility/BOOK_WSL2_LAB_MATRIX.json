@@ -5599,7 +5599,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -5623,6 +5623,19 @@
           "reason": "Actual exact Xacro launch from 28 verified source blobs and clean build; JSP sole publisher, 30 joint/58 TF samples, expected 2 TF pairs, JSP and RViz WSLg windows. Attempted targeted key input but zero joint span; no dynamic GUI or visual match proven. Launch rc0 but JSP/RViz child -2; no owned residual. Keep HOLD; no false PASS.",
           "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
           "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1"
+        },
+        "close02_widget": {
+          "method": "ACTUAL_SPLIT_EXACT_LAUNCH_AND_COMPONENT_DYNAMIC",
+          "receipt": "W10_R26_CLOSE_02_CH04_WIDGET_DYNAMIC_RECEIPT.json",
+          "source_review_pin": "c97901f33dc4b397e31d4ba715f0c9037e12c6ee",
+          "scope": "Combined exact reader launch startup and independent actual installed GUI widget dynamic test, not end-to-end manual GUI acceptance",
+          "limitation": [
+            "No manual RViz visual comparison or successful external mouse actuation in exact launch",
+            "Original launch child -2 diagnostics preserved; separate component shutdown rc0 does not erase original RED",
+            "No overall A03/A04 promotion"
+          ],
+          "new_runtime": true,
+          "global_gate_promotion": false
         }
       }
     },
@@ -25889,8 +25902,8 @@
     "source_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
     "rows": 110,
     "prior_exact_join_group": 48,
-    "new_scoped_reuse_joins": 47,
-    "remaining_not_fully_joined": 1,
+    "new_scoped_reuse_joins": 48,
+    "remaining_not_fully_joined": 0,
     "history_preserved": true,
     "scope": "No overall acceptance promotion; exact source/env and required GUI/recovery still separate",
     "source_diff": [
@@ -26130,6 +26143,21 @@
         "Ch04/4.5"
       ],
       "new_runtime": 2,
+      "new_ci": 0,
+      "history_preserved": true,
+      "global_gate_promotion": false
+    },
+    "close02_widget": {
+      "receipt": "W10_R26_CLOSE_02_CH04_WIDGET_DYNAMIC_RECEIPT.json",
+      "review_pin": "c97901f33dc4b397e31d4ba715f0c9037e12c6ee",
+      "latest_join_ids": [
+        "Ch04/4.5"
+      ],
+      "scoped_joins": 48,
+      "remaining_not_fully_joined": 0,
+      "remaining_ids": [],
+      "new_successful_component_runtime": 1,
+      "failed_partial_attempts_preserved": true,
       "new_ci": 0,
       "history_preserved": true,
       "global_gate_promotion": false
