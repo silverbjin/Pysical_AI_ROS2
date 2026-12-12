@@ -10121,20 +10121,23 @@
       },
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
-        "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
-        "rerun_required": false,
-        "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
-        "prior_reference": {
-          "date_kst": "2026-12-12",
-          "audit_source_pin": "1dab2aa331022a5181cd168ac7802880dcac4ebe",
-          "disposition": "EXISTING_RECEIPT_SPECIFIC_SCOPE_LINKED",
-          "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
-          "observed": "24/24 scoped standalone gripper checks; no object grasp.",
-          "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
-          "gate_promotion": false
-        },
-        "history_preserved": true
+        "candidate_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+        "status": "REUSED_VERIFIED_SCOPED",
+        "receipt": "W10_R12_CH06_SHUTDOWN_CH07_GRIPPER_PROOF_RECEIPT.json",
+        "receipt_blob": "ea28a29a5ae8b110ff3d55471d1fb0a004c30ad6",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "job": "job_c5744450a8d1",
+        "source_blobs": [
+          "7ca011aeb3854ac980de02745f1f9176839ad715",
+          "7f033013947206f636ef31c0a2de232651853d9f",
+          "6f65fa6316c4665e1a7878945b199c425718eece",
+          "85cb61d38e94d1ced9fbcfb3866060e036023d4e",
+          "1c104193f29940ba565cc3a32cd35c5bf4e51f38"
+        ],
+        "basis": "All five installed source component blobs match current source; BookQA actual two-finger open error .000182m, close .000552m, change .014612m, final .020m both; controller active, SIGINT RC0 all 3, residual graph/topic empty; host rehash24/24.",
+        "limitations": "No object grasp, hardware or manual full sequence/GUI; independent offhost raw not newly acquired.",
+        "history_preserved": true,
+        "global_gate_promotion": false
       }
     },
     {
@@ -11855,20 +11858,45 @@
       },
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
-        "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
-        "rerun_required": false,
-        "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
-        "prior_reference": {
-          "date_kst": "2026-12-12",
-          "audit_source_pin": "1dab2aa331022a5181cd168ac7802880dcac4ebe",
-          "disposition": "EXISTING_RECEIPT_SPECIFIC_SCOPE_LINKED",
-          "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
-          "observed": "12 joints, 18 links, build1/1, static structure; R20 display 12 joints/4 foot TF.",
-          "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
-          "gate_promotion": false
+        "candidate_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+        "status": "REUSED_VERIFIED_SCOPED",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "receipt_blob": "3b04ceceafddcf8df47e403353df1afd100a3efa",
+        "source_blobs": [
+          "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+          "18a8992107c46444602758c62544d3662c021cb6",
+          "c95b829523551c9ed17e566a94fa9f6a7c65aeb1",
+          "9e2ae7517de89ffd8392fa5820a34a4286cee8bb",
+          "dd476aed27cd188133cb753feaaf1496d3bc55b8",
+          "99629f5024957629340d46e838730db0058468d3",
+          "cc86469f7ff61fee79c8a9cda7689dbc0d8821b8",
+          "3daa90afa8c2cce177a347150b6c7ea8aec4e56c"
+        ],
+        "method": "Eight relevant Xacro/world/stand blobs directly matched BookQA source and historical contact CI checkout bc11adec6cf08671ca22c123ad6c475b84359029; R20 display-only change distinct.",
+        "basis": "Existing expanded 12 joints/18 links, R20 76 joint samples/4 foot TF, BookQA raw finite named 12-joint final values, source macro names 4 legs x3 unique. No new model.",
+        "display": {
+          "receipt": "W10_R20_FINAL_GATE_ASSESSMENT_RECEIPT.json",
+          "receipt_blob": "1a24c8abe45ad50984606b0e4de8c0610ec49add",
+          "source_pin": "8cd2db103e80dd79dfe947cac3331d108a01f6ee",
+          "job": "job_5a13c531094f",
+          "current_display_blob": "3ee1b78a99572e48d5669972cae6ef60e08a245c",
+          "limits": "window presence not manual visual, JSP -2, no full GUI acceptance"
         },
-        "history_preserved": true
+        "stance": {
+          "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
+          "receipt_blob": "27498e3427193cb53496f698fb8f6ed6c589e322",
+          "job": "job_b1f89ec09b86",
+          "ci_run": 43244795784,
+          "ci_job": 131274939672,
+          "ci_checkout": "d8c4c03998cfce2dc14af5a3952ba86ea77ca408",
+          "ci_artifact": 13955504103,
+          "ci_artifact_sha256": "3c08ba5b6bae22eb55849df77461556bbf3a2476f175a4ca92c7c20b2f3ff08a",
+          "scope": "BookQA raw 4751 named joint samples, finite 12 joint final values, z .423, pitch -.0081, stand RC0; historical CI actual checked measured start and ramp complete markers, tilt .463deg, height .4232m; CI odometry instrumentation only; original BookQA outer RC1 vendor -15 preserved."
+        },
+        "limitations": "No new manual GUI or physical certification.",
+        "history_preserved": true,
+        "global_gate_promotion": false
       }
     },
     {
@@ -12018,20 +12046,34 @@
       },
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
-        "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
-        "rerun_required": false,
-        "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
-        "prior_reference": {
-          "date_kst": "2026-12-12",
-          "audit_source_pin": "1dab2aa331022a5181cd168ac7802880dcac4ebe",
-          "disposition": "EXISTING_RECEIPT_SPECIFIC_SCOPE_LINKED",
-          "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
-          "observed": "Build1/1, SDF12 joints; exact macro expansion and unique names further join.",
-          "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
-          "gate_promotion": false
+        "candidate_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+        "status": "REUSED_VERIFIED_SCOPED",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "receipt_blob": "3b04ceceafddcf8df47e403353df1afd100a3efa",
+        "source_blobs": [
+          "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+          "18a8992107c46444602758c62544d3662c021cb6",
+          "c95b829523551c9ed17e566a94fa9f6a7c65aeb1",
+          "9e2ae7517de89ffd8392fa5820a34a4286cee8bb",
+          "dd476aed27cd188133cb753feaaf1496d3bc55b8",
+          "99629f5024957629340d46e838730db0058468d3",
+          "cc86469f7ff61fee79c8a9cda7689dbc0d8821b8",
+          "3daa90afa8c2cce177a347150b6c7ea8aec4e56c"
+        ],
+        "method": "Eight relevant Xacro/world/stand blobs directly matched BookQA source and historical contact CI checkout bc11adec6cf08671ca22c123ad6c475b84359029; R20 display-only change distinct.",
+        "basis": "Existing actual 1/1 build and Xacro/SDF 12 joints; current root macro calls fr/fl/rr/rl exactly once, leg template prefixes each joint/link, all six Xacro dependencies identical; R20 corrected display path and actual launch receipt.",
+        "display": {
+          "receipt": "W10_R20_FINAL_GATE_ASSESSMENT_RECEIPT.json",
+          "receipt_blob": "1a24c8abe45ad50984606b0e4de8c0610ec49add",
+          "source_pin": "8cd2db103e80dd79dfe947cac3331d108a01f6ee",
+          "job": "job_5a13c531094f",
+          "current_display_blob": "3ee1b78a99572e48d5669972cae6ef60e08a245c",
+          "limits": "window presence not manual visual, JSP -2, no full GUI acceptance"
         },
-        "history_preserved": true
+        "limitations": "Parameter-change exercise not newly executed; no regenerated model.",
+        "history_preserved": true,
+        "global_gate_promotion": false
       }
     },
     {
@@ -12175,20 +12217,37 @@
       },
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
-        "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
-        "rerun_required": false,
-        "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
-        "prior_reference": {
-          "date_kst": "2026-12-12",
-          "audit_source_pin": "1dab2aa331022a5181cd168ac7802880dcac4ebe",
-          "disposition": "EXISTING_RECEIPT_SPECIFIC_SCOPE_LINKED",
+        "candidate_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+        "status": "REUSED_VERIFIED_SCOPED",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "receipt_blob": "3b04ceceafddcf8df47e403353df1afd100a3efa",
+        "source_blobs": [
+          "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+          "18a8992107c46444602758c62544d3662c021cb6",
+          "c95b829523551c9ed17e566a94fa9f6a7c65aeb1",
+          "9e2ae7517de89ffd8392fa5820a34a4286cee8bb",
+          "dd476aed27cd188133cb753feaaf1496d3bc55b8",
+          "99629f5024957629340d46e838730db0058468d3",
+          "cc86469f7ff61fee79c8a9cda7689dbc0d8821b8",
+          "3daa90afa8c2cce177a347150b6c7ea8aec4e56c"
+        ],
+        "method": "Eight relevant Xacro/world/stand blobs directly matched BookQA source and historical contact CI checkout bc11adec6cf08671ca22c123ad6c475b84359029; R20 display-only change distinct.",
+        "basis": "Current positive masses 6+4*(.2+.7+.5+.1)=12kg; positive inertia formulas for box/cylinder/sphere, separate origins and collision geometries; actual finite stance in BookQA and historical CI.",
+        "stance": {
           "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
-          "observed": "Observed stable posture z~.423, pitch~-.0081; no new physical optimization; exact inertia source join remains.",
-          "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
-          "gate_promotion": false
+          "receipt_blob": "27498e3427193cb53496f698fb8f6ed6c589e322",
+          "job": "job_b1f89ec09b86",
+          "ci_run": 43244795784,
+          "ci_job": 131274939672,
+          "ci_checkout": "d8c4c03998cfce2dc14af5a3952ba86ea77ca408",
+          "ci_artifact": 13955504103,
+          "ci_artifact_sha256": "3c08ba5b6bae22eb55849df77461556bbf3a2476f175a4ca92c7c20b2f3ff08a",
+          "scope": "BookQA raw 4751 named joint samples, finite 12 joint final values, z .423, pitch -.0081, stand RC0; historical CI actual checked measured start and ramp complete markers, tilt .463deg, height .4232m; CI odometry instrumentation only; original BookQA outer RC1 vendor -15 preserved."
         },
-        "history_preserved": true
+        "limitations": "No uniform density, friction identification or physical optimization claim.",
+        "history_preserved": true,
+        "global_gate_promotion": false
       }
     },
     {
@@ -12769,20 +12828,37 @@
       },
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
-        "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
-        "rerun_required": false,
-        "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
-        "prior_reference": {
-          "date_kst": "2026-12-12",
-          "audit_source_pin": "1dab2aa331022a5181cd168ac7802880dcac4ebe",
-          "disposition": "EXISTING_RECEIPT_SPECIFIC_SCOPE_LINKED",
+        "candidate_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+        "status": "REUSED_VERIFIED_SCOPED",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "receipt_blob": "3b04ceceafddcf8df47e403353df1afd100a3efa",
+        "source_blobs": [
+          "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+          "18a8992107c46444602758c62544d3662c021cb6",
+          "c95b829523551c9ed17e566a94fa9f6a7c65aeb1",
+          "9e2ae7517de89ffd8392fa5820a34a4286cee8bb",
+          "dd476aed27cd188133cb753feaaf1496d3bc55b8",
+          "99629f5024957629340d46e838730db0058468d3",
+          "cc86469f7ff61fee79c8a9cda7689dbc0d8821b8",
+          "3daa90afa8c2cce177a347150b6c7ea8aec4e56c"
+        ],
+        "method": "Eight relevant Xacro/world/stand blobs directly matched BookQA source and historical contact CI checkout bc11adec6cf08671ca22c123ad6c475b84359029; R20 display-only change distinct.",
+        "basis": "Current stand_up exact blob matches BookQA and historical contact CI; source verifies 12 finite measured angles before any command, monotonic 6s smoothstep; existing historical CI checks start/ramp complete and posture; BookQA actual finite 12 joint samples and stable stance.",
+        "stance": {
           "receipt": "W09_R09_CH09_CH11_SHUTDOWN_AND_PROOF_RECEIPT.json",
-          "observed": "4751 samples, 12 joints, stance z~.423 pitch~-.0081, stand rc0; exact startup order/6s guard source join remains.",
-          "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
-          "gate_promotion": false
+          "receipt_blob": "27498e3427193cb53496f698fb8f6ed6c589e322",
+          "job": "job_b1f89ec09b86",
+          "ci_run": 43244795784,
+          "ci_job": 131274939672,
+          "ci_checkout": "d8c4c03998cfce2dc14af5a3952ba86ea77ca408",
+          "ci_artifact": 13955504103,
+          "ci_artifact_sha256": "3c08ba5b6bae22eb55849df77461556bbf3a2476f175a4ca92c7c20b2f3ff08a",
+          "scope": "BookQA raw 4751 named joint samples, finite 12 joint final values, z .423, pitch -.0081, stand RC0; historical CI actual checked measured start and ramp complete markers, tilt .463deg, height .4232m; CI odometry instrumentation only; original BookQA outer RC1 vendor -15 preserved."
         },
-        "history_preserved": true
+        "limitations": "Original vendor teardown RED retained; no dynamic walk or real hardware claim.",
+        "history_preserved": true,
+        "global_gate_promotion": false
       }
     },
     {
@@ -13169,21 +13245,39 @@
       },
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
-        "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
-        "rerun_required": false,
-        "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
-        "prior_reference": {
-          "date_kst": "2026-12-12",
-          "audit_source_pin": "1dab2aa331022a5181cd168ac7802880dcac4ebe",
-          "disposition": "EXISTING_ROW_EVIDENCE_INDEX_RETAINED_EXACT_REVIEW_PENDING",
-          "existing_keys": [
-            "r21_targeted_semantic_review"
-          ],
-          "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
-          "gate_promotion": false
+        "candidate_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+        "status": "REUSED_VERIFIED_SCOPED",
+        "source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+        "receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+        "receipt_blob": "3b04ceceafddcf8df47e403353df1afd100a3efa",
+        "source_blobs": [
+          "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+          "18a8992107c46444602758c62544d3662c021cb6",
+          "c95b829523551c9ed17e566a94fa9f6a7c65aeb1",
+          "9e2ae7517de89ffd8392fa5820a34a4286cee8bb",
+          "dd476aed27cd188133cb753feaaf1496d3bc55b8",
+          "99629f5024957629340d46e838730db0058468d3",
+          "cc86469f7ff61fee79c8a9cda7689dbc0d8821b8",
+          "3daa90afa8c2cce177a347150b6c7ea8aec4e56c"
+        ],
+        "method": "Eight relevant Xacro/world/stand blobs directly matched BookQA source and historical contact CI checkout bc11adec6cf08671ca22c123ad6c475b84359029; R20 display-only change distinct.",
+        "basis": "Actual CI job log retrieved: test-only contact sensor, 27,548 blocks after original 6s ramp, all four feet positive force and ground contacts, RC0 owned groups exit; prior stance sim stamps and R20 foot TF combined only within scope.",
+        "ci_run": 43477731785,
+        "ci_job": 132066031448,
+        "ci_checkout": "bc11adec6cf08671ca22c123ad6c475b84359029",
+        "ci_artifact": 14064470470,
+        "ci_artifact_sha256": "e97f470ce931d4bf71eb63f9261db06b57c4b5c64c5acd9bd67d90ef678a979c",
+        "display": {
+          "receipt": "W10_R20_FINAL_GATE_ASSESSMENT_RECEIPT.json",
+          "receipt_blob": "1a24c8abe45ad50984606b0e4de8c0610ec49add",
+          "source_pin": "8cd2db103e80dd79dfe947cac3331d108a01f6ee",
+          "job": "job_5a13c531094f",
+          "current_display_blob": "3ee1b78a99572e48d5669972cae6ef60e08a245c",
+          "limits": "window presence not manual visual, JSP -2, no full GUI acceptance"
         },
-        "history_preserved": true
+        "limitations": "Friction coefficient, slip, GUI manual and cold-start repeat not claimed; no new artifact or product runtime.",
+        "history_preserved": true,
+        "global_gate_promotion": false
       }
     },
     {
@@ -21965,6 +22059,14 @@
         "candidate_link_state": "REVIEW_INLINE_OR_SCOPE",
         "full_lab_new_pass": false,
         "history_preserved": true
+      },
+      "r26_asset_route_continuation": {
+        "technical_original": "AVAILABLE_EXACT_HASH_VERIFIED",
+        "route_policy": "APPROVED_FIXED_RELEASE_AFTER_A08",
+        "additional_backup_blocking": false,
+        "release_execution": "DEFERRED_R28",
+        "historic_status_preserved": true,
+        "gate_promotion": false
       }
     },
     {
@@ -22127,6 +22229,14 @@
         "candidate_link_state": "REVIEW_INLINE_OR_SCOPE",
         "full_lab_new_pass": false,
         "history_preserved": true
+      },
+      "r26_asset_route_continuation": {
+        "technical_original": "AVAILABLE_EXACT_HASH_VERIFIED",
+        "route_policy": "APPROVED_FIXED_RELEASE_AFTER_A08",
+        "additional_backup_blocking": false,
+        "release_execution": "DEFERRED_R28",
+        "historic_status_preserved": true,
+        "gate_promotion": false
       }
     },
     {
@@ -25318,8 +25428,8 @@
     "source_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
     "rows": 110,
     "prior_exact_join_group": 48,
-    "new_scoped_reuse_joins": 8,
-    "remaining_not_fully_joined": 40,
+    "new_scoped_reuse_joins": 14,
+    "remaining_not_fully_joined": 34,
     "history_preserved": true,
     "scope": "No overall acceptance promotion; exact source/env and required GUI/recovery still separate",
     "source_diff": [
@@ -25362,6 +25472,17 @@
       "source_compare": "Complete split compare f114→280f 289 changed files and 280f→4da 192: Ch12 only ROS bridge/controller/shutdown and verification scripts changed; no standalone environment/config/test code delta. Six selected test blobs individually identical. W07 raw function log/JUnit hash verification and config checks retained.",
       "method": "Historical 33 cases PASS (31 selected nodes) reused; no new runtime",
       "limitations": "Original owner clean-worktree/script body and independent GUI residual evidence not fully established; source scoped, no new global A03/A04 gate promotion; original first interrupt FAIL preserved"
-    }
+    },
+    "latest_review_pin": "7589e60c64bac0365cc618e433bfe3b73dd75629",
+    "latest_join_ids": [
+      "Ch07/7.6",
+      "Ch09/9.1",
+      "Ch09/9.2",
+      "Ch09/9.3",
+      "Ch09/9.6",
+      "Ch09/9.8"
+    ],
+    "latest_review_new_runtime": 0,
+    "latest_review_new_ci": 0
   }
 }
