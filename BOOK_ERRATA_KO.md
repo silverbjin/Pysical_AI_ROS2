@@ -250,3 +250,12 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - **ADD-31 (14.7.1, 507–508쪽):** Use actual SB3 ZIP and manifest export contract, deterministic clipped action, static CPU FP32 ONNX opset13; remove arbitrary state_dict and mandatory FP16; no repeat training/export of accepted bundle; preserve 53/54. [실습 가이드](Ch14/docs/LAB_14_8_GUIDE_KO.md).
 
 신규 국소 Python 스텁 시험 7개, 실제 ROS/WSL2/CI/학습 신규 실행 0. 기존 110행, 48/48 범위 연결 및 FAIL/HOLD/RED/NOT_RUN 이력 유지. [CLOSE-05 잔여 Gate 감사](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_05_RESIDUAL_GATE_AUDIT.json). R26 종료 HOLD, A08 미승인, main/독자 배포 변경 없음.
+
+
+## W10 R26-CLOSE-05 — 필수 실행 차단 오류 집중 정정 (2026-12-12)
+
+- **ADD-32 (6.3, 184–189쪽):** 실제 Ch06 모델의 arm_group은 base_link→link_wrist, 관절 joint1~joint4 및 joint_wrist이다. 186–189쪽 shoulder_link, wrist_3_link, finger_joint1/2를 실제 link1(기존 SRDF 인접 쌍 예시), link_wrist, joint_finger1/2로 수정한다. 기존 SRDF/ACM을 축약 코드로 덮어쓰지 않고 Setup Assistant 생성물은 별도 디렉터리에 보관한다. 실제 기존 6.3 가이드 및 6.6 공식 overlay 준비를 따른다. 신규 GUI/MoveIt 실행 아님.
+- **교정 47/48 범위 명확화:** 13.6/13.7의 전체 파지·held-cancel은 역사적 범위 한정 증거와 선택 심화로 명시하고, 13.8 Level2 Basic navigate/find/finish를 필수 실제 실행으로 유지한다. 469쪽 전역 `pip3 install py_trees` 삭제; 기존 ROS apt 또는 고정 BT deb 준비 경로를 사용한다. 현재 BookQA에서 고정 deb 5/5 실제 취득 및 SHA256 확인. 전체 새 Basic 빌드 또는 실행 PASS 아님.
+- **13.1:** 기존 Gazebo 파지 FAIL을 실패 분석으로 보존한다. 새 파지 성공을 기본 필수 조건으로 추가하지 않는다.
+
+기존 85건 유지 + ADD-32 = 86건 후보(통합 DOCX 미작성). [Receipt](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_05_REQUIRED_READER_BLOCKER_DELTA04_RECEIPT.json). 기존 110행 및 48/48 집중 증거 연결과 모든 FAIL/HOLD/RED/NOT_RUN 보존. A01~A07 전체 합격, R26 종료 및 A08 인수는 선언하지 않는다.

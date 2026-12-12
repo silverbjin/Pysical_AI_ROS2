@@ -2,7 +2,9 @@
 
 > **W10 독자 범위 정정 (2026-12-11):** 배터리 조건 FAILURE는 다음 가지 실행을 유발할 수 있고 자동 취소 보장 없음. 안전 중단 가지·cancel/settle·latch 우선. mock과 실제 정상/저전압/held-cancel 분리. Basic navigate/find/finish만 인정. 원고 인쇄쪽 467–472. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
 
-이 실습은 기존 Go2+Piper의 Nav2 접근·RGB-D 관측·MoveIt 파지를 하나의 BT에서 지휘한다. 실제 기본 mission은 같은 engine에서 **이동→정착→새 관측→파지·lift·hold→권한 회수·정상 종료**다. 운반 귀환·기립·충전은 별도 모의 실습이다. 실제 배터리 센서·YOLO 일반 객체 인식·실기 검증으로 해석하지 않는다.
+**도서 W10 필수 경로:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, 실제 필수 실행은 [13.8 Basic](START_HERE_13_8_KO.md)의 navigate/find/finish와 안전 종료로 확인한다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
+
+이 실습은 기존 Go2+Piper의 Nav2 접근·RGB-D 관측·MoveIt 파지를 하나의 BT에서 지휘한다. 선택 심화 normal mission은 같은 engine에서 **이동→정착→새 관측→파지·lift·hold→권한 회수·정상 종료**다. 운반 귀환·기립·충전은 별도 모의 실습이다. 실제 배터리 센서·YOLO 일반 객체 인식·실기 검증으로 해석하지 않는다.
 
 ## 다운로드와 준비
 
@@ -81,14 +83,14 @@ bash Ch13/scripts/reuse_13_7/env.sh Ch13/scripts/reuse_13_7/run_mock.py not_foun
 
 Nav2의 goal response와 결과 future를 분리하고, INVALID 뒤 늦게 수락된 goal도 소유자가 취소한다. 취소 ACK와 실제 terminal·정착은 다르다. 기존 팔/gripper actuator 경계·정책·힘 cap·속도·수명은 유지한다.
 
-한 번에 하나의 engine만 실행한다. 새 사례 경로는 존재하지 않아야 한다. 다음은 학생 기본 실제 실습이다. 별도 전체 unit/matrix나 과거 PASS 파일을 요구하지 않는다.
+한 번에 하나의 engine만 실행한다. 새 사례 경로는 존재하지 않아야 한다. 다음은 **선택 심화 실제 실습**이다. 기존 범위 한정 인수 증거를 해설하는 데 사용할 수 있으나, 학생 기본 실습의 신규 전체 파지 성공 조건이 아니다. 기본 실제 실행은 [13.8 Basic 시작 안내](START_HERE_13_8_KO.md)의 `--exercise basic --scenario level2_obstacles`로 이동·관측·안전 종료를 확인한다. 별도 전체 unit/matrix나 과거 PASS 파일을 요구하지 않는다.
 
 ```bash
 bash Ch13/scripts/reuse_13_7/run_case.sh normal Ch13/evidence/section_13_7_bt/my_fetch_01
 cat Ch13/evidence/section_13_7_bt/my_fetch_01/mission_verification.json
 ```
 
-기대 결과는 result=PASS와 모든 checks=true다. BT SUCCESS만으로 물리 파지를 통과시키지 않는다. 실제 상승≥9cm, hold≥2sim초, TCP 상대 변화≤2cm, HOLD 양 finger 접촉≥90%와 기존 원본 RGB-D 재계산·정상 종료를 확인한다. 각 팔 action 제한120sim초/240wall초와 전체 mission 시간을 구분한다. 정상 파지는 수분이 걸릴 수 있으며 실제 측정 시간은 결과 보고서를 따른다.
+아래 합격선은 **선택 심화 normal 사례에만** 적용한다. 기대 결과는 result=PASS와 모든 checks=true다. BT SUCCESS만으로 물리 파지를 통과시키지 않는다. 실제 상승≥9cm, hold≥2sim초, TCP 상대 변화≤2cm, HOLD 양 finger 접촉≥90%와 기존 원본 RGB-D 재계산·정상 종료를 확인한다. 각 팔 action 제한120sim초/240wall초와 전체 mission 시간을 구분한다. 정상 파지는 수분이 걸릴 수 있으며 실제 측정 시간은 결과 보고서를 따른다.
 
 ## 13.7.7: 상태 시각화
 

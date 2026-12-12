@@ -74,7 +74,9 @@ python Ch13/scripts/ros_probe.py --backend mujoco \
 
 MuJoCo의 success 조건은 실제 cube–양 손가락 접촉, 높이 증가 ≥0.03m, tool/cube 상대 이동 ≤0.025m, 연속 유지 ≥0.5s다. weld/attach/물체 teleport를 사용하지 않는다. 25g 정육면체와 2.0 손가락 마찰, 800N/m 그리퍼 위치 gain으로 제한된 fixture를 검사한다. 기립 후 팔 어깨를 2초간 -0.20rad로 들어 올린다. 초기 배치 이외에는 물리 상태를 직접 수정하지 않는다.
 
-## 5. Gazebo 실행과 독립 판정
+## 5. Gazebo 실행과 독립 판정 — 파지 결과는 실패 분석 자료
+
+W10 도서 기본 범위에서는 공통 모델·설치·상태·제어 경계와 기존 범위 한정 결과를 학습한다. 아래 Gazebo 물리 파지의 기존 FAIL을 보존하며, 새로운 Gazebo 파지 성공을 필수 실습의 조건으로 요구하지 않는다. 통합 이동·관측 필수 경로는 [13.8 Basic 시작 안내](START_HERE_13_8_KO.md)를 따른다.
 
 앞 실행을 완전히 종료한 뒤 새 domain/partition을 사용한다.
 
