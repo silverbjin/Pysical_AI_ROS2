@@ -431,7 +431,7 @@ bash Ch13/scripts/reuse_13_5/run_navigation.sh vision "$VISION_OUT" 15
 
 마지막 `15`는 처리 상한 선택이다. capture 상한은15wallHz, 처리 기본값은10wallHz이며 최종 인수는15Hz 선택에서 수행했다. RGB-D는320×240이고 MuJoCo의 실제 상태 복사본을 렌더링한다. 카메라는 원본 충돌 형상을 보여주는 교육용 화면이다. 붉은 고정 작업물의 보이는 표면을 검출하며 일반 객체 인식/YOLO를 실행한 결과가 아니다.
 
-![최종 인수의 실제320×240 촬영](../evidence/section_13_5_reuse/3b1fcc07-525d-4211-806e-72249a78b9be/last_accepted_rgb.png)
+기존 실측 RGB 관측 화면은 역사적 검수 자료이다. 현재 실행에서 생성된 관측 결과를 확인한다.
 
 큰 영상은 native ROS 메시지로 받고, C++의 실제 송신자·최초 receipt·전체 필드 canonical SHA256과 결합한다. 검출점은 원본 촬영 시각의 과거 TF로 map에 옮긴다. 후보 계산 후에는 새 촬영을 받아 다시 유효성을 확인한다.
 
