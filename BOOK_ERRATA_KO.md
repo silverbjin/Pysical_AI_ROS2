@@ -167,3 +167,7 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - 12.8 신규 CPU 모델 2048 transition의 두 엔진 50Hz 연동은 기능 smoke 범위이며 학습 수렴·보행 성능과 구분한다.
 - Ch14 G07 원본은 저자 PC 해시 일치 확인 2/2. 독립 백업, 승인된 영구 독자 취득 URL 및 권리 승인과 구분한다. Ch11/Ch12 재사용·파생 코드, YOLO, COCO, scene/texture 권리 검토 유지.
 - [R23 검수 및 배포 사전 감사](docs/reports/book_wsl2_reproducibility/W10_R23_SOURCE_RIGHTS_DEPLOY_PREFLIGHT_RECEIPT.json). 실제 원고 반영·신규 runtime·최종 인수 또는 공개 배포 완료를 의미하지 않는다.
+
+## W10 R26-CODE — 신규 실제 실행 확인 (부분)
+
+- **1.5.2 (21쪽, PDF 47페이지)**: 패키지 생성 명령과 옵션 설명의 `--node_name`을 `--node-name`으로 수정한다. BookQA Ubuntu 24.04.5 / Jazzy ros2pkg 0.32.14에서 원래 옵션은 인식 실패(RC 2), 옵션만 수정한 명령은 패키지 생성(RC 0), colcon 빌드 및 생성 노드 실행(`Hi from my_robot_controller.`) 성공. [코드별 신규 실행 기록](docs/reports/book_wsl2_reproducibility/BOOK_CODE_EXECUTION_MATRIX.json)의 임시 ID `CH01-S05-P0021-C001` 참조. 원고 색인 본문 기준이며 PDF 원본 해시/시각 확인, 기존 54건 DOCX 대조 및 전체 절 신규 인수는 HOLD. 기존 교정 및 이력은 보존한다.
