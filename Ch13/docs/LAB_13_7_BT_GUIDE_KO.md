@@ -1,21 +1,21 @@
-# 13.7 Behavior Tree 미션 오케스트레이션 실습
+# LAB 13.7 — Behavior Tree 미션 오케스트레이션
 
-> **W10 독자 범위 정정 (2026-12-11):** 배터리 조건 FAILURE는 다음 가지 실행을 유발할 수 있고 자동 취소 보장 없음. 안전 중단 가지·cancel/settle·latch 우선. mock과 실제 정상/저전압/held-cancel 분리. Basic navigate/find/finish만 인정. 원고 인쇄쪽 467–472. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+> **실습 범위:** 기본 필수 실행은 13.8 Basic의 navigate/find/finish이다. FAILURE 자체는 자동 취소를 보장하지 않는다. 안전 중단 가지 및 cancel/settle/latch 절차를 유지한다.
 
-**도서 W10 필수 경로:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, 실제 필수 실행은 [13.8 Basic](START_HERE_13_8_KO.md)의 navigate/find/finish와 안전 종료로 확인한다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
+**기본 실습:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, 실제 필수 실행은 [13.8 Basic](START_HERE_13_8_KO.md)의 navigate/find/finish와 안전 종료로 확인한다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
 
 이 실습은 기존 Go2+Piper의 Nav2 접근·RGB-D 관측·MoveIt 파지를 하나의 BT에서 지휘한다. 선택 심화 normal mission은 같은 engine에서 **이동→정착→새 관측→파지·lift·hold→권한 회수·정상 종료**다. 운반 귀환·기립·충전은 별도 모의 실습이다. 실제 배터리 센서·YOLO 일반 객체 인식·실기 검증으로 해석하지 않는다.
 
 ## 다운로드와 준비
 
-아래 명령은 저장소 루트에서 실행한다. 현재 독자 소스는 원격 `main`에서 받는다. 과거 13.7 개발 브랜치와 동결 인수는 SECTION_13_7_REPORT_KO.md를 참조한다. 현재 소스의 신규 설치·실행 검수와 과거 인수는 구분한다.
+아래 명령은 저장소 루트에서 실행한다. 현재 독자 소스는 원격 `main`에서 받는다. 현재 소스의 신규 설치·실행 검수와 과거 인수는 구분한다.
 
-공개 저장소는 https://github.com/silverbjin/Pysical_AI_ROS2 이다. 새 폴더에서 다음과 같이 받는다.
+공개 저장소는 https://github.com/silverbjin/physical_ai_ros2 이다. 새 폴더에서 다음과 같이 받는다.
 
 ```bash
 git clone --filter=blob:none --sparse --single-branch --branch main \
- https://github.com/silverbjin/Pysical_AI_ROS2.git Pysical_AI_ROS2_13_7
-cd Pysical_AI_ROS2_13_7
+ https://github.com/silverbjin/physical_ai_ros2.git physical_ai_ros2_13_7
+cd physical_ai_ros2_13_7
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config \
  Ch13/scripts Ch13/evidence/section_13_5_reuse/r0-20261102 \
  Ch13/ros2_ws/src/ch13_reuse_wire Ch13/ros2_ws/src/ch13_navigation_reuse \

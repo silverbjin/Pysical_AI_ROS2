@@ -1,11 +1,11 @@
-# 13.5 네비게이션과 보행의 연동: 작업하기 좋은 위치로 이동하기
+# SUPPORT 13.5 — Go2+Piper 이동·접근 준비 및 심화
 
-> **W10 독자 범위 정정 (2026-12-11):** upstream 94개 고정 해시와 verify-only 사용. 최신 START_HERE 우선, 반복 빌드 불필요. 예전 feature branch/저자 경로는 역사 기록. 원고 인쇄쪽 457–461 (연계). 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+> **실습 범위:** 고정 외부 자산 94개와 검증 절차를 유지한다. 기본 13.8 실습은 이 문서의 준비 1·3·4를 활용한다. 과거 114개 파일 동결 검사는 당시 형상에 대한 선택 심화 검사이며, 불일치 시 검사를 우회하지 않는다.
 
 이 가이드는 **소스 다운로드 → 고정 자산 준비 → 빌드 → 여섯 시나리오 → 결과 판독**을 직접 수행하는 실습이다. 각 절의 “구현 위치”에서 코드를 읽고, 바로 아래 명령으로 동작을 확인한다. 제공된 구현을 먼저 재현한 다음 부록의 수정 실습으로 진행한다.
 
 
-> **배포 소스와 과거 인수의 구분 (2026-11-14):** 위 다운로드는 현재 원격 `main` 기준입니다. 기존 Ch13 v53/R5/M4 인수 JSON은 당시 동결 소스·자산의 성공이며, 새 clone의 HEAD에 동일한 합격을 자동 전파하지 않습니다. `git rev-parse HEAD`·94개 외부 자산 해시·설치/실행 로그가 대응되는지 검수해야 합니다. 실제 새 WSL2 설치·GUI·실기 현장 인수는 `MANUAL_REQUIRED`입니다. Ch10 #123은 별도 범위 한정 L4 인수 및 종료가 완료되었습니다. 전체 도서 WSL2 인수·독자 환경 증거 JOIN은 별도이며 자동 승계하지 않습니다.
+> **검증 범위:** 과거 고정 소스와 자산의 검수 결과는 새 clone에 자동 승계되지 않는다. 현재 HEAD, 외부 자산 해시, 설치 및 실행 로그를 확인한다.
 
 **실행 환경:** Ubuntu 24.04 또는 WSL2의 Ubuntu 24.04, bash, ROS2 Jazzy. Windows 사용자는 Ubuntu 터미널을 연다. 아래 Linux 명령을 PowerShell에 붙여 넣지 않는다. 검증한 조합은 Python3.12.3·MuJoCo3.13.0·Nav2 1.3.13·CPU 추론이다. 비전 실습은 검증된 **15Hz 처리 선택**을 명시한다.
 
@@ -52,8 +52,8 @@ mkdir -p "$HOME/physicalai_13_5"
 cd "$HOME/physicalai_13_5"
 git clone --filter=blob:none --sparse --depth 1 --single-branch \
   --branch main \
-  https://github.com/silverbjin/Pysical_AI_ROS2.git Pysical_AI_ROS2
-cd Pysical_AI_ROS2
+  https://github.com/silverbjin/physical_ai_ros2.git physical_ai_ros2
+cd physical_ai_ros2
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/scripts \
   Ch13/ros2_ws/src/ch13_navigation_reuse Ch13/ros2_ws/src/ch13_reuse_wire \
   Ch13/ros2_ws/src/integrated_robot_vision Ch13/ros2_ws/src/integrated_robot_interfaces \
@@ -127,7 +127,7 @@ PY_VERSIONS
 ```bash
 cat > "$HOME/physicalai_13_5/lab_env.sh" <<'BASH_ENV'
 export REUSE_WORK="$HOME/physicalai_13_5"
-export REUSE_REPO="$REUSE_WORK/Pysical_AI_ROS2"
+export REUSE_REPO="$REUSE_WORK/physical_ai_ros2"
 export CH13_REUSE_VENV="$REUSE_WORK/venv_reuse"
 export CH13_REUSE_BUILD="$REUSE_WORK/build_reuse"
 export EVIDENCE_ROOT="$REUSE_REPO/Ch13/evidence/section_13_5_reuse"

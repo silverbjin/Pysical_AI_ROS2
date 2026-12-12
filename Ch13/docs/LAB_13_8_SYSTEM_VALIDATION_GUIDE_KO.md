@@ -1,6 +1,6 @@
-# 13.8 복합 시뮬레이션 실습 가이드
+# SUPPORT 13.8 — 복합 시뮬레이션과 실패 분석
 
-> **W10 독자 범위 정정 (2026-12-11):** 전체 미션·지표는 과거 개발 범위. 독자 Basic은 START_HERE_13_8_KO.md 우선. 10/10은 검사 항목이지 독립 미션 성공 10회가 아니다. 과거 actuator/lease 재생 금지. 원고 인쇄쪽 472–475 (연계). 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+> **실습 범위:** 전체 미션은 선택 심화 및 과거 실패 분석 범위이다. 10/10은 검사 항목이며 독립 미션 성공 10회가 아니다. live lease와 actuator 재생은 금지한다.
 
 **학생용 최신 시작점은 [START_HERE_13_8_KO.md](START_HERE_13_8_KO.md)다.** 사용자가 확정한 기본실습은이동·관측·상태확인·안전종료·실패판독이며명령에`--exercise basic`을명시한다. 아래에는과거전체미션개발명령과시점별기록이포함돼있다. 운반·놓기는[과거시연해설](DEMO_13_8_LEVEL2_ARCHIVE_KO.md),연속임무·Level3파지는[향후과제](FUTURE_13_8_TASKS_KO.md)로분리했다.
 
@@ -18,16 +18,16 @@ Level3 파지 전 충돌의 후속 해결 시도는 사용자 한도3회를 소�
 
 ## 1. 소스 확보와 환경
 
-현재 기준은 공개13.6이 아니라 로컬13.7의13ecb58d에서 확장한 feat/ch13-section-13-8이다. 13.8 branch는3447c9e8까지 원격 게시한 이력이 있다. 현재 최신 remote ref는 다시 확인하며 새 환경 다운로드/engine 재현 검증은 별도다. 기존 로컬 work/Pysical_AI_ROS2_13_8를 사용한다. sources/와 과거 worktree·증거를 수정하지 않는다.
+아래 명령은 독자용 저장소의 현재 checkout을 기준으로 한다. 과거 worktree 및 검수 증거를 수정하지 않는다.
 
-WSL Ubuntu24.04, ROS2 Jazzy, /home/jinho/ch13_reuse_iit_d010212_venv와 sibling upstream-iit-locomanipulation-d010212 자산을 재사용한다. MuJoCo3.13.0, MoveIt2.12.4, moveit_msgs2.6.0, rosbag2/rosbag2_py0.26.11이며 원본 정책·native arm PD·gripper0.5N을 유지한다. 전역 venv 활성화나 시스템 dist-packages 선삽입을 하지 않는다.
+WSL Ubuntu24.04, ROS2 Jazzy, $HOME/ch13_reuse_iit_d010212_venv와 sibling upstream-iit-locomanipulation-d010212 자산을 재사용한다. MuJoCo3.13.0, MoveIt2.12.4, moveit_msgs2.6.0, rosbag2/rosbag2_py0.26.11이며 원본 정책·native arm PD·gripper0.5N을 유지한다. 전역 venv 활성화나 시스템 dist-packages 선삽입을 하지 않는다.
 
 아래 ROOT는 모든 터미널에서 실제 경로로 지정한다.
 
 ```bash
-ROOT=/mnt/c/Users/Jinho/.codex/.chatgpt-projects/g-p-6ad1e56cf8f881919fe23e1ab94d2855/work/Pysical_AI_ROS2_13_8
+ROOT="$HOME/physical_ai_ros2"
 cd "$ROOT"
-export CH13_REUSE_BUILD=/home/jinho/ch13_reuse_13_8_build
+export CH13_REUSE_BUILD="$HOME/ch13_reuse_13_8_build"
 ```
 
 처음 한 번 의존성 추출과 분리 build를 수행한다. script는13.6/13.7 build와 그 상하위 경로를 거부한다. 실행 중인 engine이 없어야 한다. BT deb는 새 build 아래에 버전·hash를 고정해 추출하고 기존 overlay를 덮어쓰지 않는다.

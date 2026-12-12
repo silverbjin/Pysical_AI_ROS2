@@ -1,21 +1,21 @@
-# 13.6 Go2+Piper 정밀 조작 실습
+# LAB 13.6 — Go2+Piper 정밀 조작
 
-> **W10 독자 범위 정정 (2026-12-11):** MoveItPy plan().execute()는 개념 예시. 실제 GetMotionPlan/GetCartesianPath, fraction=1 및 trajectory 검증 사용. collision padding 0 또는 ACM 무조건 해제 금지. M4 20g lift>=9cm, hold>=2sim s, 상대편차<=2cm, 접촉>=90%는 과거 해당 scope만 인정. Basic은 MoveIt 미실행. 원고 인쇄쪽 462–467. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+> **실습 범위:** 계획·파지·hold·취소는 선택 심화 범위이다. 실제 GetMotionPlan/GetCartesianPath, fraction=1, trajectory 검증을 유지한다. 과거 M4 성공은 해당 시험 조건에 한정한다.
 
 최신 실행 소스는 v14다. 입력 손실은 수정된 정식 판정기로 새 실행 PASS를 확인했다. 정상 pick과 다른15개 대표 인수는 v13 이력이며 v14 전체 matrix를 반복한 것으로 해석하지 않는다. [정식 수정 결과](SECTION_13_6_RAW_LOSS_FORMAL_FIX_REPORT_KO.md)를 함께 확인한다. 실제 인수 판정·대표 UUID·제한은 [최종 보고서](SECTION_13_6_REUSE_REPORT_KO.md)를 함께 확인한다.
 
 
-> **배포 소스와 과거 인수의 구분 (2026-11-14):** 위 다운로드는 현재 원격 `main` 기준입니다. 기존 Ch13 v53/R5/M4 인수 JSON은 당시 동결 소스·자산의 성공이며, 새 clone의 HEAD에 동일한 합격을 자동 전파하지 않습니다. `git rev-parse HEAD`·94개 외부 자산 해시·설치/실행 로그가 대응되는지 검수해야 합니다. 실제 새 WSL2 설치·GUI·실기 현장 인수는 `MANUAL_REQUIRED`입니다. Ch10 #123은 별도 범위 한정 L4 인수 및 종료가 완료되었습니다. 전체 도서 WSL2 인수·독자 환경 증거 JOIN은 별도이며 자동 승계하지 않습니다.
+> **검증 범위:** 과거 고정 소스와 자산의 검수 결과는 새 clone에 자동 승계되지 않는다. 현재 HEAD, 외부 자산 해시, 설치 및 실행 로그를 확인한다.
 
-**도서 W10 기본 범위:** [13.8 Basic 시작 안내](START_HERE_13_8_KO.md)를 우선한다. 13.6의 계획·파지·hold·취소는 기존 범위 한정 증거의 해설 및 선택 심화 실습이다. 아래 고급 실습의 실행이나 새 파지 성공은 기본 실습 합격 조건이 아니다.
+**기본 실습:** [13.8 Basic 시작 안내](START_HERE_13_8_KO.md)를 우선한다. 13.6의 계획·파지·hold·취소는 기존 범위 한정 증거의 해설 및 선택 심화 실습이다. 아래 고급 실습의 실행이나 새 파지 성공은 기본 실습 합격 조건이 아니다.
 
 선택 심화에서 설치 후 핵심 재현은 **pick 실행→verify_pick 결과 확인**이다. 한 mission이 접근·정착·계획·파지·들기를 연결하며 앞선 시험의 PASS 파일을 요구하지 않는다. 소절별로 분리해서 배우려면 hold→arm_normal→moveit→pick을 수행한다. 각 명령의 검증 도구가 실제 결과와 종료를 자동 판독한다. 전체 부품 시험과 아래 실패 주입·13.5 회귀는 개발/선택 심화 과정이며 매 실습마다 전부 반복할 필요가 없다. [게이트·검증 비용 점검](SECTION_13_6_REUSE_GATE_REVIEW_KO.md)에 유지/제거 이유를 정리했다.
 
 ## 준비
 
-이 실습은 Ubuntu 24.04/WSL2, ROS 2 Jazzy, MuJoCo 3.13.0, 원본 IIT-DLSLab 정책과 94개 고정 자산을 사용한다. 원본 모델·mesh·가중치는 Git 저장소에 재배포하지 않는다. [13.5 준비 가이드](LAB_13_5_REUSE_GUIDE_KO.md)의 준비1(OS/Nav2), 준비3(94자산), 준비4(venv)를 참조하되 **소스는 아래13.6 브랜치**를 받는다.13.5의 준비2 브랜치나114파일 동결을 새13.6 소스에 적용하지 않는다. 다른 로봇의 MoveIt 설정이나 과거 Task8 checkout을 사용하지 않는다.
+이 실습은 Ubuntu 24.04/WSL2, ROS 2 Jazzy, MuJoCo 3.13.0, 원본 IIT-DLSLab 정책과 94개 고정 자산을 사용한다. 원본 모델·mesh·가중치는 Git 저장소에 재배포하지 않는다. [13.5 준비 가이드](LAB_13_5_REUSE_GUIDE_KO.md)의 준비1(OS/Nav2), 준비3(94자산), 준비4(venv)를 참조하되 **소스는 독자용 main**을 받는다.13.5의 준비2 브랜치나114파일 동결을 새13.6 소스에 적용하지 않는다. 다른 로봇의 MoveIt 설정이나 과거 Task8 checkout을 사용하지 않는다.
 
-기존 인수 보고서의 개발 소스는 `feat/ch13-section-13-6-manipulation`에서 출발했지만, **독자용 최신 코드의 기준은 main**이다. 과거 v13/v14 합격 기록을 현재 main의 새 실행 PASS로 확대하지 않는다. 저장소 루트가 현재 위치인지 확인한다. 아래 Linux 명령의 작업 위치는 모두 그 저장소 루트다. 이미 실행 중인 엔진이 있으면 소유 mission에서 정상 회수한 다음 진행한다.
+독자용 최신 코드는 main을 기준으로 한다. 과거 v13/v14 합격 기록을 새 실행 PASS로 확대하지 않는다. 실행 중인 엔진은 소유 mission에서 정상 회수한다.
 
 기존 작업 폴더를 덮지 않는 새 위치에서 다운로드한다. 아래 sparse 범위는6개 패키지·도구·계약·문서와 부품 시험이 읽는 실제 TOTG fixture를 포함한다.
 
@@ -24,8 +24,8 @@ mkdir -p "$HOME/physicalai_13_6"
 cd "$HOME/physicalai_13_6"
 git clone --filter=blob:none --sparse --depth 1 --single-branch \
   --branch main \
-  https://github.com/silverbjin/Pysical_AI_ROS2.git Pysical_AI_ROS2
-cd Pysical_AI_ROS2
+  https://github.com/silverbjin/physical_ai_ros2.git physical_ai_ros2
+cd physical_ai_ros2
 git sparse-checkout set Ch13/docs Ch13/dependencies Ch13/config Ch13/verification/reuse_13_6 \
   Ch13/scripts \
   Ch13/ros2_ws/src/ch13_navigation_reuse Ch13/ros2_ws/src/ch13_reuse_wire \
@@ -39,7 +39,7 @@ git rev-parse HEAD
 
 그다음13.5 준비3의 다운로드 블록을 **이 저장소 루트**에서 실행해 저장소 상위의 `upstream-iit-locomanipulation-d010212`를 준비한다. 기존 폴더가 있으면94개 hash만 검증하며 자동 덮어쓰지 않는다. 준비4를 실행하기 **전에** `export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"`를 지정한다. 이 경로에 고정 venv를 만든 뒤 아래 추가 의존성과6개 패키지 build를 진행한다.13.5의3개 패키지용 build만으로는 충분하지 않다.
 
-기존 추론 환경은 `/home/jinho/ch13_reuse_iit_d010212_venv`, 이 실습 전용 build는 `/home/jinho/ch13_reuse_13_6_build`다. 다른 경로를 쓰면 모든 터미널에 `CH13_REUSE_VENV`와 `CH13_REUSE_BUILD`를 동일하게 지정한다. R2/R5 build를 덮지 않는다. ROS CLI는 시스템 Python, 시뮬레이터는 지정 venv를 사용한다. 추론 venv를 터미널 전체에 activate하지 않는다.
+기존 추론 환경은 `$HOME/ch13_reuse_iit_d010212_venv`, 이 실습 전용 build는 `$HOME/ch13_reuse_13_6_build`다. 다른 경로를 쓰면 모든 터미널에 `CH13_REUSE_VENV`와 `CH13_REUSE_BUILD`를 동일하게 지정한다. R2/R5 build를 덮지 않는다. ROS CLI는 시스템 Python, 시뮬레이터는 지정 venv를 사용한다. 추론 venv를 터미널 전체에 activate하지 않는다.
 
 MoveIt 2.12.4, moveit_msgs 2.6.0, TRAC-IK 2.0.2가 검증 환경에 이미 설치돼 있었다. 새 환경에서는 ROS 공식 패키지 관리로 MoveIt·TRAC-IK·colcon 의존성을 준비한 뒤 실제 버전을 확인해야 한다. 이번 개발에서 apt/pip 설치·시스템 라이브러리 변경은 하지 않았다. 버전이 다른 경우 원고의 개념 코드를 그대로 실행하지 말고 설치 API와 이 패키지의 계약을 확인한다.
 
