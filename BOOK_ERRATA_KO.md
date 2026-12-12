@@ -211,3 +211,11 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 신규 runtime/CI 0. 기존 FAIL/HOLD/RED/NOT_RUN 및 안전 계약 유지. 62건은 저자 검토 후보이며 전체 최종 교정 확정 아님.
 
 - 후속 W07 증거 재연결 중 407쪽 교정 40번을 추가 보완했다. 48차원뿐 아니라 몸통 접촉/높이/총 기울기 종료와 비발 접촉 감점, 1000-step 시간 절단을 구분한다. 시간 초과가 보행 성공을 의미하지 않는다. **갱신 판정 KEEP 38 / REVISE 16 / WITHDRAW 0 / ADD 8 = 62 후보**. 기존 문안 판정 39/15 기록은 중간 이력으로 보존한다.
+
+
+## W10 R26 — 추가 필수 교정 및 증거 재사용 (2026-12-12)
+
+- **ADD-09, 9.2.4절 293쪽:** 원고의 `my_bot` 경로 및 `path/to/robot.urdf.xacro` 자리표시자를 실제 Ch09 설치 경로로 대체한다. Ch09 빌드·source 후 `PKG="$(ros2 pkg prefix --share my_quadruped_bot)"`, `xacro "$PKG/urdf/robot.urdf.xacro" > /tmp/ch09_9_2.urdf`, `check_urdf /tmp/ch09_9_2.urdf`, `ros2 launch my_quadruped_bot display.launch.py`. [9.2 가이드](Ch09/docs/LAB_9_2_GUIDE_KO.md). R20 실제 12관절/4 foot TF 및 GUI 창 증거 재사용, 신규 실행 없음.
+- **교정 17, 221–225쪽:** 225쪽 `/camera/target_pixel` 출력도 PointStamped의 `header`와 `point` 하위 x/y/z 구조로 정정. 면적 px² 유지. 실제 detector blob `2803763b31d4161728d92069742bae77ced6f77e` 직접 대조.
+- 현재 교정 후보 KEEP 37 / REVISE 17 / ADD 9 = 63. 기존 62건 DOCX는 이전 검토본이며 전체 검토 후 일괄 갱신한다. 원고 전체의 합격을 뜻하지 않는다.
+- G07 정확한 원본 보존 완료. 별도 장치 복사는 권장 사항이며 R26 교정 및 증거 연결의 차단 조건이 아니다. 기존 사용자 승인 고정 Release 방식 계승; 공개 발행과 실제 URL/hash 확인은 A08 및 배포 승인 후 R28에 수행. 이전 HOLD 역사 보존.
