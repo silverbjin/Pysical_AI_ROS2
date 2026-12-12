@@ -3419,7 +3419,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -3431,7 +3431,31 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "r03_join": {
+          "receipt": "W10_R26_CODE_02_R03_SCOPED_CH03_CH07_EVIDENCE_RECEIPT.json",
+          "review_pin": "2977e5c55365f7f0d2ec7af002f8765eda917749",
+          "id": "Ch03/3.2",
+          "guide_blob": "4c525cf32feb6eae41dad5d30e8ecd934a516acd",
+          "evidence": {
+            "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
+            "tree": "1878c39059c89267da5c0083698f09b08d425046",
+            "source_path": "Ch03/ros2_ws",
+            "candidate_tree": "1878c39059c89267da5c0083698f09b08d425046",
+            "receipt": "W09_R04_GUI_RECOVERY_R03_TERMINAL_RECEIPT.json",
+            "receipt_blob": "a8b09a6077750eae01a74d54e3aa11ef13a260a0",
+            "report_blob": "3755b44094f30998bf077bc0c23acc06a30ee611",
+            "job": "job_555c25a86b15",
+            "manifest_sha256": "274160dccd5ab092d7a649afba96a159d3f189bb3d00014e44b7abc44e3098c0",
+            "raw_on_host_historical": "65/65 across R01–R03 independently rehashed; not exported; not newly rehashed",
+            "urdf_blob": "949d32aad5d0ff9cd8eec03af5e2d8811deb2959",
+            "launch_blob": "45031c9248dc5d0020508846b012d51629ca76e8"
+          },
+          "observed": "Same Ch03 source subtree, same display launch/static URDF path as 3.5. Actual WSLg RViz 1200x846, joint1/joint2 sample, base_link→link2 TF [0,0,.6] m; axes verified from current XML Z/Y. Recovery receipt shows graph/transport/window baseline restored.",
+          "scope": "Reuse actual shared RViz startup, static joint identity/axes and TF only.",
+          "limits": "Manual slider changes and screenshots NOT_RUN; one joint sample cannot establish motion; R01/R02 observer FAIL and JSP GUI -2 retained. Fresh candidate OS install not established."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -3888,7 +3912,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -3900,7 +3924,32 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "r03_join": {
+          "receipt": "W10_R26_CODE_02_R03_SCOPED_CH03_CH07_EVIDENCE_RECEIPT.json",
+          "review_pin": "2977e5c55365f7f0d2ec7af002f8765eda917749",
+          "id": "Ch03/3.5",
+          "guide_blob": "b9093089ab0d4d4382ab4a7763ce0b459e7a4620",
+          "evidence": {
+            "source_pin": "1931cac92585fc155357880b584c72c76d67257c",
+            "tree": "1878c39059c89267da5c0083698f09b08d425046",
+            "source_path": "Ch03/ros2_ws",
+            "candidate_tree": "1878c39059c89267da5c0083698f09b08d425046",
+            "receipt": "W09_R04_GUI_RECOVERY_R03_TERMINAL_RECEIPT.json",
+            "receipt_blob": "a8b09a6077750eae01a74d54e3aa11ef13a260a0",
+            "report_blob": "3755b44094f30998bf077bc0c23acc06a30ee611",
+            "job": "job_555c25a86b15",
+            "manifest_sha256": "274160dccd5ab092d7a649afba96a159d3f189bb3d00014e44b7abc44e3098c0",
+            "raw_on_host_historical": "65/65 across R01–R03 independently rehashed; not exported; not newly rehashed",
+            "urdf_blob": "949d32aad5d0ff9cd8eec03af5e2d8811deb2959",
+            "launch_blob": "45031c9248dc5d0020508846b012d51629ca76e8",
+            "old_guide_blob": "69b0fedec7afc25665db538ae87a7f85cc6121"
+          },
+          "observed": "Old and current guide both use display.launch.py model:=two_dof_arm.urdf. Current link1 visual box .05×.05×.5m, collision cylinder r=.05 h=.5m; visual/collision/inertial origins [0,0,.25] and rpy zero, matches prior actual receipt. Source subtree identical.",
+          "scope": "Static geometry comparison and shared automated RViz/TF startup reuse.",
+          "limits": "Manual collision toggle, screenshot content and CoM exercise submission NOT_RUN; no contact physics certification. JSP GUI -2 and R01/R02 failures retained."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -4606,7 +4655,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -4621,7 +4670,29 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "r03_join": {
+          "receipt": "W10_R26_CODE_02_R03_SCOPED_CH03_CH07_EVIDENCE_RECEIPT.json",
+          "review_pin": "2977e5c55365f7f0d2ec7af002f8765eda917749",
+          "id": "Ch03/3.9",
+          "guide_blob": "a597ac864d6d4c1b3a90f815f827f6fc1a49c8af",
+          "evidence": {
+            "run_id": 43385547115,
+            "job_id": 131753030266,
+            "run_head": "20dd104268719d925f44b4acaac3473a97775ce0",
+            "actual_checkout": "96a3c6207b2574431109c0d3daa74bb49e853939",
+            "image_digest": "sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f",
+            "artifact_id": 14018557234,
+            "artifact_digest_from_upload_log": "f0c7b15e8e70d4cb14a15ab7940833adf014c55108074635ee604fea7b155679",
+            "package_children_identical": 12,
+            "probe_blob": "729422b230950ef946c930220e916c7d059a20a4",
+            "runner_blob": "3df6bfad72e3bd9c8727f5b50d35a93c50bddd32"
+          },
+          "observed": "Direct success log + exact checkout probe/runner blob match. Probe invokes real teleop with six W, six A, Q, requires both command maxima >=.29 rad and each actual motion >=.12rad, process exit0, TTY restoration and node removal. Actual spans .29726/.30780 rad. All 12 direct package entries (including recursive tree SHAs) identical to candidate.",
+          "scope": "Historical container PTY and physical joint response; same source and probe contract.",
+          "limits": "Exact measured maximum command values not printed, .30rad nominal from key mapping; raw ZIP not redownloaded/rehashed. CI server-only; manual keyboard GUI, exact tracking, physical safety and final WSL2 recovery separate."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -9621,7 +9692,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -9636,7 +9707,34 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "r03_join": {
+          "receipt": "W10_R26_CODE_02_R03_SCOPED_CH03_CH07_EVIDENCE_RECEIPT.json",
+          "review_pin": "2977e5c55365f7f0d2ec7af002f8765eda917749",
+          "id": "Ch07/7.4",
+          "guide_blob": "852db81d7201b621207a8eb02e15acab829faacd",
+          "evidence": {
+            "run_id": 43350043334,
+            "job_id": 131638622207,
+            "run_head": "4816cae76c5a1013a88ac37baf413a63cb1515d8",
+            "actual_checkout": "0d28aae0dd0c2d36fd4f2f8615b85df3a69335bc",
+            "image_digest": "sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f",
+            "artifact_id": 14002714654,
+            "artifact_digest_from_upload_log": "c668d9fb3c78f1cf8dbd4ee773b0fc1366bd4cfb895aee916d0b68b5d5318c26",
+            "old_detector_blob": "dbf792647203c10c56bad9482c4a0bd63f49556b",
+            "current_detector_blob": "2803763b31d4161728d92069742bae77ced6f77e",
+            "probe_blob": "0a77ca1eb59a3cf976142a9af60d075829fabfaf",
+            "runner_blob": "8acb999c96d0689f7d4cc61fa7365e92df124a97",
+            "old_setup_blob": "ea3676883f06e28994f893eece0bc58691ca41d9",
+            "current_setup_blob": "8bae41171baa3733254b4e29210f7cc5242e578a",
+            "old_package_blob": "bafab1ff7f89941dac7076abd9b17511dd56f124",
+            "current_package_blob": "bba1c3888e57b6c55085d933b22f5c2a1fad6cc5"
+          },
+          "observed": "Direct terminal success: one red 6400 px², two max contour 5600 px², blank invalidation. Probe/runner identical. Full detector comparison shows only shutdown exception handling and rclpy.ok guard changed; image_callback and initialization unchanged. Same detector entry point; additional dependencies/other console scripts only. Existing later BookQA build receipt 3/3 corroborates package build on prior pin.",
+          "scope": "Synthetic actual ROS Image 0/1/2, largest contour and validity; no new detector execution.",
+          "limits": "Historical CI artifact digest recorded, raw ZIP not newly verified; changed shutdown not validated by this run; current full package install and camera/GUI not certified. CvBridge decode failure immediate false not guaranteed."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -9872,7 +9970,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -9887,7 +9985,33 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "r03_join": {
+          "receipt": "W10_R26_CODE_02_R03_SCOPED_CH03_CH07_EVIDENCE_RECEIPT.json",
+          "review_pin": "2977e5c55365f7f0d2ec7af002f8765eda917749",
+          "id": "Ch07/7.5",
+          "guide_blob": "88cd98af1238a34affcdbba03365050d84057b77",
+          "evidence": {
+            "run_id": 43352872591,
+            "job_id": 131647878626,
+            "run_head": "e36a752bee4707d3202205c6da38bdfa003a3064",
+            "actual_checkout": "0b26d9eec15c5ab1d44e676e89fc7e925836f2a8",
+            "image_digest": "sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f",
+            "artifact_id": 14004631947,
+            "artifact_digest_from_upload_log": "c5813745c0307cf6425787135130e62c391f5f4323f382fdb961176a5032f0cd",
+            "transformer_blob": "165a331e03770c78bd5a80f49d8e7243014b14a5",
+            "probe_blob": "c45edb93d06ffbdbbd6023a4bdafc0dc34245949",
+            "runner_blob": "4f58a4a7125af74dc3bb6a0f2c79fb7724543157",
+            "old_setup_blob": "ca0befff09cda56ff7122060882239a0c977cde2",
+            "current_setup_blob": "8bae41171baa3733254b4e29210f7cc5242e578a",
+            "old_package_blob": "d98660990c55f8eee5e517f141190ee78048faf3",
+            "current_package_blob": "bba1c3888e57b6c55085d933b22f5c2a1fad6cc5"
+          },
+          "observed": "Direct terminal success: 32FC1 .5m and 16UC1 .75m both printed 0.0000000m projection error; seven invalid cases fail closed. Transformer, probe, runner identical; same coord_transformer entry point; package changes add unrelated mission entry points/dependencies. Separate prior G02 actual sensor observations retained.",
+          "scope": "Synthetic actual ROS aligned depth/K/TF projection and invalid-input no output.",
+          "limits": "Raw CI ZIP not redownloaded/rehashed; no current package-wide installation, moving-camera calibration, physical grasp or safety certification."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -25428,8 +25552,8 @@
     "source_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
     "rows": 110,
     "prior_exact_join_group": 48,
-    "new_scoped_reuse_joins": 14,
-    "remaining_not_fully_joined": 34,
+    "new_scoped_reuse_joins": 19,
+    "remaining_not_fully_joined": 29,
     "history_preserved": true,
     "scope": "No overall acceptance promotion; exact source/env and required GUI/recovery still separate",
     "source_diff": [
@@ -25483,6 +25607,54 @@
       "Ch09/9.8"
     ],
     "latest_review_new_runtime": 0,
-    "latest_review_new_ci": 0
+    "latest_review_new_ci": 0,
+    "r03": {
+      "receipt": "W10_R26_CODE_02_R03_SCOPED_CH03_CH07_EVIDENCE_RECEIPT.json",
+      "review_pin": "2977e5c55365f7f0d2ec7af002f8765eda917749",
+      "latest_join_ids": [
+        "Ch03/3.2",
+        "Ch03/3.5",
+        "Ch03/3.9",
+        "Ch07/7.4",
+        "Ch07/7.5"
+      ],
+      "scoped_joins": 19,
+      "remaining_not_fully_joined": 29,
+      "remaining_ids": [
+        "Ch04/4.5",
+        "Ch04/4.6",
+        "Ch04/4.7",
+        "Ch05/5.6",
+        "Ch06/6.1",
+        "Ch06/6.2",
+        "Ch06/6.3",
+        "Ch06/6.4",
+        "Ch06/6.5",
+        "Ch06/6.7",
+        "Ch07/7.2",
+        "Ch08/8.4",
+        "Ch08/8.5",
+        "Ch08/8.6",
+        "Ch08/8.8",
+        "Ch09/9.4",
+        "Ch09/9.5",
+        "Ch09/9.7",
+        "Ch11/11.2",
+        "Ch11/11.3",
+        "Ch11/11.4",
+        "Ch11/11.5",
+        "Ch11/11.6",
+        "Ch12/12.3",
+        "Ch12/12.4",
+        "Ch13/13.1",
+        "Ch13/13.5",
+        "Ch13/13.6",
+        "Ch13/13.7"
+      ],
+      "new_ci": 0,
+      "new_runtime": 0,
+      "history_preserved": true,
+      "global_gate_promotion": false
+    }
   }
 }
