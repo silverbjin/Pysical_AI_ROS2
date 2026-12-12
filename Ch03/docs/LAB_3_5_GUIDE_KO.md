@@ -11,9 +11,13 @@
 ```bash
 cd ~/physical_ai_ros2/Ch03/ros2_ws
 grep -n -A 22 '<link name="link1"' src/my_robot_description/urdf/two_dof_arm.urdf
-find src/my_robot_description/meshes -maxdepth 1 -type f -name '*.stl' -print
+if [ -d src/my_robot_description/meshes ]; then
+  find src/my_robot_description/meshes -maxdepth 1 -type f -name '*.stl' -print
+else
+  printf '%s\n' 'Optional STL assets not included; primitive model is the default.'
+fi
 ```
-기본 URDF는 단순 primitive box/cylinder, STL은 주석화된 심화 경로다. 책 속 예제에 STL 메시는 기본 동작 필수 조건이 아니다.
+기본 URDF는 단순 primitive box/cylinder이며 STL은 주석화된 선택 심화 경로다. 권리 미확인 STL·이미지는 기본 배포 대상에서 제외한다. `meshes` 디렉터리가 없거나 목록이 비어도 기본 XML·GUI 비교 실습을 계속한다.
 
 ## 2. 정적 비교 실험
 ```bash
@@ -39,7 +43,7 @@ ros2 launch my_robot_description display.launch.py model:=two_dof_arm.urdf
 RViz에서 RobotModel의 Collision geometry 표시를 켜거나 Gazebo에서 충돌 형상 렌더링을 활성화하여 visual과 비교한다. 이전 모델의 축 불일치 이력은 현재 모델의 예상 결과가 아니다. 실제 물리 운동은 3.7·3.8에서 별도로 확인한다.
 
 ## 4. 응용 과제
-STL로 visual을 바꾸더라도 collision은 저해상도 primitive를 유지한다. STL 단위와 축을 Blender에서 확인하지 않고 임의 scale로 맞추지 말 것. `link_1.stl`·`link_2.stl` 동일성은 파일 정보로 확인되지만 형상 설계 의도는 확인되지 않았다.
+선택 심화: 별도로 적법하게 취득한 STL이 있을 때만 visual 변경을 시도한다. STL이 없으면 이 과제는 생략하며 기본 실습 결과에 영향을 주지 않는다. STL로 visual을 바꾸더라도 collision은 저해상도 primitive를 유지한다. STL 단위와 축을 Blender에서 확인하지 않고 임의 scale로 맞추지 말 것. `link_1.stl`·`link_2.stl` 동일성은 파일 정보로 확인되지만 형상 설계 의도는 확인되지 않았다.
 
 ## 합격 기준
 코드 링크, XML 출력, 충돌체/외형 스크린샷, CoM 공식 계산 과정, 전체 시스템 테스트 미수행 항목을 증거로 남긴다. [리뷰](SECTION_3_5_REPORT_KO.md).
