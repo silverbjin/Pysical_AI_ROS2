@@ -1,6 +1,6 @@
-# 14.4 — 비동기 ROS 2 RGB-D 인지 (실제 CPU L0/L1/L2 범위 검증 완료)
+# LAB 14.4 — 비동기 ROS 2 RGB-D 인지
 
-> 출고 상태(2026-11-26): [최신 인수 원장](CH14_ACCEPTANCE_LEDGER.md), [출판 QA](reports/G09_RELEASE_CLOSEOUT_QA_20261126_KO.md) 우선. 아래 기존 checkpoint는 역사적 증거이며, G09 WSL2 L3는 14.9의 네 선택 경로에만 해당합니다. 전체 출고 HOLD, 권리 및 범위 승인 필요. 실제 실행 PIN은 G09_WSL2_OWNER_ACCEPTANCE_KO.md를 참조합니다.
+> **실습 범위:** CPU 기본 경로. 외부 모델과 영상은 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 먼저 확인한다. 기존 실측은 해당 고정 환경의 범위 한정 결과이며 새 독자 환경에서의 성공을 보증하지 않는다.
 
 코드 14-7/8. 환경: 기존 검증 CPU lock, ros-jazzy-message-filters, tf2-ros-py, diagnostic-msgs, vision-msgs, cv-bridge. Ch14/ros2_ws에서 venv Python으로 colcon build, install/setup.bash source. 실행 `ros2 launch ch14_ai_perception perception.launch.py onnx:=/absolute/yolov8n.onnx model_sha256:=ACTUAL_SHA mode:=async rgbd:=true target_frame:=odom use_sim_time:=true`. 실제 정렬된 RGB/Depth/CameraInfo optical frame 필요; Gazebo 센서 remap 및 TF는 별도 L2. CPU default ORT, OpenVINO는 별도 lock 설치 후 backend:=openvino (ROS 경로 자체 검증 미실행). 코드14-8 wrapper는 rgbd:=true 전달 필수. 기본 topic /camera/color/image_raw, /camera/aligned_depth_to_color/image_raw, /camera/color/camera_info. /perception/detections, /perception/image_annotated, /perception/target_point, /perception/diagnostics, /perception/heartbeat 관측. Latest slot frame1 처리 중 2,3,4 → 4만 pending; DDS drop과 overwrite 구분. Sync vs async 30Hz 150ms artificial delay, source age≤300ms, wall heartbeat goal 10Hz, interval>200ms counts. Replay image real COCO bus id455085, synthetic 2m depth and static TF; not actual Gazebo range proof. Invalid depth/frame/K/skew, stale/future, missing TF and pause/rewind fault scenarios. No valid PointStamped on invalid data. Ctrl+C own process; verify CH14_SHUTDOWN worker_joined. No motion command. G03 L2 actual scene scoped PASS; full release/owner L3 held. No model/image redistribution. See G03 L0/L1 and L2 actual execution reports.
 
@@ -20,5 +20,5 @@
 G04 이후 설치된 통합 launch `robot_ai_system.launch.py profile:=sim`의 actual path PASS (45755020128). 기존 G03 direct-run 증거와 구분. 자세한 준비·모델 registry는 [14.5 guide](LAB_14_5_GUIDE_KO.md).
 
 
-## 출판사 3교 정오표 — R18
+## 원고와 실행 코드의 차이
 **필수 정오표(493–496쪽):** 원고의 주석 처리된 추론과 빈 `Detection2DArray` 발행 템플릿을 실제 탐지기로 사용하지 않는다. 현재 설치된 `ch14_ai_perception`의 `perception.launch.py`와 ORT CPU 실제 backend를 사용한다. `LatestSlot`은 pending 1개와 in-flight 1개를 분리하고 새 입력으로 pending을 교체한다. 단순 새 프레임 drop과 다르다. RGB·Depth·CameraInfo 세 입력을 queue10, slop 0.050000001초로 연결하고 50ms 경계, optical frame/정렬/단위·K, oldest stamp와 300ms freshness, clock epoch 및 촬영 시각 TF를 따로 검증한다. 스레드 분리 자체로 실시간 보장되지 않으며 heartbeat 실측과 실패 경계를 확인한다. 출력 header는 원본 촬영 시각을 계승하며 worker/loader 종료 결과를 확인한다. `start_rviz` 등의 실제 launch 인자는 해당 가이드에 따른다.
