@@ -230,3 +230,23 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - **ADD-19 (13.5, 457–461쪽):** planner/controller 역할 구분. 10cm 장애물 무시가 등반 능력을 보장하지 않음. 원고 스무더는 개념 예시; 스텁 시험에서 입력 소실 2초 후에도 0.2m/s 지속 및 clock 역행 시 비정상 램프 확인. 실제 TwistStamped/0.30초 timeout/FAULT zero/정착 계약을 사용하며 축약 액션을 실제 안전 제어기로 실행하지 않는다. 트롯→크롤 및 도착 오차 일반화 금지. [가이드](Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md), [Basic](Ch13/docs/START_HERE_13_8_KO.md).
 
 신규 실행은 원고 로컬 fixture 2개에 한정하며 실제 ROS/WSL2/Gazebo/CI 신규 실행 0. 기존 FAIL/HOLD/RED/NOT_RUN, 48/48 범위 연결, G07 정책 및 A08 이전 main/독자 배포 금지를 유지한다. 출판사 반영·통합 교정서·전수 의미 검토는 미완료.
+
+
+## W10 R26-CLOSE-03 — DELTA03 (2026-12-12)
+
+기존 73건 보존, ADD-20~31 추가로 85건 후보(KEEP 37 / REVISE 17 / ADD 31). 전수 의미 검토 및 통합 출판 교정서는 미완료. [검수 Receipt](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_03_DELTA03_RECEIPT.json).
+
+- **ADD-20 (2.1/2.3/2.4/2.5, 35,45–46,50,56쪽):** Guard shutdown after context check; complete subscriber/server teardown; preserve entry points. Three extracted main functions reproduced duplicate shutdown in stubs and completed after guard. [실습 가이드](Ch02/docs/LAB_2_1_GUIDE_KO.md).
+- **ADD-21 (2.4, 49–50쪽):** Bound service discovery (five 1-second attempts), response wait (5s configured), future outcome and empty-name checks, finally cleanup using actual turtle_spawn_client. Original absent-service stub reached sixth wait; stop by harness. [실습 가이드](Ch02/docs/LAB_2_4_GUIDE_KO.md).
+- **ADD-22 (5.3, 154–155쪽):** Correct source module to simple_joint_controller.py and existing console entry point; keep run command; do not promise safety from trajectory timing/interpolation. [실습 가이드](Ch05/docs/LAB_5_3_GUIDE_KO.md).
+- **ADD-23 (8.3, 255–260쪽):** Actual 3DOF environment uses 12-dimensional observation and 0.10s control interval; distinguish independent 9D example; ctrl is not directly Nm; reset on terminated or truncated. [실습 가이드](Ch08/docs/LAB_8_3_GUIDE_KO.md).
+- **ADD-24 (11.2, 370–371쪽):** Use my_quadruped_bot SLAM_simulation.launch.py and imu_processing.launch.py alpha:=0.98, rqt_plot; actual sensor-stamp and validity handling; not universal attitude accuracy. [실습 가이드](Ch11/docs/LAB_11_2_GUIDE_KO.md).
+- **ADD-25 (12.4, 409–414쪽):** Use actual bounded CPU train/play CLI, ZIP and manifest; distinguish vector backend and callback from transitions; reset on both termination flags and close env. Truncated stub reset count 1 to 2 including initial reset. [실습 가이드](Ch12/docs/LAB_12_4_GUIDE_KO.md).
+- **ADD-26 (12.5, 415–420쪽):** Mocap alone does not disable collision; target collision masks, named mocap id, current user_scn/mjv_initGeom path, correct reward/goal transition; preserve correction 41 and existing zero-percent evaluation. [실습 가이드](Ch12/docs/LAB_12_5_GUIDE_KO.md).
+- **ADD-27 (12.6, 421–426쪽):** Use versioned ray API including geomid output and obstacle group, symmetric collision detection and explicit episode termination; 0.05m noise before normalization. Original contact stub true/false, corrected true/true; AST counts seven ray args versus eight API parameters. [실습 가이드](Ch12/docs/LAB_12_6_GUIDE_KO.md).
+- **ADD-28 (12.7, 429–430쪽):** Observation queue only declared in printed code, current noisy observation returned; use RobustQuadrupedEnv verified queue reset and frame semantics; preserve correction 42 and no physical robustness claim. [실습 가이드](Ch12/docs/LAB_12_7_GUIDE_KO.md).
+- **ADD-29 (14.1, 480–481쪽):** Actual CPU benchmark CLI and model/device/measurement scope; reciprocal latency not independent received FPS; no universal performance ratio. [실습 가이드](Ch14/docs/LAB_14_1_GUIDE_KO.md).
+- **ADD-30 (14.6, 501–506쪽):** Monotonic timing and separate publication accounting; ROS age distinct; Jetson system pip/jtop not mandatory WSL2. Injected wall reversal yields -100ms; count increments despite zero publications. [실습 가이드](Ch14/docs/LAB_14_6_GUIDE_KO.md).
+- **ADD-31 (14.7.1, 507–508쪽):** Use actual SB3 ZIP and manifest export contract, deterministic clipped action, static CPU FP32 ONNX opset13; remove arbitrary state_dict and mandatory FP16; no repeat training/export of accepted bundle; preserve 53/54. [실습 가이드](Ch14/docs/LAB_14_8_GUIDE_KO.md).
+
+신규 국소 Python 스텁 시험 7개, 실제 ROS/WSL2/CI/학습 신규 실행 0. 기존 110행, 48/48 범위 연결 및 FAIL/HOLD/RED/NOT_RUN 이력 유지. [CLOSE-05 잔여 Gate 감사](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_05_RESIDUAL_GATE_AUDIT.json). R26 종료 HOLD, A08 미승인, main/독자 배포 변경 없음.

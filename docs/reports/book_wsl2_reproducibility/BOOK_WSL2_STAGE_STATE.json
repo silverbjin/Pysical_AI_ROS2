@@ -5,7 +5,7 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R26_CLOSE_03_48_SCOPED_JOINS_69_PLUS_4_EDITORIAL_DELTA_FINAL_SEMANTIC_HOLD",
+  "status": "W10_R26_CLOSE_03_48_SCOPED_JOINS_85_EDITORIAL_CANDIDATES_CLOSE05_AUDIT_EXIT_HOLD",
   "next": "R26-CLOSE-03_REQUIRED_MANUSCRIPT_SEMANTIC_DELTA_THEN_CLOSE_04_05",
   "inventory": {
     "verified": 110,
@@ -11271,5 +11271,256 @@
     "global_gate_promotion": false,
     "new_ci": 0,
     "new_runtime": 0
+  },
+  "r26_close03_delta03": {
+    "receipt": "docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_03_DELTA03_RECEIPT.json",
+    "date_kst": "2026-12-12",
+    "phase": "R26-CLOSE-03",
+    "batch": "DELTA03",
+    "basis": "c5759d52a2595538132152aef8d0fec1861a514e",
+    "prior_state_blob": "40589794ce8b73ff587b39224b4bfc673e85f89c",
+    "prior_errata_blob": "5af55e3dbb2e638213223f9427964e7d7b0a36f2",
+    "disposition": "12_ADDITIONAL_CORRECTION_CANDIDATES_LOCAL_FIXTURE_SCOPE_PARTIAL_SEMANTIC_HOLD",
+    "proof": {
+      "sha256": "9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c",
+      "pages": 552,
+      "printed_offset": 26,
+      "raw_hash_verified": true
+    },
+    "editorial": {
+      "prior_total": 73,
+      "KEEP": 37,
+      "REVISE": 17,
+      "ADD": 31,
+      "total": 85,
+      "additional": 12,
+      "records": [
+        {
+          "id": "ADD-20",
+          "section": "2.1/2.3/2.4/2.5",
+          "printed_pages": "35,45–46,50,56",
+          "guide": "Ch02/docs/LAB_2_1_GUIDE_KO.md",
+          "finding": "Guard shutdown after context check; complete subscriber/server teardown; preserve entry points. Three extracted main functions reproduced duplicate shutdown in stubs and completed after guard.",
+          "scope": "LOCAL_FIXTURE_3_AND_STATIC"
+        },
+        {
+          "id": "ADD-21",
+          "section": "2.4",
+          "printed_pages": "49–50",
+          "guide": "Ch02/docs/LAB_2_4_GUIDE_KO.md",
+          "finding": "Bound service discovery (five 1-second attempts), response wait (5s configured), future outcome and empty-name checks, finally cleanup using actual turtle_spawn_client. Original absent-service stub reached sixth wait; stop by harness.",
+          "scope": "LOCAL_FIXTURE_1_AND_STATIC"
+        },
+        {
+          "id": "ADD-22",
+          "section": "5.3",
+          "printed_pages": "154–155",
+          "guide": "Ch05/docs/LAB_5_3_GUIDE_KO.md",
+          "finding": "Correct source module to simple_joint_controller.py and existing console entry point; keep run command; do not promise safety from trajectory timing/interpolation.",
+          "scope": "STATIC_SOURCE"
+        },
+        {
+          "id": "ADD-23",
+          "section": "8.3",
+          "printed_pages": "255–260",
+          "guide": "Ch08/docs/LAB_8_3_GUIDE_KO.md",
+          "finding": "Actual 3DOF environment uses 12-dimensional observation and 0.10s control interval; distinguish independent 9D example; ctrl is not directly Nm; reset on terminated or truncated.",
+          "scope": "STATIC_GUIDE"
+        },
+        {
+          "id": "ADD-24",
+          "section": "11.2",
+          "printed_pages": "370–371",
+          "guide": "Ch11/docs/LAB_11_2_GUIDE_KO.md",
+          "finding": "Use my_quadruped_bot SLAM_simulation.launch.py and imu_processing.launch.py alpha:=0.98, rqt_plot; actual sensor-stamp and validity handling; not universal attitude accuracy.",
+          "scope": "STATIC_GUIDE"
+        },
+        {
+          "id": "ADD-25",
+          "section": "12.4",
+          "printed_pages": "409–414",
+          "guide": "Ch12/docs/LAB_12_4_GUIDE_KO.md",
+          "finding": "Use actual bounded CPU train/play CLI, ZIP and manifest; distinguish vector backend and callback from transitions; reset on both termination flags and close env. Truncated stub reset count 1 to 2 including initial reset.",
+          "scope": "LOCAL_FIXTURE_1_AND_STATIC"
+        },
+        {
+          "id": "ADD-26",
+          "section": "12.5",
+          "printed_pages": "415–420",
+          "guide": "Ch12/docs/LAB_12_5_GUIDE_KO.md",
+          "finding": "Mocap alone does not disable collision; target collision masks, named mocap id, current user_scn/mjv_initGeom path, correct reward/goal transition; preserve correction 41 and existing zero-percent evaluation.",
+          "scope": "STATIC_GUIDE"
+        },
+        {
+          "id": "ADD-27",
+          "section": "12.6",
+          "printed_pages": "421–426",
+          "guide": "Ch12/docs/LAB_12_6_GUIDE_KO.md",
+          "finding": "Use versioned ray API including geomid output and obstacle group, symmetric collision detection and explicit episode termination; 0.05m noise before normalization. Original contact stub true/false, corrected true/true; AST counts seven ray args versus eight API parameters.",
+          "scope": "LOCAL_FIXTURE_1_AND_STATIC"
+        },
+        {
+          "id": "ADD-28",
+          "section": "12.7",
+          "printed_pages": "429–430",
+          "guide": "Ch12/docs/LAB_12_7_GUIDE_KO.md",
+          "finding": "Observation queue only declared in printed code, current noisy observation returned; use RobustQuadrupedEnv verified queue reset and frame semantics; preserve correction 42 and no physical robustness claim.",
+          "scope": "STATIC_DATAFLOW"
+        },
+        {
+          "id": "ADD-29",
+          "section": "14.1",
+          "printed_pages": "480–481",
+          "guide": "Ch14/docs/LAB_14_1_GUIDE_KO.md",
+          "finding": "Actual CPU benchmark CLI and model/device/measurement scope; reciprocal latency not independent received FPS; no universal performance ratio.",
+          "scope": "STATIC_GUIDE"
+        },
+        {
+          "id": "ADD-30",
+          "section": "14.6",
+          "printed_pages": "501–506",
+          "guide": "Ch14/docs/LAB_14_6_GUIDE_KO.md",
+          "finding": "Monotonic timing and separate publication accounting; ROS age distinct; Jetson system pip/jtop not mandatory WSL2. Injected wall reversal yields -100ms; count increments despite zero publications.",
+          "scope": "LOCAL_FIXTURE_1_AND_STATIC"
+        },
+        {
+          "id": "ADD-31",
+          "section": "14.7.1",
+          "printed_pages": "507–508",
+          "guide": "Ch14/docs/LAB_14_8_GUIDE_KO.md",
+          "finding": "Use actual SB3 ZIP and manifest export contract, deterministic clipped action, static CPU FP32 ONNX opset13; remove arbitrary state_dict and mandatory FP16; no repeat training/export of accepted bundle; preserve 53/54.",
+          "scope": "STATIC_SOURCE"
+        }
+      ],
+      "consolidated_docx": false
+    },
+    "fixture": {
+      "python": "3.13.5",
+      "runtime_units": 7,
+      "distinct_correction_ids": 5,
+      "static_dataflow_units": 1,
+      "receipt_sha256": "ebfca278d4e5d4848eba1d5a798b42ee07c7335501c7a6d259a139494b28dc71",
+      "scope": "Local deterministic extracted-code stubs only. No ROS, Gymnasium, MuJoCo, WSL2, CI or hardware execution.",
+      "tests": [
+        {
+          "id": "ADD-20",
+          "page": 35,
+          "sha256": "6cf7ed349d1bd5c67b90d0e2ad0b32d13c0111e1f54c04c1cf572508c0f062fd",
+          "original": "duplicate shutdown",
+          "corrected": "completed"
+        },
+        {
+          "id": "ADD-20",
+          "page": 45,
+          "sha256": "e3554d4339096ce3af562e7d776b1528ef5f8ab17b6d68151cf86dadedfa8fc4",
+          "original": "duplicate shutdown",
+          "corrected": "completed"
+        },
+        {
+          "id": "ADD-20",
+          "page": 56,
+          "sha256": "f1aab0acf341ef0614080c5fda1636f7785dfffa14d2da38280f59ee2f068956",
+          "original": "duplicate shutdown",
+          "corrected": "completed"
+        },
+        {
+          "id": "ADD-21",
+          "page": 49,
+          "sha256": "b98d3542c9992b8bad1b09d8d7a98cf4ce19365dc1278b4822b6beacc5ab11e3",
+          "original": "sixth wait; harness stopped",
+          "corrected": "source static only"
+        },
+        {
+          "id": "ADD-25",
+          "page": 413,
+          "sha256": "5ec9a2c02db75d52a1b9cc2015f1ebd978f00f776d1d0489039a7a8314a887ff",
+          "original_resets": 1,
+          "corrected_resets": 2
+        },
+        {
+          "id": "ADD-27",
+          "page": 424,
+          "sha256": "2c3e52c50e15171e39c6f1a57ce1c0b14ccd021c44c9e07c956131e3aeeb0189",
+          "original": [
+            true,
+            false
+          ],
+          "corrected": [
+            true,
+            true
+          ],
+          "ray_ast_args": 7
+        },
+        {
+          "id": "ADD-30",
+          "pages": [
+            501,
+            502
+          ],
+          "sha256": "14f75c6130e794dc69808539b175e29c21d5235cd713e53ade158f27e858b51a",
+          "injected_wall_clock_latency_ms": -100,
+          "count": 1,
+          "published": 0
+        }
+      ]
+    },
+    "private_document": {
+      "filename": "PhysicalAI_ROS2_R26_CLOSE03_Delta03_ADD20-31.docx",
+      "sha256": "c22226ebfdf846edd4cd0f5a839ac5aa3846783f7f0866b797f1fea396a6a98f",
+      "bytes": 42964,
+      "rendered_pages": 6,
+      "render_pdf_sha256": "f20c44acfebe530f460b0c6bb4fae3b13201c3cbccfea5fdc108a33332fdecc5",
+      "qa": "Six-page overview visually inspected; all 12 item headings present; no replacement characters. Not publisher typesetting.",
+      "distribution": "PRIVATE_CHAT_ONLY"
+    },
+    "candidate_review": {
+      "authoritative_candidates": 569,
+      "preview_rows_read": 567,
+      "scope": "Earlier indexed JSON read in batches, not raw original; code/config/context/commands reviewed as previews and targeted original-page checks. No exhaustive individual adjudication. Further exact compact extraction failed internally. Keep 569 inventory and 233/336 historical page association counts unchanged.",
+      "complete": false
+    },
+    "reuse": {
+      "matrix_blob": "32635cd425778cb0c1cf7426bcee377a033134de",
+      "rows": 110,
+      "unique_rows": 110,
+      "numbered": 107,
+      "support": 3,
+      "focused_scoped_joins": 48,
+      "unjoined_focused_rows": 0,
+      "history_preserved": true
+    },
+    "new_wsl2_runtime": 0,
+    "new_ci": 0,
+    "new_training": 0,
+    "new_paid": 0,
+    "product_source_changed": false,
+    "g07": "Approved release route unchanged; R28 only",
+    "main_modified_this_round": false,
+    "reader_modified_this_round": false,
+    "owner_acceptance": false,
+    "global_gate_promotion": false
+  },
+  "r26_close05_residual_gate_audit": {
+    "receipt": "docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_05_RESIDUAL_GATE_AUDIT.json",
+    "date_kst": "2026-12-12",
+    "basis": "c5759d52a2595538132152aef8d0fec1861a514e",
+    "phase": "R26-CLOSE-05_RESIDUAL_GATE_AUDIT",
+    "disposition": "AUDIT_RECORDED_R26_EXIT_HOLD",
+    "A01": "HOLD_REQUIRED_RESIDUAL_EXACTNESS; G07 approved route execution deferred R28",
+    "A02": "HOLD_85_CORRECTION_CANDIDATES_NOT_FULLY_CONSOLIDATED_OR_PUBLISHER_CONFIRMED; remaining semantic adjudication",
+    "A03": "HOLD_FINAL_REQUIRED_SCOPE_EXACTNESS; 48/48 scoped joins complete, no unjoined focused rows",
+    "A04": "HOLD_REPRESENTATIVE_GUI_RECOVERY; prior CLOSE04 preflight preserved; no new runtime",
+    "A05": "SCOPED_PASS_HISTORY_PRESERVATION; unchanged matrix",
+    "A06": "HOLD_SPECIFIC_RIGHTS_OR_CONTRACT_RESTRICTIONS_ONLY; no duplicate policy approval",
+    "A07": "HOLD_READER_INSTALL_AND_FINAL_CANDIDATE",
+    "A08": "NOT_RUN_NO_APPROVAL",
+    "next": "R26-CLOSE-03_REQUIRED_MANUSCRIPT_SEMANTIC_DELTA_THEN_CLOSE_04_05",
+    "policy": "No gate promotion; R27 formal admission not claimed",
+    "remaining": [
+      "Finish per-candidate semantic disposition, distinguish executable from schematic/output, preserve independently valid examples",
+      "Recover exact prior 69-item private DOCX for consolidation or reconstruct only from verified receipts and separately QA",
+      "Complete required scope exactness and representative recovery review without repeating prior successful scope",
+      "Publisher confirmation and specific residual rights/reader-install conditions remain; no new G07 backup gate"
+    ]
   }
 }
