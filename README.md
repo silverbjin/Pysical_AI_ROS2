@@ -1,70 +1,57 @@
-# Physical AI 실무 가이드
+# ROS 2로 구현하는 피지컬 AI — 독자 실습 저장소
 
-ROS 2를 기반으로 로봇 모델링, 제어, 비전, 강화학습, 4족 보행, 복합 시스템 검증과 AI 모델 최적화·배포를 단계적으로 익히는 도서의 실습 저장소입니다. 각 챕터의 코드와 실습 가이드를 통해 실행 결과를 관찰하고, 동작한 범위와 실패 원인을 기록하는 방법을 다룹니다.
+도서 Ch01~Ch14의 실습 코드, 실행 안내와 정상 결과 확인 방법을 제공합니다. 시뮬레이션에서 학습하며 실물 로봇에 그대로 명령을 보내지 않습니다.
 
-## 대상 독자
+## 실습 환경
 
-- Python 또는 C++ 기초를 갖추고 ROS 2 로봇 개발을 시작하려는 독자
-- 로봇 모델링·제어·비전·강화학습을 하나의 실습 흐름으로 연결하려는 학생과 개발자
-- 시뮬레이션의 실행·측정·실패 분석과 재현 가능한 검증 방법을 익히려는 연구자와 교육자
+Ubuntu 24.04 (Windows WSL2 포함), ROS 2 Jazzy, 시스템 Python 3.12를 기본으로 합니다. Gazebo Harmonic, MuJoCo, MoveIt 2 및 별도 Python 환경은 필요한 장의 가이드를 따릅니다. GUI 실습은 WSLg 또는 Ubuntu 데스크톱을 준비합니다. GPU 전용 경로 및 실제 로봇은 별도 검증 범위입니다.
 
-## 도서 목표
+## 다운로드와 첫 실습
 
-1. ROS 2의 통신 구조와 개발 환경을 이해하고 패키지를 구성합니다.
-2. 로봇 모델과 좌표계, 센서, 제어기를 시뮬레이터와 연결합니다.
-3. 운동학·MoveIt·비전·강화학습을 이용한 로봇 동작을 실습합니다.
-4. 4족 로봇의 보행, 상태 추정, 지도 작성과 복합 시스템을 다룹니다.
-5. 학습된 모델을 ONNX로 변환하고 CPU 추론 엔진, ROS 2 노드, Docker 및 물리 시뮬레이터에 연결합니다.
-6. 실제 실행 기록을 바탕으로 완료한 기능, 실패 원인, 안전 종료와 검증 한계를 설명합니다.
+Linux 홈 디렉터리에서 다음 명령을 실행합니다. Git이 없다면 Ubuntu에서 `sudo apt update && sudo apt install git`으로 준비합니다.
 
-## 챕터별 실습 가이드
+```bash
+cd "$HOME"
+git clone --branch main --single-branch https://github.com/silverbjin/physical_ai_ros2.git
+cd physical_ai_ros2
+git rev-parse HEAD
+```
 
-각 챕터의 README에서 절별 실습 가이드로 이동할 수 있습니다. 현재 저장소에 제공된 1~14장을 연결합니다.
+이미 복제한 폴더가 있으면 덮어쓰지 말고 기존 변경과 버전을 확인합니다. 먼저 [1.2 환경 설치](Ch01/docs/LAB_1_2_GUIDE_KO.md), [1.4 워크스페이스](Ch01/docs/LAB_1_4_GUIDE_KO.md)를 읽습니다. 각 장은 독립된 overlay를 사용합니다. 새 터미널에서 ROS underlay와 해당 장의 overlay를 순서대로 source하며 다른 장의 overlay를 섞지 않습니다. 각 실습의 실제 작업 디렉터리와 명령을 우선합니다.
 
-| 챕터 | 주제 | 실습 안내 |
+## 챕터별 목차
+
+| 장 | 주제 | 가이드 |
 |---|---|---|
-| 1장 | ROS 2 시작하기 | [1장 README](Ch01/README.md) |
-| 2장 | ROS 2 통신 시스템 | [2장 README](Ch02/README.md) |
-| 3장 | 로봇 모델링과 시뮬레이션 환경 | [3장 README](Ch03/README.md) |
-| 4장 | 좌표계와 TF2 | [4장 README](Ch04/README.md) |
-| 5장 | 로봇 기초 제어 | [5장 README](Ch05/README.md) |
-| 6장 | 로봇팔 운동학과 MoveIt | [6장 README](Ch06/README.md) |
-| 7장 | 로봇 비전과 인식 기반 조작 | [7장 README](Ch07/README.md) |
-| 8장 | 강화학습과 MuJoCo | [8장 README](Ch08/README.md) |
-| 9장 | 4족 보행 로봇 모델링 | [9장 README](Ch09/README.md) |
-| 10장 | 보행 패턴 생성 및 제어 | [10장 README](Ch10/README.md) |
-| 11장 | 센서 융합과 SLAM | [11장 README](Ch11/README.md) |
-| 12장 | 강화학습 기반 4족 보행 | [12장 README](Ch12/README.md) |
-| 13장 | 복합 로봇 실습 | [13장 README](Ch13/README.md) |
-| 14장 | AI 모델 최적화 및 배포 | [14장 README · 절별 실습 가이드](Ch14/README.md) |
+| 1 | ROS 2 시작하기 | [실습 목록](Ch01/README.md) |
+| 2 | ROS 2 통신 시스템 | [실습 목록](Ch02/README.md) |
+| 3 | 로봇 모델링과 시뮬레이션 환경 | [실습 목록](Ch03/README.md) |
+| 4 | 로봇 상태 관리 및 좌표 변환 | [실습 목록](Ch04/README.md) |
+| 5 | 매니퓰레이션 기초 | [실습 목록](Ch05/README.md) |
+| 6 | 역운동학 | [실습 목록](Ch06/README.md) |
+| 7 | 물체 인식 및 조작 | [실습 목록](Ch07/README.md) |
+| 8 | 강화학습 기반 매니퓰레이션 | [실습 목록](Ch08/README.md) |
+| 9 | 4족 보행 로봇 모델링 | [실습 목록](Ch09/README.md) |
+| 10 | 보행 패턴 생성 및 제어 | [실습 목록](Ch10/README.md) |
+| 11 | 센서 정보 처리 및 위치 추정 | [실습 목록](Ch11/README.md) |
+| 12 | 강화학습 기반 4족 보행 | [실습 목록](Ch12/README.md) |
+| 13 | 복합 시스템 구축 | [실습 목록](Ch13/README.md) |
+| 14 | AI 모델 최적화 및 배포 | [실습 목록](Ch14/README.md) |
 
-## 실습 시작 전
+## 정오표
 
-**원고와 실습 코드의 기술 차이:** [도서 실습 정오표](BOOK_ERRATA_KO.md)를 먼저 확인하세요. 현재 인수 후보의 검수 범위와 실제 실행 가이드를 연결하며, 미검수 항목은 완료로 표시하지 않습니다.
+[도서 실습 정오표](BOOK_ERRATA_KO.md)를 확인하고 원고의 개념 예시와 실제 실행 코드를 구분합니다. 실습의 완료 기준은 각 가이드의 관찰 결과입니다.
 
-챕터마다 사용하는 환경과 의존성이 다릅니다. 해당 README와 실습 가이드의 버전·설치·실행 순서를 먼저 확인하세요. ROS 2 Jazzy, Gazebo Harmonic 또는 MuJoCo 등은 각 가이드가 명시한 범위에서 사용하며, 외부 모델과 정책 자산은 별도 준비가 필요할 수 있습니다.
+## 모델 및 외부 자산
 
-실제 동작 검증, 부품 시험, 모의 실행과 과거 시연 기록은 구분합니다. 과거의 성공 사례가 최신 코드의 반복 재현성이나 실기 안전을 보증하지는 않습니다.
+[필수 자산 취득 안내](Ch14/docs/READER_ASSET_ACQUISITION_KO.md)를 참고합니다. 공식 원본 직접 취득, 로컬 생성, 승인된 고정 모델을 구분합니다. 해시 또는 권리를 확인할 수 없는 모델은 사용하지 않습니다. G07 영구 배포 URL은 실제 발행 전에는 제공되지 않습니다.
 
-### 13.8절의 제공 범위
+## 실습 범위 및 안전
 
-- **기본 실습:** 이동·관측·상태 확인·안전 종료와 실패 판독. [시작 가이드](Ch13/docs/START_HERE_13_8_KO.md)
-- **Level 2 확장 시연:** 과거 전체 운반·놓기 기록 해설. [시연 자료](Ch13/docs/DEMO_13_8_LEVEL2_ARCHIVE_KO.md)
-- **향후 과제:** 최신 버전의 연속 임무 재현과 Level 3 파지 이후 동작. [과제 범위](Ch13/docs/FUTURE_13_8_TASKS_KO.md)
+Ch07의 기본은 계획 검증과 독립 그리퍼 개폐, Ch08은 학습·평가 기능과 정책 성능의 구분, Ch13은 Level2 Basic 이동·관측·안전 종료, Ch14는 CPU 추론과 제한된 정책 연동입니다. 자동 파지·운반 전체 미션, 안정 보행, 실기 및 GPU 성능은 기본 성공으로 간주하지 않습니다. 오류 시 해당 실습의 종료 절차로 소유 프로세스를 회수하고 다른 ROS 그래프나 실기와 연결하지 않습니다.
 
-[13.8 수정 교재 본문](Ch13/docs/TEXTBOOK_SECTION_13_8_REVISED_KO.md) · [기본 실습 검증 보고](Ch13/docs/SECTION_13_8_BOOK_CLOSEOUT_REPORT_20261112_KO.md)
+## 라이선스 및 문의
 
-### 14장의 제공 범위
+[라이선스 적용 정책](LICENSE_POLICY_KO.md)을 참고합니다. 파일별 기존 권리 표시를 우선하며 모든 파일을 하나의 라이선스로 간주하지 않습니다.
 
-- **기본 실습:** CPU 기반 PyTorch·ONNX·ORT·OpenVINO, ROS 2 RGB-D 인지, 파라미터 및 모델 교체, 프로파일링과 Docker 배포.
-- **확장 실습:** 학습된 PPO 정책의 ONNX 변환, Shadow 및 MuJoCo·Gazebo 물리 제어 연결(SMOKE_ONLY).
-- **재현 검수:** WSL2 CPU Headless Docker에서 6개 패키지 빌드와 인지·두 엔진 제어의 4개 경로 제한 인수 완료. [14장 시작하기](Ch14/README.md) · [인수 원장](Ch14/docs/CH14_ACCEPTANCE_LEDGER.md).
-
-14장은 실제 로봇/보드를 요구하지 않습니다. GPU/TensorRT와 WSLg GUI는 미검수 선택 범위이며, 원본 YOLO 필수 표적 탐지 실패와 안정 보행 미검수는 별도로 명시합니다. 외부 자산은 해당 권리를 확인한 독자만 사용하고, 공개 모델·이미지 재배포 및 최종 출판 권리 승인은 별도입니다.
-
-## 저자 연락처
-
-- 이메일: [silverbjin@gmail.com](mailto:silverbjin@gmail.com)
-- 블로그: [https://blog.naver.com/silverbjin](https://blog.naver.com/silverbjin)
-
-실습 문의 시 사용한 챕터·절, 소스 버전, 실행 환경, 명령과 오류 내용을 함께 알려 주세요.
+실습 문의: [silverbjin@gmail.com](mailto:silverbjin@gmail.com). 장·절, Git SHA, 환경, 명령과 오류 출력을 함께 알려 주세요.

@@ -1,30 +1,37 @@
-# 1장: ROS 2 시작하기 (Ubuntu 24.04 / ROS 2 Jazzy)
+# 1장. ROS 2 시작하기
 
-**원고 기준 절별 검토:** 2026-10-20. 1.1~1.7절의 실습 및 리뷰. 각 절의 문서는 서로 독립적인 `feat/ch01-section-1-N` 브랜치에서 작성했으며, 개별 PR을 병합해야 이 README의 **상대 링크**가 main에서 모두 동작한다.
+ROS 2 설치부터 패키지 생성·빌드·실행과 의존성 관리까지 익힙니다.
 
-| 절 | 원고에서 다루는 내용 | 실습 가이드 | 코드·원고 리뷰 |
-|---|---|---|---|
-| 1.1 | ROS 1/ROS 2, DDS, QoS | [1.1 실습](docs/LAB_1_1_GUIDE_KO.md) | [1.1 리뷰](docs/SECTION_1_1_REPORT_KO.md) |
-| 1.2 | Jazzy 설치, Ubuntu 24.04, talker/listener | [1.2 실습](docs/LAB_1_2_GUIDE_KO.md) | [1.2 리뷰](docs/SECTION_1_2_REPORT_KO.md) |
-| 1.3 | Node, Topic, Service, Action, Interface | [1.3 실습](docs/LAB_1_3_GUIDE_KO.md) | [1.3 리뷰](docs/SECTION_1_3_REPORT_KO.md) |
-| 1.4 | Workspace, colcon, underlay/overlay | [1.4 실습](docs/LAB_1_4_GUIDE_KO.md) | [1.4 리뷰](docs/SECTION_1_4_REPORT_KO.md) |
-| 1.5 | ament_python 패키지 생성·빌드 | [1.5 실습](docs/LAB_1_5_GUIDE_KO.md) | [1.5 리뷰](docs/SECTION_1_5_REPORT_KO.md) |
-| 1.6 | SimpleController와 1Hz Heartbeat | [1.6 실습](docs/LAB_1_6_GUIDE_KO.md) | [1.6 리뷰](docs/SECTION_1_6_REPORT_KO.md) |
-| 1.7 | package.xml, setup.py, rosdep | [1.7 실습](docs/LAB_1_7_GUIDE_KO.md) | [1.7 리뷰](docs/SECTION_1_7_REPORT_KO.md) |
+[전체 목차](../README.md)
 
-## 기존 소스 대응
+## 학습 목표
 
-- `Ch01/robot_ws/src/examples`: 공식 ROS 2 예제 복제본, **1.4절**에서 최소 단일 패키지로 사용.
-- `Ch01/robot_ws/src/my_robot_controller`: **1.5~1.7절의 주교재 패키지**. `ros2 run my_robot_controller test_node`이며, 실제 Node 이름은 `/my_robot_node`.
-- `Ch01/robot_ws/src/robot_monitor`: 절 번호가 없는 가상 배터리 보조 실습. 1.6절의 응용 선택 과제.
-- `Ch01/ref/my_first_package`: 별도 기초 ROS 2 패키지 예제. 파일 주석에 1.6·1.7이 언급되지만 **제공된 원고의 주교재 코드 경로는 아님**. `simple_node`와 `cmd_publisher`는 선택 확장 예제로만 다룬다.
+ROS 2 설치부터 패키지 생성·빌드·실행과 의존성 관리까지 익힙니다. 실행 과정과 실제 관찰 결과를 구분합니다.
 
-## 중요 교정
+## 선행 학습
 
-- 1.4/1.5/1.6 원고 `source install/setup.` → `source install/setup.bash`.
-- 1.5 원고 `--node_name` → Jazzy 공식 CLI `--node-name`.
-- 1.5 최초 생성 패키지의 `simple_controller`와 1.6 완성본의 `test_node`를 구분한다.
-- 1.7절은 **의존성 관리**이며 Twist 발행은 주 실습이 아니다.
-- 실제 ROS 2/colcon 실행은 리뷰 환경에 없으므로 모든 문서의 정적 리뷰와 런타임 검증 상태를 분리한다.
+Linux 터미널과 Python 기초. 최초 설치는 1.2절을 따릅니다.
 
-**PR 권장 순서:** 1.1→1.2→1.3→1.4→1.5→1.6→1.7. 절별 브랜치는 main에서 독립적으로 출발했다. PR은 작성자가 직접 생성·검토한다.
+## 공통 환경 및 준비
+
+1.2에서 Jazzy 설치와 통신을 확인한 뒤 1.4의 독립 workspace를 사용합니다. 1.5~1.7의 제공 패키지는 `robot_ws/src/my_robot_controller`입니다. `robot_monitor`는 선택 예제입니다.
+
+## 실습 목록
+
+| 실습 | 주제 | 구분 |
+|---|---|---|
+| [1.1](docs/LAB_1_1_GUIDE_KO.md) | ROS 2의 개요 | 절별 기본 범위 |
+| [1.2](docs/LAB_1_2_GUIDE_KO.md) | ROS 2 Jazzy와 Ubuntu 설치 | 절별 기본 범위 |
+| [1.3](docs/LAB_1_3_GUIDE_KO.md) | 노드·메시지·인터페이스 | 절별 기본 범위 |
+| [1.4](docs/LAB_1_4_GUIDE_KO.md) | 워크스페이스와 overlay | 절별 기본 범위 |
+| [1.5](docs/LAB_1_5_GUIDE_KO.md) | colcon과 패키지 생성 | 절별 기본 범위 |
+| [1.6](docs/LAB_1_6_GUIDE_KO.md) | 첫 Python 노드 | 절별 기본 범위 |
+| [1.7](docs/LAB_1_7_GUIDE_KO.md) | 의존성 관리 | 절별 기본 범위 |
+
+## 완료 확인·종료·문제 해결
+
+talker/listener 메시지와 노드 실행을 직접 확인합니다. 다른 장 overlay를 섞지 않고 실행 터미널에서 Ctrl+C로 종료합니다. 오류와 성공 여부는 해당 절의 실제 완료 조건을 따릅니다. 명령이나 화면이 존재한다는 이유만으로 성공을 판정하지 않습니다.
+
+## 다음 학습
+
+[다음 장](../Ch02/README.md)
