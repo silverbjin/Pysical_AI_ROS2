@@ -1,16 +1,40 @@
-# 5장: 로봇 기초 제어
+# 5장. 매니퓰레이션 기초
 
-『Physical AI 실무 가이드』 5장의 절별 실습 안내입니다. 각 가이드의 준비 환경, 실행 순서, 예상 결과와 검증 한계를 확인하세요.
+ros2_control과 Gazebo의 관절 제어를 구성하고 실제 JointState 및 RViz 표시를 비교합니다.
 
-[도서 소개와 전체 목차](../README.md)
+[전체 목차](../README.md)
 
-| 절 | 실습 가이드 |
-|---|---|
-| 5.1 | [5.1절 실습 가이드 — 기초 제어 패키지 준비와 정적 매핑](docs/LAB_5_1_GUIDE_KO.md) |
-| 5.2 | [5.2절 실습 가이드 — Gazebo 소환과 컨트롤러 활성화](docs/LAB_5_2_GUIDE_KO.md) |
-| 5.3 | [5.3절 실습 가이드 — Python JointTrajectory 발행](docs/LAB_5_3_GUIDE_KO.md) |
-| 5.4 | [5.4절 실습 가이드 — JointState 실측·오차 검증](docs/LAB_5_4_GUIDE_KO.md) |
-| 5.5 | [5.5절 실습 가이드 — Gazebo와 RViz 상태 미러링](docs/LAB_5_5_GUIDE_KO.md) |
-| 5.6 | [5.6절 실습 가이드 — 사인파 Hello Robot 검증 프로젝트](docs/LAB_5_6_GUIDE_KO.md) |
+## 실습 목표
 
-실습 성공 여부와 제한 사항은 각 가이드와 연결된 결과 보고서를 기준으로 판단합니다. 명령이나 예제의 존재만으로 실제 동작·실기 검증이 완료됐다고 해석하지 않습니다.
+ros2_control과 Gazebo의 관절 제어를 구성하고 실제 JointState 및 RViz 표시를 비교합니다.
+
+## 선행 학습
+
+Ch03~Ch04의 URDF, TF 및 시뮬레이션.
+
+## 공통 환경 및 준비
+
+Ubuntu 24.04/Jazzy/Harmonic. Ch05/ros2_ws의 manipulation_basics 패키지를 절별 가이드에 따라 준비합니다.
+
+각 절에서 사용하는 실제 패키지·빌드·실행 명령을 해당 가이드에서 확인합니다. 아래 공통 준비 후에는 다른 장의 overlay를 함께 source하지 않습니다.
+
+## 실습 목록
+
+| 실습 | 주제 | 실습 구분 |
+|---|---|---|
+| [5.1](docs/LAB_5_1_GUIDE_KO.md) | 기초 제어 패키지 준비와 정적 매핑 | 절별 기본 범위 |
+| [5.2](docs/LAB_5_2_GUIDE_KO.md) | Gazebo 소환과 컨트롤러 활성화 | 절별 기본 범위 |
+| [5.3](docs/LAB_5_3_GUIDE_KO.md) | Python JointTrajectory 발행 | 절별 기본 범위 |
+| [5.4](docs/LAB_5_4_GUIDE_KO.md) | JointState 실측·오차 검증 | 절별 기본 범위 |
+| [5.5](docs/LAB_5_5_GUIDE_KO.md) | Gazebo와 RViz 상태 미러링 | 절별 기본 범위 |
+| [5.6](docs/LAB_5_6_GUIDE_KO.md) | 사인파 Hello Robot 검증 프로젝트 | 절별 기본 범위 |
+
+## 완료 확인·종료·문제 해결
+
+제어기 active, 목표·실측 오차, 시작 자세 확인 및 정상 종료를 확인합니다. 실물 로봇에서 실행하지 않습니다.
+
+[정오표](../BOOK_ERRATA_KO.md) · [라이선스](../LICENSE_POLICY_KO.md)
+
+## 다음 학습
+
+[이전 장](../Ch04/README.md) · [다음 장](../Ch06/README.md) · [전체 목차](../README.md)

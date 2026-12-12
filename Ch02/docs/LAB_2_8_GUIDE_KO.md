@@ -1,5 +1,9 @@
 # LAB 2.8 — QoS 호환성: '보내는데 왜 안 받지?'
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 목표
 2.8.1~2.8.4에서 Reliable / Best Effort, History, Durability의 의미를 확인한다. **정상 발행과 전달 성공은 서로 다른 결과**라는 사실을 재현한다.
 
@@ -7,7 +11,7 @@
 Ubuntu 24.04 / ROS 2 Jazzy, 동일 DDS 도메인. 2.3절에서 `std_msgs` 등 필수 의존성을, 2.5절에서 액션 의존성을 선언한 소스로 빌드하는 것이 권장된다.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch02/ros2_ws
+cd ~/physical_ai_ros2/Ch02/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 source install/setup.bash
@@ -69,3 +73,7 @@ A의 발행과 B의 `Received frame: Frame Data` 로그가 함께 관찰되어�
 ## R14 원고 대조 보충 (기존 검수 범위 유지)
 
 실제 String video_stream 1Hz BEST_EFFORT/KEEP_LAST1/VOLATILE과 subscriber reliability 비교. Reliable은 모든 메시지 전달·시간 보장 아님; BEST_EFFORT도 언제나 더 빠르다고 보장하지 않는다. KEEP_ALL은 middleware 리소스 제한 적용. Transient Local late join은 호환 durability와 history 필요. Deadline/liveliness 이벤트는 고장 원인·비상 정지를 자동 확정하지 않는다. AUTOMATIC liveliness는 각 메시지에 heartbeat 첨부라는 뜻이 아니며 이 실습은 해당 이벤트를 구현하지 않는다.
+
+## 다음 학습
+
+[이전 실습](LAB_2_7_GUIDE_KO.md) · [다음 장](../../Ch03/README.md) · [장 목차](../README.md)

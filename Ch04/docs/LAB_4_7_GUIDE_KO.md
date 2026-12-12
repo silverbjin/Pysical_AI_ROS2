@@ -1,4 +1,8 @@
-# 4.7절 실습 가이드: Gazebo 2축 로봇팔 위치 제어
+# LAB 4.7 — Gazebo 2축 로봇팔 위치 제어
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 **실습 범위:** Ch04 원고의 목표는 `joint1`이지만, 현재 repo에서 재사용 가능한 실행 코드는 **Ch03의 `joint2`** 제어기다. 이 차이를 숨기지 않고 `joint2` 제어 실험으로 진행한다.
 
@@ -11,7 +15,7 @@
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 colcon build --packages-select my_robot_description --symlink-install
 source install/setup.bash
 ros2 pkg executables my_robot_description
@@ -29,7 +33,7 @@ ros2 launch my_robot_description sim_sync.launch.py
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/Pysical_AI_ROS2/Ch03/ros2_ws/install/setup.bash
+source ~/physical_ai_ros2/Ch03/ros2_ws/install/setup.bash
 ros2 topic list -t | grep -E 'joint|clock'
 ros2 topic info /joint2/cmd_pos -v
 gz topic -l | grep cmd_pos
@@ -93,10 +97,18 @@ ros2 topic hz /joint_states
 
 원본 Ch04의 `my_robot_tf joint_position_cli` 실행 파일은 존재하지 않는다. 이번 검수는 **Ch03의 기존 `joint_control_cli`와 `two_dof_arm.urdf.xacro`에 실제 등록된 joint2 Gazebo JointPositionController**를 그대로 재사용한다. 이 차이를 숨기지 않는다.
 
-- 공개 Actions: `.github/workflows/book-ch04-47-gazebo-joint2.yml`
+- 공개 Actions: 기존 자동검수
 - 실제 실행기: `ci/ch04_47_joint2_once.sh` / 독립 ROS 계측기: `ci/ch04_47_joint2_probe.py`
 - 기존 고정 Jazzy/Harmonic 이미지로 Ch03 패키지만 빌드하고 `my_first_world`에 실제 이름 `my_robot`으로 스폰한다. 기존 Ch03 스폰·시계 성공 시험을 별도 반복하지 않고 이 실습 준비 단계로만 사용한다.
 - 원본 YAML 브리지의 `/joint2/cmd_pos → /model/my_robot/joint2/cmd_pos`와 원본 `ros2 run my_robot_description joint_control_cli`를 실행하고, ±0.785rad 명령 4건 이상과 실제 Gazebo `/joint_states`의 joint2 변화폭 ≥0.40rad, 양의 방향과 음의 방향 이동을 확인한다. 실제 `robot_state_publisher` `/tf`와 `/clock`도 함께 관측한다.
 - **판정 한계:** 명령에 대응한 관절 이동은 검수하지만 ±0.785rad 정착오차·오버슈트와 PID 안정성은 개별 정량 성능으로 승인하지 않는다. GUI/실물 로봇은 NOT_RUN이고 Ch10은 HOLD다.
 
 예상 로그 `CH04_47_REAL_GAZEBO_JOINT2_COMMAND_TO_MEASURED_REVERSAL_PASS` 및 `CH04_47_REAL_BRIDGED_JOINT2_PHYSICAL_RESPONSE_PASS_GUI_NOT_RUN`. 실제 CI 로그와 Artifact가 없는 경우 PASS로 선언할 수 없다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_4_6_GUIDE_KO.md) · [다음 장](../../Ch05/README.md) · [장 목차](../README.md)

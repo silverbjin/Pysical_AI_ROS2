@@ -1,5 +1,9 @@
 # LAB 3.4 — Gazebo Harmonic 월드를 직접 실행하고 검증하기
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 목표
 설계된 로봇과 SDF 환경을 구분하고, 물리 시계·빛·지면·시뮬레이터 플러그인이 실제로 존재하는지 확인한다.
 
@@ -9,7 +13,7 @@ source /opt/ros/jazzy/setup.bash
 sudo apt update
 sudo apt install -y ros-jazzy-ros-gz
 gz sim --versions
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 ```
 책의 `~/ros2_ws` 대신 본 저장소의 **Ch03 전용 워크스페이스**를 사용한다.
 
@@ -40,3 +44,11 @@ GUI가 검은 화면이면 `gz sim -s -r ...`로 서버만 먼저 확인하고 W
 
 ## 수집할 Evidence
 SDF 파서 exit, Gazebo 서버 로그, `gz topic -l`, `gz stats`, 월드 스크린샷. `my_world.sdf`의 실제 world 이름을 3.6 브리지 설정에 재사용하라. [리뷰](SECTION_3_4_REPORT_KO.md).
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_3_3_GUIDE_KO.md) · [다음 실습](LAB_3_5_GUIDE_KO.md) · [장 목차](../README.md)

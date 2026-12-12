@@ -1,11 +1,15 @@
 # LAB 3.5 — 로봇 외형과 실제 충돌 범위 비교
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 목표
 `visual`은 표현, `collision`은 접촉 검사, `inertial`은 질량 분포임을 **동일 링크에 대한 XML·GUI 관찰**로 설명한다. 현재 모델의 정적 비교를 수행하며 수동 GUI 관찰은 별도 검수한다.
 
 ## 1. 파일 선택·모델 구분
 ```bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 grep -n -A 22 '<link name="link1"' src/my_robot_description/urdf/two_dof_arm.urdf
 find src/my_robot_description/meshes -maxdepth 1 -type f -name '*.stl' -print
 ```
@@ -43,3 +47,11 @@ STL로 visual을 바꾸더라도 collision은 저해상도 primitive를 유지�
 
 ## 출판사 3교 정오표 — R15
 원고 87–89쪽 대비 현재 정적 URDF link1은 visual box(0.05×0.05×0.5 m), collision cylinder(r=0.05 m, h=0.5 m), 양쪽 중심 z=0.25 m 및 rpy=0이다. Gazebo용 Xacro는 두 팔에 box collision을 사용한다. 6개 관성값은 대칭 텐서의 독립 성분이지 고유값 6개가 아니다. 렌더링 부하와 충돌 검사 부하를 구분한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_3_4_GUIDE_KO.md) · [다음 실습](LAB_3_6_GUIDE_KO.md) · [장 목차](../README.md)

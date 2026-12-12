@@ -1,4 +1,8 @@
-# 4.3절 실습 가이드: 2m 원운동 TF 방송
+# LAB 4.3 — 2m 원운동 TF 방송
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 학습 목표
 
@@ -8,7 +12,7 @@
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch04/ros2_ws # 실제 clone 위치에 맞게 수정
+cd ~/physical_ai_ros2/Ch04/ros2_ws # 실제 clone 위치에 맞게 수정
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --packages-select my_robot_tf --symlink-install
 source install/setup.bash
@@ -69,6 +73,14 @@ Global Options → Fixed Frame `world`, Add → TF, Show Axes/Names 활성화. `
 
 기존 Ch04 4.2 정적 TF의 PASS는 보존하고 반복 실행하지 않는다. 이번 검수는 원본 dynamic_tf_broadcaster를 직접 실행하여 world→turtle_frame의 실제 메시지 35개 이상에서 다음을 확인한다: 원운동 반경 2.0m±0.02m, 좌표 x/y 변화폭 각각 0.5m 이상, quaternion 정규화 오차 <=0.001, yaw가 궤적 접선 방향과 0.015rad 이내, 중복되지 않는 nonzero stamp 35개 이상.
 
-실행기: ci/ch04_43_44_tf_once.sh / 관찰기: ci/ch04_43_44_tf_probe.py / 공개 워크플로: .github/workflows/book-ch04-43-44-dynamic-tf.yml.
+실행기: ci/ch04_43_44_tf_once.sh / 관찰기: ci/ch04_43_44_tf_probe.py / 공개 워크플로: 기존 자동검수.
 
 실제 CI 로그에 CH04_43_REAL_2M_CIRCULAR_TF_AND_TANGENT_YAW_PASS가 표시되고, 독립 receipt와 종료코드가 모두 통과한 경우에만 scoped PASS다. CI에서 GUI, 실제 로봇, Gazebo, 정적 TF 재시험은 수행하지 않는다. Ch10 HOLD.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_4_2_GUIDE_KO.md) · [다음 실습](LAB_4_4_GUIDE_KO.md) · [장 목차](../README.md)

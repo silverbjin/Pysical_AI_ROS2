@@ -1,11 +1,15 @@
 # LAB 3.2 — 2-DOF 로봇 팔을 RViz에서 움직이기
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 목표·관찰 계약
 `base_link`(원기둥) → Z축 회전 `joint1` → 0.5m `link1` → Y축 회전 `joint2` → 0.5m `link2` → 고정 `end_effector_link`. 정적 URDF에 담긴 부모·자식 관계와 관절별 회전축을 시각적으로 확인한다.
 
 ## 1. 빌드
 ```bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 check_urdf src/my_robot_description/urdf/two_dof_arm.urdf
@@ -43,3 +47,11 @@ joint2의 `limit`을 좁힌 테스트 사본을 만들어 UI 범위가 변하는
 
 ## 출판사 3교 정오표 — R15
 원고 76–79쪽의 직렬 체인은 링크 4개와 조인트 3개(가동 2개, 고정 1개)이다. 링크 길이 합 1.0 m를 모든 방향의 작업 반경으로 간주하지 않는다. joint1 Z축 회전만으로 수직인 link1 중심축의 방향이 바뀌지 않으며, RViz Fixed Frame은 Gazebo 물리 고정을 의미하지 않는다. 현재 `display.launch.py`의 model 인자를 사용한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_3_1_GUIDE_KO.md) · [다음 실습](LAB_3_3_GUIDE_KO.md) · [장 목차](../README.md)

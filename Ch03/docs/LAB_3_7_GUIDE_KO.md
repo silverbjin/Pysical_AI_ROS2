@@ -1,11 +1,15 @@
 # LAB 3.7 — 한 번의 Launch로 Gazebo에 로봇 스폰
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 학습 목표
 RSP가 모델 XML을 `/robot_description`으로 발행하고 `ros_gz_sim create`가 이를 읽어 Gazebo에 `my_robot` 엔티티를 만드는 실행 구조를 이해한다. `-file`/ `-topic` 방식을 모두 체험한다.
 
 ## 1. 사전 점검
 ```bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install --packages-select my_robot_description
@@ -52,3 +56,7 @@ Xacro/check_urdf, colcon, Gazebo create 응답, `/robot_description`, `/clock`, 
 
 ## 출판사 3교 정오표 — R15
 원고 97–98쪽의 축약 LaunchDescription에는 `parameter_bridge` 노드가 누락되어 있다. 현재 완성본은 `ParameterValue(Command(...), value_type=str)` 및 `ros_gz_bridge/parameter_bridge`를 사용한다. 원고 축약 코드를 복사해 launch를 덮어쓰지 않는다. `my_first_world`와 `my_robot`은 bridge 경로와 일치해야 한다. 중복 생성은 실제 create 응답/엔티티 이름으로 판정한다. use_sim_time은 시간 기준 통일이지 물리 안전장치가 아니다.
+
+## 다음 학습
+
+[이전 실습](LAB_3_6_GUIDE_KO.md) · [다음 실습](LAB_3_8_GUIDE_KO.md) · [장 목차](../README.md)

@@ -1,11 +1,15 @@
 # LAB 3.8 — PID 위치제어로 Gazebo 2축 관절 움직이기
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 목표
 `JointStatePublisher`(측정) + `JointPositionController`(명령) + `ros_gz_bridge`(메시지 변환)를 연결한다. 3.7 스폰, 3.6 브리지, 3.3 Xacro 관성 수정과 함께 검증한다.
 
 ## 1. 준비 및 실행
 ```bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-select my_robot_description
 source install/setup.bash
@@ -50,3 +54,11 @@ ros2 topic echo /joint_states
 
 ## 출판사 3교 정오표 — R15
 **필수 정오표(원고 99–102쪽)**: `/model/my_robot/joint/joint1/cmd_pos` 및 joint2 원고 경로는 현재 ROS 브리지 입력이 아니다. 이 가이드의 `/joint1/cmd_pos`, `/joint2/cmd_pos`를 사용한다. Gazebo 토픽은 `/model/my_robot/joint1/cmd_pos`, `/model/my_robot/joint2/cmd_pos`이며 YAML은 ros_topic_name과 gz_topic_name을 분리한다. 상태 경로는 `/world/my_first_world/model/my_robot/joint_state`이다. 현재 Xacro 출력 주기 설정은 50 Hz, 물리 step은 1 ms, joint2 P=500/D=5이다. 실제 주기와 추종 오차는 관측값으로 판단한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_3_7_GUIDE_KO.md) · [다음 실습](LAB_3_9_GUIDE_KO.md) · [장 목차](../README.md)

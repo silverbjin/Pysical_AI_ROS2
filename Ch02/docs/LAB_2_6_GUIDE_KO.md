@@ -1,5 +1,9 @@
 # LAB 2.6 — Action 목표·피드백·취소 실습
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 실습 목표
 `CountUntil.action`의 Goal(`target_number`, `period`), Result(`reached_number`), Feedback(`current_number`)를 클라이언트·서버·ROS CLI로 검증한다. 서비스와 달리 **진행 상태**와 **취소 요청**이 있음을 확인한다.
 
@@ -7,7 +11,7 @@
 이 절은 **2.5절의 `action_msgs` 의존성 수정 반영 후** 실시한다.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch02/ros2_ws
+cd ~/physical_ai_ros2/Ch02/ros2_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
@@ -88,7 +92,7 @@ rclpy.shutdown()
 
 기존 정상 Goal/Feedback/Result, Goal 거절 및 취소 검수는 보존하며 다시 실행하지 않는다. 이번 작업은 본문의 **서버가 없는 경우 5초 내외 종료**가 실제 구현에서 성립하는지만 확인한다.
 
-공개 CI .github/workflows/book-ch02-26-no-server.yml 에서 ROS 2 Jazzy와 Ch02의 원본 두 패키지(my_robot_interfaces 및 my_robot_system)를 빌드한다. 먼저 ros2 action list에서 /count_until 서버가 없는지 확인한 후, 다음 교재 명령만 실행한다.
+공개 CI 기존 자동검수 에서 ROS 2 Jazzy와 Ch02의 원본 두 패키지(my_robot_interfaces 및 my_robot_system)를 빌드한다. 먼저 ros2 action list에서 /count_until 서버가 없는지 확인한 후, 다음 교재 명령만 실행한다.
 
 ~~~bash
 ros2 run my_robot_system count_until_client
@@ -97,3 +101,11 @@ ros2 run my_robot_system count_until_client
 예상 로그는 Waiting for action server (up to 5 s)... 다음 Action server unavailable이다. 실제 wall time 4.5~10초, 클라이언트 종료 코드 0, Sending goal 및 Goal accepted 문자열 부재를 확인한다. 실행 후 ros2 action list에서도 /count_until 서버가 없어야 한다.
 
 실행기: ci/ch02_26_no_server_once.sh. 실제 PASS는 Actions run ID, 소스 SHA, result.json의 wall time, 원본 client.log와 종료 코드로 판정한다. 서버 부재 오류는 **예상된 제어 흐름**이지 실기 로봇의 안전 정지나 목표 취소를 보장하지 않는다. GUI 및 Ch10은 실행하지 않는다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_2_5_GUIDE_KO.md) · [다음 실습](LAB_2_7_GUIDE_KO.md) · [장 목차](../README.md)

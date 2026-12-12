@@ -1,11 +1,15 @@
 # LAB 3.6 — ros_gz_bridge에서 시계·관절 토픽 연결
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 핵심 구조
 `Gazebo` → `gz.msgs.Model` → `ros_gz_bridge` → ROS `sensor_msgs/msg/JointState` → `robot_state_publisher` → `/tf`. 그리고 ROS `std_msgs/msg/Float64` → `ros_gz_bridge` → Gazebo `gz.msgs.Double` → 위치 제어 플러그인. **시뮬레이션 시계는 Gazebo → ROS 한 방향**이다.
 
 ## 1. 설치·빌드
 ```bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 source /opt/ros/jazzy/setup.bash
 sudo apt install -y ros-jazzy-ros-gz
 colcon build --symlink-install --packages-select my_robot_description
@@ -43,3 +47,11 @@ ros2 run ros_gz_bridge parameter_bridge /clock@rosgraph_msgs/msg/Clock[gz.msgs.C
 5. PID 플러그인·시뮬레이션 일시정지 여부 확인
 
 Evidence: YAML diff, `gz topic -l`, `ros2 topic echo /clock --once`, 명령 전후 관절각 로그, 오류 있으면 log. [리뷰](SECTION_3_6_REPORT_KO.md).
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_3_5_GUIDE_KO.md) · [다음 실습](LAB_3_7_GUIDE_KO.md) · [장 목차](../README.md)

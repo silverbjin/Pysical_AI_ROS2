@@ -1,4 +1,8 @@
-# 4.2절 실습 가이드: 변하지 않는 센서 좌표 방송
+# LAB 4.2 — 변하지 않는 센서 좌표 방송
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 **학습 목표:** `/tf_static`, transient-local QoS, static TF 한 번 전송과 다중 launch의 차이를 확인한다.
 
@@ -8,7 +12,7 @@ Ubuntu 24.04/Jazzy, RViz GUI 사용. **이전 장 워크스페이스를 중복 s
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch04/ros2_ws  # 저장소 위치에 따라 수정
+cd ~/physical_ai_ros2/Ch04/ros2_ws  # 저장소 위치에 따라 수정
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --packages-select my_robot_tf --symlink-install
 source install/setup.bash
@@ -72,3 +76,11 @@ ros2 run tf2_tools view_frames
 `tf2_echo` 출력 2종, `view_frames` 그래프, RViz TF 화면, `/tf_static` QoS, 설치/실행 명령 기록. 데이터 실측이 없으면 '예상 결과'로 분류한다. **확장 과제:** 표준 CLI의 `--yaw 1.57079632679`를 적용했을 때 world 기준 자식 프레임이 어떻게 회전하는지 설명한다.
 
 [리뷰 보고서](SECTION_4_2_REPORT_KO.md)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_4_1_GUIDE_KO.md) · [다음 실습](LAB_4_3_GUIDE_KO.md) · [장 목차](../README.md)

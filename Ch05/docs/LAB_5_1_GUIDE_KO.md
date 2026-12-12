@@ -1,4 +1,8 @@
-# 5.1절 실습 가이드 — 기초 제어 패키지 준비와 정적 매핑
+# LAB 5.1 — 기초 제어 패키지 준비와 정적 매핑
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 공통 환경과 주의사항
 - 전제: Ubuntu 24.04(WSL2 가능), ROS 2 Jazzy, Gazebo Harmonic 및 ros2_control/gz_ros2_control/ros_gz_* 관련 패키지 설치. 실제 설치/동작은 본 문서 작업 환경에서 검증하지 못했다.
@@ -7,7 +11,7 @@
 - 로봇이 예기치 않게 움직이거나 controller inactive면 명령 노드를 중지하고 상태를 점검한다. 본 예제는 실제 로봇에 바로 적용하지 않는다.
 
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch05/ros2_ws
+cd ~/physical_ai_ros2/Ch05/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-select manipulation_basics
 source install/setup.bash
@@ -22,7 +26,7 @@ ros2 pkg executables manipulation_basics
 
 ## 실습 1 — 파일과 엔트리포인트 확인
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch05/ros2_ws/src/manipulation_basics
+cd ~/physical_ai_ros2/Ch05/ros2_ws/src/manipulation_basics
 find . -maxdepth 3 -type f | sort
 grep -n 'console_scripts\|simple_controller\|joint_listener\|wave_hello' setup.py
 grep -n 'arm_controller\|joint1\|joint4\|gripper_controller' config/ros2_controllers.yaml
@@ -39,7 +43,7 @@ grep -n 'joint name=' urdf/robot.ros2_control.xacro
 
 ## 실습 3 — 의존성·빌드 진단
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch05/ros2_ws
+cd ~/physical_ai_ros2/Ch05/ros2_ws
 ros2 pkg prefix ros_gz_sim
 ros2 pkg prefix ros_gz_bridge
 ros2 pkg prefix controller_manager
@@ -65,3 +69,11 @@ colcon test-result --verbose
 
 ## 출판사 3교 정오표 — R16
 원고 146–148쪽의 패키지 생성·YAML·setup.py 축약은 새 예제를 작성하는 개념 설명이다. 현재 저장소에는 manipulation_basics와 세 console entry point가 이미 존재하므로 다시 생성하거나 덮어쓰지 않는다. 실제 arm_controller는 4개 관절 position command, position/velocity state, update_rate 100 Hz 설정, open_loop_control:true이다. 이 수치가 실제 제어 주기나 모든 하위 계층의 폐루프 동작을 보장하지 않는다. gripper_controller는 설정 예시이며 Ch05 URDF와 실제 spawner에 해당 관절/실행 경로가 없다. 실제 신호의 전달과 관절 관측은 5.2~5.6에서 구분한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[다음 실습](LAB_5_2_GUIDE_KO.md) · [장 목차](../README.md)

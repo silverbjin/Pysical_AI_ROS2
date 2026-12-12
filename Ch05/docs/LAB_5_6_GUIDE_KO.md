@@ -1,4 +1,8 @@
-# 5.6절 실습 가이드 — 사인파 Hello Robot 검증 프로젝트
+# LAB 5.6 — 사인파 Hello Robot 검증 프로젝트
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 공통 환경과 주의사항
 - 전제: Ubuntu 24.04(WSL2 가능), ROS 2 Jazzy, Gazebo Harmonic 및 ros2_control/gz_ros2_control/ros_gz_* 관련 패키지 설치. 실제 설치/동작은 본 문서 작업 환경에서 검증하지 못했다.
@@ -7,7 +11,7 @@
 - 로봇이 예기치 않게 움직이거나 controller inactive면 명령 노드를 중지하고 상태를 점검한다. 본 예제는 실제 로봇에 바로 적용하지 않는다.
 
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch05/ros2_ws
+cd ~/physical_ai_ros2/Ch05/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-select manipulation_basics
 source install/setup.bash
@@ -29,7 +33,7 @@ ros2 pkg executables manipulation_basics
 ## 실습 1 — 시계·컨트롤러 준비
 5.2절 시뮬레이터 실행 후:
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch05/ros2_ws
+cd ~/physical_ai_ros2/Ch05/ros2_ws
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 topic echo /clock --once
@@ -84,7 +88,7 @@ ros2 run rqt_plot rqt_plot
 기존 Ch05 `simple_controller` 실측 관절 이동 및 추종 증거는 보존하고 재실행하지 않는다. 이번 공개 GitHub Actions는 **원본 `ros2 run manipulation_basics wave_hello --ros-args -p use_sim_time:=true`를 실행**하여 관절 명령과 실제 Gazebo `/joint_states`를 동시에 관찰한다.
 
 - 고정 이미지: `ghcr.io/silverbjin/pysical-ai-book-gazebo@sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f`. 재빌드 없이 기존 `ci/docker/next_scope.sh`의 Ch05 실제 Controller Manager/arm_controller 준비 경로를 재사용한다.
-- 실행기: `BOOK_WAVE=1 bash ci/docker/next_scope.sh Ch05`. 독립 ROS 구독기: `ci/docker/verify_ch05_wave.py`; 전용 GitHub Actions: `.github/workflows/book-ch05-56-wave.yml`.
+- 실행기: `BOOK_WAVE=1 bash ci/docker/next_scope.sh Ch05`. 독립 ROS 구독기: `ci/docker/verify_ch05_wave.py`; 전용 GitHub Actions: 기존 자동검수.
 - 12초 동안 네 관절의 명령·실측을 수집한다. 발행 메시지가 최소 160건, 관절 실측 최소 60건, 발행 median 주기가 0.008~0.075초여야 한다. joint1 명령 진폭 span≥0.45rad, joint4≥0.70rad, 실제 관절 movement span이 각 ≥0.15rad이어야 한다.
 - 모든 실제 명령의 `time_from_start`는 정상 파형 구간은 기존의 20ms이고, 시작 자세는 단 한 번 3초 horizon 명령을 내보낸 뒤 실측 허용오차 0.15rad 내 도달할 때만 파형을 시작하도록 개선했다. 이 사실을 물리 안전성 PASS로 해석하지 않는다.
 - 정상 증거는 원본 `wave_receipt.json`, DDS 실제 메시지 수와 관절 이동량, 소스 SHA, GHCR digest, Actions run ID와 원본 Artifact, 종료 상태를 포함한다. 관측 성공을 실물 하드웨어의 안전한 제어, 안정적인 50Hz 추종, 충분한 시작 램프나 장시간 연속 동작 PASS로 승격하지 않는다.
@@ -92,7 +96,7 @@ ros2 run rqt_plot rqt_plot
 
 ### 실제 CI에서 발견한 시작 자세 과도응답과 최소 수정
 
-- 최초 공개 CI [#43376913727](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43376913727)의 원본 Artifact #14014268057에서 원본 50Hz 사인파 명령 398건, Gazebo 실측 관절 상태 1,153건을 확인했다. joint1·joint4는 실제 움직였으나, 고정 목표 joint2·joint3의 초기 실측 span이 약 **1.3965rad·2.0937rad**로 커서 시작 단계의 물리적 안정성은 승인하지 않았다.
+- 최초 공개 CI 기존 검수 기록의 원본 Artifact #14014268057에서 원본 50Hz 사인파 명령 398건, Gazebo 실측 관절 상태 1,153건을 확인했다. joint1·joint4는 실제 움직였으나, 고정 목표 joint2·joint3의 초기 실측 span이 약 **1.3965rad·2.0937rad**로 커서 시작 단계의 물리적 안정성은 승인하지 않았다.
 - **최소 수정:** wave_hello_node는 실제 `/joint_states`를 먼저 기다린다. 처음에 `(0,-0.5,0.8,0)`rad 목표로 `time_from_start=3s`의 한 개 trajectory를 보낸 뒤, 관절 네 개의 실측 오차가 각각 0.15rad 안에 들어올 때 원래의 50Hz 파형을 시작한다. 6초 안에 이 조건을 충족하지 못하면 사인파 명령을 시작하지 않는다. 사인파 자체의 각주파수·진폭은 변경하지 않았다.
 - 후속 공개 CI는 초기 3초 ramp 한 건, 그 뒤의 실제 사인파 명령, Gazebo 실측 joint2/3 과도응답 범위, joint1/4 실측 움직임 및 중복 Goal이 없는지를 확인한다. 결과가 실패하면 기준을 완화하지 말고 실제 첫 실패 경계를 기록한다.
 - 실물 로봇의 토크·가속도·온도 안전은 여전히 NOT_RUN이며, Ch10 HOLD 유지.
@@ -100,3 +104,11 @@ ros2 run rqt_plot rqt_plot
 
 ## 출판사 3교 정오표 — R16
 **필수 정오표(원고 168–170쪽):** 코드의 ω는 각주파수(rad/s), 실제 발행 목표 주기는 0.02초(50 Hz)이고 0.01초가 아니다. 현재 wave_hello_node.py는 wall time.time()으로 위상을 계산하지 않고 ROS clock을 사용하며 joint4 위상차 -0.5는 구현에 없다. 원고의 축약 코드로 덮어쓰지 않고 기존 3초 시작 램프와 실제 관절 피드백 오차 0.15rad 이내, 명령 subscriber 매칭 후 파형 시작 계약을 보존한다. 신선한 피드백이 없는 동안에는 초기 시작을 보류하며, 6초는 ROS 시간 기준 램프 이후 자세 오차 판정 경계이지 전체 실행 wall-clock timeout이 아니다. 실제 파형 모드의 지속적 안전 watchdog은 입증되지 않았다. `use_sim_time:=true`를 명시하고 기존 simple_controller를 종료한 뒤 실행한다. rqt_plot 인덱스는 실제 name 배열로 확인하며 사인파 추종·부드러움·물리 안전은 관측 없이 보장하지 않는다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_5_5_GUIDE_KO.md) · [다음 장](../../Ch06/README.md) · [장 목차](../README.md)

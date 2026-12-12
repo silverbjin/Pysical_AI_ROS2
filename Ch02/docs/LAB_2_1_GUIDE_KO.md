@@ -1,5 +1,9 @@
 # LAB 2.1 — 첫 클래스 기반 ROS 2 노드 실습
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 학습 목표
 `rclpy.node.Node` 상속, 상태 변수, `create_timer(1.0, callback)`, `spin()`, `destroy_node()`를 연결한다. **로그 출력**과 **토픽 발행**은 다르다는 점을 구분한다.
 
@@ -9,8 +13,8 @@
 Ubuntu 24.04 + ROS 2 Jazzy(또는 대응되는 배포판). 저장소 clone 후 다음 워크스페이스가 기준이다. 원고의 `~/ros2_ws`는 예시이며 이 저장소에는 **`Ch02/ros2_ws`**가 있다.
 
 ```bash
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git
-cd Pysical_AI_ROS2/Ch02/ros2_ws
+git clone --branch main --single-branch https://github.com/silverbjin/physical_ai_ros2.git
+cd physical_ai_ros2/Ch02/ros2_ws
 source /opt/ros/jazzy/setup.bash
 ros2 --help >/dev/null
 colcon build --symlink-install
@@ -31,7 +35,7 @@ ros2 run my_robot_system joint_sensor
 **실습 B — 노드 그래프 관찰** (실습 A 실행 중 다른 터미널)
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/Pysical_AI_ROS2/Ch02/ros2_ws/install/setup.bash
+source ~/physical_ai_ros2/Ch02/ros2_ws/install/setup.bash
 ros2 node list
 ros2 node info /joint_sensor
 ```
@@ -58,3 +62,7 @@ ros2 node info /joint_sensor
 ## R14 원고 대조 보충 (기존 검수 범위 유지)
 
 노드는 그래프의 논리적 실행 단위이며 프로세스와 1:1이 아니다. 노드 분리 자체는 장애 격리/물리 안전을 보증하지 않는다. 현재 timer_period=1.0, 로그 전용, battery 포화 0, 종료 시 rclpy.ok() 조건. 기존 두 패키지를 새로 생성하지 않는다. SingleThreadedExecutor에서 콜백이 직렬 처리된다는 뜻이며 DDS 스레드까지 하나라는 뜻은 아니다.
+
+## 다음 학습
+
+[다음 실습](LAB_2_2_GUIDE_KO.md) · [장 목차](../README.md)

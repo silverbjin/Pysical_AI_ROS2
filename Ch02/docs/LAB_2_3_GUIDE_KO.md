@@ -1,5 +1,9 @@
 # LAB 2.3 — Topic 통신: 속도 발행과 위치 구독
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 학습 목표
 `Twist` 발행 → turtlesim 구독 → `Pose` 발행 → 우리 subscriber 수신의 왕복 **데이터 흐름**을 확인한다. 여기서 토픽 각각은 단방향이며 전체 응용이 순환 구조임을 구분한다.
 
@@ -7,7 +11,7 @@
 Ubuntu 24.04 ROS 2 Jazzy. 실습 기준은 `Ch02/ros2_ws` (원고의 `~/ros2_ws`와 혼동 금지). 2.3 브랜치의 의존성 변경이 적용되어 있어야 한다.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch02/ros2_ws
+cd ~/physical_ai_ros2/Ch02/ros2_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
@@ -16,7 +20,7 @@ ros2 pkg executables my_robot_system
 ```
 
 ## 3개 터미널 실습
-모든 터미널에서 `source /opt/ros/jazzy/setup.bash` → `source ~/Pysical_AI_ROS2/Ch02/ros2_ws/install/setup.bash` 순으로 source.
+모든 터미널에서 `source /opt/ros/jazzy/setup.bash` → `source ~/physical_ai_ros2/Ch02/ros2_ws/install/setup.bash` 순으로 source.
 
 **A**
 ```bash
@@ -58,3 +62,11 @@ rqt_graph
 ## R14 원고 대조 보충 (기존 검수 범위 유지)
 
 실제 0.5초/2Hz, Twist x=2.0 wz=1.0, Pose subscription과 정상 종료 경로. QoS depth10은 KEEP_LAST history 범위이며 지연 상한/안전 보증이 아니다. reliable 재전송·리소스 제한 때문에 publish가 항상 비차단·무손실인 것은 아니다. 가벼운 콜백은 부하를 줄이지 유실을 제거하지 않는다. 단순 토픽 순환은 폐루프 제어 알고리즘이 아니다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_2_2_GUIDE_KO.md) · [다음 실습](LAB_2_4_GUIDE_KO.md) · [장 목차](../README.md)

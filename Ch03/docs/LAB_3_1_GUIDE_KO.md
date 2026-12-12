@@ -1,12 +1,16 @@
 # LAB 3.1 — URDF로 첫 강체와 관절 정의하기
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 학습 목표
 `visual`, `collision`, `inertial`, `link`, `joint`를 비교하고, 좌표계·질량중심·관성 모멘트가 동일한 형상을 다른 목적으로 기술함을 설명한다. 결과물은 **2개 링크/1개 관절**의 `simple_arm.urdf`이다.
 
 ## 준비
-Ubuntu 24.04, ROS 2 Jazzy. 책의 `~/ros2_ws`는 예시 경로이며 실제 저장소는 `~/Pysical_AI_ROS2/Ch03/ros2_ws`이다. 다른 장의 `install/setup.bash`를 중첩 source하지 않는다.
+Ubuntu 24.04, ROS 2 Jazzy. 책의 `~/ros2_ws`는 예시 경로이며 실제 저장소는 `~/physical_ai_ros2/Ch03/ros2_ws`이다. 다른 장의 `install/setup.bash`를 중첩 source하지 않는다.
 ```bash
-cd ~/Pysical_AI_ROS2/Ch03/ros2_ws
+cd ~/physical_ai_ros2/Ch03/ros2_ws
 source /opt/ros/jazzy/setup.bash
 sudo apt update
 sudo apt install -y liburdfdom-tools ros-jazzy-xacro ros-jazzy-robot-state-publisher
@@ -46,3 +50,11 @@ check_urdf src/my_robot_description/urdf/simple_arm.urdf
 
 ## 출판사 3교 정오표 — R15
 원고 74–75쪽의 `simple_arm.urdf`는 2축 완성 모델이 아니라 가동 관절 1개, 링크 2개인 예제이다. 현재 완성본은 base 관성 중심 z=0.025 m, 관성 대각 (0.0135416667, 0.0135416667, 0.025) kg·m²를 사용한다. 원고의 단순 예시 0.1과 구분한다. URDF 파싱은 물리 정확도를 보장하지 않으며 MuJoCo 변환/지원 범위는 별도다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[다음 실습](LAB_3_2_GUIDE_KO.md) · [장 목차](../README.md)

@@ -1,5 +1,9 @@
 # LAB 2.5 — 메시지·서비스·액션 인터페이스 생성하기
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 이 절에서 할 일
 원고 2.5.1~2.5.6에 따라 `HardwareStatus.msg`와 `ComputeRectangleArea.srv`를 분석하고 `hw_status_publisher`를 실행한다. **GitHub Ch02 소스에는 2.6의 `CountUntil.action`까지 미리 포함**되어 있으므로 action 파일과 의존성도 함께 빌드한다.
 
@@ -7,7 +11,7 @@
 Ubuntu 24.04 + ROS 2 Jazzy; 기존 clone에 있는 `Ch02/ros2_ws`를 사용한다. `ros2 pkg create`와 `mkdir msg srv action`으로 **이미 있는 디렉터리를 중복 생성하지 않는다**.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch02/ros2_ws
+cd ~/physical_ai_ros2/Ch02/ros2_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon list
@@ -61,3 +65,7 @@ ros2 topic echo /hardware_status
 
 ## PASS 및 산출물
 세 타입 `interface show`, Python 객체 3개 생성, 실제 토픽 필드 3개 수신을 기록한다. 실패 케이스를 원인과 함께 제출한다. [리뷰 보고서](SECTION_2_5_REPORT_KO.md).
+
+## 다음 학습
+
+[이전 실습](LAB_2_4_GUIDE_KO.md) · [다음 실습](LAB_2_6_GUIDE_KO.md) · [장 목차](../README.md)

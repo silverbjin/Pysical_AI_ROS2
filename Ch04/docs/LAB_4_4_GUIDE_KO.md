@@ -1,4 +1,8 @@
-# 4.4절 실습 가이드: TF 리스너로 움직이는 프레임 추적
+# LAB 4.4 — TF 리스너로 움직이는 프레임 추적
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 **목표:** 4.3절의 `turtle_frame` 위치를 `world` 기준으로 1초마다 읽고 평면 거리 2m를 검증한다. **현재 코드에는 `police_bot`이라는 프레임이 없음**을 먼저 확인한다.
 
@@ -6,7 +10,7 @@
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch04/ros2_ws
+cd ~/physical_ai_ros2/Ch04/ros2_ws
 colcon build --packages-select my_robot_tf --symlink-install
 source install/setup.bash
 ros2 pkg executables my_robot_tf
@@ -85,4 +89,8 @@ ros2 run tf2_ros tf2_echo police_bot turtle_frame
 
 원본 Python 두 파일은 ROS Jazzy의 Ctrl+C 처리 후 `rclpy.shutdown()` 중복 호출을 피하도록 `if rclpy.ok()`를 사용한다. 원운동/타이머/프레임/거리 계산은 변경하지 않았다.
 
-공개 워크플로: .github/workflows/book-ch04-43-44-dynamic-tf.yml. 기대 성공 마커: CH04_44_ORIGINAL_TF_LISTENER_REAL_LOOKUP_DISTANCE_PASS, CH04_43_44_ACTUAL_ROS_DYNAMIC_TF_LISTENER_CLEAN_EXIT_SCOPED_PASS. 독립 원본 로그/receipt를 확인하기 전까지 PASS로 표시하지 않는다. RViz GUI는 현장 WSL2 별도; Ch10 HOLD.
+공개 워크플로: 기존 자동검수. 기대 성공 마커: CH04_44_ORIGINAL_TF_LISTENER_REAL_LOOKUP_DISTANCE_PASS, CH04_43_44_ACTUAL_ROS_DYNAMIC_TF_LISTENER_CLEAN_EXIT_SCOPED_PASS. 독립 원본 로그/receipt를 확인하기 전까지 PASS로 표시하지 않는다. RViz GUI는 현장 WSL2 별도; Ch10 HOLD.
+
+## 다음 학습
+
+[이전 실습](LAB_4_3_GUIDE_KO.md) · [다음 실습](LAB_4_5_GUIDE_KO.md) · [장 목차](../README.md)
