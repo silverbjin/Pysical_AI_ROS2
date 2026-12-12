@@ -16,3 +16,6 @@ G07 원본 ZIP 2,272,024 bytes, SHA256 c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc2
 
 ## W10 R22 — 저자 PC 원본 확인 (2026-12-11)
 저자 제공 PowerShell Get-FileHash 실제 출력에서 Downloads 내 `ch14-g07-evidence.zip`, `CH14_G07_ORIGINAL_SMOKE_EVIDENCE.zip` 각각 2,272,024 bytes 및 기존 SHA256 완전 일치(2/2). `G07_ORIGINAL_RETENTION_PASS`. 저자 로컬 보유 범위의 PASS이며 SentinelX 독립 재해시/별도 장치 백업은 미검증. 원본 23/23 및 11 payload 기존 검수 재사용. 기간제 Actions 원본 만료가 로컬 보유를 없애지는 않음. 독자 영구 취득/공개 배포 권리 HOLD 유지. 이전 HOLD 기록은 역사로 보존. [Receipt](../../docs/reports/book_wsl2_reproducibility/W10_R22_G07_OWNER_RETENTION_RECEIPT.json).
+
+## W10 R26 — 재개 정책 정정 (2026-12-12)
+저자 기존 2개 보관본과 별도 회수 ZIP의 정확한 SHA256, CRC, 내부 23/23 확인 완료. 별도 물리 보관 장치 복사는 권장 사항이며 R26 교정·증거 연결의 중단 조건이 아니다. 기존 저자 보유 권리 자산의 공개 배포 정책 및 고정 GitHub Release 방식은 승인 계승한다. A08 및 배포 승인 이후 R28에서 원본 Release 발행, 실제 독자 URL 접근 및 해시를 확인한다. 승인 전 URL 미발행은 R26의 기술적 차단 사유가 아니다. 실제 계약·제3자 권리 제한이 발견되는 경우에만 구체적 범위를 분리하고 미승인 자산 공개를 금지한다. 현재 Release 없음. 기존 기록의 HOLD 및 검수 한계를 삭제하지 않는다.
