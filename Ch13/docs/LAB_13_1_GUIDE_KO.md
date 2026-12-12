@@ -1,6 +1,6 @@
-# 13.1 단계별 통합 로봇 실습
+# LAB 13.1 — 단계별 통합 로봇 실습
 
-> **W10 독자 범위 정정 (2026-12-11):** 통합 구조는 설계 해설. 기존 ch13_robot_description/ch13_control MuJoCo fixture 및 Gazebo 실패를 분리. 독자 Basic은 START_HERE_13_8_KO.md 우선, 전체 MoveIt 파지 성공을 주장하지 않는다. 원고 인쇄쪽 439–442. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+> 통합 구조와 관절·TF·제어 경계를 학습합니다. MuJoCo fixture 파지와 Gazebo 파지 실패는 별도 결과이며 전체 MoveIt 파지 성공이 아닙니다. [13.8 기본 실습](START_HERE_13_8_KO.md)을 우선합니다.
 
 ## 1. 무엇을 검증하는가
 
@@ -76,7 +76,7 @@ MuJoCo의 success 조건은 실제 cube–양 손가락 접촉, 높이 증가 �
 
 ## 5. Gazebo 실행과 독립 판정 — 파지 결과는 실패 분석 자료
 
-W10 도서 기본 범위에서는 공통 모델·설치·상태·제어 경계와 기존 범위 한정 결과를 학습한다. 아래 Gazebo 물리 파지의 기존 FAIL을 보존하며, 새로운 Gazebo 파지 성공을 필수 실습의 조건으로 요구하지 않는다. 통합 이동·관측 필수 경로는 [13.8 Basic 시작 안내](START_HERE_13_8_KO.md)를 따른다.
+도서 기본 범위에서는 공통 모델·설치·상태·제어 경계와 기존 범위 한정 결과를 학습한다. 아래 Gazebo 물리 파지의 기존 FAIL을 보존하며, 새로운 Gazebo 파지 성공을 필수 실습의 조건으로 요구하지 않는다. 통합 이동·관측 필수 경로는 [13.8 Basic 시작 안내](START_HERE_13_8_KO.md)를 따른다.
 
 앞 실행을 완전히 종료한 뒤 새 domain/partition을 사용한다.
 
@@ -143,3 +143,7 @@ python Ch13/scripts/verify_all.py
 - 관절이 움직이지 않음: enabled, 그룹 소유권, 시각·이름 및 command 진단을 확인한다.
 - 이전 branch 산출물 혼입: build13_1/install13_1/log13_1만 사용한다. 다른 작업 디렉터리를 임의로 삭제하지 않는다.
 - 종료 문제: 검증기는 자기 launch process group만 정리한다. 사용자 프로세스를 광역 종료하지 않는다.
+
+## 다음 학습
+
+[다음 실습](LAB_13_2_GUIDE_KO.md) · [13장 목차](../README.md)

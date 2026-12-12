@@ -1,4 +1,4 @@
-# 13.3 시스템 아키텍처 실습
+# LAB 13.3 — 시스템 아키텍처 실습
 
 13.2 모델 위에서 실제 ROS 2 lifecycle 서비스, 액션과 message_filters를 실행한다.
 이 절의 목표는 제어·인지·임무 통신을 분리하고 실패 상황을 재현하는 것이다.
@@ -87,7 +87,7 @@ STAND는 2초 보간으로 기립 목표에 접근하고 HOLD는 요청 당시 �
 `dry_run=false`는 거부하며 동시에 한 목표만 허용한다. 경로 계획이 없어 거리
 피드백은 NaN(알 수 없음)을 사용한다.
 
-## 5. 실제 엔진 기반 자동 검증
+## 5. 실제 엔진 기반 기능 확인
 
 아래 실행기는 자신이 시작한 엔진과 런타임만 종료한다. 기존 터미널 A/B는 먼저
 Ctrl+C로 종료한다. 실행기에는 별도의 ROS_DOMAIN_ID와 Gazebo partition을 사용한다.
@@ -143,3 +143,7 @@ python -m pytest -q Ch13/tests
 - ApproximateTimeSynchronizer는 가까운 시각끼리 묶는다. 보간된 정확한 촬영 시점
   위치·TF 보정·깊이 추정은 제공하지 않는다.
 - YOLO, SLAM, MoveIt 2, PPO 보행, Behavior Tree, 물리 파지는 이 절에 구현하지 않았다.
+
+## 다음 학습
+
+[이전 실습](LAB_13_2_GUIDE_KO.md) · [다음 실습](LAB_13_4_GUIDE_KO.md) · [13장 목차](../README.md)

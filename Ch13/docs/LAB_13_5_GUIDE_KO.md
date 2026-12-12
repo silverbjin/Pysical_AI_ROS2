@@ -1,6 +1,6 @@
-# 13.5 저속 crawl·navigation 검증 실습
+# LAB 13.5 — 저속 crawl·navigation 검증 실습
 
-> **W10 독자 범위 정정 (2026-12-11):** 범용 Nav2 설명과 실제 reuse gateway TwistStamped·fail-stop·정착 검증 구분. G1/G2 실패 실험은 역사 자료. 독자는 LAB_13_5_REUSE_GUIDE_KO.md 및 START_HERE_13_8_KO.md 우선. R5 및 Basic 범위를 확대하지 않는다. 원고 인쇄쪽 457–461. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
+> 기존 저속 crawl·G1/G2 실패 분석 실습입니다. 독자의 기본 이동·관측은 [공개 플랫폼 준비](LAB_13_5_REUSE_GUIDE_KO.md)와 [13.8 Basic](START_HERE_13_8_KO.md)을 우선합니다. 기존 전체 G2 및 Nav2 종단 인수 미완료를 보존합니다.
 
 현재 문서는 Task8 검증 단계의 실습 가이드다. **G2 전체와 Nav2 종단 인수는 아직 미완료**다.
 하중 전환 부분 재설계는 [설계·검증 기록](SECTION_13_5_LOAD_TRANSFER_REDESIGN_KO.md)을 따른다.
@@ -144,7 +144,7 @@ cutoff는 유지한다. 감지된 receiver의 RESET/다음 활성화는 재시�
 
 PPO 적재 보행·MoveIt·물리 파지·문턱 통과·실제 로봇 검증은 이 후보의 성공 범위에 포함하지 않는다.
 
-## 2026-10-26 재개 시 주의: MuJoCo native 참조 분석
+## 심화 — MuJoCo native 참조 분석
 
 사용자는 MuJoCo 보간 controller를 채택하지 않고 native 유지·원인 분석만 선택했다.
 현재G1 61422188은 실제 팔 속도 기준 초과로FAIL이며 그 결과로G2를 열지 않는다.
@@ -153,10 +153,10 @@ PPO 적재 보행·MoveIt·물리 파지·문턱 통과·실제 로봇 검증은
 오프라인 분석의 수치 통과를 엔진 인수 성공으로 사용하지 않는다. 새 런타임/물리 설정이나
 전용 controller를 이 가이드에서 기본값처럼 실행하는 절차는 추가하지 않았다.
 
-## 2026-11-01 접촉 전환 부품 검증의 상태
+## 접촉 전환 부품 검증의 한계
 
 명시적 Gazebo G2의 수치 자식은 bounded_terminal_force 목적식을 사용한다. /2mm/s·10mm·6초·2N미만100ms·토크·28격자/원본안전기준은유지한다. 기존rate_1_per_s는수치비교경로이며기본실행/ MuJoCo정책을변경하지않았다. 실제G1 a71d1e8a PASS와C1 76b1aac2 하중마감FAIL을보존하며, 새목적식의실제인수성공은아직없다. 결과의numeric_worker_normal_close/job_contract와실제발들기/전체G2를각각확인한다. 상세원인과수치·실측구분은SECTION_13_5_LOAD_TRANSFER_REDESIGN_KO.md를참조한다.
-## 2026-11-01 실행 경로·실패 증거 확인 보충
+## 실행 경로와 실패 판독
 
 명시적 Gazebo `relay100` 검증 프로필은 원래50Hz steady 모델 타이머를 직접 단일 실행하고, 원래 TimeSource·센서는 별도 serial Events 수신기로 처리한다. native 기본값과 MuJoCo 경로·물리·참조·제어 기한은 유지한다. 모델 콜백이 이미 같은 MutuallyExclusive 그룹이면 작업자 수를 늘려도 병렬 계산이 생기지 않는다. 실제 검증에서는 `control_clock_ingress_owner.json`과 의존성 SHA·PID/TID·단일 시계 구독을 함께 확인한다. 합성 CPU 비교가 물리 인수를 대신하지 않는다.
 
@@ -205,3 +205,7 @@ flowchart LR
 수치 자식이24.46ms에 계산을 끝내도,50Hz 부모가 다음 평가에서 JSON을 읽으면40ms 수집 기한을 넘을 수 있다. Gazebo G2의 명시적event_receiver는 응답을 독립적으로 완전히 파싱하고 최초 수신 시각을 보관한다. 모델은 이를 나중에 소비하되 제출→완전 수신40ms와 소비 wall200ms를 검사하고, gait에서 원래 입력의 ROS/wall age·세대·발·참조·현재 기하를 모두 다시 확인한다. 새 수신자는 모터 명령을 발행하지 않는다. 종료 때는 수신자를 먼저join한 뒤 STOP/ACK와 미처리 stream을 기존 소유자가 정리한다. 기본model_poll/MuJoCo/G1의 동작은 그대로다.
 
 재현 시험은 `test_numeric_receipts.py`다. 실제 자식의40ms 수신/45ms 소비, 늦은 수신·오래된 소비 거부, 부분 프레임,1slot,EOF,중단과join을 구분한다. 이 시험의 통과만으로 실제C1/전체G2 성공을 선언하지 않는다. 해당 원본 실패와 현재 상태는 `SECTION_13_5_LOAD_TRANSFER_REDESIGN_KO.md` 및 `SECTION_13_5_STATUS_KO.md`에서 확인한다.
+
+## 다음 학습
+
+[이전 실습](LAB_13_4_GUIDE_KO.md) · [공개 플랫폼 준비](LAB_13_5_REUSE_GUIDE_KO.md) · [13장 목차](../README.md)

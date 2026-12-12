@@ -1,4 +1,4 @@
-# 13.2 통합 로봇 모델링 실습 가이드
+# LAB 13.2 — 통합 로봇 모델링 실습 가이드
 
 이 실습은 `Ch13`만으로 4족 본체, 6DoF 팔, 2지 그리퍼를 하나의 TF 트리와 하나의 `ros2_control` 시스템으로 구성한다. 가동 관절은 다리 12개, 팔 6개, 그리퍼 2개로 총 20개다. Gazebo Harmonic과 MuJoCo에서 같은 관절 이름과 위치 명령 소유권을 검증한다.
 
@@ -14,7 +14,7 @@ GUI를 사용할 때는 WSLg 또는 Linux 데스크톱이 필요하다. 아래 �
 
 ## 2. 기본 의존성 및 빌드
 
-**R25 버전 계약:** 통합 제어기 파생본은 `joint_trajectory_controller=4.42.1`, `realtime_tools=3.13.0`을 정확히 요구한다. 설치된 두 패키지의 `package.xml` 버전을 먼저 확인한다. BookQA의 4.43.1/3.14.1 조합은 공식 MuJoCo 플러그인과 카메라 빌드가 성공했지만 통합 제어기 CMake에서 중단됐다. `EXACT` 삭제, 기존 배포판 다운그레이드, 구버전 realtime_tools와 새 controller_manager 혼합을 하지 않는다. 호환된 기존 저자 WSL2의 새 격리 빌드에서는 공식 플러그인 6개와 통합 패키지 6개(`integrated_robot_interfaces`, `integrated_robot_vision`, `integrated_robot_description`, `integrated_robot_runtime`, `integrated_robot_camera`, `integrated_robot_controller`)가 통과했다. 이는 13.2~13.4 레거시 경로이며 신규 Nav2/Basic 전체 설치가 아니다. BookQA 신규 버전 지원은 별도 검수 전 HOLD이다.
+**버전 계약:** 통합 제어기 파생본은 정확한 JTC/realtime_tools 조합 `4.42.1/3.13.0` 또는 `4.43.1/3.14.1`만 지원합니다. 설치된 두 패키지의 `package.xml` 버전을 먼저 확인한다. 이전 4.43.1/3.14.1 빌드는 통합 제어기 CMake에서 중단되었으나, 이후 정확한 새 프로파일을 추가해 여섯 패키지 빌드와 취소 테스트, 두 엔진의 관절 제어를 제한적으로 검수했습니다. 초기 실패는 보존합니다. `EXACT` 삭제, 기존 배포판 다운그레이드, 구버전 realtime_tools와 새 controller_manager 혼합을 하지 않는다. 호환된 기존 저자 WSL2의 새 격리 빌드에서는 공식 플러그인 6개와 통합 패키지 6개(`integrated_robot_interfaces`, `integrated_robot_vision`, `integrated_robot_description`, `integrated_robot_runtime`, `integrated_robot_camera`, `integrated_robot_controller`)가 통과했다. 이는 13.2~13.4 레거시 경로이며 신규 Nav2/Basic 전체 설치가 아니다. 두 프로파일 이외 조합은 빌드하지 않습니다. 새 독자 환경 전체 설치, 전체 비전·Nav2·Basic의 동일성은 별도 확인합니다.
 
 
 ```bash
@@ -144,6 +144,10 @@ colcon test-result --verbose
 
 미구현 항목은 MoveIt 2 설정/SRDF/self-collision matrix, 실제 카메라·LiDAR 센서 플러그인 데이터, 물체 파지 접촉, 보행 정책, PPO 재학습과 탑재 하중 안정성 검증이다. 특히 이 절의 정지 자세 성공을 보행·파지 성공으로 해석하면 안 된다.
 
-## R25 현재 소스 실제 재검수 (2026-12-11)
+## 실제 관절 제어 결과와 준비 상태
 
-고정 source 9b5c13c7ca582a973f2f04e766d5b129f6a5e056의 호환 버전 저자 WSL2 신규 격리 설치 결과. 첫 실행은 controller 준비 경합으로 두 엔진 모두 FAIL(3/4 활성, R01 보존). R02는 기존 ListControllers 응답에서 네 controller가 모두 active가 될 때까지 최대 60초 확인한 후 기존 검수기를 변경 없이 실행했다. MuJoCo 20개 관절·4개 active·arm_joint_2 Δ0.084879rad; Gazebo 20개·4개 active·Δ0.076825rad, 기존 ≥0.04rad 기준 충족. 두 probe/launch RC0, 잔류 graph 및 프로세스 없음, 강제 회수 없음. 새 명령 발행 없이 준비 상태만 확인하며 제한 시간이 지나면 동작을 시작하지 않는다. 실제 화면/실물/보행/파지와 BookQA 최신 버전 빌드 성공을 의미하지 않는다. [R25 Receipt](../../docs/reports/book_wsl2_reproducibility/W10_R25_CH13_BOOKQA_AND_OWNER_CURRENT_SMOKE_RECEIPT.json).
+기존 호환 프로파일 WSL2 격리 설치 결과: 첫 실행은 controller 준비 경합으로 두 엔진 모두 FAIL(3/4 활성, R01 보존). R02는 기존 ListControllers 응답에서 네 controller가 모두 active가 될 때까지 최대 60초 확인한 후 기존 검수기를 변경 없이 실행했다. MuJoCo 20개 관절·4개 active·arm_joint_2 Δ0.084879rad; Gazebo 20개·4개 active·Δ0.076825rad, 기존 ≥0.04rad 기준 충족. 두 probe/launch RC0, 잔류 graph 및 프로세스 없음, 강제 회수 없음. 새 명령 발행 없이 준비 상태만 확인하며 제한 시간이 지나면 동작을 시작하지 않는다. 실제 화면/실물/보행/파지 성공을 의미하지 않습니다. 별도 새 프로파일 검수에서는 MuJoCo/Gazebo 각 20개 관절·4개 active 및 arm joint 변화량 각각 약 0.08653/0.07640rad를 확인했습니다.
+
+## 다음 학습
+
+[이전 실습](LAB_13_1_GUIDE_KO.md) · [다음 실습](LAB_13_3_GUIDE_KO.md) · [13장 목차](../README.md)
