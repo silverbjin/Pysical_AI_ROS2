@@ -1,4 +1,8 @@
-# Ch09 §9.8 — ROS 2 시뮬레이션 시각과 관절 TF의 실제 검수
+# LAB 9.8 — ROS 2 시뮬레이션 시각과 관절 TF의 실제 검수
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > **W10 독자 범위 정정 (2026-12-11):** 현재 9.5 기본 launch use_sim_time=True. base_footprint 및 실제 관절 이름·축을 확인한다. R20 12관절/4 foot TF 증거만 인정, 외란·동적 미끄럼 미검수. 원고 인쇄쪽 315–318. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
 
@@ -31,7 +35,7 @@ CH09_98_SHUTDOWN=SIGTERM_CLEAN
 
 ## 이미 보존된 실제 물리 검수
 
-Ch09 §9.6 기립 자세는 공개 CI https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43244795784 에서 최대 roll/pitch 약 0.463°로 PASS했다. §9.7 단일 다리 사인파는 공개 CI https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43187047823 에서 1,376 명령과 13,080 관절 상태, 약 0.723rad 관절 변화로 관찰했다.
+Ch09 §9.6 기립 자세는 공개 CI 기존 검수 기록 에서 최대 roll/pitch 약 0.463°로 PASS했다. §9.7 단일 다리 사인파는 공개 CI 기존 검수 기록 에서 1,376 명령과 13,080 관절 상태, 약 0.723rad 관절 변화로 관찰했다.
 
 **제외:** 이 TF 검수에서 실제 Gazebo 기립, 단일 다리 사인파, 실제 발 접촉력, 장시간 균형, GUI 및 하드웨어는 NOT_RUN. Ch10 Issue #123은 HOLD 유지.
 
@@ -52,7 +56,7 @@ Ch09 §9.6 기립 자세는 공개 CI https://github.com/silverbjin/Pysical_AI_R
 ```bash
 # 기존 Ch07/Ch08/Ch10/Ch11 설치물을 source하지 않은 새로운 터미널
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
@@ -153,4 +157,12 @@ ros2 run my_quadruped_bot stand_up
 
 연습 환경에서 실제 Gazebo 물리·ROS 연결을 실행하지 못했다면 모든 런타임 지표를 **NOT_RUN**으로 남긴다. 섣부른 수치 추정이나 과거 장의 증거 재사용은 금지한다.
 
-[리뷰 보고서](SECTION_9_8_REPORT_KO.md) · [Ch09 소스](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch09) · [Ch12 문서 기준](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch12/docs)
+[리뷰 보고서](SECTION_9_8_REPORT_KO.md) · [Ch09 소스](..) · [Ch12 문서 기준](../../Ch12/docs)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_9_7_GUIDE_KO.md) · [다음 장](../../Ch10/README.md) · [장 목차](../README.md)

@@ -1,4 +1,8 @@
-# 9.4절 실습 가이드 — Gazebo Harmonic 플러그인과 ROS–Gz 브리지
+# LAB 9.4 — Gazebo Harmonic 플러그인과 ROS–Gz 브리지
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 첨부 원고 「9.4 Gazebo Harmonic 환경 설정 및 플러그인 연동」의 학습 목적을 유지하면서 **현행 Ch09 소스의 실제 명칭·경로**를 적용했다. 환경: Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic / Python 3.12 기준. 아래 명령은 검증 절차이며 이 세션에서 실제 실행되었다는 뜻이 아니다.
 
@@ -11,7 +15,7 @@
 ```bash
 # 새 터미널: 다른 장의 install/setup.bash는 source하지 않음
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
@@ -85,4 +89,12 @@ ros2 param get /robot_state_publisher use_sim_time
 
 오류를 만나면 재현 명령과 `ros2 pkg prefix my_quadruped_bot` 출력, `ros2 topic list` 결과, 사용 중인 ROS/Gazebo 버전을 함께 남긴다. 다른 장의 동명 패키지 overlay를 먼저 배제한다. 필요한 코드를 검토한 다음 실제 환경에서 다시 검증할 때까지 **실행 완료로 판정하지 않는다.**
 
-관련: [코드 리뷰](SECTION_9_4_REPORT_KO.md) · [Ch09 소스](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch09) · [Ch12 교육 문서 형식](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch12/docs).
+관련: [코드 리뷰](SECTION_9_4_REPORT_KO.md) · [Ch09 소스](..) · [Ch12 교육 문서 형식](../../Ch12/docs).
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_9_3_GUIDE_KO.md) · [다음 실습](LAB_9_5_GUIDE_KO.md) · [장 목차](../README.md)

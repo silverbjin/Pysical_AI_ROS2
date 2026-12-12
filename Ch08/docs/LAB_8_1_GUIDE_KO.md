@@ -1,5 +1,9 @@
 # LAB 8.1 — 강화학습과 고전적 제어의 역할 비교
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 **목적:** 관측→행동→보상 사이클의 입·출력 계약을 관찰하고, 왜 8.2~8.8에서 MuJoCo와 PPO를 연결하는지 설명한다. 이 절은 이론 중심이며 별도 `8.1.py` 실행 파일이 없다.
 
 ## 사전 준비
@@ -7,7 +11,7 @@
 - 8.2~8.3의 실습을 위해 다음 설치는 선택적으로 선행한다. ROS 2는 **이 절에서 필요하지 않다**.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws  # 실제 clone 위치에 맞게 조정
+cd ~/physical_ai_ros2/Ch08/ros2_ws  # 실제 clone 위치에 맞게 조정
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip
@@ -31,7 +35,7 @@ python -c "import mujoco, gymnasium, stable_baselines3; print(mujoco.__version__
 **따라하기 — 헤드리스 한 스텝 관찰:** 8.3 설치 뒤 저장소의 현재 3자유도 모델을 사용한다.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 source .venv/bin/activate
 python - <<'PY'
 from my_robot_env import MuJoCoArmEnv
@@ -59,3 +63,11 @@ PY
 - 완료 기준: 5개 반환값을 이름과 의미로 해설, 관측 차원 확인, 실행 로그 1개 저장. 시뮬레이션이 실행되지 않았다면 '미검증'으로 기재한다.
 
 [정적 리뷰](SECTION_8_1_REPORT_KO.md)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[다음 실습](LAB_8_2_GUIDE_KO.md) · [장 목차](../README.md)

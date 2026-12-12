@@ -1,4 +1,8 @@
-# 9.1절 실습 가이드 — 4족 로봇 12자유도와 링크 구조
+# LAB 9.1 — 4족 로봇 12자유도와 링크 구조
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 대상: ROS 2 Jazzy / Gazebo Harmonic / Ubuntu 24.04(WSL2 포함). Ch09 독립 워크스페이스를 사용한다. 이 문서는 실제 코드에 맞춘 점검 절차이며, 정상 실행은 아직 실측하지 않았다.
 
@@ -21,7 +25,7 @@ base_footprint (고정 루트)
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
@@ -73,3 +77,11 @@ PY
 | TF 루트 | `ros2 run tf2_tools view_frames` (구동 시) | 루트는 `base_footprint` |
 
 **다음 절:** [9.2 Xacro 재사용](LAB_9_2_GUIDE_KO.md). 오류를 확인하면 [9.1 리뷰](SECTION_9_1_REPORT_KO.md)에 제시한 수정 후보와 비교한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[다음 실습](LAB_9_2_GUIDE_KO.md) · [장 목차](../README.md)

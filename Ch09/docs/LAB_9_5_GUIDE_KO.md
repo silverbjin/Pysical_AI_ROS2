@@ -1,4 +1,8 @@
-# 9.5절 실습 가이드 — 시뮬레이션 론치·스폰·TF 검증
+# LAB 9.5 — 시뮬레이션 론치·스폰·TF 검증
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 이 문서는 첨부 원고의 학습 단계와 실제 저장소 코드를 맞춘 **재현 가이드**다. 권장: ROS 2 Jazzy, Gazebo Harmonic, Ubuntu 24.04/WSL2. 실행 예시는 현재 세션에서 물리 시뮬레이터로 성공 검증된 명령이 아니다.
 
@@ -11,7 +15,7 @@ Gazebo → Xacro/robot_state_publisher → create 스폰 → ros_gz_bridge의 �
 ```bash
 # 기존 Ch07/Ch08/Ch10/Ch11 설치물을 source하지 않은 새로운 터미널
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
@@ -86,4 +90,12 @@ ros2 pkg executables my_quadruped_bot
 
 연습 환경에서 실제 Gazebo 물리·ROS 연결을 실행하지 못했다면 모든 런타임 지표를 **NOT_RUN**으로 남긴다. 섣부른 수치 추정이나 과거 장의 증거 재사용은 금지한다.
 
-[리뷰 보고서](SECTION_9_5_REPORT_KO.md) · [Ch09 소스](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch09) · [Ch12 문서 기준](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch12/docs)
+[리뷰 보고서](SECTION_9_5_REPORT_KO.md) · [Ch09 소스](..) · [Ch12 문서 기준](../../Ch12/docs)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_9_4_GUIDE_KO.md) · [다음 실습](LAB_9_6_GUIDE_KO.md) · [장 목차](../README.md)

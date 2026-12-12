@@ -1,4 +1,8 @@
-# Ch07 §7.5 — 픽셀·Depth·CameraInfo·TF를 이용한 3D 좌표 변환
+# LAB 7.5 — 픽셀·Depth·CameraInfo·TF를 이용한 3D 좌표 변환
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > ROS 2 Jazzy / Ubuntu 24.04. 시뮬레이션 전용 MVP. Ch07 §7.2 실제 Gazebo RGB-D 센서는 OGRE2 SIGABRT로 Issue #127 **BLOCKED** 상태이며, 이번 절은 **합성 depth 및 CameraInfo** 입력만 시험한다.
 
@@ -22,7 +26,7 @@
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 sudo apt-get install -y ros-jazzy-tf2-ros
 colcon build --symlink-install --packages-select vision_basics
 source install/setup.bash
@@ -44,7 +48,7 @@ ros2 run tf2_ros static_transform_publisher \
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 source install/setup.bash
 ros2 run vision_basics coord_transformer
 ~~~
@@ -55,8 +59,8 @@ ros2 run vision_basics coord_transformer
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws && source install/setup.bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2/Ch07/ros2_ws && source install/setup.bash
+cd ~/physical_ai_ros2
 CH07_75_RECEIPT="$PWD/ch07_75_receipt.json" \
 python3 ci/ch07_75_depth_projection_probe.py
 echo "exit=$?"
@@ -88,7 +92,7 @@ CH07_75_ACTUAL_ROS_SYNTHETIC_DEPTH_CAMERAINFO_TF_SCOPED_PASS
 
 ## CI·증거·판정
 
-공개 workflow: .github/workflows/book-ch07-75-depth-tf.yml
+공개 workflow: 기존 자동검수
 검수기: ci/ch07_75_once.sh, ci/ch07_75_depth_projection_probe.py
 
 기존 GHCR digest sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f를 그대로 사용하고 tf2_ros만 필요시 임시 설치한다. 실제 공개 Actions 원본 로그와 JSON 영수증, 소스 SHA, Artifact가 있어야 **Ch07 §7.5 synthetic ROS backprojection scoped PASS**를 선언할 수 있다.
@@ -98,3 +102,11 @@ Ch07 §7.2 RGB-D 렌더링 BLOCKED #127, Ch11 SaveMap Service FAIL #130, Ch10 HO
 ## R12 원고 대조 (226~232쪽)
 
 원고의 `my_robot_vision`, Point 입력/출력, `/robot/target_position`, 깊이 누락 시 0.5m 고정값 및 latest TF를 그대로 적용하지 않는다. 실제 `vision_basics coord_transformer`는 `/camera/target_pixel` PointStamped, validity Bool, 깊이·CameraInfo를 검사하고 `/camera/target_3d_base` PointStamped를 발행한다. 실제 기본 최대 age 0.8초, 입력 간 stamp 허용차 0.08초, optical frame 일치, 0.15~6.0m 유효 깊이, 양수 유한 fx/fy, 원본 픽셀 시각 TF 조회(0.03초 timeout), 유한 출력 및 stamp 중복 방지 조건이다. RGB-D 센서가 제공하는 광학축 Z와 카메라로부터의 유클리드 거리를 구분한다. 원고의 예시 2mm 오차나 물체 파지 가능성은 실측 보장이 아니다. Gazebo world/model origin과 base_link의 관측 표면점을 동일 좌표·동일 물리점으로 바꾸어 비교해야 한다. 기존 합성 32FC1/16UC1·invalid test와 별도 G02 실제 센서 관측은 범위를 분리한다. validity Bool에는 Header가 없으므로 이 계약을 일반적인 안전 인증으로 확대하지 않는다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_7_4_GUIDE_KO.md) · [다음 실습](LAB_7_6_GUIDE_KO.md) · [장 목차](../README.md)

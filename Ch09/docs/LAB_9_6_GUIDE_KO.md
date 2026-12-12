@@ -1,4 +1,8 @@
-# 9.6절 실습 가이드 — 기립 노드와 P·I·D 위치 제어 튜닝
+# LAB 9.6 — 기립 노드와 P·I·D 위치 제어 튜닝
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > **W10 독자 범위 정정 (2026-12-11):** 실제 hip=0, thigh=-.6, calf=+1.2rad, 10Hz. 최초 12관절 실측 후 6초 smoothstep. hip P/D/I=20/1/.1, thigh·calf=70/2/.1. 본문 PD/부호/100Hz 설명 정정. 원고 인쇄쪽 305–310. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
 
@@ -13,7 +17,7 @@
 ```bash
 # 기존 Ch07/Ch08/Ch10/Ch11 설치물을 source하지 않은 새로운 터미널
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
@@ -87,4 +91,12 @@ ros2 topic echo /model/my_quadruped/joint/fr_thigh_joint/cmd_pos --once
 
 연습 환경에서 실제 Gazebo 물리·ROS 연결을 실행하지 못했다면 모든 런타임 지표를 **NOT_RUN**으로 남긴다. 섣부른 수치 추정이나 과거 장의 증거 재사용은 금지한다.
 
-[리뷰 보고서](SECTION_9_6_REPORT_KO.md) · [Ch09 소스](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch09) · [Ch12 문서 기준](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch12/docs)
+[리뷰 보고서](SECTION_9_6_REPORT_KO.md) · [Ch09 소스](..) · [Ch12 문서 기준](../../Ch12/docs)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_9_5_GUIDE_KO.md) · [다음 실습](LAB_9_7_GUIDE_KO.md) · [장 목차](../README.md)

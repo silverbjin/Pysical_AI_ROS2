@@ -1,19 +1,41 @@
-# 7장: 로봇 비전과 인식 기반 조작
+# 7장. 물체 인식 및 조작
 
-『Physical AI 실무 가이드』 7장의 절별 실습 안내입니다. 각 가이드의 준비 환경, 실행 순서, 예상 결과와 검증 한계를 확인하세요.
+RGB-D, OpenCV, CameraInfo와 TF, 그리퍼 및 인식 기반 계획의 연결을 학습합니다.
 
-[도서 소개와 전체 목차](../README.md)
+[전체 목차](../README.md)
 
-| 절 | 실습 가이드 |
-|---|---|
-| 7.1 | [LAB_7_1_GUIDE_KO — 7.1절 로봇 비전의 개요와 실무 적용 분야](docs/LAB_7_1_GUIDE_KO.md) |
-| 7.2 | [LAB_7_2_GUIDE_KO — 7.2절 Gazebo Harmonic 카메라 센서 설정 및 데이터 수신](docs/LAB_7_2_GUIDE_KO.md) |
-| 7.3 | [LAB_7_3_GUIDE_KO — 7.3절 cv_bridge를 활용한 ROS 2와 OpenCV 통합](docs/LAB_7_3_GUIDE_KO.md) |
-| 7.4 | [LAB_7_4_GUIDE_KO — 7.4절 OpenCV 기반 물체 인식 알고리즘 구현](docs/LAB_7_4_GUIDE_KO.md) |
-| 7.5 | [LAB_7_5_GUIDE_KO — 7.5절 2D 픽셀 좌표의 3D 공간 좌표 변환](docs/LAB_7_5_GUIDE_KO.md) |
-| 7.6 | [LAB_7_6_GUIDE_KO — 7.6절 그리퍼 제어와 파라미터 튜닝](docs/LAB_7_6_GUIDE_KO.md) |
-| 7.7 | [LAB_7_7_GUIDE_KO — 7.7절 인식 기반 pick-and-place 전체 파이프라인 구축](docs/LAB_7_7_GUIDE_KO.md) |
+## 실습 목표
 
-실습 성공 여부와 제한 사항은 각 가이드와 연결된 결과 보고서를 기준으로 판단합니다. 명령이나 예제의 존재만으로 실제 동작·실기 검증이 완료됐다고 해석하지 않습니다.
+RGB-D, OpenCV, CameraInfo와 TF, 그리퍼 및 인식 기반 계획의 연결을 학습합니다.
 
-**§7.7 BLOCKED 해소 실행 계획:** [기존 §7.2~§7.6 성공 증거를 재사용하는 최소 실제 RGB-D→MoveIt→물리 파지 통합 인수](docs/SECTION_7_7_BLOCKER_RESOLUTION_PLAN_20261114_KO.md) · [Issue #173](https://github.com/silverbjin/Pysical_AI_ROS2/issues/173). 계획 수립은 런타임 PASS가 아니며 Ch10 #123 HOLD를 유지합니다.
+## 선행 학습
+
+Ch03~Ch06의 Gazebo, TF, 제어 및 MoveIt.
+
+## 공통 환경 및 준비
+
+Jazzy/Harmonic과 시스템 Python용 cv_bridge·OpenCV. Ch07/ros2_ws 및 각 카메라/MoveIt 준비 가이드를 사용합니다.
+
+각 절에서 사용하는 실제 패키지·빌드·실행 명령을 해당 가이드에서 확인합니다. 아래 공통 준비 후에는 다른 장의 overlay를 함께 source하지 않습니다.
+
+## 실습 목록
+
+| 실습 | 주제 | 실습 구분 |
+|---|---|---|
+| [7.1](docs/LAB_7_1_GUIDE_KO.md) | 로봇 비전의 개요와 실무 적용 분야 | 절별 기본 범위 |
+| [7.2](docs/LAB_7_2_GUIDE_KO.md) | 실제 OGRE2 RGB-D Image / CameraInfo 발행 실습 | 절별 기본 범위 |
+| [7.3](docs/LAB_7_3_GUIDE_KO.md) | 실제 ROS Image, cv_bridge 및 OpenCV Canny 실습 | 절별 기본 범위 |
+| [7.4](docs/LAB_7_4_GUIDE_KO.md) | ROS 2 HSV 빨강 물체 검출: 0/1/2개 테스트 | 절별 기본 범위 |
+| [7.5](docs/LAB_7_5_GUIDE_KO.md) | 픽셀·Depth·CameraInfo·TF를 이용한 3D 좌표 변환 | 절별 기본 범위 |
+| [7.6](docs/LAB_7_6_GUIDE_KO.md) | Gazebo 그리퍼 액션: 두 손가락 관절 열기·닫기 | 절별 기본 범위 |
+| [7.7](docs/LAB_7_7_GUIDE_KO.md) | 인식 기반 조작 파이프라인 설계와 계획 검증 (Basic) | 기본·심화 구분 확인 |
+
+## 완료 확인·종료·문제 해결
+
+7.7 기본은 RGB-D 목표 후보의 계획 전용 확인과 7.6의 독립 그리퍼 동작입니다. 전체 자동 파지·운반·배치는 심화 과제이며 기본 성공을 뜻하지 않습니다. 유효하지 않은 깊이·TF는 실제 목표로 사용하지 않습니다.
+
+[정오표](../BOOK_ERRATA_KO.md) · [라이선스](../LICENSE_POLICY_KO.md)
+
+## 다음 학습
+
+[이전 장](../Ch06/README.md) · [다음 장](../Ch08/README.md) · [전체 목차](../README.md)

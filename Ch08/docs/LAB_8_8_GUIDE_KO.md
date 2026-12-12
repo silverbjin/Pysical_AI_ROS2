@@ -1,4 +1,8 @@
-# Ch08 §8.8 — 오프라인 정책 Action 안전 필터 실제 검수
+# LAB 8.8 — 오프라인 정책 Action 안전 필터 실제 검수
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 실제 로봇·ROS 2 제어와 무관한 **수치계약 전용** 실습. PPO 6D 정규화 출력을 ROS Float64 위치 명령으로 직접 전달해서는 안 된다.
 
@@ -7,7 +11,7 @@
 새 터미널에서 ROS overlay를 섞지 않고 Python 3.12/NumPy만 사용한다.
 
 ~~~bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 python -m pip install 'numpy==2.2.6'
 python ci/ch08_88_guard_once.py
 python -m json.tool ci-results/ch08-88/result.json
@@ -38,7 +42,7 @@ CH08_88_INDEPENDENT_OFFLINE_ACTION_GUARD_SCOPED_PASS_NO_ROS
 
 **판정:** 오프라인 clip/EMA/입력 유효성만 scoped PASS 가능. ROS 연결·실제 안전성은 NOT_RUN/BLOCKED.
 
-공개 CI: .github/workflows/book-ch08-88-offline-filter.yml, 단일 테스트 ci/ch08_88_guard_once.py. 성공한 Ch08 §8.6·§8.7의 PPO 학습·평가는 다시 실행하지 않는다.
+공개 CI: 기존 자동검수, 단일 테스트 ci/ch08_88_guard_once.py. 성공한 Ch08 §8.6·§8.7의 PPO 학습·평가는 다시 실행하지 않는다.
 
 ---
 
@@ -83,7 +87,7 @@ ROS 2 Jazzy/Harmonic이 준비된 **새 쉘**에서만 아래를 실행한다. �
 ```bash
 # ROS 2 전용 셸: Python venv 비활성화
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 colcon build --packages-select my_robot_description --symlink-install
 source install/setup.bash
 ros2 pkg prefix my_robot_description
@@ -97,3 +101,11 @@ ros2 launch my_robot_description sim_sync.launch.py
 **통과 조건:** 수치 필터 안전 범위 테스트 완료, model/ROS 메시지 의미의 불일치 지적, 하드웨어 통합에 앞선 검증 단계 3개 제시. 런타임이 불가능한 부분은 미검증으로 표시.
 
 [리뷰 보고서](SECTION_8_8_REPORT_KO.md)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_7_GUIDE_KO.md) · [다음 장](../../Ch09/README.md) · [장 목차](../README.md)

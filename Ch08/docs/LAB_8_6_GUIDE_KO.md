@@ -1,11 +1,15 @@
 # LAB 8.6 — PPO 스모크 학습, 저장 및 재로드
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 > ROS 2를 사용하지 않는 독립 Python/MuJoCo 실습. 긴 학습이 아닌 256 스텝 PPO의 실제 gradient update, ZIP 저장·재로드, 실제 환경 추론을 검수한다. 단기 학습 성공이 목표 도달 성능을 보장하지 않는다.
 
 ## 준비(새 터미널, ROS 2 overlay 제외)
 
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -70,10 +74,18 @@ python train_reach.py --mode full --seed 42
 
 ## 공개 CI 검수
 
-- 워크플로: .github/workflows/book-ch08-86-ppo-smoke.yml
+- 워크플로: 기존 자동검수
 - 실제 원본 실행: python train_reach.py --mode smoke --seed 42 --output-dir ...
 - 독립 감사: ci/ch08_86_verify_receipt.py
 - 증거: source SHA, Actions run ID, 실제 ZIP 및 SHA256, JSON, TF가 아닌 진짜 PPO 가중치 변화, Python/PyTorch 패키지 버전, 학습/재로드 로그, 에피소드 타임아웃 정책.
 - NOT_RUN: 장기 학습, 목표점 도달률 및 수렴, 렌더링/GUI, 실제 로봇. Ch10 HOLD.
 
 [원본 정적 검토](SECTION_8_6_REPORT_KO.md)는 과거 설계 오류 기록으로 보존한다. 최종 PASS 판정은 새로운 공개 CI의 실제 원본 Artifact가 증명하는 범위에 한정한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_5_GUIDE_KO.md) · [다음 실습](LAB_8_7_GUIDE_KO.md) · [장 목차](../README.md)

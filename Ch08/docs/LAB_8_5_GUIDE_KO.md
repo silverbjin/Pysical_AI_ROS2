@@ -1,10 +1,14 @@
 # LAB 8.5 — 보상 구성 요소 분해 및 경계 테스트
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 **학습 목표:** '밀집 거리 보상 + 행동 비용 + 변화량 비용 + 성공 보너스'를 숫자로 분석한다. 실행 대상은 원고의 `compute_reward`가 아닌 저장소 `ReachEnv.calculate_reward`다.
 
 ## 사전 준비
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 source .venv/bin/activate  # 없는 경우 LAB_8_4_GUIDE_KO.md에서 venv 준비
 python -m pip install mujoco gymnasium numpy
 ```
@@ -63,3 +67,11 @@ PY
 ## R11 원고 대조 정정 (2026-12-10)
 
 원고 270~272쪽의 `compute_reward` 예시와 현재 `calculate_reward`를 구별한다. 실제 가중치는 거리 1.0, 제어 0.01, 변화량 0.05, 접촉 수 0.01, 성공 보너스 10.0(거리 < 0.05m)이며 reward_info에는 가중치 적용 후 항목과 실제 `distance`가 들어 있다. 6차원 행동에서 이전 -1, 현재 +1이면 변화량 비용 원항은 -24, 가중 항은 -1.2이다. `data.ncon`은 모든 접촉 수이며 금지 충돌 판정과 동일하지 않다. 기존 성능 FAIL 및 학습 한계를 유지한다. 정적 대조이지 신규 물리 검수는 아니다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_4_GUIDE_KO.md) · [다음 실습](LAB_8_6_GUIDE_KO.md) · [장 목차](../README.md)

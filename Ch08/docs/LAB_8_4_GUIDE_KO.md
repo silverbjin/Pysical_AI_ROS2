@@ -1,10 +1,14 @@
 # LAB 8.4 — 6자유도 ReachEnv 관측·물리계약 검증
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 **목적:** 원고의 3DOF 설계를 출발점으로 삼되, GitHub `main`의 **현재 실제 구현은 6DOF**라는 점을 눈으로 확인한다. 교육 활동: 모델 관찰 → 계약 비교 → Gymnasium 테스트 → 평가.
 
 ## 준비
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install mujoco gymnasium numpy stable-baselines3
@@ -71,3 +75,11 @@ R10 수정본은 마지막 세 관측값 `obs[-3:]`(현재 18차원 규격의 `[
 - 랜덤 행동으로 목표를 달성할 필요는 없다. **학습 성공 여부는 별도로 증명해야 한다.**
 
 [코드 리뷰](SECTION_8_4_REPORT_KO.md)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_3_GUIDE_KO.md) · [다음 실습](LAB_8_5_GUIDE_KO.md) · [장 목차](../README.md)

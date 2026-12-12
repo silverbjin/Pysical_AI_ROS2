@@ -1,8 +1,12 @@
-# Ch08 §8.7 — PPO 평가 지표의 결측 오류 제거와 실제 목표 거리 측정
+# LAB 8.7 — PPO 평가 지표의 결측 오류 제거와 실제 목표 거리 측정
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 이 절의 공개 CI는 기존 Git에 저장된 6DOF 정책 모델 ZIP을 로드해 **10개의 고정 시드**에서 실제 MuJoCo rollout을 수행한다. 256-step 신규 훈련은 §8.6에서 이미 별도 검증했고 재실행하지 않는다.
 
-> **2026-11-14 최종 실측 주의:** 원본 `ppo_reach_final.zip`은 평가 로직이 정상 동작하더라도 실제 목표 성공이 **0/10(성능 FAIL)**입니다. 10회 평균 최종 EE–목표 거리는 **0.432753m**([실제 CI #43361732383](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43361732383)). 이 실습의 수락 범위는 **평가·저장·로그 해석**이고, 학습된 성공적인 로봇팔 정책을 제공하는 실습으로 소개하거나 출력값 `0.0mm`을 달성 성능으로 표기하면 안 됩니다. 원본 ZIP은 그대로 보존하고 학생들은 실패 궤적을 분석합니다.
+> **2026-11-14 최종 실측 주의:** 원본 `ppo_reach_final.zip`은 평가 로직이 정상 동작하더라도 실제 목표 성공이 **0/10(성능 FAIL)**입니다. 10회 평균 최종 EE–목표 거리는 **0.432753m**(기존 검수 기록). 이 실습의 수락 범위는 **평가·저장·로그 해석**이고, 학습된 성공적인 로봇팔 정책을 제공하는 실습으로 소개하거나 출력값 `0.0mm`을 달성 성능으로 표기하면 안 됩니다. 원본 ZIP은 그대로 보존하고 학생들은 실패 궤적을 분석합니다.
 
 ## 원본 코드에서 확인한 오류
 
@@ -13,7 +17,7 @@
 ## 준비 — ROS 2가 아닌 Python 3.12 환경
 
 ~~~bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 source .venv/bin/activate
 python -m pip install mujoco gymnasium numpy stable-baselines3
 ~~~
@@ -47,10 +51,10 @@ CH08_87_REAL_EE_DISTANCE_AND_BOUNDED_METRICS_SCOPED_PASS
 
 ## 실제 판정과 증거 검증 (2026-11-14)
 
-- **평가 파이프라인:** 10개 고정 시드의 실제 거리·보상·종료를 올바르게 저장하는 기능은 `SCOPED_PASS`. 위 출력의 숫자는 [실제 CI #43361732383](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43361732383)에 기록된 원본 동결 모델 결과를 읽기 쉽게 정리한 것입니다. 콘솔의 형식과 필드 순서는 로컬 실행 버전에 따라 달라질 수 있으므로 각 `evaluation_8_7.json`의 수치를 기준으로 확인하십시오.
+- **평가 파이프라인:** 10개 고정 시드의 실제 거리·보상·종료를 올바르게 저장하는 기능은 `SCOPED_PASS`. 위 출력의 숫자는 기존 검수 기록에 기록된 원본 동결 모델 결과를 읽기 쉽게 정리한 것입니다. 콘솔의 형식과 필드 순서는 로컬 실행 버전에 따라 달라질 수 있으므로 각 `evaluation_8_7.json`의 수치를 기준으로 확인하십시오.
 - **정책 품질:** 원본 PPO 실제 목표 성공은 `0/10`이고 `PERFORMANCE_FAIL`. 성공한 정책·실제 로봇 제어 능력을 주장하지 않습니다.
-- **왜 실패하는가:** [CI #43475456577](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43475456577), [Artifact #14062646338](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43475456577/artifacts/14062646338)에서 원본 MuJoCo 시드 1000과 1001의 실제 EE 3D 좌표와 목표 방향 속도를 계측했습니다. 최소 거리 이후 목표 방향 속도의 평균이 각각 **−0.431889m/s**, **−0.161559m/s**로 역전했습니다. 이 현상은 관측된 실패 경계이며 보상함수·토크 등의 단일 근본 원인이 확정된 것은 아닙니다.
-- **테스트 전용 PD+중력보상 성공** ([CI #43422430577](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43422430577)에서 3/3)은 원본 PPO 정책의 성공과 별개입니다. 해당 제어를 로봇 실기에서 안전하게 사용할 수 있다는 뜻도 아닙니다.
+- **왜 실패하는가:** 기존 검수 기록, 기존 검수 기록에서 원본 MuJoCo 시드 1000과 1001의 실제 EE 3D 좌표와 목표 방향 속도를 계측했습니다. 최소 거리 이후 목표 방향 속도의 평균이 각각 **−0.431889m/s**, **−0.161559m/s**로 역전했습니다. 이 현상은 관측된 실패 경계이며 보상함수·토크 등의 단일 근본 원인이 확정된 것은 아닙니다.
+- **테스트 전용 PD+중력보상 성공** (기존 검수 기록에서 3/3)은 원본 PPO 정책의 성공과 별개입니다. 해당 제어를 로봇 실기에서 안전하게 사용할 수 있다는 뜻도 아닙니다.
 - **독자 과제:** 원본 PPO ZIP을 덮지 않고, 시드별 최소거리와 마지막 거리·목표 방향 속도를 분석하여 진단 가설과 실제 관측 사실을 구분합니다. 정책 성능 개선이나 새 PPO 훈련·홀드아웃 검증을 하지 않았다면 여전히 `NOT_RUN`입니다.
 
 ## TensorBoard와 RGB 녹화의 분리된 판정
@@ -65,7 +69,7 @@ tensorboard --logdir smoke_runs --host 127.0.0.1 --port 6006
 
 ## 공개 CI와 증거
 
-- 워크플로: .github/workflows/book-ch08-87-policy-evaluation.yml
+- 워크플로: 기존 자동검수
 - 원본 실행: python evaluate_robot.py
 - 독립 감사: ci/ch08_87_verify_receipt.py
 - 증거: 기존 모델 ZIP SHA256, source SHA, Actions run ID, 10개 시드별 실제 거리·보상·상태, 300-step 상한 및 결과 JSON.
@@ -77,13 +81,13 @@ tensorboard --logdir smoke_runs --host 127.0.0.1 --port 6006
 
 ## 후속 검수 — 저장된 PPO의 0/10 도달 실패 원인 분리 (2026-11)
 
-기존 공개 CI [#43361732383](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43361732383)는 원본 PPO를 10개 시드(1000~1009)에 적용했을 때 **성공 0/10, 마지막 EE–target 평균 거리 0.432753m**로 보고했다. 평가 계산은 정상이라는 사실과 정책 성능이 목표에 미달한다는 사실을 구분해야 한다.
+기존 공개 CI 기존 검수 기록는 원본 PPO를 10개 시드(1000~1009)에 적용했을 때 **성공 0/10, 마지막 EE–target 평균 거리 0.432753m**로 보고했다. 평가 계산은 정상이라는 사실과 정책 성능이 목표에 미달한다는 사실을 구분해야 한다.
 
 성능 개선을 위한 최초 진단은 **실패한 10개 목표 자체가 원본 MuJoCo 로봇의 기구학적 작업공간 안에 있는지** 확인하는 것이다. 이를 확인하지 않고 PPO 학습률이나 보상 가중치를 임의로 바꾸면 원인을 찾기 어렵다.
 
 - 실행기: `ci/ch08_87_kinematic_diagnosis.py`
 - 독립 감사: `ci/ch08_87_verify_kinematic_receipt.py`
-- 공개 CI: `.github/workflows/book-ch08-87-kinematic-feasibility.yml`
+- 공개 CI: 기존 자동검수
 - 의존성: Python 3.12 / MuJoCo 3.3.7 / Gymnasium 1.1.1 / NumPy 2.2.6. ROS 2, PyTorch, SB3 재실행은 이 단계에서 불필요하다.
 
 실행 시 기존 `ReachEnv.reset(seed=1000~1009)`가 만드는 **실제 목표 3D 좌표**를 사용하고, `mujoco.mj_jacSite`의 3×6 위치 Jacobian으로 제한 스텝(≤0.20rad) DLS 역기구학 검색을 수행한다. 관절 제한은 원본 MuJoCo 모델의 `jnt_limited`와 `jnt_range`를 따른다. 각 목표에 8개 서로 다른 초기 관절 상태를 사용하고, 3D 말단 위치 오차 0.05m 미만인 해를 찾았는지 기록한다.
@@ -91,7 +95,7 @@ tensorboard --logdir smoke_runs --host 127.0.0.1 --port 6006
 **주의:** 이 검수는 토크 명령이나 동역학 시뮬레이션, 충돌 검사 또는 PPO 추론을 하지 않는다. `IK 해 발견`은 **해당 목표의 위치 기구학적 실현 가능성에 관한 수치 증거**일 뿐, PPO가 그 목표를 학습했다거나 안전하게 움직인다는 의미가 아니다. 반대로 IK 해를 못 찾았다고 물리적으로 도달 불가능하다고 단정해서도 안 된다.
 
 ~~~bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 python3 -m venv /tmp/ch08-87-geometric
 source /tmp/ch08-87-geometric/bin/activate
 python -m pip install 'mujoco==3.3.7' 'gymnasium==1.1.1' 'numpy==2.2.6'
@@ -115,7 +119,7 @@ python ci/ch08_87_verify_kinematic_receipt.py \
 
 ## 다음 검수 — 실제 MuJoCo 토크 제어와 원본 목표 거리 변화 (2026-11-13)
 
-앞선 [위치 IK 검수 #43417674577](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43417674577)에서 같은 10개 시드의 목표 중 **10/10**에서 위치 기구학 해를 발견했다. 이는 저장된 PPO의 기존 **0/10 성능 실패**를 해결한 것이 아니다. 남은 문제는 실제 6개 모터 토크의 동적 실행과 학습된 정책의 차이를 분리하는 일이다.
+앞선 기존 검수 기록에서 같은 10개 시드의 목표 중 **10/10**에서 위치 기구학 해를 발견했다. 이는 저장된 PPO의 기존 **0/10 성능 실패**를 해결한 것이 아니다. 남은 문제는 실제 6개 모터 토크의 동적 실행과 학습된 정책의 차이를 분리하는 일이다.
 
 ### 새 시험의 제한 범위
 
@@ -124,10 +128,10 @@ python ci/ch08_87_verify_kinematic_receipt.py \
 - **토크 제한:** 여섯 원본 모터 `ctrlrange[-1,1]`과 XML의 `gear`를 그대로 따른다. 진단용 제어 입력은 `clip((40*(q_goal-q)-5*qvel+qfrc_bias)/gear,-1,1)`. 이는 **교재 기본 PPO가 아닌 시험용 대조 제어기**이다.
 - **시간·종료:** 각 시드별 최대 원본 `env.step` 300회, 스텝당 MuJoCo 5×0.002초 → 최대 3초. 초기/최소/종료 시점 EE–목표 거리(m), 실제 관절 움직임(rad), 최대/평균 모터 명령, 목표 반경 0.05m 도달 여부를 분리 기록한다.
 - **PASS 경계:** 실제 `env.step`에서 유한한 관절 운동과 토크 제한 준수를 확인하고, 세 목표 중 최소 하나에서 초기 거리 대비 0.10m 이상의 접근을 관찰한다. **최소 거리 개선 ≠ 최종 목표 도달 또는 안정적 추종**이다. 결과가 부족하면 FAIL과 원본 로그를 남긴다.
-- **실행기:** `ci/ch08_87_torque_dynamics_once.py`, 독립 감사 `ci/ch08_87_verify_dynamics_receipt.py`, 공개 CI `.github/workflows/book-ch08-87-torque-dynamics.yml`. 기존 §8.6 PPO 학습과 §8.7 저장 ZIP 평가를 재실행하지 않는다.
+- **실행기:** `ci/ch08_87_torque_dynamics_once.py`, 독립 감사 `ci/ch08_87_verify_dynamics_receipt.py`, 공개 CI 기존 자동검수. 기존 §8.6 PPO 학습과 §8.7 저장 ZIP 평가를 재실행하지 않는다.
 
 ~~~bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 python -m pip install 'mujoco==3.3.7' 'gymnasium==1.1.1' 'numpy==2.2.6'
 python ci/ch08_87_torque_dynamics_once.py
 python ci/ch08_87_verify_dynamics_receipt.py \
@@ -142,7 +146,7 @@ python ci/ch08_87_verify_dynamics_receipt.py \
 
 ### 실제 공개 CI 결과
 
-[Run #43422430577](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43422430577)은 **SUCCESS**였다. 원본 `receipt.json`에서 무제어 **0/3**, 진단용 PD+MuJoCo 중력보상 **3/3** 목표 반경 0.05m 도달을 확인했다. 실제 도달 시뮬레이션 시간은 0.40~0.46초였으며, 모든 모터 명령이 원본 허용 범위 `[-1,1]` 이내였다.
+기존 검수 기록은 **SUCCESS**였다. 원본 `receipt.json`에서 무제어 **0/3**, 진단용 PD+MuJoCo 중력보상 **3/3** 목표 반경 0.05m 도달을 확인했다. 실제 도달 시뮬레이션 시간은 0.40~0.46초였으며, 모든 모터 명령이 원본 허용 범위 `[-1,1]` 이내였다.
 
 이것은 **시험용 피드백 제어기의 결과**이지, 저장된 원본 PPO의 성공을 나타내지 않는다. 최초 PPO 정책은 여전히 10회 중 0회 성공이다. 또한 시험용 제어기는 토크 포화에 도달했고 실제 관절 이동이 빨랐으므로 실물 안전성·속도·가속도 성능은 승인하지 않았다.
 
@@ -154,7 +158,7 @@ python ci/ch08_87_verify_dynamics_receipt.py \
 
 이미 검수한 원본 PPO의 0/10 성공률, 위치 IK 10/10과 시험용 PD 동역학 3/3은 서로 다른 실험으로, 합산하거나 재실행하지 않는다.
 
-- 공개 CI: `.github/workflows/book-ch08-87-frozen-action-diagnostics.yml`
+- 공개 CI: 기존 자동검수
 - 실행기: `ci/ch08_87_frozen_ppo_actions_once.py`, 독립 감사: `ci/ch08_87_verify_action_diagnostic.py`
 - 기존 `models/ppo_reach_final.zip`을 CPU에서 변경 없이 로드한다. 시드 1000~1002만 원본 `ReachEnv.step()`으로 각각 최대 120스텝 관찰한다. 기존 10×300 스텝 성능 평가를 반복하지 않는다.
 - 여섯 모터별 원본 액션의 평균·표준편차·포화율(abs(action)>=0.98)·거의 0인 비율(abs(action)<=0.02), 시간 변화량, 실제 motor ctrl 입력 일치를 기록한다.
@@ -165,7 +169,7 @@ python ci/ch08_87_verify_dynamics_receipt.py \
 ### 학생용 재현
 
 ~~~bash
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.5.1+cpu'
 python -m pip install 'mujoco==3.3.7' 'gymnasium==1.1.1' 'numpy==2.2.6' 'stable-baselines3==2.6.0'
 python ci/ch08_87_frozen_ppo_actions_once.py
@@ -180,4 +184,12 @@ python ci/ch08_87_verify_action_diagnostic.py \
 
 ### 실행 검수 결과 기록
 
-공개 CI [#43426946500](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43426946500)은 실제 360개 원본 PPO 액션/보상 기록과 독립 감사에서 PASS했다. 모든 여섯 모터의 포화율은 0%였지만, 시드 1000·1001에서는 목표에 가장 가까워진 뒤 다시 멀어졌다. 한 로봇 상태에서 목표만 10개로 바꾸었을 때 가장 큰 두 정책 출력의 L2 차이는 0.124649였다. 자세한 원본 데이터, 보상 분석 및 미검증 조건은 [§8.7 원본 PPO 액션 진단 보고서](SECTION_8_7_FROZEN_PPO_ACTION_DIAGNOSIS_KO.md)를 참고한다. **정책 성능 0/10 실패는 여전히 유지**한다.
+공개 CI 기존 검수 기록은 실제 360개 원본 PPO 액션/보상 기록과 독립 감사에서 PASS했다. 모든 여섯 모터의 포화율은 0%였지만, 시드 1000·1001에서는 목표에 가장 가까워진 뒤 다시 멀어졌다. 한 로봇 상태에서 목표만 10개로 바꾸었을 때 가장 큰 두 정책 출력의 L2 차이는 0.124649였다. 자세한 원본 데이터, 보상 분석 및 미검증 조건은 [§8.7 원본 PPO 액션 진단 보고서](SECTION_8_7_FROZEN_PPO_ACTION_DIAGNOSIS_KO.md)를 참고한다. **정책 성능 0/10 실패는 여전히 유지**한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_6_GUIDE_KO.md) · [다음 실습](LAB_8_8_GUIDE_KO.md) · [장 목차](../README.md)

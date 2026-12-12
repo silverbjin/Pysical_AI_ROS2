@@ -1,4 +1,8 @@
-# 7.7절 — 인식 기반 조작 파이프라인 설계와 계획 검증 (Basic)
+# LAB 7.7 — 인식 기반 조작 파이프라인 설계와 계획 검증 (Basic)
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 2026-12-11 저자 지시: 검증된 기능 중심으로 기존 7.7절 변경. Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic, 시뮬레이션 전용. **전체 자동 파지·운반·배치는 심화 프로젝트이며 BLOCKED 이력 보존.** 출판사 교정 반영 및 W10 최종 인수는 별도. 기존 [Full Mission 가이드](archive/LAB_7_7_PRE_BASIC_FULL_MISSION_KO.md)는 역사적 기록이다.
 
@@ -65,3 +69,11 @@ Basic A를 종료하고 [7.6절 가이드](LAB_7_6_GUIDE_KO.md)의 새 세션에
 
 ## W10 R21 실제 독자 Basic 검수
 BookQA WSL2, source `9c3f0279efed0f501ee2ebc59ed3b311ed09cad9`, SentinelX `job_c39bc2585c1b`, RC0 67.8s. 7/7 unit tests, 3 packages build, 실제 RGB-D/G01→MoveGroup plan_only 3/3 (57/57/58 points), motor goals 0, Gazebo 자연 exit0, graph empty, 10/10 host hash. R12 별도 그리퍼 실제 동작 증거 재사용. 세 계획은 독립 후보이며 물리 Full Mission 성공이 아니다. 최초 staging 실패 job_d7fa8d95cfed RC127 보존.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_7_6_GUIDE_KO.md) · [다음 장](../../Ch08/README.md) · [장 목차](../README.md)

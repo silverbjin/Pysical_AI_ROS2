@@ -1,4 +1,8 @@
-# Ch07 §7.4 — ROS 2 HSV 빨강 물체 검출: 0/1/2개 테스트
+# LAB 7.4 — ROS 2 HSV 빨강 물체 검출: 0/1/2개 테스트
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > ROS 2 Jazzy / OpenCV, synthetic ROS Image 전용 실행 검수. Ch07 §7.2 실제 Gazebo RGB-D camera는 Issue #127 BLOCKED 상태를 유지한다.
 
@@ -12,7 +16,7 @@
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 sudo apt-get install -y ros-jazzy-cv-bridge python3-opencv python3-numpy
 colcon build --symlink-install --packages-select vision_basics
 source install/setup.bash
@@ -26,13 +30,13 @@ ros2 run vision_basics object_detector --ros-args -p min_area_px2:=500.0
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 source install/setup.bash
 ros2 topic info /camera/target_pixel -v
 ros2 topic info /camera/target_valid -v
 ros2 topic info /camera/detection_result -v
 
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 CH07_74_RECEIPT="$PWD/ch07_74_receipt.json" \
 python3 ci/ch07_74_red_objects_probe.py
 
@@ -63,7 +67,7 @@ exit=0
 
 ## CI 및 증거
 
-공개 workflow: .github/workflows/book-ch07-74-detector.yml
+공개 workflow: 기존 자동검수
 단일 실행기: ci/ch07_74_once.sh
 검증기: ci/ch07_74_red_objects_probe.py
 
@@ -77,3 +81,11 @@ exit=0
 ## R12 원고 대조 (218~225쪽)
 
 원고의 `my_robot_vision` 대신 실제 패키지 `vision_basics`와 위 실행 경로를 사용한다. `/camera/target_pixel`은 `Point`가 아닌 `PointStamped`이며 `point.x/y`는 픽셀, `point.z`는 면적(px²), header는 원본 영상 시각/프레임이다. 미검출 시 `/camera/target_valid=false`, 새 픽셀 없음이 현재 계약이다. CvBridge 디코딩 실패는 로그 후 반환하므로 해당 경로에서 즉시 false 발행이 보장되지는 않는다. 하위 노드는 freshness 검사도 유지한다. BEST_EFFORT는 손실 방지 보장이 아니며, HSV도 조명에 완전히 불변하지 않다. 최대 면적은 가장 가까운 물체라는 보장이 없다. 기존 synthetic 0/1/2 실제 ROS 검수 범위를 재사용하고, 별도 G02 실 RGB-D 관측 범위만 참조한다. 일반 카메라 성능이나 안전 파지를 주장하지 않는다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_7_3_GUIDE_KO.md) · [다음 실습](LAB_7_5_GUIDE_KO.md) · [장 목차](../README.md)

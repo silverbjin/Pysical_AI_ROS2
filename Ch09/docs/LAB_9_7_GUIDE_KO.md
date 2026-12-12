@@ -1,4 +1,8 @@
-# 9.7절 실습 가이드 — 단일 다리 사인파 제어·제어권 충돌
+# LAB 9.7 — 단일 다리 사인파 제어·제어권 충돌
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > **W10 독자 범위 정정 (2026-12-11):** ROS cmd_pos에는 /0/이 없고 Gazebo 쪽에만 있다. sine 중심 -.6, 진폭 .3rad, 요청 100Hz. JointState 이름으로 대응, stand_up 동시 실행 금지. 원고 인쇄쪽 310–314. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
 
@@ -13,7 +17,7 @@
 ```bash
 # 기존 Ch07/Ch08/Ch10/Ch11 설치물을 source하지 않은 새로운 터미널
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
@@ -77,4 +81,12 @@ ros2 run rqt_plot rqt_plot
 
 연습 환경에서 실제 Gazebo 물리·ROS 연결을 실행하지 못했다면 모든 런타임 지표를 **NOT_RUN**으로 남긴다. 섣부른 수치 추정이나 과거 장의 증거 재사용은 금지한다.
 
-[리뷰 보고서](SECTION_9_7_REPORT_KO.md) · [Ch09 소스](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch09) · [Ch12 문서 기준](https://github.com/silverbjin/Pysical_AI_ROS2/tree/main/Ch12/docs)
+[리뷰 보고서](SECTION_9_7_REPORT_KO.md) · [Ch09 소스](..) · [Ch12 문서 기준](../../Ch12/docs)
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_9_6_GUIDE_KO.md) · [다음 실습](LAB_9_8_GUIDE_KO.md) · [장 목차](../README.md)

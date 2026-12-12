@@ -1,10 +1,14 @@
 # LAB 8.3 — MuJoCoArmEnv의 Gymnasium 5-반환값 검사
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 **학습 목표:** Box 공간, 환경 초기화, `step` 호출, 종료 조건을 측정 가능한 테스트로 익힌다. 주 대상은 3DOF `my_robot_env.py`다. 6DOF `rl_env.py`와 정책 파일은 여기서 사용하지 않는다.
 
 ## 준비
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install mujoco gymnasium numpy "stable-baselines3"
@@ -76,3 +80,11 @@ PY
 ## R11 원고 대조 정정 (2026-12-10)
 
 원고 255~259쪽의 관측 9차원은 현재 소스와 다르다. `my_robot_env.py`의 관측은 qpos[0:3], qvel[3:6], target[6:9], target-ee[9:12] 순서의 12차원이며 action은 3차원이다. 실제 기본 모델 `simple_arm_3dof.xml`의 timestep은 0.01s이고 step마다 10회 적분하므로 nominal sim time은 0.10s(10Hz)이다. 0.002s/50Hz는 원고의 설명 예시로만 구분한다. `action*50`은 ctrl에 기록하는 값이며 XML의 ctrlrange(-1~1)와 gear(50/50/30) 및 실제 actuator force를 고려하지 않고 직접 Nm로 해석하지 않는다. 현재 reset은 전역 RNG를 사용하며, 목표 배열과 XML mocap 표적 시각 위치 동기화는 이 3DOF 환경에서 검증되지 않았다. 기존 API 학습 목표와 실패 이력을 유지한다. 학습이나 물리 모델을 이번 문서 정정으로 변경하지 않았다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_2_GUIDE_KO.md) · [다음 실습](LAB_8_4_GUIDE_KO.md) · [장 목차](../README.md)

@@ -1,12 +1,16 @@
 # LAB 8.2 — MuJoCo 설치, MJCF 검사, 낙하 시뮬레이션
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 **학습 목표:** MuJoCo의 `MjModel`과 `MjData`, `qpos/qvel/ctrl`, 자유관절·hinge·actuator의 차이와 XML 파일 로딩을 실습한다. Ch12의 '설치→명령→관찰→실패 분석' 구조를 따른다.
 
 ## 1. 사전 준비
 Ubuntu 24.04/WSL2, Python 3.12 기준. WSLg 뷰어는 화면 서버가 필요하다. ROS 2는 이 Python 예제의 필수 요건이 아니다. 저장소의 실제 위치에 맞게 `cd`한다.
 
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip
@@ -16,7 +20,7 @@ python -c 'import mujoco; print("MuJoCo", mujoco.__version__)'
 
 ## 2. 시연: 공 낙하
 ```bash
-cd ~/Pysical_AI_ROS2/Ch08/ros2_ws
+cd ~/physical_ai_ros2/Ch08/ros2_ws
 source .venv/bin/activate
 python run_mujoco.py
 ```
@@ -75,3 +79,11 @@ PY
 ## R11 원고 대조 정정 (2026-12-10)
 
 원고 251~252쪽의 축약 MJCF는 grid 재질 정의가 생략되어 있으므로 그대로 파일을 만들지 않는다. 저장소의 `src/my_robot_description/urdf/hello_mujoco.xml`에는 texture/material 정의가 포함되어 있으며 `run_mujoco.py`가 이 경로를 사용한다. 공 낙하 모델의 0.002s timestep과 팔 모델의 timestep은 별개다. `MjModel`은 컴파일된 모델/파라미터, `MjData`는 실행 상태이며 Model의 모든 파라미터가 절대 변경 불가능하다는 뜻은 아니다. 기존 낙하 및 뷰어 증거 범위만 재사용하며 마우스 조작/시각 인수는 별도다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_8_1_GUIDE_KO.md) · [다음 실습](LAB_8_3_GUIDE_KO.md) · [장 목차](../README.md)

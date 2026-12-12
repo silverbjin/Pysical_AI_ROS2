@@ -1,35 +1,51 @@
-# Ch09 — 4족 보행 로봇 모델링 (ROS 2 Jazzy · Gazebo Harmonic)
+# 9장. 4족 보행 로봇 모델링
 
-> 첨부 원고 9장에 대응하는 코드와 실습 문서 모음. 9.1~9.8절의 **정적 코드 리뷰 보고서**와 **따라하기 가이드**를 분리한다. 리뷰만 수행한 상태에서는 Gazebo 정상 구동을 보증하지 않는다.
+12관절 Xacro 모델, 관성·충돌, Gazebo 브리지, 기립과 단일 다리 제어를 확인합니다.
 
-| 절 | 내용 | 실습 | 코드 리뷰 |
-|---|---|---|---|
+[전체 목차](../README.md)
 
-| 9.1 | 12자유도 기구 구조 | [실습](docs/LAB_9_1_GUIDE_KO.md) | [리뷰](docs/SECTION_9_1_REPORT_KO.md) |
-| 9.2 | Xacro 매크로 | [실습](docs/LAB_9_2_GUIDE_KO.md) | [리뷰](docs/SECTION_9_2_REPORT_KO.md) |
-| 9.3 | 관성·충돌 | [실습](docs/LAB_9_3_GUIDE_KO.md) | [리뷰](docs/SECTION_9_3_REPORT_KO.md) |
-| 9.4 | Gazebo·브리지 | [실습](docs/LAB_9_4_GUIDE_KO.md) | [리뷰](docs/SECTION_9_4_REPORT_KO.md) |
-| 9.5 | 론치·스폰·TF | [실습](docs/LAB_9_5_GUIDE_KO.md) | [리뷰](docs/SECTION_9_5_REPORT_KO.md) |
-| 9.6 | P/I/D 기립 | [실습](docs/LAB_9_6_GUIDE_KO.md) | [리뷰](docs/SECTION_9_6_REPORT_KO.md) |
-| 9.7 | 단일 다리 명령 | [실습](docs/LAB_9_7_GUIDE_KO.md) | [리뷰](docs/SECTION_9_7_REPORT_KO.md) |
-| 9.8 | QA·트러블슈팅 | [실습](docs/LAB_9_8_GUIDE_KO.md) | [리뷰](docs/SECTION_9_8_REPORT_KO.md) |
+## 실습 목표
 
-> **병합 주의:** 이 README는 9.8절 PR에만 추가했다. 앞선 독립 PR(9.1~9.7)의 문서가 main에 병합되기 전에는 일부 링크가 아직 존재하지 않을 수 있다. 권장 병합 순서는 9.1→9.8이다.
+12관절 Xacro 모델, 관성·충돌, Gazebo 브리지, 기립과 단일 다리 제어를 확인합니다.
 
-## 처음 시작하기
+## 선행 학습
+
+Ch03~Ch05의 모델링·좌표·관절 제어.
+
+## 공통 환경 및 준비
+
+Ubuntu 24.04/Jazzy/Harmonic. Ch09/ros2_ws의 my_quadruped_bot만 source하고 실제 package prefix를 확인합니다.
+
+각 절에서 사용하는 실제 패키지·빌드·실행 명령을 해당 가이드에서 확인합니다. 아래 공통 준비 후에는 다른 장의 overlay를 함께 source하지 않습니다.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_book/Ch09/ros2_ws
+cd ~/physical_ai_ros2/Ch09/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
 colcon build --symlink-install --packages-select my_quadruped_bot
 source install/setup.bash
 ros2 pkg prefix my_quadruped_bot
-ros2 launch my_quadruped_bot simulation.launch.py
 ```
 
-다른 장(Ch10·Ch11 등)의 `my_quadruped_bot`이 overlay에 있으면 다른 모델이 실행된다. prefix가 Ch09 install을 가리키는지 먼저 확인한다. 스폰이 되더라도 use_sim_time, RViz launch 경로, 제어 퍼블리셔 중복 같은 알려진 문제가 있으므로 **각 절 리뷰의 차단 요인을 읽고 실행**한다.
+## 실습 목록
 
-9장의 목표는 모델 전개 → 물리 속성 검증 → 통신 → 기립 → 1개 관절 궤적 → QA다. Ch10 강화 보행으로 넘어가기 전에는 관절 영점·부호·순서와 TF·제어 소유권을 검증해야 한다.
+| 실습 | 주제 | 실습 구분 |
+|---|---|---|
+| [9.1](docs/LAB_9_1_GUIDE_KO.md) | 4족 로봇 12자유도와 링크 구조 | 절별 기본 범위 |
+| [9.2](docs/LAB_9_2_GUIDE_KO.md) | Xacro 매크로와 4개 다리 자동 생성 | 절별 기본 범위 |
+| [9.3](docs/LAB_9_3_GUIDE_KO.md) | 관성 텐서·질량 중심·충돌 형상 | 절별 기본 범위 |
+| [9.4](docs/LAB_9_4_GUIDE_KO.md) | Gazebo Harmonic 플러그인과 ROS–Gz 브리지 | 절별 기본 범위 |
+| [9.5](docs/LAB_9_5_GUIDE_KO.md) | 시뮬레이션 론치·스폰·TF 검증 | 절별 기본 범위 |
+| [9.6](docs/LAB_9_6_GUIDE_KO.md) | 기립 노드와 P·I·D 위치 제어 튜닝 | 절별 기본 범위 |
+| [9.7](docs/LAB_9_7_GUIDE_KO.md) | 단일 다리 사인파 제어·제어권 충돌 | 절별 기본 범위 |
+| [9.8](docs/LAB_9_8_GUIDE_KO.md) | ROS 2 시뮬레이션 시각과 관절 TF의 실제 검수 | 절별 기본 범위 |
 
-**검증 범위:** 2026-10-21 기준 원격 main 소스 정적 리뷰. ROS/Gazebo GUI 물리 런타임 및 `colcon test`는 NOT_RUN; 이후 실습에서 실제 검증 증거를 추가해야 한다.
+## 완료 확인·종료·문제 해결
+
+12개 관절의 실측 초기값, 단일 명령 소유권, 기립과 단일 다리의 범위를 확인합니다. Ch10 보행 성공과 동일하게 취급하지 않습니다.
+
+[정오표](../BOOK_ERRATA_KO.md) · [라이선스](../LICENSE_POLICY_KO.md)
+
+## 다음 학습
+
+[이전 장](../Ch08/README.md) · [다음 장](../Ch10/README.md) · [전체 목차](../README.md)

@@ -1,4 +1,8 @@
-# Ch07 §7.2 — 실제 OGRE2 RGB-D Image / CameraInfo 발행 실습 (2026-11-13 인수판)
+# LAB 7.2 — 실제 OGRE2 RGB-D Image / CameraInfo 발행 실습
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 **기본 실습의 DB 의존성:** MongoDB 저장소 기능은 기본 계획·제어·인지 실습에 사용하지 않는다. ROS Jazzy의 현재 공식 APT/rosdep에서 `warehouse_ros_mongo`가 제공되지 않아 이 선택 DB 키만 제외한다. 나머지 의존성 오류는 해결 후 진행한다. MoveIt demo의 기본 `db=false`를 유지하며 DB 기능은 별도 미검수/HOLD이다. `package.xml`의 선택 DB 선언과 과거 오류 기록은 보존한다.
 
@@ -12,11 +16,11 @@ Ch07의 MoveIt 설정이 참조하는 `my_robot_description`은 저장소 Ch06�
 - 카메라 Xacro에서는 **중복 Sensors 플러그인만 제거**, 월드 SDF에는 하나만 유지한다. 원본 RGB-D sensor와 OGRE2는 그대로다.
 - `<gz_frame_id>camera_optical_frame</gz_frame_id>`가 실제 Image/CameraInfo에 부착되므로 고정 optical TF의 이름과 일치한다.
 - Gazebo는 공식 `--headless-rendering` 옵션을 사용한다. 센서 렌더러의 간헐적 SIGINT 교착을 피하기 위해 `--iterations 12000`으로 자연 종료한다.
-- 관련 원인 분석과 원본 실측: [§7.2 보고서](SECTION_7_2_REPORT_KO.md), [최종 CI #43441463628](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43441463628), [Artifact #14045524144](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43441463628/artifacts/14045524144).
+- 관련 원인 분석과 원본 실측: [§7.2 보고서](SECTION_7_2_REPORT_KO.md), 기존 검수 기록, 기존 검수 기록.
 
 ## 방법 A — 원격 공개 CI의 실제 검증 결과 확인
 
-- 전용 workflow: `.github/workflows/book-ch07-127-egl-headless.yml`. `book-next-vision-localization.yml`의 **Ch11 기존 통과 시험은 이 카메라 변경 때문에 다시 실행하지 않는다**.
+- 전용 workflow: 기존 자동검수. `book-next-vision-localization.yml`의 **Ch11 기존 통과 시험은 이 카메라 변경 때문에 다시 실행하지 않는다**.
 - 실행기: `ci/docker/ch07_camera_once.sh`, 독립 ROS 관측기: `ci/docker/verify_camera.py`.
 - 실제 성공 문자열:
   - `CH07_127_SINGLE_WORLD_SENSORS_STATIC_CONTRACT_PASS`
@@ -32,7 +36,7 @@ Ch07의 MoveIt 설정이 참조하는 `my_robot_description`은 저장소 Ch06�
 
 ~~~bash
 # Windows WSL2 Ubuntu 24.04 / ROS 2 Jazzy 환경
-cd ~/Pysical_AI_ROS2
+cd ~/physical_ai_ros2
 git switch main
 git pull --ff-only origin main
 mkdir -p ci-results/vision/Ch07
@@ -78,7 +82,7 @@ ROS Topic 확인 명령은 `ros2 topic list -t`, `ros2 topic echo /camera/camera
 ~~~bash
 # Ubuntu 24.04 / ROS 2 Jazzy 전제. Ch07 단독 overlay에서 실행
 source /opt/ros/jazzy/setup.bash
-cd Pysical_AI_ROS2/Ch07/ros2_ws
+cd physical_ai_ros2/Ch07/ros2_ws
 echo "$ROS_DISTRO"
 printenv AMENT_PREFIX_PATH | tr ':' '\n' | head -20
 rosdep install --from-paths src ../../Ch06/ros2_ws/src/my_robot_description --ignore-src -y --rosdistro jazzy --skip-keys warehouse_ros_mongo
@@ -126,4 +130,12 @@ RGB-D 구현을 택했다면 /camera/depth/image_raw의 encoding(32FC1/16UC1), �
 
 ## R11 원고 대조 정정 (2026-12-10)
 
-원고 211~214쪽의 모델 내부 Sensors 플러그인과 단순 RGB 카메라 예시는 현재 RGB-D 모델의 실제 실행 계약이 아니다. `my_robot.ros2_camera_gazebo.urdf.xacro`, `ci/docker/fixtures/ch07_camera_world.sdf`, `ci/docker/ch07_camera_once.sh`를 기준으로 한다. 월드 Sensors 한 개만 로드하고 Gazebo `/camera/image`를 ROS `/camera/image_raw`로 remap한다. 설정 30Hz는 실측 보장값이 아니다. 별도 후속 [CI #43473755483](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43473755483)의 실제 로그에는 같은 stamp/pixel 70개 표본, depth/cloud/info 공유 stamp 2개, native camera_link 좌표를 optical TF로 변환한 median 오차 0.001064882m가 기록되어 있다. 이 결과는 가시 표적·해당 기하 검수 범위이며 전역 RGB-depth 정렬, GUI 및 물체 파지 PASS가 아니다. 원본 과거 BLOCKED 기록은 유지한다.
+원고 211~214쪽의 모델 내부 Sensors 플러그인과 단순 RGB 카메라 예시는 현재 RGB-D 모델의 실제 실행 계약이 아니다. `my_robot.ros2_camera_gazebo.urdf.xacro`, `ci/docker/fixtures/ch07_camera_world.sdf`, `ci/docker/ch07_camera_once.sh`를 기준으로 한다. 월드 Sensors 한 개만 로드하고 Gazebo `/camera/image`를 ROS `/camera/image_raw`로 remap한다. 설정 30Hz는 실측 보장값이 아니다. 별도 후속 기존 검수 기록의 실제 로그에는 같은 stamp/pixel 70개 표본, depth/cloud/info 공유 stamp 2개, native camera_link 좌표를 optical TF로 변환한 median 오차 0.001064882m가 기록되어 있다. 이 결과는 가시 표적·해당 기하 검수 범위이며 전역 RGB-depth 정렬, GUI 및 물체 파지 PASS가 아니다. 원본 과거 BLOCKED 기록은 유지한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_7_1_GUIDE_KO.md) · [다음 실습](LAB_7_3_GUIDE_KO.md) · [장 목차](../README.md)

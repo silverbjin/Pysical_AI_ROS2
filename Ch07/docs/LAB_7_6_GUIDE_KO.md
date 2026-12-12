@@ -1,4 +1,8 @@
-# Ch07 §7.6 — Gazebo 그리퍼 액션: 두 손가락 관절 열기·닫기
+# LAB 7.6 — Gazebo 그리퍼 액션: 두 손가락 관절 열기·닫기
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic. 시뮬레이션 전용. 실제 물체 파지 및 리프트는 이번 검수에서 **NOT_RUN**이며, 컨트롤러 동작만 PASS 후보이다.
 
@@ -18,7 +22,7 @@
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 sudo apt-get install -y ros-jazzy-gz-ros2-control \
   ros-jazzy-joint-trajectory-controller \
   ros-jazzy-joint-state-broadcaster ros-jazzy-ros2controlcli \
@@ -41,7 +45,7 @@ grep -n 'GazeboSimSystem\|joint_finger1\|joint_finger2' /tmp/ch07_76_gripper.urd
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 source install/setup.bash
 export ROS_DOMAIN_ID=76
 unset ROS_LOCALHOST_ONLY
@@ -126,7 +130,7 @@ ros2 run controller_manager spawner gripper_group_controller \
 
 ## 2. 실제 Gazebo 헤드리스 검수 — 공개 GitHub Actions
 
-워크플로: .github/workflows/book-ch07-76-gripper.yml
+워크플로: 기존 자동검수
 실행기: ci/ch07_76_gripper_once.sh
 독립 관측기: ci/ch07_76_gripper_witness.py
 
@@ -138,7 +142,7 @@ ros2 run controller_manager spawner gripper_group_controller \
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws && source install/setup.bash
+cd ~/physical_ai_ros2/Ch07/ros2_ws && source install/setup.bash
 
 ros2 control list_hardware_components -c /controller_manager
 ros2 control list_controllers -c /controller_manager
@@ -152,7 +156,7 @@ ros2 topic echo /joint_states --once
 
 ~~~bash
 source /opt/ros/jazzy/setup.bash
-cd ~/Pysical_AI_ROS2/Ch07/ros2_ws
+cd ~/physical_ai_ros2/Ch07/ros2_ws
 source install/setup.bash
 ros2 run vision_basics gripper_controller
 ~~~
@@ -187,9 +191,9 @@ CH07_76_INDEPENDENT_REAL_GAZEBO_FINGER_ACTION_AND_FINAL_JOINTS_PASS
 > **Ch07 §7.6 실제 Gazebo 그리퍼 제어: 두 CI 증거를 결합한 범위 한정 PASS**. 실제 물체 파지/접촉/리프트는 NOT_RUN.
 > 상세 원인과 SHA는 [SECTION_7_6_REPORT_KO.md](SECTION_7_6_REPORT_KO.md)를 참고한다.
 
-- 실제 OPEN/CLOSE Goal과 관절 피드백을 확인한 [CI #43354355284](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43354355284)에서는 기능이 성공했지만, 종료 스크립트 무한 반복으로 전체 Job이 FAIL이었다. **절대로 해당 Job을 CI 전체 PASS로 표현하지 않는다.**
+- 실제 OPEN/CLOSE Goal과 관절 피드백을 확인한 기존 검수 기록에서는 기능이 성공했지만, 종료 스크립트 무한 반복으로 전체 Job이 FAIL이었다. **절대로 해당 Job을 CI 전체 PASS로 표현하지 않는다.**
 - 하위 Bash 함수의 루프 변수 \`i\`가 호출자 \`cleanup()\`의 \`i\`를 덮어쓰는 동적 스코프 오류를 \`local attempt\`로 수정했다.
-- 이후 [종료 전용 CI #43358805356](https://github.com/silverbjin/Pysical_AI_ROS2/actions/runs/43358805356)는 세 소유 프로세스 그룹을 SIGTERM으로 각각 한 번씩 회수했으며 \`result.json\`에서 \`rc=0\`, \`TEARDOWN_SCOPE_PASS\`, \`action_retest=NOT_RUN\`을 확인했다.
+- 이후 기존 검수 기록는 세 소유 프로세스 그룹을 SIGTERM으로 각각 한 번씩 회수했으며 \`result.json\`에서 \`rc=0\`, \`TEARDOWN_SCOPE_PASS\`, \`action_retest=NOT_RUN\`을 확인했다.
 - 두 버전의 \`gripper_controller.py\`는 동일한 blob SHA \`1c104193f29940ba565cc3a32cd35c5bf4e51f38\`이다. 성공한 OPEN/CLOSE는 재실행하지 않았다.
 - **CI 모드:** 향후 그리퍼 소스/로봇 wrapper/검수기가 변경된 PR에서 전체 OPEN/CLOSE를 실행한다. 종료만 다시 분석할 경우 GitHub Actions의 \`Book Ch07 7.6 real Gazebo two-finger motion\`에서 **Run workflow → scope=teardown_only**를 선택한다. \`full\`은 실제 두 Goal 실행이다. 두 모드는 겹치는 증거를 생성하지 않는다.
 - 실습에서 실제 물체가 잡혔는지 확인하려면 손가락 관절 수치 외에 물체 pose, 접촉 및 리프트 증거가 필요하다. 이번 절의 범위 한정 PASS로 물리 파지를 승인하지 않는다.
@@ -203,3 +207,11 @@ CH07_76_INDEPENDENT_REAL_GAZEBO_FINGER_ACTION_AND_FINAL_JOINTS_PASS
 ## R12 BookQA 실제 독자 환경 기능 검수 (2026-12-10)
 
 기존 설치 overlay의 모델·제어기·그리퍼 소스 5개 blob을 확인하고 기존 CI와 같은 headless RSP→Gazebo→spawn→clock→JSB→gripper 순서로 실제 검수했다. SentinelX job_c5744450a8d1 RC0, 51.63초. OPEN 최대 오차 0.000182m, CLOSE 최대 오차 0.000552m, CLOSE 변화량 0.014612m, 독립 최종 JointState 두 손가락 모두 약 0.020m. 세 소유 그룹은 SIGINT만으로 RC0, 늦은 ROS graph 3/3 empty, Gazebo topic empty. host manifest 24/24 재해시. **헤드리스 기능·종료 범위 한정 PASS**이며 다중 터미널 전체 수동 실행, 신규 GUI·물체 파지·힘 제어·리프트·독립 offhost 원본은 미검수다. 기존 CI FAIL/종료 전용 PASS 이력은 유지한다. 위 12개 Bash fence bash -n 및 삽입 Python AST 통과.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_7_5_GUIDE_KO.md) · [다음 실습](LAB_7_7_GUIDE_KO.md) · [장 목차](../README.md)
