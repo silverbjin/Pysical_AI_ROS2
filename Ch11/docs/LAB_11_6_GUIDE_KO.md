@@ -1,4 +1,8 @@
-# 11.6절 실습 가이드 — 4족 SLAM 최적화·스캔 안정화
+# LAB 11.6 — 4족 SLAM 최적화·스캔 안정화
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 1. 이번 절의 목표
 IMU-스캔 시간 매칭·기울기 게이트와 balanced/wide_search 튜닝 프로필이 있다. 넓은 검색이 실제 정합성을 높인다는 실험 수치는 없어 비교 과제로만 제시해야 한다.
@@ -11,7 +15,7 @@ IMU-스캔 시간 매칭·기울기 게이트와 balanced/wide_search 튜닝 프
 - 다음 예제의 저장소 위치가 다르면 ~/Pysical_AI_book을 실제 경로로 변경할 것.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 source /opt/ros/jazzy/setup.bash
 cd Ch11/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
@@ -51,7 +55,7 @@ ros2 launch my_quadruped_bot slam_optimized.launch.py profile:=wide_search
 저장소 루트에서 실행한다. 테스트 PASS는 수치 로직/소스 계약에 한정된다.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 python3 -m unittest discover -s Ch11/tests -p test_slam_optimization.py -v
 ~~~
 
@@ -64,3 +68,11 @@ python3 -m unittest discover -s Ch11/tests -p test_slam_optimization.py -v
 [SLAM_OPTIMIZATION_11_6_GUIDE_KO.md](SLAM_OPTIMIZATION_11_6_GUIDE_KO.md) · [절별 코드 리뷰](SECTION_11_6_REPORT_KO.md).
 
 **검증 범위 주의:** 이번 문서화 작업에서는 새 WSL2 Gazebo 통합 실행을 수행하지 않았다. 이전 evidence의 단위 테스트 통과와 실물/물리 시뮬레이션의 실측 결과를 구분한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_11_5_GUIDE_KO.md) · [다음 실습](LAB_11_7_GUIDE_KO.md) · [장 목차](../README.md)

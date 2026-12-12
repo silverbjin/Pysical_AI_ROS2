@@ -1,4 +1,8 @@
-# 11.4절 실습 가이드 — EKF 오도메트리 보정
+# LAB 11.4 — EKF 오도메트리 보정
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 1. 이번 절의 목표
 운영 EKF와 명령 적분 교육용 EKF가 분리되어 중복 TF를 피한다. 운영 입력은 시뮬레이터 관측 기반이므로 실물 보행 슬립 오차 보정 검증이라고 해석할 수 없다.
@@ -11,7 +15,7 @@
 - 다음 예제의 저장소 위치가 다르면 ~/Pysical_AI_book을 실제 경로로 변경할 것.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 source /opt/ros/jazzy/setup.bash
 cd Ch11/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
@@ -52,7 +56,7 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.0}, angul
 저장소 루트에서 실행한다. 테스트 PASS는 수치 로직/소스 계약에 한정된다.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 python3 -m unittest discover -s Ch11/tests -p test_ekf_lab.py -v
 ~~~
 
@@ -65,3 +69,11 @@ python3 -m unittest discover -s Ch11/tests -p test_ekf_lab.py -v
 [EKF_11_4_GUIDE_KO.md](EKF_11_4_GUIDE_KO.md) · [절별 코드 리뷰](SECTION_11_4_REPORT_KO.md).
 
 **검증 범위 주의:** 이번 문서화 작업에서는 새 WSL2 Gazebo 통합 실행을 수행하지 않았다. 이전 evidence의 단위 테스트 통과와 실물/물리 시뮬레이션의 실측 결과를 구분한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_11_3_GUIDE_KO.md) · [다음 실습](LAB_11_5_GUIDE_KO.md) · [장 목차](../README.md)

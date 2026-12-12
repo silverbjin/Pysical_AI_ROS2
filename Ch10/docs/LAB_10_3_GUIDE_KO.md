@@ -1,4 +1,8 @@
-# 10.3절 실습 가이드 — 발끝 궤적과 착지점 생성
+# LAB 10.3 — 발끝 궤적과 착지점 생성
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 상태: **교육용 절차 제공**. 해당 절의 CI 증거는 아래 및 절별 검수 행렬에 기록되어 있으며 독자 WSL2 GUI는 최종 검수 전입니다. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
 
@@ -13,8 +17,8 @@
 Ubuntu 24.04/ROS 2 Jazzy/Gazebo Harmonic을 권장한다. 본 경로가 Ch10 패키지이며 **Ch09/Ch11 등 다른 워크스페이스의 install을 먼저 source하지 않는다**.
 
 ```bash
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git
-cd Pysical_AI_ROS2
+git clone --branch main --single-branch https://github.com/silverbjin/physical_ai_ros2.git
+cd physical_ai_ros2
 source /opt/ros/jazzy/setup.bash
 sudo apt update
 sudo apt install -y python3-numpy python3-matplotlib python3-colcon-common-extensions python3-rosdep
@@ -84,3 +88,11 @@ PY
 ## R13 원고 대조 보충 (기존 L4 범위 유지)
 
 generate의 결과는 body 발끝 목표이며 IK 앞에서 hip 원점을 뺀다. 실제 generate_stance(nominal_pos,velocity_cmd,stance_phase,T_cycle,duty_factor) 및 stance_depth, swing 높이는 두 구간 cycloid이며 sin(pi*s)와 다르다. 기본 높이 .05m/stance_depth -.30m; test_trajectory.py는 별도 .10m/100샘플 예제, midpoint z=-.20m. 상대 swing 끝점 속도는 실제 무슬립이나 stance 경계 속도 연속성 보증이 아니다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_10_2_GUIDE_KO.md) · [다음 실습](LAB_10_4_GUIDE_KO.md) · [장 목차](../README.md)

@@ -1,4 +1,8 @@
-# 12.6절: LiDAR 장애물 회피 환경
+# LAB 12.6 — LiDAR 장애물 회피 환경
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 12.4절의 Ubuntu/WSL 설치를 마친 뒤 리포지토리 루트에서 실행한다. 이 절은 실제 MuJoCo 광선·충돌과 PPO 학습·저장·재생을 연결한다. 제공하는 stand와 random은 학습된 회피 정책이 아니다.
 
@@ -99,3 +103,7 @@ MUJOCO_GL=egl python Ch12/scripts/verify_avoidance_env.py --output /tmp/ch12-12-
 - **합격선:** 64/80차원, 실제 ray 길이와 정규화, 센서 잡음의 시드 재현성, 로봇/바닥 제외, 장애물 충돌과 낙상을 서로 다른 info 키로 확인한다.
 - 실습을 수행하지 못했거나 해당 장치/GUI/ROS를 사용할 수 없다면 **미실행**으로 기록하며 기존 `evidence/`의 통과 기록을 자신의 결과로 사용하지 않는다.
 - 코드 2차 리뷰는 [SECTION_12_6_REPORT_KO.md](SECTION_12_6_REPORT_KO.md)를 참조한다.
+
+## 다음 학습
+
+[이전 실습](LAB_12_5_GUIDE_KO.md) · [다음 실습](LAB_12_7_GUIDE_KO.md) · [장 목차](../README.md)

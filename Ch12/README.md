@@ -1,41 +1,44 @@
-# 12장: 강화학습 기반 4족 보행
+# 12장. 강화학습 기반 4족 보행
 
-- [12.1 실습 가이드](docs/LAB_12_1_GUIDE_KO.md) · [보고서](docs/SECTION_12_1_REPORT_KO.md)
-- [12.2 실습 가이드](docs/LAB_12_2_GUIDE_KO.md) · [보고서](docs/SECTION_12_2_REPORT_KO.md)
-- [12.3 실습 가이드](docs/LAB_12_3_GUIDE_KO.md) · [보고서](docs/SECTION_12_3_REPORT_KO.md)
-- [12.4 PPO 실습 가이드](docs/LAB_12_4_GUIDE_KO.md) · [보고서](docs/SECTION_12_4_REPORT_KO.md)
-- [12.5 목표 이동 실습 가이드](docs/LAB_12_5_GUIDE_KO.md) · [보고서](docs/SECTION_12_5_REPORT_KO.md)
-- [12.6 장애물 회피 실습 가이드](docs/LAB_12_6_GUIDE_KO.md) · [보고서](docs/SECTION_12_6_REPORT_KO.md)
-- [12.7 강건성·병렬 처리 가이드](docs/LAB_12_7_GUIDE_KO.md) · [보고서](docs/SECTION_12_7_REPORT_KO.md)
-- [12.8 ROS 2 통합 실습 가이드](docs/LAB_12_8_GUIDE_KO.md) · [보고서](docs/SECTION_12_8_REPORT_KO.md)
+MuJoCo 기반 관측·행동·보상, PPO, 목표 이동, 장애물 회피, ROS 2 통합을 학습합니다.
 
+[전체 목차](../README.md)
 
-리포지토리 루트에서 Ubuntu/WSL 가상환경을 활성화하고 실행한다.
+## 실습 목표
 
-```bash
-python -m pip install -e './Ch12[test,visual]'
-quadruped-rl --section 12.3 --policy stand --command 0 0 0 --steps 1000
-quadruped-rl --section 12.2 --policy random --render --steps 1000
-quadruped-rl --policy random --observation-mode full --steps 1000
-MUJOCO_GL=egl CH12_TEST_RENDER=1 python -m pytest Ch12
-```
+MuJoCo 기반 관측·행동·보상, PPO, 목표 이동, 장애물 회피, ROS 2 통합을 학습합니다.
 
-12.1은 30차원(또는 45차원)·100Hz·토크 제어, 12.2는 31차원·50Hz·위치 제어,
-12.3은 48차원·몸체 좌표계 속도 명령·50Hz·위치 잔차 제어를 기본으로 한다.
-`from quadruped_env import QuadrupedEnv`는 12.2 호환 환경이다.
-MuJoCo 실습은 ROS 없이 실행할 수 있다. Gazebo 비교 검증은 가상환경을 비활성화한
-새 Ubuntu/WSL 터미널에서 `bash Ch12/scripts/verify_gazebo.sh`로 수행한다.
+## 선행 학습
 
-12.4·12.5 학습 도구는 선택 의존성을 설치한 뒤 실행한다.
+Ch08의 Gymnasium/PPO 및 Ch09~Ch10의 4족 모델·보행.
 
-```bash
-python -m pip install -e './Ch12[test,visual,train]'
-quadruped-train --task goal --env-config Ch12/config/section12_5_goal.json \
-  --output Ch12/runs/goal-smoke --total-timesteps 512 --n-envs 2 \
-  --n-steps 64 --batch-size 64 --n-epochs 2 --eval-every 256 --eval-episodes 2
-quadruped-play --output Ch12/runs/goal-smoke --expected-task goal --render --steps 200
-quadruped-goal --policy stand --target 2 1 --render --steps 200
-```
+## 공통 환경 및 준비
 
-짧은 학습은 실행 경로 확인용이다. 안정적 보행·목표 도착 능력은 검증하지 않았다.
-새 goal 환경도 48차원이지만 속도 명령 환경과 의미가 달라 정책 파일을 혼용할 수 없다.
+Ch12 전용 Python 가상환경 및 각 절의 고정 의존성. ROS 연동은 12.8의 Python/NumPy ABI·overlay 준비를 따릅니다.
+
+각 절에서 사용하는 실제 패키지·빌드·실행 명령을 해당 가이드에서 확인합니다. 아래 공통 준비 후에는 다른 장의 overlay를 함께 source하지 않습니다.
+
+12.1은 30차원(또는 45차원)·100Hz 토크, 12.2는 31차원·50Hz 위치, 12.3은 48차원·50Hz 위치 잔차 제어를 구분합니다. 실제 ROS 연동과 ABI는 12.8을 따릅니다. 기본 학습과 장시간 학습 및 성능 평가는 절별로 구분합니다.
+
+## 실습 목록
+
+| 실습 | 주제 | 실습 구분 |
+|---|---|---|
+| [12.1](docs/LAB_12_1_GUIDE_KO.md) | 상태·행동·보상을 실제 물리 시뮬레이션으로 확인하기 | 절별 기본 범위 |
+| [12.2](docs/LAB_12_2_GUIDE_KO.md) | MuJoCo와 Gymnasium 학습 환경 구축 | 절별 기본 범위 |
+| [12.3](docs/LAB_12_3_GUIDE_KO.md) | 상태·행동·보상 실습 | 절별 기본 범위 |
+| [12.4](docs/LAB_12_4_GUIDE_KO.md) | PPO 학습·평가·재생 | 기본·심화 구분 확인 |
+| [12.5](docs/LAB_12_5_GUIDE_KO.md) | 목표 지점 이동 학습 | 기본·심화 구분 확인 |
+| [12.6](docs/LAB_12_6_GUIDE_KO.md) | LiDAR 장애물 회피 환경 | 기본·심화 구분 확인 |
+| [12.7](docs/LAB_12_7_GUIDE_KO.md) | Sim-to-Real을 위한 학습 환경 교란 | 기본·심화 구분 확인 |
+| [12.8](docs/LAB_12_8_GUIDE_KO.md) | ROS 2와 PPO 통합 실습 | 기본·심화 구분 확인 |
+
+## 완료 확인·종료·문제 해결
+
+12.1/12.2/12.3의 관측·제어 계약을 구분합니다. 48차원이라고 서로 다른 정책을 혼용하지 않습니다. 로컬 smoke 모델은 수렴·안정 보행 성공이 아닙니다.
+
+[정오표](../BOOK_ERRATA_KO.md) · [라이선스](../LICENSE_POLICY_KO.md)
+
+## 다음 학습
+
+[이전 장](../Ch11/README.md) · [다음 장](../Ch13/README.md) · [전체 목차](../README.md)

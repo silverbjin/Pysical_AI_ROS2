@@ -1,4 +1,8 @@
-# 12.1절 실습: 상태·행동·보상을 실제 물리 시뮬레이션으로 확인하기
+# LAB 12.1 — 상태·행동·보상을 실제 물리 시뮬레이션으로 확인하기
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 1. 실습 목표
 
@@ -9,8 +13,8 @@
 리포지토리 루트에서 실행한다. Python 3.10 이상이 필요하다. 검증 환경은 Ubuntu 24.04/WSL2의 Python 3.12다. MuJoCo와 Gymnasium 버전은 패키지에 고정했다. ROS용 시스템 Python과 학습용 가상환경을 구분한다.
 
 ```bash
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git
-cd Pysical_AI_ROS2
+git clone --branch main --single-branch https://github.com/silverbjin/physical_ai_ros2.git
+cd physical_ai_ros2
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -139,7 +143,7 @@ Gazebo의 기존 관절 위치 제어와 MuJoCo의 토크 행동은 제어 계�
 
 ## 원고 연계 실습 보강 (2026-10-21 리뷰)
 
-**학습 도달점:** 강화학습·MDP와 토크 환경. 예제 코드의 목적과 실제 패키지의 제어·관측 계약을 구분하고, 재현 가능한 증거를 제출한다. 실행 위치는 `Pysical_AI_ROS2/` 저장소 루트다(기존 가이드가 별도 경로를 지정한 경우 그 지시를 우선한다).
+**학습 도달점:** 강화학습·MDP와 토크 환경. 예제 코드의 목적과 실제 패키지의 제어·관측 계약을 구분하고, 재현 가능한 증거를 제출한다. 실행 위치는 `physical_ai_ros2/` 저장소 루트다(기존 가이드가 별도 경로를 지정한 경우 그 지시를 우선한다).
 
 ### 따라하기: 최소 검증 루트
 
@@ -160,3 +164,7 @@ quadruped-rl --policy stand --steps 1000 --seed 42 --target-velocity 0 --output 
 - **합격선:** 30차원 기본 관측과 45차원 선택 관측, 12개 행동, 종료 후 reset 의무, random과 stand의 서로 다른 실험 목적을 구분한다. JSON과 pytest 결과를 남긴다.
 - 기존 `evidence/`는 **과거 실행 기록**이고 위 명령을 새로 실행한 증거가 아니다. GUI·물리 엔진·ROS 환경을 실제로 확인하지 못했다면 '미검증'으로 기록한다.
 - 보고서: [12.1절 코드 리뷰](SECTION_12_1_REPORT_KO.md). 기존 학습/시연 스크립트와 구성 파일 설명은 이 문서의 위쪽 절에 그대로 보존한다.
+
+## 다음 학습
+
+[다음 실습](LAB_12_2_GUIDE_KO.md) · [장 목차](../README.md)

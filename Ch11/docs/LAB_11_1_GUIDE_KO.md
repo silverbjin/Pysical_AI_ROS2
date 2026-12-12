@@ -1,15 +1,19 @@
 # LAB 11.1 — 위치 추정·추측 항법
 
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
+
 ## 1. 목표와 핵심 개념
 교육용 명령 적분과 운영용 Gazebo 모델 관측 경로가 분리되어 있다. 교육용 명령 적분은 BookQA WSL2 실제 ROS 검수에서 범위 한정 통과했다. Gazebo 관측·SLAM 및 물리 안전정지는 별도 판정한다.
 
 데이터 흐름: 교육 데모: /demo/cmd_vel (Twist) → command_odometry_demo → /demo/odom (Odometry). 실제 시뮬레이션 추정: /simulation/odom → sim_odometry → /odom/raw → EKF → /odom. TF는 EKF가 odom → base_footprint 단독 발행.
 
 ## 2. 시작 전 점검
-Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic / WSL2 기준. Conda·venv·Ch07~Ch10 다른 장의 overlay를 해제하고 새 터미널을 연다. 저장소가 ~/Pysical_AI_book 이외의 경로라면 변경한다.
+Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic / WSL2 기준. Conda·venv·Ch07~Ch10 다른 장의 overlay를 해제하고 새 터미널을 연다. 저장소가 ~/physical_ai_ros2 이외의 경로라면 변경한다.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 source /opt/ros/jazzy/setup.bash
 cd Ch11/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
@@ -40,7 +44,7 @@ ros2 topic echo /demo/odom
 아래 명령은 저장소 루트에서 실행한다. 단위 테스트가 성공해도 ROS 토픽, GPU LiDAR, 실제 물리 응답 검증은 별도이다.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 python3 -m unittest discover -s Ch11/tests -p test_localization_contract.py -v
 ~~~
 
@@ -56,3 +60,11 @@ python3 -m unittest discover -s Ch11/tests -p test_localization_contract.py -v
 상세 구현 가이드 [CH11_LOCALIZATION_FIX_REPORT_KO.md](CH11_LOCALIZATION_FIX_REPORT_KO.md) · [절별 코드 리뷰](SECTION_11_1_REPORT_KO.md).
 
 R06 기존 BookQA WSL2 실제 결과: 119개 odom, x 초기 0m, 최종 0.534590m, 마지막 publish 후 최초 보고속도 0 관측 0.230425초, 노드 RC0 및 소유 프로세스/graph 정리. 이는 명령 적분 데모의 범위 한정 실측이며 Gazebo 실제 이동거리 또는 0.2초 물리 정지 보증이 아니다. R10 실제 물리 정지 관측과 R11 복구 증거는 별도이며 통합 안전·수동 GUI·vendor RED 판정은 미완료다. R12에서 이 데모를 재실행하지 않았다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[다음 실습](LAB_11_2_GUIDE_KO.md) · [장 목차](../README.md)

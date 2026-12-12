@@ -1,4 +1,8 @@
-# 10.8절 실습 가이드 — Gazebo 보행·안정성 통합 검증
+# LAB 10.8 — Gazebo 보행·안정성 통합 검증
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > **W10 독자 범위 정정 (2026-12-11):** bridge 12 Float64 계약과 G08 프로파일 사용. 무명령 STAND와 제자리 보행 구분. .5m/s 고속·10/50N 외란 성공 보장하지 않으며 기존 FAIL/HOLD/NOT_RUN 유지. 원고 인쇄쪽 359–361. 기존 결과와 실패 기록 유지. 신규 runtime PASS 아님.
 
@@ -92,3 +96,11 @@ R05 실제 CI: 대각선 교대 5회, 후방 최소 거상 25.22mm, 4 sim s 전�
 
 ## WSL2에서 관절 피드백과 시뮬레이션 시간 읽기
 `/clock`과 `/joint_states`는 독립 DDS 경로로 전달된다. 두 메시지의 도착 순서가 곧 생성 순서는 아니다. 공유 제어기의 `~/state`에서 `feedback_detail`, `feedback_order_fallbacks`, `feedback_order_deferrals`, `block`, `preview_cancel_reason`를 함께 관찰한다. `causal_fallback`은 최대 20ms 앞선 최신 stamp 대신 100ms 이내의 과거 유효 관절 프레임을 사용한 경우이며, `future_deferred_no_publish`는 해당 과거 프레임도 없어 최대 50ms 동안 새 명령 발행을 보류한 경우이다. 미래 프레임을 직접 사용하지 않는다. 큰 시각 불연속, 유효하지 않은 프레임 또는 실제 500ms 피드백 만료는 기존 fail-closed 절차를 유지한다. 예고 없이 preview가 취소되면 새 명령을 추가하기 전에 상태·controller log·clock/joint stamp와 실제 Gazebo 자세를 기록한다. CI의 합성 피드백 회귀 및 실제 headless 보행 통과는 [개선 검수](recovery/G08_FEEDBACK_ORDER_CI_JOIN_KO.md)와 [물리 회귀](recovery/G08_REPAIR_PHYSICAL_CI_JOIN_KO.md)에 기록되었다. 실제 WSL2 재검수 상태는 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따른다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_10_7_GUIDE_KO.md) · [다음 장](../../Ch11/README.md) · [장 목차](../README.md)

@@ -1,4 +1,8 @@
-# 10.4절 실습 가이드 — 다리 역운동학 및 FK 교차 검증
+# LAB 10.4 — 다리 역운동학 및 FK 교차 검증
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 > 상태: **교육용 절차 제공**. 해당 절의 CI 증거는 아래 및 절별 검수 행렬에 기록되어 있으며 독자 WSL2 GUI는 최종 검수 전입니다. 실행에 문제가 있는 부분은 아래 검증 게이트를 통과하기 전까지 '완료'라고 기록하지 않는다.
 
@@ -13,8 +17,8 @@
 Ubuntu 24.04/ROS 2 Jazzy/Gazebo Harmonic을 권장한다. 본 경로가 Ch10 패키지이며 **Ch09/Ch11 등 다른 워크스페이스의 install을 먼저 source하지 않는다**.
 
 ```bash
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git
-cd Pysical_AI_ROS2
+git clone --branch main --single-branch https://github.com/silverbjin/physical_ai_ros2.git
+cd physical_ai_ros2
 source /opt/ros/jazzy/setup.bash
 sudo apt update
 sudo apt install -y python3-numpy python3-matplotlib python3-colcon-common-extensions python3-rosdep
@@ -81,3 +85,11 @@ python3 Ch10/qa/recovery/verify_candidate_ik.py --urdf /tmp/ch10-ik-evidence/rob
 > G07 CI 증거에 G08 Owner WSL2 GUI 및 L4 범위 한정 사용자 인수가 추가되었습니다. 최종 판정은 [개발 원장](recovery/CH10_STAGE_STATE.json)을 따르며, 기존 리뷰 보고서는 역사 기록으로 보존합니다.
 
 > CI 범위별 증거는 [절별 검수 행렬](recovery/CH10_G07_LAB_EVIDENCE_MATRIX.json)을 참고하십시오. Owner WSL2 GUI 및 Ch10 L4 범위 한정 인수 완료. 최초 독자 OS 설치·전체 수동 GUI·도서 W10은 별도 미완료. 기존 HOLD는 역사 이력입니다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_10_3_GUIDE_KO.md) · [다음 실습](LAB_10_5_GUIDE_KO.md) · [장 목차](../README.md)

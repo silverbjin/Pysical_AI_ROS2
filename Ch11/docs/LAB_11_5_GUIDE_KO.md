@@ -1,4 +1,8 @@
-# 11.5절 실습 가이드 — SLAM Toolbox 2D 지도 생성
+# LAB 11.5 — SLAM Toolbox 2D 지도 생성
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 1. 이번 절의 목표
 단일 TF 소유자, SLAM lifecycle 실행 파일 포함, 센서 정합성을 고려한 스캔 필터 경로가 존재한다. 통합 launch의 지도 생성·저장은 실제 BookQA WSL2에서 기능 범위로 확인했다. 아래 분리 launch의 전체 재실행, 수동 주행 및 loop closure 품질은 별도 검수 범위다.
@@ -11,7 +15,7 @@
 - 다음 예제의 저장소 위치가 다르면 ~/Pysical_AI_book을 실제 경로로 변경할 것.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 source /opt/ros/jazzy/setup.bash
 cd Ch11/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
@@ -59,7 +63,7 @@ slam_toolbox 상태는 active, /map은 nav_msgs/OccupancyGrid, map→odom TF가 
 저장소 루트에서 실행한다. 테스트 PASS는 수치 로직/소스 계약에 한정된다.
 
 ~~~bash
-cd ~/Pysical_AI_book
+cd ~/physical_ai_ros2
 python3 -m unittest discover -s Ch11/tests -p test_slam_mapping.py -v
 ~~~
 
@@ -76,3 +80,11 @@ python3 -m unittest discover -s Ch11/tests -p test_slam_mapping.py -v
 ## R14 기존 안전·지도 증거의 정확한 범위
 
 `command_timeout=0.5`는 명령 freshness의 wall-clock age 기준이며 제어 타이머에서 검사한다. 물리적 몸체가 0.5초 이내 정착한다는 뜻이나 독립 하드웨어 E-stop이 아니다. FSM은 이전 보행 주기를 마친 후 STAND로 전환할 수 있다. R10 관측에서 transition 관찰 창은 2.958초, 이후 zero/expiry 정착 관찰 창은 각각 1.972/2.006초였다. 이는 **정지까지 걸린 시간**이 아니라 관측 구간 길이다. 정착 구간 최대 속도 각각 0.000418/0.000419m/s, 변위 0.107/0.096mm이며 해당 실험 범위에 한정된다. 실제 분리 launch R10(137×137 지도, known 1502, active TF, 제품 RC0, same-boot 다음 ROS 데모 성공)은 정지 상태 증거이며, 수동 GUI·주행·지도 저장을 한 번에 입증한 것은 아니다. 독자는 안전한 시뮬레이션에서 실제 정착을 관찰하고 저장 파일·정상 제품 종료 및 후속 실습을 확인한다. Gazebo vendor RED 및 수동 미검수는 보존한다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_11_4_GUIDE_KO.md) · [다음 실습](LAB_11_6_GUIDE_KO.md) · [장 목차](../README.md)

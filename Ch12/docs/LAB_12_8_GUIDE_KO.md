@@ -1,4 +1,8 @@
-# 12.8 ROS 2와 PPO 통합 실습
+# LAB 12.8 — ROS 2와 PPO 통합 실습
+
+[장 목차](../README.md) · [전체 목차](../../README.md)
+
+> 저장소 위치와 실습별 환경을 먼저 확인합니다. 아래의 실행 명령과 정상 결과 및 제한 사항을 함께 읽습니다.
 
 ## 목표와 계약
 
@@ -189,3 +193,11 @@ quadruped-train --task locomotion --output Ch12/runs/ros-smoke-r21 --total-times
 ```
 
 실제 BookQA `job_69625562ffa5` RC0 63.12s: 신규 bundle 생성 후 기존 verify_ros_integration.py의 MuJoCo·Gazebo 경로 모두 PASS. 관측 48/행동 12, sim 50Hz, active401/281, inference max1.389/12.385ms, 만료 PASS, clean launch0 및 graph empty. 별도 OS 잔류 감사 신규 수행 아님. 충분한 학습 보행 성능이 아닌 smoke 기능 증거이며 Ch14 G07의 정확 원본을 대체하지 않는다. 과거 원본 모델 배포 의존성은 Ch12 독자 기본 경로에서 제외한다. 코드·외부 자산 권리 검토는 별개다.
+
+## 종료 및 복구
+
+해당 절에서 안내한 종료 절차를 우선합니다. 실습에서 직접 실행한 프로세스만 종료하고, 다른 장 또는 실물 로봇과 연결하지 않습니다. 별도 가상환경을 활성화했다면 종료 후 해제합니다.
+
+## 다음 학습
+
+[이전 실습](LAB_12_7_GUIDE_KO.md) · [다음 장](../../Ch13/README.md) · [장 목차](../README.md)

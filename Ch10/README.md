@@ -1,56 +1,51 @@
-# 10장 — 보행 패턴 생성 및 제어
+# 10장. 보행 패턴 생성 및 제어
 
-『Physical AI 실무 가이드』 10장의 원고(10.1~10.8절)와 저장소의 ROS 2 / Gazebo Harmonic 코드를 대조하여 작성한 **절별 실습 문서 허브**입니다.
+보행 위상, 발끝 궤적, URDF 기반 IK/FK 및 통합 저속 보행을 연결합니다.
 
-## 절별 문서
+[전체 목차](../README.md)
 
-| 절 | 학습 내용 | 코드 리뷰 | 따라하기 실습 |
-|---|---|---|---|
-| 10.1 | 보행 제어의 개요와 노드 구조 | [보고서](docs/SECTION_10_1_REPORT_KO.md) | [실습](docs/LAB_10_1_GUIDE_KO.md) |
-| 10.2 | 보행 위상·접지 스케줄러 | [보고서](docs/SECTION_10_2_REPORT_KO.md) | [실습](docs/LAB_10_2_GUIDE_KO.md) |
-| 10.3 | 발끝 스윙·스탠스 궤적 | [보고서](docs/SECTION_10_3_REPORT_KO.md) | [실습](docs/LAB_10_3_GUIDE_KO.md) |
-| 10.4 | 해석적 IK·FK 교차 검사 | [보고서](docs/SECTION_10_4_REPORT_KO.md) | [실습](docs/LAB_10_4_GUIDE_KO.md) |
-| 10.5 | 대각선 트롯·FSM | [보고서](docs/SECTION_10_5_REPORT_KO.md) | [실습](docs/LAB_10_5_GUIDE_KO.md) |
-| 10.6 | 페이싱·바운딩·크롤 | [보고서](docs/SECTION_10_6_REPORT_KO.md) | [실습](docs/LAB_10_6_GUIDE_KO.md) |
-| 10.7 | ROS 2 통합 제어 노드 | [보고서](docs/SECTION_10_7_REPORT_KO.md) | [실습](docs/LAB_10_7_GUIDE_KO.md) |
-| 10.8 | Gazebo 보행 시나리오 검증 | [보고서](docs/SECTION_10_8_REPORT_KO.md) | [실습](docs/LAB_10_8_GUIDE_KO.md) |
+## 실습 목표
 
-각 절을 **별도의 브랜치·PR**로 제출했습니다. 이 README는 10.8절 PR에 포함되었으므로 다른 절 PR이 병합되기 전에는 일부 링크의 파일이 main에 없을 수 있습니다.
+보행 위상, 발끝 궤적, URDF 기반 IK/FK 및 통합 저속 보행을 연결합니다.
 
-## 환경과 시작 명령
+## 선행 학습
 
-- 권장: Ubuntu 24.04/ROS 2 Jazzy/Gazebo Harmonic, Python 3와 NumPy, colcon.
-- 모든 명령은 저장소 루트를 기준으로 설명합니다.
-- Ch09/Ch11 등 다른 장의 install을 동시에 source하지 않고, 새 셸에서 Ch10 환경만 source합니다.
+Ch09의 12관절 모델·기립·제어.
+
+## 공통 환경 및 준비
+
+Ubuntu 24.04/Jazzy/Harmonic. Ch10/ros2_ws 전용 overlay. 실제 URDF 관절 원점·길이와 검수된 IK를 사용합니다.
+
+각 절에서 사용하는 실제 패키지·빌드·실행 명령을 해당 가이드에서 확인합니다. 아래 공통 준비 후에는 다른 장의 overlay를 함께 source하지 않습니다.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd Ch10/ros2_ws
+cd ~/physical_ai_ros2/Ch10/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
 ros2 pkg prefix my_quadruped_bot
-ros2 launch my_quadruped_bot simulation.launch.py
 ```
 
-새 터미널에서 노드를 실행할 때도 동일하게 ROS 2와 `Ch10/ros2_ws/install/setup.bash`를 source합니다. Gazebo 기동만으로 로봇이 자동 보행하지는 않으며, 각 절의 실습 가이드를 참고해 **제어기를 하나씩** 실행해야 합니다.
+## 실습 목록
 
-## 정적 점검 기록
+| 실습 | 주제 | 실습 구분 |
+|---|---|---|
+| [10.1](docs/LAB_10_1_GUIDE_KO.md) | 보행 제어 개요와 노드 구조 | 절별 기본 범위 |
+| [10.2](docs/LAB_10_2_GUIDE_KO.md) | 보행 계획기: 위상과 듀티 팩터 | 절별 기본 범위 |
+| [10.3](docs/LAB_10_3_GUIDE_KO.md) | 발끝 궤적과 착지점 생성 | 절별 기본 범위 |
+| [10.4](docs/LAB_10_4_GUIDE_KO.md) | 다리 역운동학 및 FK 교차 검증 | 절별 기본 범위 |
+| [10.5](docs/LAB_10_5_GUIDE_KO.md) | 트롯 보행과 FSM 통합 | 기본·심화 구분 확인 |
+| [10.6](docs/LAB_10_6_GUIDE_KO.md) | 페이싱·바운딩·크롤 및 전이 | 기본·심화 구분 확인 |
+| [10.7](docs/LAB_10_7_GUIDE_KO.md) | ROS 2 통합 제어 노드 | 절별 기본 범위 |
+| [10.8](docs/LAB_10_8_GUIDE_KO.md) | Gazebo 보행·안정성 통합 검증 | 기본·심화 구분 확인 |
 
-- [2026-10-21 소스 패턴 15항목 확인 기록](docs/STATIC_SOURCE_CHECKS_20261021_KO.md): 15개 패턴 일치이며 **코드 실행 테스트의 통과 수가 아님**.
+## 완료 확인·종료·문제 해결
 
-## 먼저 읽을 위험 사항
+기존 L4 검수는 범위 한정 결과입니다. 도달 불가 IK 처리, 단일 제어권, 명령 만료 및 안전 정지를 유지합니다. 고속·외란·실물·모든 보행 유형의 성공은 보장하지 않습니다.
 
-1. **URDF와 IK 제원 불일치:** 실제 Xacro의 허벅지·종아리 길이 각 0.25m와 IK 코드의 각 0.20m 등 차이가 있습니다. URDF·FK 기준 조정 없이는 관절 명령을 검증 완료로 간주하지 않습니다.
-2. **명령 토픽 구분:** 현행 브리지는 12개의 `std_msgs/msg/Float64`를 Gazebo joint position command에 매핑합니다. `/joint_states`는 관측 상태용이며 원고의 `/joint_commands` 예시를 그대로 사용하지 않습니다.
-3. **통합 미완성:** `quadruped_controller_ros2.py`에는 정적 IK 더미값과 고정 발끝 위치가 남아 있고 `step_freq`/gait 파라미터 적용도 미완성입니다.
-4. **실행 증거 구분:** 본 문서 세트는 GitHub 소스 기반 코드 리뷰이며, 이 문서 작성 작업으로 Gazebo 실제 보행 성공을 확인한 것은 아닙니다. 항목마다 PASS/FAIL/NOT RUN을 명시해 검증해야 합니다.
+[정오표](../BOOK_ERRATA_KO.md) · [라이선스](../LICENSE_POLICY_KO.md)
 
-## 권장 학습 순서
+## 다음 학습
 
-- 10.1~10.3: 좌표계·명령 계약, 위상, 궤적의 수치 검증
-- 10.4: IK와 **실제 URDF**의 독립 FK 비교·관절 한계 검증
-- 10.5~10.7: 단일 제어권, FSM, 전이 및 ROS 2 토픽 계약 검증
-- 10.8: 기립 → 제자리 보행 → 저속 주행/회전 → 외란 순으로 물리 실험과 Evidence 확보
-
-> 본 README 및 16개 절별 문서는 **소스코드 수정 PR이 아닙니다**. 심각도가 높은 문제를 해결한 후 실제 실행 로그와 함께 재검증해야 합니다.
+[이전 장](../Ch09/README.md) · [다음 장](../Ch11/README.md) · [전체 목차](../README.md)
