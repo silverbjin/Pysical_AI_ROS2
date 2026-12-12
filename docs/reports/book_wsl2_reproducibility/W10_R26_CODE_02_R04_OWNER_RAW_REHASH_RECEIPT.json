@@ -1,0 +1,59 @@
+{
+  "date_kst": "2026-12-12",
+  "review_pin": "211f7a0b9974bda9cf35ba8b4efe55dcb694970f",
+  "owner_source_pin": "280f456112674f3dedb5b331a3ccd5aa31d7486e",
+  "prior_receipt": "W09_BOOKQA_CH06_CH07_ACTUAL_CH09_CH12_GAP_PROOF_RECEIPT.json",
+  "prior_receipt_blob": "3b04ceceafddcf8df47e403353df1afd100a3efa",
+  "method": "Owner BookQA WSL2 read-only sha256sum -c of three existing manifests, all exit 0; no ROS/Gazebo execution, installation, or CI dispatch. Initial CRLF/quoting attempts discarded; base64 script transport corrected. Ubuntu 24.04.5 LTS, bookqa UID1000, DISPLAY :0, WAYLAND_DISPLAY wayland-0; environment presence only, not GUI execution.",
+  "verified_files_total": 59,
+  "manifests": [
+    {
+      "scope": "Ch06",
+      "dir": "bookqa-w09-ch06-r01.KPxU4m",
+      "sha256": "c4a810702d7bc0b16f3dbbaafa154b61b79d6bc91769e1770a0903880308c464",
+      "verified": 17,
+      "result": "448f18ef17b380de5cf2c79340494face64aba4fdfc29478578f631a441b7a1a",
+      "model_contract": "e7a817dfdd1ebb474664ac6154654bbd25738af0f9466685e5e8e65893f1e9ac",
+      "motion": "1d373ef7c3bf3eae41db6273a3f87d8492a6ed1ad83e89297fcf6df0671db6e3"
+    },
+    {
+      "scope": "Ch07",
+      "dir": "bookqa-w09-ch07-g02-r02.MDZGkg",
+      "sha256": "3ef797bdb0c0497b0b0e1aba484d810ef61be00969a9e6dafead7e0d8ecc3349",
+      "verified": 32,
+      "result": "21ef13870385d07fd1cee8fbdb98bc4754a83fa14768290897a6940e575cfe9b",
+      "live": "3e0aa7daa4c3c1eab79f4c960d8683206abc6ad7e53d81b484894520d8cff484",
+      "join_summary": "756fece8a37826d30ce19fe42c01048531c1d21d0b26edff0e00a7fd9daaec42"
+    },
+    {
+      "scope": "Ch09 static preflight / Ch11 apt simulation",
+      "dir": "bookqa-w09-later-preflight.gex6h5",
+      "sha256": "25c000f9d8512659cadabe42e060f9707995392d3169573e367f567a1bae91a3",
+      "verified": 10,
+      "model": "656ba25faccba091bbeca259d16a9e8a7c5e2e84fc154e7238fc612ad7d9d18e"
+    }
+  ],
+  "scopes": {
+    "Ch06/6.3": {
+      "status": "REUSED_VERIFIED_SCOPED",
+      "source_tree": "9fd72d3e92151f10a1d34d1f49ad78f8fc050657",
+      "basis": "Identical Ch06 ros2_ws tree from actual BookQA pin to review pin; raw model_contract MODEL_CONTRACT_PASS, installed URDF/SRDF, 5 named joints, one ros2_control, ready joint3=1.5708, two active controllers. Model contract only.",
+      "limits": "MoveIt root overlay changes, Setup Assistant/RViz manual NOT_RUN; not whole-row PASS."
+    },
+    "Ch06/6.4": {
+      "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+      "basis": "Named-ready actual FakeSystem action SUCCEEDED, max joint error .005453 rad <= .06; original terminal pass=false with graph residual, pose_ik NOT_RUN. Historical CI run43342281346 job131613200795 checkout ce52daf23ebbc504eaad815c7d7394850426979e directly read: FK-derived pose plan/action feedback position .000590m, orientation .004881rad, movement .950181rad, upstream #3721 teardown bypass after FK PASS. Changed my_robot_control and MoveIt config trees, root overlay delta not yet exact-joined. Retain prior FAIL/NOT_RUN; no new pose claim."
+    },
+    "Ch07/7.2": {
+      "status": "REUSED_VERIFIED_SCOPED",
+      "basis": "Rehashed actual BookQA RGB/depth/info 40 each, 640x480 rgb8 921600 bytes, 32FC1 1228800 bytes, four detections, two 3D targets, no arm/gripper goals. Complete 193-file compare from BookQA source to review pin shows Ch07 changes only metadata/mission planning additions, not camera URDF/world/bridge. Historical CI run43473755483 job132052212125 checkout bf0ea1219bc9a845fbe6763c1a9564c6da5693e7 direct log: same-stamp/pixel 70 samples, native camera_link to optical TF median error .0010648823525203435m, rc0 no SIGKILL. Camera URDF/Xacro, config and worlds identical to that CI; gazebo_camera.launch.py changed, therefore no exact current reader launch claim.",
+      "limits": "BookQA outer32 wrapper retained, no new manual GUI/photometric calibration/physical grasp. Historical CI log not newly executed or artifact rehashed."
+    }
+  },
+  "new_runtime": 0,
+  "new_ci": 0,
+  "history_preserved": true,
+  "global_gate_promotion": false,
+  "editorial_blocker": "Publisher PDF and previous private correction DOCX/index located as indexed files; authorized raw byte materialization denied. No count promotion or final DOCX/render QA claim.",
+  "g07_policy": "Approved preservation/acquisition route unchanged and nonblocking; actual distribution deferred to R28."
+}

@@ -7791,7 +7791,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -7805,7 +7805,16 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "owner_raw_join": {
+          "receipt": "W10_R26_CODE_02_R04_OWNER_RAW_REHASH_RECEIPT.json",
+          "review_pin": "211f7a0b9974bda9cf35ba8b4efe55dcb694970f",
+          "status": "REUSED_VERIFIED_SCOPED",
+          "source_tree": "9fd72d3e92151f10a1d34d1f49ad78f8fc050657",
+          "basis": "Identical Ch06 ros2_ws tree from actual BookQA pin to review pin; raw model_contract MODEL_CONTRACT_PASS, installed URDF/SRDF, 5 named joints, one ros2_control, ready joint3=1.5708, two active controllers. Model contract only.",
+          "limits": "MoveIt root overlay changes, Setup Assistant/RViz manual NOT_RUN; not whole-row PASS."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -8059,7 +8068,14 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "owner_raw_join": {
+          "receipt": "W10_R26_CODE_02_R04_OWNER_RAW_REHASH_RECEIPT.json",
+          "review_pin": "211f7a0b9974bda9cf35ba8b4efe55dcb694970f",
+          "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+          "basis": "Named-ready actual FakeSystem action SUCCEEDED, max joint error .005453 rad <= .06; original terminal pass=false with graph residual, pose_ik NOT_RUN. Historical CI run43342281346 job131613200795 checkout ce52daf23ebbc504eaad815c7d7394850426979e directly read: FK-derived pose plan/action feedback position .000590m, orientation .004881rad, movement .950181rad, upstream #3721 teardown bypass after FK PASS. Changed my_robot_control and MoveIt config trees, root overlay delta not yet exact-joined. Retain prior FAIL/NOT_RUN; no new pose claim."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -9233,7 +9249,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -9245,7 +9261,15 @@
           "source_env_limit": "No blanket exact final candidate/source/env equivalence; no new runtime; preserve previous current_status and raw histories",
           "gate_promotion": false
         },
-        "history_preserved": true
+        "history_preserved": true,
+        "owner_raw_join": {
+          "receipt": "W10_R26_CODE_02_R04_OWNER_RAW_REHASH_RECEIPT.json",
+          "review_pin": "211f7a0b9974bda9cf35ba8b4efe55dcb694970f",
+          "status": "REUSED_VERIFIED_SCOPED",
+          "basis": "Rehashed actual BookQA RGB/depth/info 40 each, 640x480 rgb8 921600 bytes, 32FC1 1228800 bytes, four detections, two 3D targets, no arm/gripper goals. Complete 193-file compare from BookQA source to review pin shows Ch07 changes only metadata/mission planning additions, not camera URDF/world/bridge. Historical CI run43473755483 job132052212125 checkout bf0ea1219bc9a845fbe6763c1a9564c6da5693e7 direct log: same-stamp/pixel 70 samples, native camera_link to optical TF median error .0010648823525203435m, rc0 no SIGKILL. Camera URDF/Xacro, config and worlds identical to that CI; gazebo_camera.launch.py changed, therefore no exact current reader launch claim.",
+          "limits": "BookQA outer32 wrapper retained, no new manual GUI/photometric calibration/physical grasp. Historical CI log not newly executed or artifact rehashed."
+        },
+        "global_gate_promotion": false
       }
     },
     {
@@ -25552,8 +25576,8 @@
     "source_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
     "rows": 110,
     "prior_exact_join_group": 48,
-    "new_scoped_reuse_joins": 19,
-    "remaining_not_fully_joined": 29,
+    "new_scoped_reuse_joins": 21,
+    "remaining_not_fully_joined": 27,
     "history_preserved": true,
     "scope": "No overall acceptance promotion; exact source/env and required GUI/recovery still separate",
     "source_diff": [
@@ -25651,6 +25675,50 @@
         "Ch13/13.6",
         "Ch13/13.7"
       ],
+      "new_ci": 0,
+      "new_runtime": 0,
+      "history_preserved": true,
+      "global_gate_promotion": false
+    },
+    "r04": {
+      "receipt": "W10_R26_CODE_02_R04_OWNER_RAW_REHASH_RECEIPT.json",
+      "review_pin": "211f7a0b9974bda9cf35ba8b4efe55dcb694970f",
+      "latest_join_ids": [
+        "Ch06/6.3",
+        "Ch07/7.2"
+      ],
+      "scoped_joins": 21,
+      "remaining_not_fully_joined": 27,
+      "remaining_ids": [
+        "Ch04/4.5",
+        "Ch04/4.6",
+        "Ch04/4.7",
+        "Ch05/5.6",
+        "Ch06/6.1",
+        "Ch06/6.2",
+        "Ch06/6.4",
+        "Ch06/6.5",
+        "Ch06/6.7",
+        "Ch08/8.4",
+        "Ch08/8.5",
+        "Ch08/8.6",
+        "Ch08/8.8",
+        "Ch09/9.4",
+        "Ch09/9.5",
+        "Ch09/9.7",
+        "Ch11/11.2",
+        "Ch11/11.3",
+        "Ch11/11.4",
+        "Ch11/11.5",
+        "Ch11/11.6",
+        "Ch12/12.3",
+        "Ch12/12.4",
+        "Ch13/13.1",
+        "Ch13/13.5",
+        "Ch13/13.6",
+        "Ch13/13.7"
+      ],
+      "owner_manifest_files_verified": 59,
       "new_ci": 0,
       "new_runtime": 0,
       "history_preserved": true,
