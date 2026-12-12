@@ -219,3 +219,14 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - **교정 17, 221–225쪽:** 225쪽 `/camera/target_pixel` 출력도 PointStamped의 `header`와 `point` 하위 x/y/z 구조로 정정. 면적 px² 유지. 실제 detector blob `2803763b31d4161728d92069742bae77ced6f77e` 직접 대조.
 - 현재 교정 후보 KEEP 37 / REVISE 17 / ADD 9 = 63. 기존 62건 DOCX는 이전 검토본이며 전체 검토 후 일괄 갱신한다. 원고 전체의 합격을 뜻하지 않는다.
 - G07 정확한 원본 보존 완료. 별도 장치 복사는 권장 사항이며 R26 교정 및 증거 연결의 차단 조건이 아니다. 기존 사용자 승인 고정 Release 방식 계승; 공개 발행과 실제 URL/hash 확인은 A08 및 배포 승인 후 R28에 수행. 이전 HOLD 역사 보존.
+
+## W10 R26-CLOSE-03 — 추가 증분 교정 (2026-12-12)
+
+기존 69건 후보 원장 및 저자 전용 문서 이력을 유지한다. 다음 4건은 추가 후보 ADD-16~19이며, 통합 73건 DOCX나 전체 의미 검토 완료를 뜻하지 않는다. 원본 552쪽 SHA256 재확인. [증거 영수증](docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_03_DELTA02_RECEIPT.json).
+
+- **ADD-16 (2.8, 68–70쪽):** Reliable은 무조건 수신·지연·제동을 보장하지 않으며 Best Effort는 항상 더 빠르지 않다. KEEP_ALL은 미들웨어 자원 제한, Transient Local은 보관 및 호환 QoS 전제. 호환성 표는 연결 가능 여부이며 Deadline/Liveliness는 자동 고장 진단·비상정지가 아니다. AUTOMATIC은 개별 메시지 heartbeat 첨부를 의미하지 않는다. 실제 가이드는 reliability 호환성 실습이다. [가이드](Ch02/docs/LAB_2_8_GUIDE_KO.md), 공식 Jazzy 문서 원본 blob `a3bef6c9033667a940406ac90414e3a438a6b206`.
+- **ADD-17 (9.5, 302–304쪽):** 현재 simulation.launch.py의 use_sim_time=True 및 Xacro 파싱 경로를 사용하고 기존 launch 명령 유지. TF root는 base_footprint, 고정 child base_link. view_frames 결과 파일명은 실제 출력을 확인. [가이드](Ch09/docs/LAB_9_5_GUIDE_KO.md). 신규 GUI 실행 없음.
+- **ADD-18 (10.6, 350–353쪽):** 352쪽 전이 update를 앞 클래스에 적용하려면 생성자에 next_gait_name=None 필요. 최초 경계 AttributeError 및 초과 시간 손실을 추출 코드로 재현했다. 실제 스케줄러와 중립 자세 전이 경로 사용. 서비스 요청과 active 상태 구분; 지지 다각형은 준정적 조건, 전도 방지 보장이 아님. 비트롯 동적 NOT_RUN 보존. [가이드](Ch10/docs/LAB_10_6_GUIDE_KO.md).
+- **ADD-19 (13.5, 457–461쪽):** planner/controller 역할 구분. 10cm 장애물 무시가 등반 능력을 보장하지 않음. 원고 스무더는 개념 예시; 스텁 시험에서 입력 소실 2초 후에도 0.2m/s 지속 및 clock 역행 시 비정상 램프 확인. 실제 TwistStamped/0.30초 timeout/FAULT zero/정착 계약을 사용하며 축약 액션을 실제 안전 제어기로 실행하지 않는다. 트롯→크롤 및 도착 오차 일반화 금지. [가이드](Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md), [Basic](Ch13/docs/START_HERE_13_8_KO.md).
+
+신규 실행은 원고 로컬 fixture 2개에 한정하며 실제 ROS/WSL2/Gazebo/CI 신규 실행 0. 기존 FAIL/HOLD/RED/NOT_RUN, 48/48 범위 연결, G07 정책 및 A08 이전 main/독자 배포 금지를 유지한다. 출판사 반영·통합 교정서·전수 의미 검토는 미완료.

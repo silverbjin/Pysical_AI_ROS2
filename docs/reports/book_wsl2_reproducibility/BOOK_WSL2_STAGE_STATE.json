@@ -5,7 +5,7 @@
   "baseline_tree": "0d67e7f2bb3e83632a840fec36e54895f0a8c912",
   "branch": "feat/book-ch01-ch14-wsl2-reproducibility",
   "stage": "W10",
-  "status": "W10_R26_CLOSE_03_48_SCOPED_JOINS_69_EDITORIAL_CANDIDATES_FINAL_SEMANTIC_HOLD",
+  "status": "W10_R26_CLOSE_03_48_SCOPED_JOINS_69_PLUS_4_EDITORIAL_DELTA_FINAL_SEMANTIC_HOLD",
   "next": "R26-CLOSE-03_REQUIRED_MANUSCRIPT_SEMANTIC_DELTA_THEN_CLOSE_04_05",
   "inventory": {
     "verified": 110,
@@ -369,7 +369,8 @@
     "R26_OWNER_BSD3_AGPL_DIRECT_ACQUISITION_AND_EDITORIAL_POLICY_APPROVED",
     "R26_OWNER_LICENSE_POLICY_AND_DIRECT_ASSET_ROUTE_RECORDED",
     "R26_PUBLISHER_CORRECTION_DOCX_PREPARED_NOT_PUBLISHER_APPROVED",
-    "R26_48_ROW_FOLLOWUP_8_CI_LOG_ROWS_24_SPECIFIC_RECEIPT_ROWS_16_INDEX_ONLY"
+    "R26_48_ROW_FOLLOWUP_8_CI_LOG_ROWS_24_SPECIFIC_RECEIPT_ROWS_16_INDEX_ONLY",
+    "R26_CLOSE_03_DELTA02_FOUR_EDITORIAL_CANDIDATES_TWO_LOCAL_FIXTURES"
   ],
   "pending": [
     "W00_FULL_R0_PATH_DYNAMIC_COMMAND_DEPENDENCY_ADMISSION_AND_KNOWN_GUIDE_CORRECTIONS",
@@ -11124,6 +11125,140 @@
     "history_preserved": true,
     "main_merge": false,
     "reader_release": false,
+    "owner_acceptance": false
+  },
+  "r26_close03_delta02": {
+    "receipt": "docs/reports/book_wsl2_reproducibility/W10_R26_CLOSE_03_DELTA02_RECEIPT.json",
+    "date_kst": "2026-12-12",
+    "phase": "R26-CLOSE-03",
+    "batch": "DELTA02",
+    "basis": "33fed9885952be2445bc56b1b2a8972eaa66d384",
+    "prior_state_blob": "397ba071fad3bbb4495b4026011a1dc90f6ed0b8",
+    "prior_errata_blob": "2ebe216856f40c860fb328d1a7ef02137b473806",
+    "disposition": "FOUR_ADDITIONAL_EDITORIAL_CANDIDATES_PARTIAL_SEMANTIC_HOLD",
+    "proof": {
+      "sha256": "9a50af6f02aea5f08950b7e30f3c523a941d120c189d3c96fa430fd74ce0514c",
+      "pages": 552,
+      "printed_offset": 26,
+      "raw_hash_verified": true,
+      "rendered_target_pages": [
+        68,
+        70,
+        350,
+        352,
+        459,
+        460,
+        461
+      ],
+      "visually_opened_printed_pages": [
+        352,
+        460
+      ]
+    },
+    "editorial": {
+      "prior_consolidated_candidates": 69,
+      "prior_keep": 37,
+      "prior_revise": 17,
+      "prior_add": 15,
+      "additional_candidates": 4,
+      "pending_consolidation_total": 73,
+      "consolidated_docx": false,
+      "existing_69_preserved": true,
+      "records": [
+        {
+          "id": "ADD-16",
+          "lab": "Ch02/2.8",
+          "printed_pages": [
+            68,
+            69,
+            70
+          ],
+          "guide": "Ch02/docs/LAB_2_8_GUIDE_KO.md",
+          "guide_blob": "1bb23a591059b1b2b7043ebdbfcf5eea6ce6f97b",
+          "upstream": "ros2/ros2_documentation jazzy source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst",
+          "upstream_blob": "a3bef6c9033667a940406ac90414e3a438a6b206",
+          "finding": "QoS compatibility vs guaranteed reception/time; resource-limited KEEP_ALL; compatible durability/history; deadline/liveliness event is not automatic fault determination or braking; AUTOMATIC is not per-message appended heartbeat.",
+          "scope": "static manuscript, current guide and official source; no new DDS runtime"
+        },
+        {
+          "id": "ADD-17",
+          "lab": "Ch09/9.5",
+          "printed_pages": [
+            302,
+            303,
+            304
+          ],
+          "guide": "Ch09/docs/LAB_9_5_GUIDE_KO.md",
+          "guide_blob": "3b2bd9ab0fcdaf746fbf44a7329f3188686d4bb2",
+          "launch_blob": "a820e06f0f75a2463f8341f77a3162fb2b6afd63",
+          "xacro_blob": "e322c5beb25b77dff731e4699a1d12b1d6ff9788",
+          "finding": "Verified current base_footprint root, fixed base_link child; actual use_sim_time True, direct Xacro parse; inspect actual view_frames file name; retain valid run command.",
+          "scope": "static source and guide; no new GUI"
+        },
+        {
+          "id": "ADD-18",
+          "lab": "Ch10/10.6",
+          "printed_pages": [
+            350,
+            351,
+            352,
+            353
+          ],
+          "guide": "Ch10/docs/LAB_10_6_GUIDE_KO.md",
+          "guide_blob": "de78a5cd1a8b5ff47a6b5704df3704a8a163fa1b",
+          "source_blob": "60924ff265d7c1e420e89d0944c5ba229de8f779",
+          "extracted_normalized_code_sha256": "1db6b76750be4ccd861257d9e0d4f26d0354255f573082af3a3f6a594fe055ed",
+          "finding": "When page 352 update replaces the earlier method, first cycle boundary update(0.5) produces AttributeError for uninitialized next_gait_name; adding None resolves that specific exception. 0.52s transition discards 0.02s overshoot. Actual scheduler uses initialized next_gait and modulo, physical neutral transition separate. No non-trot dynamic PASS.",
+          "scope": "local Python 3.13.5 NumPy 2.3.5 extracted-code fixture; prior G03/G04/L4 retained"
+        },
+        {
+          "id": "ADD-19",
+          "lab": "Ch13/13.5",
+          "printed_pages": [
+            457,
+            458,
+            459,
+            460,
+            461
+          ],
+          "guide": "Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md",
+          "guide_blob": "8efdfc8b2d682594b7ea8d91ec97b691755f803f",
+          "basic_guide_blob": "ee377a67c37f7a8c0c0462e6b0f8f1dd2dcb4823",
+          "guard_blob": "f041efe24307a6bd1b8329c68221181353028999",
+          "extracted_code_sha256": "bac69144de0651b239601e9864b18b09aec829a54b5c97f14b091c1ebc298118",
+          "finding": "Manuscript smoother no expiry: single 0.2 m/s target, 100 updates at 20ms, still 0.2 m/s without input after 2s. Clock rollback from 2.0 to 1.9s with new 0.3 target causes 0.15 output. Use verified stamped gateway/0.30s timeout/fault zero/settle; distinguish planner/controller, low obstacle filtering from proven traversability, feedback/terminal handling and Basic scope.",
+          "scope": "local Python 3.13.5 Node/Clock/Twist stubs, not ROS or physics; actual guard and guide static comparison"
+        }
+      ]
+    },
+    "private_delta_document": {
+      "filename": "PhysicalAI_ROS2_R26_CLOSE03_Delta02_ADD16-19.docx",
+      "sha256": "2fced21dc6b997e31410e8c228a0b138f03e54508304b25d57e86c170d876168",
+      "bytes": 41289,
+      "render_pages": 2,
+      "render_pdf_sha256": "63db6a78f2a049d231c9d505f264b782823492cdc085f5ec404a34c10b73866d",
+      "qa": "Both rendered pages opened and visually inspected, no replacement characters; four item headings present; not publisher typesetting.",
+      "distribution": "PRIVATE_CHAT_ONLY; not committed"
+    },
+    "access_limits": "Exact prior 69-item DOCX not located by title search; prior 68-item Library result raw-byte materialization denied by authorized path. No permissions bypass or claim of consolidated 73-item document. Prior 69 receipt retained; delta separately recorded. Earlier private R02 full candidate index raw access still unresolved.",
+    "scope": {
+      "historical_focused_joins": 48,
+      "remaining_focused_joins": 0,
+      "all_guides": 110,
+      "code_candidates": 569,
+      "full_semantic_review": false,
+      "new_local_fixture_units": 2,
+      "new_wsl2_runtime": 0,
+      "new_ci": 0,
+      "new_training": 0,
+      "product_source_changed": false,
+      "history_preserved": true,
+      "global_gate_promotion": false
+    },
+    "g07": "Previous owner-approved policy unchanged; no extra backup gate or release action before A08/R28.",
+    "next": "R26-CLOSE-03_REQUIRED_MANUSCRIPT_SEMANTIC_DELTA_THEN_CLOSE_04_05",
+    "main_merge": false,
+    "reader_publication": false,
     "owner_acceptance": false
   }
 }
