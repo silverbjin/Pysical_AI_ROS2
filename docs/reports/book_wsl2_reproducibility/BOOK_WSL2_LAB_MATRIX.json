@@ -5617,6 +5617,12 @@
           "reason": "Exact Xacro launch and dynamic JointState->TF/visual match pending.",
           "receipt": "W10_R26_CLOSE_01_BATCH_EVIDENCE_RECEIPT.json",
           "source_review_pin": "874b8532b45da335abcbdead47112424d845c71c"
+        },
+        "close02": {
+          "status": "HOLD_ACTUAL_PARTIAL",
+          "reason": "Actual exact Xacro launch from 28 verified source blobs and clean build; JSP sole publisher, 30 joint/58 TF samples, expected 2 TF pairs, JSP and RViz WSLg windows. Attempted targeted key input but zero joint span; no dynamic GUI or visual match proven. Launch rc0 but JSP/RViz child -2; no owned residual. Keep HOLD; no false PASS.",
+          "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+          "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1"
         }
       }
     },
@@ -5796,7 +5802,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -5814,6 +5820,15 @@
           "reason": "Exact sim_sync launch and single publisher proof pending.",
           "receipt": "W10_R26_CLOSE_01_BATCH_EVIDENCE_RECEIPT.json",
           "source_review_pin": "874b8532b45da335abcbdead47112424d845c71c"
+        },
+        "close02": {
+          "method": "ACTUAL_NEW_OWNER_WSL2_SIM",
+          "evidence": "28 exact source blobs verified; fresh isolated package build, sim_sync.launch.py, one joint_states publisher ros_gz_bridge, no JSP; 137 joint samples 92 TF, joint2 .40695428784557663rad span, final .4019664805532536rad, 14 link2 rotations, clock2.766s, Gazebo and RViz windows, both expected TF pairs. Separate rehash 6/6.",
+          "limit": "Functional scope PASS; launch rc0 but RSP and Gazebo child -2 retained; no owned residual, no manual visual match, body pose excluded.",
+          "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+          "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1",
+          "new_runtime": true,
+          "global_gate_promotion": false
         }
       }
     },
@@ -11597,7 +11612,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -11616,6 +11631,15 @@
           "reason": "Historical 256-step train/save/reload CI exact location pending; no retraining.",
           "receipt": "W10_R26_CLOSE_01_BATCH_EVIDENCE_RECEIPT.json",
           "source_review_pin": "874b8532b45da335abcbdead47112424d845c71c"
+        },
+        "close02": {
+          "method": "HISTORICAL_SCOPED",
+          "evidence": "CI43361165114 job131674741684 checkout4690b41c54292b1c15fcc6501262643170293ffa artifact14008137794 digest5114be00dd684a52a58347b815d5102baa19cc48794628b4053cefbfcc7bf1bb; 256 PPO steps gradient delta .0024216473, obs18/action6, real predict+step, ZIP ec6fccdd47daafbb67d9107b99f2ac1e609cf5d23e85fb6abdad907e8f6be452, TensorBoard1 and independent verification. Train/XML/verifier same blobs; rl_env delta only real distance info, tested CLOSE01.",
+          "limit": "Historical actual smoke, not current new training/reload or performance; no retrain.",
+          "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+          "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1",
+          "new_runtime": false,
+          "global_gate_promotion": false
         }
       }
     },
@@ -13357,7 +13381,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -13378,6 +13402,15 @@
           "reason": "Shared CI 1376 commands/13080 feedback .7231626rad span located; source/command owner join pending.",
           "receipt": "W10_R26_CLOSE_01_BATCH_EVIDENCE_RECEIPT.json",
           "source_review_pin": "874b8532b45da335abcbdead47112424d845c71c"
+        },
+        "close02": {
+          "method": "HISTORICAL_SCOPED",
+          "evidence": "CI43187047823 job131076728775 checkout862c9d246f63c11de517ad41d4ec895757923c01 artifact13928492803 digest318c672170e64e22ed0a29729605e814d8d94241d313f8e6c4fc01693d299eac; single_leg stage, 1376 commands 13080 measured, .6 command span .7231626288663402rad feedback; single_leg_mover.py 7b735c4ed2fd414c4e6dd79c90f89d440856e83d identical.",
+          "limit": "Historical single-leg dynamic boundary only; no gait or concurrent stand_up, no fresh command ownership certification.",
+          "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+          "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1",
+          "new_runtime": false,
+          "global_gate_promotion": false
         }
       }
     },
@@ -18980,7 +19013,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -19000,6 +19033,15 @@
           "reason": "Historical MuJoCo lift .08052655m hold5.12s, Gazebo grasp FAIL; exact relative displacement pending.",
           "receipt": "W10_R26_CLOSE_01_BATCH_EVIDENCE_RECEIPT.json",
           "source_review_pin": "874b8532b45da335abcbdead47112424d845c71c"
+        },
+        "close02": {
+          "method": "HISTORICAL_RAW_RECOMPUTED",
+          "evidence": "MuJoCo result a29d9a2a9d33aeb044551b3cb741afb005716d06, 450 samples; recomputed reference from sample49 and contiguous dual contact lift>=.03 relative<=.025; qualifying hold5.11999999999988s peak lift .08052654835568213m max relative .0039014989869065974m. Guide documents Gazebo physical grasp FAIL.",
+          "limit": "Historical fixture only; Gazebo failure preserved, Basic installation/model separate, no new pick.",
+          "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+          "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1",
+          "new_runtime": false,
+          "global_gate_promotion": false
         }
       }
     },
@@ -20341,7 +20383,7 @@
       "r26_reuse_closeout_review": {
         "date_kst": "2026-12-12",
         "candidate_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
-        "status": "PRIOR_SCOPE_RETAINED_EXACT_JOIN_REMAINS",
+        "status": "REUSED_VERIFIED_SCOPED",
         "rerun_required": false,
         "rerun_policy": "Only if essential evidence cannot be obtained or an impactful functional/safety delta is shown; not automatic",
         "prior_reference": {
@@ -20362,6 +20404,15 @@
           "reason": "V13 historical pick/cancel summary; exact physical metrics/freeze linkage pending.",
           "receipt": "W10_R26_CLOSE_01_BATCH_EVIDENCE_RECEIPT.json",
           "source_review_pin": "874b8532b45da335abcbdead47112424d845c71c"
+        },
+        "close02": {
+          "method": "HISTORICAL_RAW_OWNER_REHASH",
+          "evidence": "V13 pick20662d06-ec82-4232-8a8a-6426d347557e manifest9c86f3ed7a3035df89bf886eea5b17730bdee180 raw assessment sha2566358ac141b273f3b0d35f3b9ed8b7608180af24cee9a437d51b322c94d90f997 owner actual matches; min lift .10039957896995111m hold2.1799999999999926s slip .000027298724202244504m dual1. Held cancel4448d833-3500-4108-8b00-2464f67aba00 manifest abcfb9f0829c6f9b14c84f69d995ad215ebbb6d4 raw assessment sha2568b6d5eb482a630237fc31a39530a40fc66d7fda79b7e9d22d7f53596cd6487bd matches; hold2.22s drop0 slip .00003444558416283692m dual1. V13 frozen runtime255b65fb46602881b85d14d50d6487a1a6d701de and V14 input-loss-only correction.",
+          "limit": "Historical 20g cylinder scoped pick/hold/cancel only; raw FAIL retained; no current full grasp/placement/hardware certification.",
+          "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+          "source_review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1",
+          "new_runtime": false,
+          "global_gate_promotion": false
         }
       }
     },
@@ -25838,8 +25889,8 @@
     "source_pin": "4da670931d7bb9c83ebbd57ef1eaf9cc08e814c6",
     "rows": 110,
     "prior_exact_join_group": 48,
-    "new_scoped_reuse_joins": 42,
-    "remaining_not_fully_joined": 6,
+    "new_scoped_reuse_joins": 47,
+    "remaining_not_fully_joined": 1,
     "history_preserved": true,
     "scope": "No overall acceptance promotion; exact source/env and required GUI/recovery still separate",
     "source_diff": [
@@ -26057,6 +26108,26 @@
         "Ch09/9.7",
         "Ch13/13.1",
         "Ch13/13.6"
+      ],
+      "new_runtime": 2,
+      "new_ci": 0,
+      "history_preserved": true,
+      "global_gate_promotion": false
+    },
+    "close02": {
+      "receipt": "W10_R26_CLOSE_02_REQUIRED_GAP_AND_HISTORICAL_RECEIPT.json",
+      "review_pin": "e02b324fa6983c5e00ded5dde6994e62b8343ec1",
+      "latest_join_ids": [
+        "Ch04/4.6",
+        "Ch08/8.6",
+        "Ch09/9.7",
+        "Ch13/13.1",
+        "Ch13/13.6"
+      ],
+      "scoped_joins": 47,
+      "remaining_not_fully_joined": 1,
+      "remaining_ids": [
+        "Ch04/4.5"
       ],
       "new_runtime": 2,
       "new_ci": 0,
