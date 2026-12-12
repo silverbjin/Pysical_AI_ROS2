@@ -190,3 +190,22 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
 - 314쪽 rqt_plot 캡처에 `/0/` 포함 관절 토픽 표시 확인. 기존 교정 30번에 화면-본문 일치 검수 추가, 최종 교정 판정 HOLD.
 
 신규 실행 증거: BOOK_CODE_EXECUTION_MATRIX.json. 기존 54건 KEEP 2 / REVISE 2 / WITHDRAW 0 / HOLD 50, ADD 4(범위 한정 포함). 최종 교정 건수 미확정.
+
+
+## W10 R26-CODE 개정 — 기존 검수 증거 재사용 기반 교정 검토 (2026-12-12)
+
+사용자 승인에 따라 전체 신규 재실행 계획을 철회한다. 569 후보는 누락 방지 체크리스트이며 실행 합격률의 분모가 아니다. 기존 17 신규 실행 단위와 110행 역사 기록을 유지한다. 기존 54 교정 방향 재검토 KEEP 39 / REVISE 15 / WITHDRAW 0, 추가 8(이전 신규 확인 4 + 이번 정적 대조 4), 현재 교정 후보 62. 전체 후보 의미 검토 및 출판사 반영 확인은 미완료. 상세 대체 문안은 저자 전용 DOCX 검토본이며 미출판 원고 전문은 GitHub에 올리지 않는다.
+
+- 8쪽: ROS APT 소스 추가 뒤 `sudo apt update` 선행. 신규 OS 설치 아님.
+- 17쪽: Jazzy 브랜치 명시 및 첫 rosdep 초기화/갱신. 이전 빌드 증거와 종료 RED 유지.
+- 34쪽: 새 2장 workspace 준비, 패키지 이름을 `--dependencies` 앞에 배치. `my_robot_interfaces`는 해당 인터페이스 작성 이후 추가. 현재 Jazzy ros2pkg parser 직접 확인.
+- 58–60쪽: action_msgs 의존성, 검증된 서버의 입력 검증·종료 및 취소 경계. 60–61쪽 클라이언트 대기 제한.
+- 163쪽: 패키지 루트 rviz 경로 및 생성 명령을 함께 수정. 193–197쪽: mock/Gazebo 범위 구분; 상대 jump threshold 0.0은 검사 비활성화, 안전값 보장 아님(MoveIt Jazzy CartesianInterpolator 소스 확인).
+- 216쪽: 기존 시스템 ROS apt 의존성 사용 및 그림 출력 토픽 일치. 237–244쪽: plan_only와 독립 그리퍼 범위 유지.
+- 314쪽: 현재 ROS 토픽과 기존 그림 불일치. 실제 새 캡처 또는 역사적 예시 캡션; 그림 반영 별도 확인.
+- 327–329쪽: 독립 예제 정상 동작 보존, 저장소 API와 혼용 금지. 334쪽 NumPy import 누락 기존 증거 사용.
+- 379쪽: Ch11 실제 `SLAM_simulation.launch.py`와 odom→base_footprint, 단일 EKF. 383 및 391–393쪽: 검증 가이드의 map_saver_cli 경로·출력 디렉터리·QoS 사용, 자동 탐사 선택 범위.
+- 417쪽: goal/locomotion 48차원 의미 구분. 465–472쪽: 실제 13.6/13.7 가이드 경로 및 취소/계획 안전 범위.
+- 483–486쪽: CPU lock, 실제 export CLI와 opset13, CPUExecutionProvider. 513–514쪽: 실물/GPU 및 무지연·속도 달성 일반화 정정. G07 재학습 및 공개 URL 삽입 금지.
+
+신규 runtime/CI 0. 기존 FAIL/HOLD/RED/NOT_RUN 및 안전 계약 유지. 62건은 저자 검토 후보이며 전체 최종 교정 확정 아님.
