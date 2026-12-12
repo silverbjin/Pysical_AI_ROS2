@@ -1,9 +1,13 @@
 # LAB 1.4 — 워크스페이스의 구조와 이해
 
-**실습 환경:** Ubuntu 24.04 + ROS 2 Jazzy + Python 3.12 + colcon. 절별 재현용 워크스페이스는 기존 다른 장과 격리한다. **실행 상태: NOT_RUN (가이드 작성 완료)**.
+## 실습 목표
+독립 workspace에서 공식 예제 한 개를 빌드하고 underlay/overlay를 이해합니다.
+
+
+**실습 환경:** Ubuntu 24.04 + ROS 2 Jazzy + Python 3.12 + colcon. 절별 재현용 워크스페이스는 기존 다른 장과 격리한다. 
 
 ## 1. 수업 전 환경
-Ubuntu 24.04 / Jazzy. 1.2절을 먼저 완료. 별도 새 셸에서 `source /opt/ros/jazzy/setup.bash`를 실행한다. 저장소는 `~/Pysical_AI_ROS2`에 clone되어 있다고 가정한다(미복제 시 `git clone https://github.com/silverbjin/Pysical_AI_ROS2.git ~/Pysical_AI_ROS2`).
+Ubuntu 24.04 / Jazzy. 1.2절을 먼저 완료. 별도 새 셸에서 `source /opt/ros/jazzy/setup.bash`를 실행한다. 저장소는 `~/physical_ai_ros2`에 clone되어 있다고 가정한다(미복제 시 `git clone https://github.com/silverbjin/physical_ai_ros2.git ~/physical_ai_ros2`).
 
 ## 2. 워크스페이스 구조 이해
 ```bash
@@ -17,7 +21,7 @@ find . -maxdepth 1 -type d
 
 ## 3. 저장소의 공식 예제 한 개만 복사
 ```bash
-cp -a ~/Pysical_AI_ROS2/Ch01/robot_ws/src/examples/rclpy/topics/minimal_publisher ~/ch01_lab_14/src/
+cp -a ~/physical_ai_ros2/Ch01/robot_ws/src/examples/rclpy/topics/minimal_publisher ~/ch01_lab_14/src/
 cd ~/ch01_lab_14
 colcon list --names-only
 rosdep update
@@ -53,14 +57,14 @@ ls -d build install log
 ```
 새 셸에서 `source /opt/ros/jazzy/setup.bash`만 했을 때와 개인 overlay source 후의 설치 경로를 비교한다. 충돌 시 오래된 Ch07~Ch13 install이 섞였는지 확인한다. 클린 빌드는 반드시 `cd ~/ch01_lab_14 && pwd`로 확인한 다음에만 `rm -rf build install log`를 실행한다.
 
-**ACCEPT:** 1패키지 선택 빌드 성공, 4개 디렉터리 설명, `publisher_member_function` 실행, /topic 3회 수신, overlay 경로 확인. **NOT_RUN:** 검토 환경에서 실제 Jazzy 실행·DDS 네트워크/GUI.
+**완료 조건:** 1패키지 선택 빌드 성공, 4개 디렉터리 설명, `publisher_member_function` 실행, /topic 3회 수신, overlay 경로 확인. 독자 환경의 실행 결과는 직접 확인합니다.
 
-## 실습 Evidence 템플릿
+## 결과 기록
 
-| 확인 내용 | 실제 결과·로그 | 판정 |
-|---|---|---|
-| `ros2 doctor --report` / `git rev-parse HEAD` | 실습 후 기록 | NOT_RUN |
-| 빌드 종료 코드 및 실행파일 경로 | 실습 후 기록 | NOT_RUN |
-| stdout/stderr·관찰 결과·문제 해결 | 실습 후 기록 | NOT_RUN |
+실습 환경, Git SHA, 실행 출력, 오류와 복구 결과를 기록합니다. 초기 문서의 미실행 표시는 기존 개발 검수 기록에 보존되며, 독자의 실측 결과는 직접 확인합니다.
 
-[SECTION 1.4 코드 리뷰](SECTION_1_4_REPORT_KO.md)
+## 종료 및 복구
+
+실행 중인 해당 실습 노드와 관찰 명령은 각 터미널에서 Ctrl+C로 종료하고 셸 프롬프트 복귀를 확인합니다. 다른 장 overlay와 혼용했다면 새 터미널에서 해당 실습의 source 순서를 다시 적용합니다.
+
+[이전 실습](LAB_1_3_GUIDE_KO.md) · [다음 실습](LAB_1_5_GUIDE_KO.md) · [1장 목차](../README.md)

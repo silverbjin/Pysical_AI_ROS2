@@ -1,18 +1,22 @@
-# Ch01 §1.6 — 기존 노드의 타이머 주기 변경을 실제 ROS 2에서 검수
+# LAB 1.6 — 첫 ROS 2 노드와 타이머
+
+## 실습 목표
+Node 상속, 타이머, spin과 정상 종료를 관찰하고 임시 복사본에서 타이머 주기를 바꿉니다.
+
 
 > 학습용 수정본은 **임시 복사본**에만 적용한다. 현재 교재 기준은 최신 원격 main이며 2026년 10월의 독립 feature 브랜치 체크아웃을 더 이상 요구하지 않는다.
 
 ## 실행 가능한 교재 명령
 
 ~~~bash
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git ~/Pysical_AI_ROS2
-cd ~/Pysical_AI_ROS2
+git clone https://github.com/silverbjin/physical_ai_ros2.git ~/physical_ai_ros2
+cd ~/physical_ai_ros2
 git switch main
 git pull --ff-only origin main
 source /opt/ros/jazzy/setup.bash
 ~~~
 
-별도 터미널을 사용하거나 임시 작업 디렉터리로 다음 코드를 복사해 수정한다. 원본 main의 노드는 1초 주기로 정상 실행되고, 반복 검수가 필요한 지점은 **복사한 코드의 timer_period를 0.5초로 변경**했을 때 실제 2Hz가 되는지이다. 이미 통과한 1Hz 시험을 새로운 성공 증거처럼 반복하지 않는다.
+별도 터미널을 사용하거나 임시 작업 디렉터리로 다음 코드를 복사해 수정한다. 원본 main의 노드는 1초 주기로 정상 실행되고, 반복 검수가 필요한 지점은 **복사한 코드의 timer_period를 0.5초로 변경**했을 때 실제 2Hz가 되는지이다. 1Hz 기본 동작과 0.5초 변경 실습의 결과를 구분합니다.
 
 ~~~bash
 mkdir -p ~/ch01_timer_lab
@@ -25,33 +29,29 @@ python3 ~/ch01_timer_lab/simple_controller.py
 
 **예상:** my_robot_node 로그에 Heartbeat: 1,2,3,…가 0.5초 간격으로 발생한다. 새 터미널에서 ros2 node list를 확인하고, 실행 터미널에서 Ctrl+C로 종료한 후 해당 노드가 없어져야 한다.
 
-## 공개 CI 검수 범위
+## 타이머 주기 변경의 확인 기준
 
-- 실행기: ci/ch01_16_half_second_probe.py
-- 워크플로: .github/workflows/book-ch01-16-timer.yml
-- 기존 고정 Jazzy Docker digest를 사용하며, 임시 복사본의 타이머 0.5초에 대해 연속 5건의 실제 로그 시각 차이(0.30~0.85초), 실제 ROS node discovery, Ctrl+C 종료 코드 및 종료 후 그래프 사라짐을 검사한다.
+- 기존 검수에서 임시 복사본의 타이머 0.5초에 대해 연속 5건의 실제 로그 시각 차이(0.30~0.85초), 실제 ROS node discovery, Ctrl+C 종료 코드 및 종료 후 그래프 사라짐을 검사한다.
 - 원본 교재 코드가 변경되지 않은 것을 결과 JSON에 명시한다.
-- GUI/OOP 설명/초보자 대화형 실습은 별도 평가로 남긴다. Ch10 HOLD.
+- GUI/OOP 설명/초보자 대화형 실습은 별도 평가입니다.
 
 ---
 
-## 2026-10 설명을 현재 코드 기준으로 적용하는 독립 패키지 실습
+## 독립 패키지 실습 — SimpleController
 
-# LAB 1.6 — SimpleController: 첫 ROS 2 노드 실습
-
-**원고 정합성:** 1.6.1~1.6.4의 `my_robot_controller/simple_controller.py`가 주 실습이다. 환경은 Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12. 아래는 독립 빌드 절차이며 실제 WSL2 재현 검수는 별도 기록한다. 위 공개 CI의 범위 한정 이력을 유지한다.
+**원고 정합성:** 1.6.1~1.6.4의 `my_robot_controller/simple_controller.py`가 주 실습이다. 환경은 Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12. 아래는 독립 빌드 절차이며 실제 WSL2 재현 검수는 별도 기록한다. 위 타이머 시험은 제한된 환경의 기존 결과입니다.
 
 ## STEP 1. 독립 패키지 빌드
 
 ```bash
 # 이미 clone한 경우 git clone은 건너뜀
-git clone https://github.com/silverbjin/Pysical_AI_ROS2.git ~/Pysical_AI_ROS2
-cd ~/Pysical_AI_ROS2
+git clone https://github.com/silverbjin/physical_ai_ros2.git ~/physical_ai_ros2
+cd ~/physical_ai_ros2
 git switch main
 git pull --ff-only origin main
 source /opt/ros/jazzy/setup.bash
 mkdir -p ~/ch01_lab_16/src
-cp -a ~/Pysical_AI_ROS2/Ch01/robot_ws/src/my_robot_controller ~/ch01_lab_16/src/
+cp -a ~/physical_ai_ros2/Ch01/robot_ws/src/my_robot_controller ~/ch01_lab_16/src/
 cd ~/ch01_lab_16
 python3 -m compileall -q src/my_robot_controller
 colcon list --names-only
@@ -109,6 +109,8 @@ ros2 node info /my_robot_node
 
 `Ch01/ref/my_first_package/simple_node.py`는 파일 주석에 1.6이라고 쓰였지만 **원고의 주교재 노드는 아니다**. `Ch01/robot_ws/src/robot_monitor`는 모의 배터리 상태를 로그로 출력하는 보조 프로그램이다. 필요 시 별도 워크스페이스에 복사하여 실행하되, 실제 배터리 센서로 해석하지 않는다.
 
-**ACCEPT:** 단일 패키지 빌드·`test_node` 등록·`/my_robot_node` 탐색·Heartbeat 3회 이상·종료 후 노드 삭제·OOP 설명. **별도 검수:** 새 WSL2 환경에서의 독립 빌드 및 실행. 증거: OS/ROS 버전, `git rev-parse HEAD`, colcon 로그, `ros2 node list` 전후, Ctrl+C 종료 로그.
+**완료 조건:** 단일 패키지 빌드·`test_node` 등록·`/my_robot_node` 탐색·Heartbeat 3회 이상·종료 후 노드 삭제·OOP 설명. **별도 검수:** 새 WSL2 환경에서의 독립 빌드 및 실행. 증거: OS/ROS 버전, `git rev-parse HEAD`, colcon 로그, `ros2 node list` 전후, Ctrl+C 종료 로그.
 
-[1.6절 코드 리뷰](SECTION_1_6_REPORT_KO.md)
+
+
+[이전 실습](LAB_1_5_GUIDE_KO.md) · [다음 실습](LAB_1_7_GUIDE_KO.md) · [1장 목차](../README.md)

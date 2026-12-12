@@ -1,6 +1,10 @@
 # LAB 1.3 — 노드·메시지·인터페이스
 
-**환경:** Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12. **현재 상태:** 재현 실습 문서 작성; 실제 ROS 2 명령 실행은 NOT_RUN.
+## 실습 목표
+turtlesim에서 Topic, Service, Action의 차이를 직접 관찰합니다.
+
+
+**환경:** Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12. 
 
 ## STEP 1. 교육용 로봇 설치 및 시작
 ```bash
@@ -43,18 +47,18 @@ ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "
 
 ## STEP 5. 원고의 커스텀 인터페이스 대조
 ```bash
-find ~/Pysical_AI_ROS2/Ch01 -type f \( -name '*.msg' -o -name '*.srv' -o -name '*.action' \)
+find ~/physical_ai_ros2/Ch01 -type f \( -name '*.msg' -o -name '*.srv' -o -name '*.action' \)
 ```
 원고의 SensorData, AddTwoInts, MoveRobot은 예시 스키마이고 **빌드 가능한 패키지 파일은 없음**. 실제 사용자 정의 인터페이스를 컴파일하려면 별도 rosidl 패키지/의존성/빌드가 필요하다.
 
-**ACCEPT:** Node 1개 확인, Topic pose 5회, Spawn 응답, RotateAbsolute 피드백/결과, 통신 패턴의 차이 설명. **NOT_RUN:** 이 검토 환경에서 ROS GUI/DDS 실제 실행.
+**완료 조건:** Node 1개 확인, Topic pose 5회, Spawn 응답, RotateAbsolute 피드백/결과, 통신 패턴의 차이 설명. GUI/DDS의 독자 환경 결과는 별도로 확인합니다.
 
-## Evidence 기록
+## 결과 기록
 
-| 항목 | 실제 출력·환경 | 판정 |
-|---|---|---|
-| `git rev-parse HEAD` / `ros2 doctor --report` | 기록 필요 | NOT_RUN |
-| 각 STEP의 실제 종료 코드·노드/토픽 로그 | 기록 필요 | NOT_RUN |
-| 실패 증상, 변경 사항 및 재실행 | 기록 필요 | NOT_RUN |
+실습 환경, Git SHA, 실행 출력, 오류와 복구 결과를 기록합니다. 초기 문서의 미실행 표시는 기존 개발 검수 기록에 보존되며, 독자의 실측 결과는 직접 확인합니다.
 
-[절별 리뷰](SECTION_1_3_REPORT_KO.md) 참조.
+## 종료 및 복구
+
+실행 중인 해당 실습 노드와 관찰 명령은 각 터미널에서 Ctrl+C로 종료하고 셸 프롬프트 복귀를 확인합니다. 다른 장 overlay와 혼용했다면 새 터미널에서 해당 실습의 source 순서를 다시 적용합니다.
+
+[이전 실습](LAB_1_2_GUIDE_KO.md) · [다음 실습](LAB_1_4_GUIDE_KO.md) · [1장 목차](../README.md)
