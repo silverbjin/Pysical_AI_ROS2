@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "date_kst": "2026-12-13",
+  "basis": "19bc9c614a500b86c2d9482626bf4edbc801fe4b",
+  "status": "PUBLISHER_APPLICATION_GATE_REMOVED_TECHNICAL_CANDIDATE_REAUDIT_PASS_SPECIFIC_RIGHTS_HOLD",
+  "owner_instruction": {
+    "publisher_actual_application_gate": "EXCLUDED",
+    "rights_closure": "DIRECTED",
+    "asset_routes": "DIRECTED",
+    "final_candidate_freeze": "DIRECTED",
+    "independent_A01_A07_audit": "DIRECTED",
+    "A08": "DIRECTED_AFTER_COMPLETION_NOT_UNCONDITIONAL_RIGHTS_ATTESTATION",
+    "release": "NOT_AUTHORIZED_THIS_TURN"
+  },
+  "candidate": {
+    "commit": "09ad3de2286593279aac943d9f228963e8144ce7",
+    "tree": "57166ca631feaef72bee4ff1314edd20f5636a38",
+    "paths": 2146,
+    "clean": true,
+    "identity_rows_sha256": "5b24933e27b9e5a2fb3df800cb7ba61f09bbb690c3d7584dc0fc92cc2fb6843c",
+    "identity_format": "UTF-8 compact ASCII JSON sorted [path,mode,blob] rows; distinct from original five-column manifest hash",
+    "original_manifest_sha256": "979dce3a41a1d6106ac0f90d75895fe66b9f9867f77840ea1bc866538902b545",
+    "host": "DESKTOP-4B51LPI",
+    "distro": "Ubuntu-24.04-BookQA",
+    "jobs": [
+      "script_job_9b8b28df55c24778a42bb767b692664c",
+      "script_job_364ff2366ea8433c88a188a62a2df7dc",
+      "script_job_355727ca942b4966a6de40ee0879b042"
+    ],
+    "static_counts": {
+      "python": 1237,
+      "json": 162,
+      "package_xml": 43,
+      "shell": 97
+    },
+    "errors": 0,
+    "remote_candidate_tree_access": "422_LOCAL_ONLY",
+    "final_public_allowlist": false
+  },
+  "rights": {
+    "held_paths": [
+      "Ch08/ros2_ws/models/ppo_reach_final.zip",
+      "Ch13/evidence/section_13_6_reuse/2ece9bb8-1960-44de-b92b-31325ae5dc18/run/moveit_probe.json",
+      "Ch13/ros2_ws/src/ch13_system_validation/test/data/v13_surface_outliers/depth.npy",
+      "Ch13/ros2_ws/src/ch13_system_validation/test/data/v13_surface_outliers/rgb.png",
+      "Ch13/ros2_ws/src/ch13_system_validation/test/data/v18_small_fragment/depth.npy",
+      "Ch13/ros2_ws/src/ch13_system_validation/test/data/v18_small_fragment/rgb.png",
+      "Ch13/ros2_ws/src/ch13_system_validation/test/data/v9_depth_boundary/depth.npy",
+      "Ch13/ros2_ws/src/ch13_system_validation/test/data/v9_depth_boundary/rgb.png"
+    ],
+    "pending_package_xml": 21,
+    "provenance": {
+      "ch08_initial_commit": "92fa2fea6b61ac04362690341559af21f694a7fc",
+      "ch13_moveit_initial_commit": "1ea48ff35d3ec62f381032bd17bee15638c45930",
+      "ch13_v13_initial_commit": "be0d2405bb0bc1b6e34e506124a3391aad6bdc5c",
+      "capture_metadata": "3/3 capture.json present with timestamps, TF and calibration; no legal clearance",
+      "ch13_fixture_reference_counts": {
+        "v9_depth_boundary": 46,
+        "v13_surface_outliers": 41,
+        "v18_small_fragment": 36,
+        "moveit_probe": 8
+      }
+    },
+    "disposition": "Preserve existing licenses; do not blanket relicense. Hold exact assets until rights attested; no deletion of required dependency or historical evidence. Executed contract remains unverified, distinct from publisher correction gate."
+  },
+  "routes": {
+    "official_direct": [
+      "Ch13 upstream 94",
+      "Ch14 YOLO PT",
+      "COCO",
+      "scene"
+    ],
+    "local_generation": [
+      "Ch12 smoke",
+      "Ch14 ONNX"
+    ],
+    "ch08": {
+      "path": "Ch08/ros2_ws/models/ppo_reach_final.zip",
+      "sha256": "78f85cc0d8cee868b66fe6b538fcf7b7a64b2d65632bd8036c01d8afeaceda92",
+      "actual_local_rehash": "PASS",
+      "route": "EXACT_EXISTING_MODEL_NOT_RETRAIN",
+      "rights": "HOLD",
+      "historical_performance": "FAIL_0_OF_10"
+    },
+    "g07": {
+      "sha256": "c8defc1a154c3d0ec92ddd3a7fbd70f8d3b012dc21d375acde9f5c5f9be9641d",
+      "bytes": 2272024,
+      "retention": "PRIOR_PASS_REUSED",
+      "route": "FIXED_RELEASE_AFTER_A08_AND_SEPARATE_DISTRIBUTION_AUTHORIZATION",
+      "actual_public_url": "NOT_RUN_R28",
+      "rights": "HOLD",
+      "backup": "ADVISORY_NON_GATE"
+    }
+  },
+  "gates": {
+    "A01": {
+      "status": "SCOPED_TECHNICAL_COMPLETE_REQUIRED_EXACT_ASSET_RIGHTS_HOLD",
+      "basis": "Existing official pinned direct/local generation routes retained; Ch08 exact required model hash reverified locally, access not newly verified for unauthenticated reader; G07 public URL check deferred R28, rights not waived."
+    },
+    "A02": {
+      "status": "SCOPED_PASS_AUTHOR_APPROVED_CORRECTIONS_PUBLISHER_APPLICATION_NON_GATE",
+      "basis": "Current user explicitly removes publisher actual correction incorporation from acceptance gate. Existing 86 author-approved corrections and original proof record retained. Publisher transmission, corrected proof and QR decoding remain unverified/non-gate; publishing contract rights remain separate A06."
+    },
+    "A03": {
+      "status": "SCOPED_PASS_INDEPENDENT_TREE_AND_STATIC_REAUDIT_AGGREGATE_HOLD",
+      "basis": "Exact clean local candidate commit/tree independently read; 2146 paths, 1539 parse checks zero errors; prior 48/48 joins and 172/172 raw rehash reused; historical G09 raw and universal exactness remain unverified."
+    },
+    "A04": {
+      "status": "SCOPED_PASS_REPRESENTATIVE_ACTUAL_FUNCTION_GUI_RECOVERY",
+      "basis": "Prior Ch03 actual rendered comparison and clean shutdown, Ch06 actual motion and same-boot recovery, Ch12 two-engine actual residual pass; raw RED/FAIL and manual pointer/user observation NOT_RUN preserved. No new simulation."
+    },
+    "A05": {
+      "status": "SCOPED_PASS_HISTORY_PRESERVATION",
+      "basis": "Existing development source matrix and historical statuses unchanged; only local reader candidate selection and guides changed. No promotion of original PPO 0/10, Ch07 full mission BLOCKED, original SLAM service FAIL, historical shutdown RED."
+    },
+    "A06": {
+      "status": "HOLD_SPECIFIC_ASSET_RIGHTS_LICENSE_AND_CONTRACT",
+      "basis": "Actual 8 held blobs and 21 pending package declarations remain; source history and capture metadata support provenance but do not prove rights. Current instruction to close rights does not attest ownership or grant third-party rights. No blanket license or publication."
+    },
+    "A07": {
+      "status": "SCOPED_PASS_EXACT_LOCAL_TREE_STATIC_REAUDIT_FRESH_READER_HOLD",
+      "basis": "Independent read-only static checks on exact clean local candidate; prior representative environment/function/GUI reused. No new clean reader install or full dynamic closure."
+    },
+    "A08": {
+      "status": "NOT_RUN_OWNER_INSTRUCTION_TO_COMPLETE_RECEIVED_PRECONDITIONS_HOLD",
+      "basis": "Current user directs final acceptance following rights closure, routes, freeze and audit; no final acceptance on a new lawful release candidate with unresolved prerequisites; no separate public distribution approval."
+    }
+  },
+  "preserve": [
+    "FAIL",
+    "HOLD",
+    "RED",
+    "NOT_RUN"
+  ],
+  "new_simulation": 0,
+  "new_ci": 0,
+  "new_training": 0,
+  "new_paid_resources": 0,
+  "main_modified": false,
+  "reader_modified": false,
+  "release_authorized": false,
+  "next": "R27_SPECIFIC_RIGHTS_ATTESTATION_NOTICE_AND_EXACT_ASSET_ROUTE_THEN_FINAL_PUBLIC_CANDIDATE_A08"
+}
