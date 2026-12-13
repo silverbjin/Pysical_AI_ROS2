@@ -1,0 +1,32 @@
+# R28 CLOSEOUT — A08 기반 최종 독자 배포 종료 절차
+
+## 1. 권위 및 정책 전환
+- 2026-12-13 사용자 지시: "R28 최종 배포 종료 절차로 전환한다." 직전 범위 감사에서 권고한 기존 A08 인수 범위 복원, 추가 최적화 중단, 배포 목적형 종료를 적용한다.
+- A08 권위: W10_A08_SCOPED_OWNER_ACCEPTANCE_RECEIPT.json, candidate 03e0aa8884cb6b9e0f0b58780895891c27f5b28b, 2150 paths. R28 working candidate 39c627ae7e49dde3f90d88f14b73e83eaff3f676, tree 1071ca515ab05d2a8269828b95b1346b24fb1038, 2105 paths, canonical SHA256 92980ab8443ca8f3a5d3cdaaf4579f50e56ea5469386cb9a677dd7490ea0d67b. R09 final local rehash and bundle verification retained.
+- R28_R10_CONTINUATION_PROMPT_KO.md는 이 단계의 실행 지시로 대체(superseded); 삭제하지 않는다. R09까지 실패, 제한 및 실제 증거 보존. 신규 성능/시스템 개선, DDS/Executor 내부 원인 완전 규명, CPU sweep, MJB/TF 재검수, 전체 챕터 반복 검수 중단. 기존 safety/freshness 계약 유지. 사용자 승인 없는 실습 범위 축소/실패 PASS 전환 금지.
+- A08은 해당 후보와 합의된 교육 범위에 대한 인수이지 공개 승인이나 모든 환경 보증이 아니다. 사용자 이번 지시는 배포 종료 절차 전환이며 main 병합, Release 생성, Private 전환에 대한 별도 명시 승인으로 확대하지 않는다.
+
+## 2. 변경분 최종 감사 (manifest 단계 완료)
+- R28_CLOSEOUT_MANIFEST_DELTA_AUDIT.json: identical2033, modified66, added6, excluded51, changed123; guide/notice37, exclusion51, install/source portability/asset route24, R05-R08 scoped functional delta11. 승인 자산8/8 Git rows identical, Ch13 dependency JSON87/87 identical. 경로별 분류는 prior receipt + manifest 기반, 전체 exact source semantics 완료는 아님.
+- 2026-12-13 현재 SentinelX operational host0; DESKTOP-4B51LPI offline, DESKTOP-EDHHFAG user-disabled. 연결을 임의 변경하거나 OS 수정하지 않는다. 로컬 후보 재동결 및 exact content 확인은 아직 수행 못함. 기존 후보 보존, 동일 작업 중복 실행 금지.
+- 접근 가능할 때 기존 r08-working-repo의 commit/tree/clean/bundle 및 123행을 재확인. 제거51개가 실제 독자 명령에서 필요하지 않은지 기존 386 source stage, 94 assets, 43 packages 및 125 docs/351 literal targets, 1040 links/7 aliases 증거를 활용하여 미해결 참조만 심사한다. 전체 파일/전체 코드 재실행 금지.
+- R05~R08 개선 11개 경로의 scoped regression/build 증거 유지. R03 최초 Basic FAIL은 개선 전 발생했으므로 개선 코드가 최초 실패를 만들었다고 단정하거나 자동 revert 금지. 실제 회귀가 입증되면 해당 최소 변경만 수정. 최종 Allowlist는 필수 실행 경로 및 권리 확인 후 동결.
+
+## 3. 잔여 두 항목의 배포 영향 심사 — 신규 R&D 금지
+### Ch13 Basic
+- 기존 D08 10/10 actual success, position error .012218m, navigate/find/finish, 0 arm events, residual0, engine lock free, 94 assets and 28/28 venv + typeguard, existing raw rehash63/63. R26에서 당시 9 selected package inputs/source scope join 완료. R28 portable source changes 이후 R03 startup fail, R08 actual motion Basic5/10 and incomplete safe-stop; R09 no-motion diagnostics cannot replace actual Basic. Preserve all.
+- 재판정 기준: 기존 성공 profile/실행 입력을 독자가 취득/실행할 수 있는지, 독자 경로 변경과 기존 안전/필수 계약의 정합성, 현재 실패가 해당 profile/변경의 실제 필수 실행 차단인지. Exact existing source/profile and compatible dependency route can be verified via prior evidence; no demand for all WSL2 hosts success. If required same-scope regression cannot be ruled out by available evidence, only one bounded necessary exact validation after actual route/mitigation exists. Do not run Basic repeatedly, redesign queues, or seek host performance upgrades by default.
+- If no supported successful reader route can be justified, retain concrete HOLD or propose explicit author decision on required educational scope with exact guide/proof changes. Do not claim current Basic PASS or safe stop.
+
+### Ch14 14.5
+- Existing CI actual parameter/swap and output evidence, R07 model swap terminal SUCCEEDED, R05/R06 parity40/40, R07 fixed RGB-D, R08 actual Gazebo n3/3, n2 fresh3/3, G09 Docker build6/pip check retained. R08 actual s outputs0/6; R09 s forward0/12 <=300ms, all tested exact FP32. No blanket guarantee or claim s fresh output passed current host.
+- Review exact 14.5 guide and approved education scope: identify existing verified service/identity/parameter outputs vs s fresh output hardware condition. Document tested environment and stale rejection behavior. Keep original 300ms and no restamping, no model substitution. Prior actual successful route can support scope-limited teaching if source/env/criterion and availability match. No additional CPU sweep, training, inference optimization or unapproved GPU path. If scope revision or accepted limitation needed for required post-swap output, present explicit author decision; no silent gate waiver.
+- Required failure evidence preserved, optimization research moved out of release critical path. Only these concrete reader-impact decisions may keep P02/P07 open; no expanding list of speculative diagnostic tasks.
+
+## 4. Fixed closeout sequence and exit contracts
+1. CLOSE01 authority transition + manifest delta audit (done, readback).
+2. CLOSE02 existing local candidate readback, required reference/changed-source delta and Ch13/Ch14 reader impact disposition, minimal guide note if factually required. No new mandatory scope without exact reader-blocker evidence and explicit authority; no rerun of passed scope. If access offline, record one blocker, do not create another repair project.
+3. CLOSE03 final working tree/allowlist/manifest hash, remaining concrete P01-P08 adjudication. Reuse existing rights, static/links, build and exact asset proof. GHCR prior anonymous manifest HTTP200 exact digest is evidence; settings access UNVERIFIED, final independent digest access/pull and post-private visibility can be checked at authorized publication stage; not substitute with repeated private setting inquiry. G07 exact archive existing rights/backup proof reuse; no upload until approval. Final approval package identifies any required limitation decision separately; not eligible before necessary disposition.
+4. CLOSE04 explicit owner publication approval for exact candidate/limitations and authorized main/reader publication/G07 release scope. Do not obtain duplicate A08 or rights attestation. Any remaining real mandatory blocker must be resolved or explicitly scoped with guide/criterion update before approval; no false green.
+5. CLOSE05 approved release: merge/publish only authorized exact content, G07 approved original asset digest and anonymous access, repository independence including GHCR, readback exact reader tree and URL, record closure. Private transition only separately explicitly authorized and after reader independent access; preserve existing histories and do not rewrite/delete unapproved history.
+- Exit condition: publish verified exact final candidate and required acquisition routes, evidence/limitations documented, approved scope, no unresolved mandatory reader blocker within approved scope. Do not require complete causal proof of every timing incident or universal real-time performance. No new jobs merely to increase confidence. If exact required gate cannot close, present narrow decision instead of open-ended optimization.
