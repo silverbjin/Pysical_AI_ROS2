@@ -320,7 +320,9 @@
       "source_structure": "PASS",
       "docker_server": "29.9.3",
       "pinned_image": "sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6",
-      "settings_changed": false
+      "settings_changed": false,
+      "last_observed": "2026-12-13T13:17:55+09:00",
+      "last_observed_phase": "apt download reached Get:613; no build terminal or completed archive"
     }
   },
   "audit": {
@@ -344,5 +346,21 @@
     "G04 full probe and normal replay failed; G03 matched pair stale and no actual 3D output; monitor heartbeat only.",
     "G09 running, not promoted; Gazebo integrated current route not executed.",
     "Historical success and all RED/HOLD/NOT_RUN remain. No public release or private transition."
-  ]
+  ],
+  "gates": {
+    "P01": "PASS_EXACT_LOCAL_R06_WORKING_CHECKPOINT_NOT_FINAL_RELEASE_FREEZE",
+    "P02": "HOLD_REQUIRED_SEMANTIC_DDS_GAZEBO_DYNAMIC_OPEN",
+    "P03": "SCOPED_PRIOR_125_DOCS_351_TARGETS_REUSED",
+    "P04": "SCOPED_PRIOR_1040_LINKS_7_ALIASES_R04B_LINKS31_REUSED",
+    "P05": "SCOPED_CH13_TF_BUILD_29_REGRESSIONS_CH14_5_BUILD_G09_ACTIVE",
+    "P06": "SCOPED_G07_11_CPU45_RL14_OV2_COCO20_OFFICIAL94_APPROVED8_N_S_EXACT_SHA_RELATIVE_PASS_PUBLIC_RELEASE_PENDING",
+    "P07": "HOLD_CH13_BASIC_5_OF_10_STARTUP_CLOCK_FAIL_AND_CH14_DDS_STALE_DELIVERY_FAIL",
+    "P08": "HOLD_A08_RIGHTS_REUSED_WORKING_ALLOWLIST_2103_GHCR_SETTINGS_AND_FINAL_DYNAMIC_OPEN",
+    "P09": "NOT_RUN_PUBLICATION_NOT_AUTHORIZED",
+    "P10": "NOT_RUN_PRIVATE_TRANSITION_NOT_AUTHORIZED"
+  },
+  "gate_verdict": "HOLD_NOT_ELIGIBLE",
+  "new_runtime_runs": 4,
+  "runtime_count_scope": "four submitted runtime job bundles including one active G09; not individual scenarios or all terminal results",
+  "continuation_prompt": "R28_R07_CONTINUATION_PROMPT_KO.md"
 }
