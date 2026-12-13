@@ -1,0 +1,332 @@
+diff --git a/Ch14/docs/LAB_14_1_GUIDE_KO.md b/Ch14/docs/LAB_14_1_GUIDE_KO.md
+index 0fb0dda..b09ebee 100644
+--- a/Ch14/docs/LAB_14_1_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_1_GUIDE_KO.md
+@@ -4,13 +4,13 @@
+ 
+ > **실습 범위:** CPU 기본 경로. 외부 모델과 영상은 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 먼저 확인한다. 기존 실측은 해당 고정 환경의 범위 한정 결과이며 새 독자 환경에서의 성공을 보증하지 않는다.
+ 
+-고정 CPU lock 및 원본 체크포인트 해시 확인 후 Ch14에서 실행. 가중치 사용 조건 확인 후 `python scripts/fetch_models.py yolov8n --cache /absolute/models --fetch --acknowledge-agpl`. GPU 기본 아님. `python python/benchmark_torch.py --manifest models/model_manifest.json --cache /absolute/models --model yolov8n --threads 1 --warmup 10 --iterations 100 --output evidence/t01_1`. 2 threads 별도 출력으로 비교. 모델 순수 forward, 전송 제외, CUDA explicit sync. 실제 device/threads/affinity, CSV, P50/P95/P99, 평균/std/max, 그래프 확인. 모델 파일 크기는 export 결과에서 확인. 예상 수치를 PASS로 대체 금지. CPU CI 및 owner WSL2는 분리. 현재 신규 실행 전 후보; 실제 결과 보고서 참조.
++고정 CPU lock 및 원본 체크포인트 해시 확인 후 Ch14에서 실행. 가중치 사용 조건 확인 후 아래의 실제 취득 및 벤치마크 명령을 사용한다. GPU 기본 아님. 2 threads 별도 출력으로 비교. 모델 순수 forward, 전송 제외, CUDA explicit sync. 실제 device/threads/affinity, CSV, P50/P95/P99, 평균/std/max, 그래프 확인. 모델 파일 크기는 export 결과에서 확인. 예상 수치를 PASS로 대체 금지. CPU CI 및 owner WSL2는 분리. 현재 신규 실행 전 후보; 실제 결과 보고서 참조.
+ 
+ ## 따라 하기
+ 
+ ~~~bash
+ cd "$HOME/physical_ai_ros2/Ch14"
+-source "$HOME/ch14-reader-cpu-venv/bin/activate"
++source "${CH14_VENV:-$HOME/ch14-reader-cpu-venv}/bin/activate"
+ export PYTHONPATH="$PWD/ros2_ws/src/ch14_ai_common:${PYTHONPATH:-}"
+ CACHE="$HOME/ch14-assets/cache"
+ RUN="$(mktemp -d "$HOME/ch14-benchmark.XXXXXX")"
+diff --git a/Ch14/docs/LAB_14_2_GUIDE_KO.md b/Ch14/docs/LAB_14_2_GUIDE_KO.md
+index 63b2186..5042745 100644
+--- a/Ch14/docs/LAB_14_2_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_2_GUIDE_KO.md
+@@ -19,7 +19,8 @@ flowchart LR
+ 현재 상태: G00 CPU profile CI 검증 및 T03 실제 ONNX 변환 PASS. Ch14 루트에서 검증된 CPU venv 활성화 및 Ch14 overlay 설치 후 실행한다. WSL2 Owner 인수는 아직 미실행.
+ 
+ ```bash
+-python python/export_custom_model.py --output evidence/t03_run_001
++T03_RUN="$(mktemp -d "$HOME/ch14-t03.XXXXXX")" &&
++python python/export_custom_model.py --output "$T03_RUN/export"
+ ```
+ 
+ 새 출력 디렉터리에 robot_arm_controller.onnx, reference_outputs.npz, result.json이 생성되도록 구현했다. 예상 PASS 조건: input_state (1,9), joint_vel_cmd (1,6), FP32, CPUExecutionProvider, 100개 입력별 atol=1e-5/rtol=1e-4 만족. CI 실측: 100개 allclose PASS, max abs 2.384185791015625e-07; 자신의 실행에서도 실제 결과값을 확인하며 수치를 예상으로 대체하지 않는다. 실패 result.json/로그 보존; 누락 의존성은 G00 lock 단계에서 해결. Netron에서 두 Linear/ReLU 구간을 살펴보되 그래프 확인을 parity로 간주하지 않는다. 14-2 YOLO export 및 14-4 실제 탐지 가이드는 후속 구현에서 작성한다.
+@@ -27,8 +28,27 @@ python python/export_custom_model.py --output evidence/t03_run_001
+ ## 실제 CI 증거
+ Run 45742206902(기존 검수 자료) · 원본 ONNX/NPZ/JSON(기존 검수 자료). source 1228072c5679b608756bfbd578b2c56cbcfe32e8. T03 scope only; 실측 결과 참고, YOLO 코드 14-2/4 미검수. CPU+export exact lock requirements/cpu.lock.txt와 실제 환경은 [독자 CPU 환경 준비](READER_CPU_ENV_KO.md) 참조.
+ 
+-## 14-2 / 14-4 — YOLO 실습 (검증 후보)
+-`python python/export_yolo.py --manifest models/model_manifest.json --cache /absolute/models --model yolov8n --output evidence/yolov8n` (yolov8s 동일). export.json의 실제 ONNX SHA256을 사용해 `python python/inference_onnx.py --onnx evidence/yolov8n/yolov8n.onnx --sha256 <actual_sha256> --image /absolute/authorized.jpg --output evidence/detect_1`. Netron에서 images/predictions static shape 확인. detections.json, annotated.jpg 확인. 실제 CI에서 이미지/모델 바이너리는 외부 권리 확인 전 업로드하지 않는다. Fixture manifest는 출처와 해시 보존; T04 raw atol=1e-3/rtol=1e-3, bbox IoU>=.95, score diff<=.02, GT IoU>=.5. 실제 결과 후 판정.
++## 14-2 / 14-4 — YOLO 실습
++
++[자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 공통 준비에서 n 모델과 고정 RGB 샘플을 준비하고 각 SHA를 검증한다. 같은 터미널에서 다음을 실행한다. 이미 확인한 cache의 원본을 재사용한다.
++
++~~~bash
++python python/inference_onnx.py --onnx "$ONNX" --sha256 "$SHA" \
++  --image "$IMAGE" --output "$CH14_RUN/detect_1"
++~~~
++
++s 모델의 비교가 필요한 경우 해당 원본의 이용 조건에 동의한 뒤 다음을 실행한다.
++
++~~~bash
++python scripts/fetch_models.py yolov8s --cache "$CH14_CACHE" --fetch --acknowledge-agpl &&
++python python/export_yolo.py --manifest models/model_manifest.json --cache "$CH14_CACHE" --model yolov8s --output "$CH14_RUN/yolov8s" --threads 1 &&
++S_ONNX="$CH14_RUN/yolov8s/yolov8s.onnx" &&
++S_SHA="$(python -c 'import json,sys;r=json.load(open(sys.argv[1]));assert r["status"]=="PASS" and r["model"]=="yolov8s";print(r["onnx_sha256"])' "$CH14_RUN/yolov8s/export.json")" &&
++printf '%s  %s\n' "$S_SHA" "$S_ONNX" | sha256sum -c - &&
++python python/inference_onnx.py --onnx "$S_ONNX" --sha256 "$S_SHA" --image "$IMAGE" --output "$CH14_RUN/detect_s"
++~~~
++
++Netron에서 images/predictions static shape, detections.json 및 annotated.jpg를 확인한다. 예시 해시 복사나 원본/변환 모델·이미지 재배포를 금지한다. 단일 이미지 확인은 고정 20개 fixture parity 합격이 아니다. 전체 비교는 14.3 가이드를 따른다. Fixture manifest는 출처와 해시 보존; T04 raw atol=1e-3/rtol=1e-3, bbox IoU>=.95, score diff<=.02, GT IoU>=.5. 신규 독자 경로의 실제 종단 검수와 기존 CI 결과를 구분한다.
+ 
+ ## 실제 T02 검증
+ 기존 검수: n/s ONNX actual checker/ORT load and infer PASS, FP32 static 640 batch1, COCO 80 map, NMS 없음. Seed max abs n 0.000701904296875, s 0.0015869140625 (combined atol/rtol allclose PASS). n SHA 7a0036fa3389769f62f48fae0b26e0acec937cee0e3c8d78e0bab31a7dbcfc4e; s SHA 18fb51e7a65dbfba1c011d2d99c30d066324a1164e1c0eddf5fbcd383153f8d3. T04 fixture TLS blocked; do not call image parity PASS. External model/fixture distribution approval pending.
+diff --git a/Ch14/docs/LAB_14_3_GUIDE_KO.md b/Ch14/docs/LAB_14_3_GUIDE_KO.md
+index aaf91df..9e0e4fb 100644
+--- a/Ch14/docs/LAB_14_3_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_3_GUIDE_KO.md
+@@ -4,24 +4,57 @@
+ 
+ > **실습 범위:** CPU 기본 경로. 외부 모델과 영상은 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 먼저 확인한다. 기존 실측은 해당 고정 환경의 범위 한정 결과이며 새 독자 환경에서의 성공을 보증하지 않는다.
+ 
+-목표: 기존 YOLO ONNX의 의미적 품질을 유지하면서 ORT CPU와 OpenVINO CPU의 실행 비용을 비교한다. GPU/실제 HW 불필요. 검증된 CPU+export 환경에 `python -m pip install --require-hashes --no-deps -r requirements/openvino.lock.txt` (CP312 Linux x64 only), 이후 `python -m pip check`. 기본 CPU lock 변경 없음. G01의 모델/고정 20개 fixture를 권리 확인 후 준비한다. `python python/ov_inference.py --onnx /absolute/model.onnx --sha256 ACTUAL_SHA --image /absolute/image.jpg --output evidence/ov_sample`. 비교: `python python/compare_backends.py --onnx /absolute/model.onnx --sha256 ACTUAL_SHA --fixtures /absolute/manifest.json --images /absolute/images --output evidence/g02 --threads 2`. CI는 frozen fixture SHA와 G01 exact ONNX SHA 또는 fresh PT parity를 강제한다. 동기 단일 request, batch1, FP32, 2 threads, 10 warmup/100 measured each mode/engine/model; alternating engine order. Model API time: preprocessed tensor -> validated host output, API/copy 포함; end-to-end in-memory: BGR preprocessing/NMS 포함, disk/ROS 제외. sequential_fps=1000/mean_ms, 실제 동시 처리량 아님. 결과 CSV/JSON/PNG를 비교한다. 속도 향상 자체는 필수 성공 조건이 아님. 모든 20개 raw allclose, 1:1 box/score, exact GT hit sets, no new miss, blank and invalid input checks. G01 absolute semantic failure retained. TensorRT T05 및 FP16/INT8 실행 없음; INT8은 이론. WSL2 owner 별도.
++목표: 기존 YOLO ONNX의 의미적 품질을 유지하면서 ORT CPU와 OpenVINO CPU의 실행 비용을 비교한다. GPU/실제 HW 불필요. 검증된 CPU+export 환경에 `python -m pip install --require-hashes --no-deps -r requirements/openvino.lock.txt` (CP312 Linux x64 only), 이후 `python -m pip check`. 기본 CPU lock 변경 없음. G01의 모델/고정 20개 fixture를 권리 확인 후 준비한다. `python/ov_inference.py`. 비교: `python/compare_backends.py`. CI는 frozen fixture SHA와 G01 exact ONNX SHA 또는 fresh PT parity를 강제한다. 동기 단일 request, batch1, FP32, 2 threads, 10 warmup/100 measured each mode/engine/model; alternating engine order. Model API time: preprocessed tensor -> validated host output, API/copy 포함; end-to-end in-memory: BGR preprocessing/NMS 포함, disk/ROS 제외. sequential_fps=1000/mean_ms, 실제 동시 처리량 아님. 결과 CSV/JSON/PNG를 비교한다. 속도 향상 자체는 필수 성공 조건이 아님. 모든 20개 raw allclose, 1:1 box/score, exact GT hit sets, no new miss, blank and invalid input checks. G01 absolute semantic failure retained. TensorRT T05 및 FP16/INT8 실행 없음; INT8은 이론. WSL2 owner 별도.
+ 
+ ## 실습 순서 (Ch14 루트, 검증된 Python3.12 CPU 환경)
+-1. 기존 CPU 환경 활성화 및 source overlay. OpenVINO 두 wheel만 추가. pip check 오류 시 중단한다.
+-2. 고정 영상은 `python scripts/g01_select_coco.py /tmp/ch14-coco`로 준비한다. 다운로드/라이선스/고정 SHA 검사; 이미 존재하는 출력 경로 덮어쓰기 금지.
+-3. 사용자 권리 확인 후 `python scripts/fetch_models.py yolov8n --cache /tmp/ch14-models --fetch --acknowledge-agpl`로 모델 확보. s도 동일.
+-4. 실제 변환: `python python/export_yolo.py --manifest models/model_manifest.json --cache /tmp/ch14-models --model yolov8n --output /tmp/ch14-v8n --threads 1`.
+-5. export.json에서 actual onnx_sha256을 읽고 아래의 ACTUAL_SHA 및 PT_SHA에 넣는다. G01 T04의 기존 n ONNX SHA e8950e7e6edc29ee614a027ee7a07aa492afbda7f24faad049972be5b7c96546, s 6b213b04c58fc0df0039d59f00b665b727943ebed2a6a393727a2423a95e50e9. 재생성 SHA가 다르면 실제 PT 원본 모델로 해당 artifact를 재검증한다. 예시는 n (s는 모델명·SHA 교체).
+-```bash
+-python python/compare_backends.py \
+-  --onnx /tmp/ch14-v8n/yolov8n.onnx --sha256 ACTUAL_SHA \
+-  --prior-sha e8950e7e6edc29ee614a027ee7a07aa492afbda7f24faad049972be5b7c96546 \
+-  --pt /tmp/ch14-models/yolov8n.pt --pt-sha PT_SHA \
+-  --fixtures /tmp/ch14-coco/manifest.json --images /tmp/ch14-coco/images \
+-  --output evidence/g02_n --threads 2 --warmup 10 --iterations 100
+-```
+-ACTUAL_SHA/PT_SHA are placeholders for real hash, not shell variables. For direct CLI on other fixture use scope only, not G02 fixed-fixture acceptance. No claim of local WSL2 run. CI actually executes all three CLIs via g02_cpu_compare.sh. Use `PYTHONPATH` for source execution if package not installed.
+-6. OpenVINO sample CLI creates detections.json + annotated.jpg locally; don't publish third-party images/weights. `benchmark.json`, model_api.csv, end_to_end.csv, plots and parity.json compare engine behavior.
++
++[자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 14.3~14.6 공통 준비에서 n 모델 export 및 해시 확인까지 완료한다. CPU lock은 변경하지 않는다. 아래 OpenVINO lock 검사와 pip check를 구분한다. 기존 시스템 상속 경고 이외의 오류는 중단한다(공통 CPU 가이드 참조).
++
++~~~bash
++python -m pip install --require-hashes --no-deps -r requirements/openvino.lock.txt &&
++python scripts/check_cpu_lock.py --lock requirements/openvino.lock.txt &&
++python -m pip check
++~~~
++
++원본 이용 조건 확인 후 고정 20개 fixture와 s 모델을 확보한다. 기존 n export는 재사용한다.
++
++~~~bash
++python scripts/g01_select_coco.py "$CH14_RUN/coco" &&
++python scripts/fetch_models.py yolov8s --cache "$CH14_CACHE" --fetch --acknowledge-agpl &&
++python python/export_yolo.py --manifest models/model_manifest.json --cache "$CH14_CACHE" --model yolov8s --output "$CH14_RUN/yolov8s" --threads 1
++~~~
++
++각 실제 export receipt의 해시를 읽고 원본 PT/ONNX를 대조한 뒤 비교한다. 기존 G01 exact SHA가 달라지면 fresh PT parity를 적용한다. 출력 경로는 새 디렉터리여야 한다.
++
++~~~bash
++(
++  set -e
++  for MODEL in yolov8n yolov8s; do
++    case "$MODEL" in
++      yolov8n) PRIOR=e8950e7e6edc29ee614a027ee7a07aa492afbda7f24faad049972be5b7c96546 ;;
++      yolov8s) PRIOR=6b213b04c58fc0df0039d59f00b665b727943ebed2a6a393727a2423a95e50e9 ;;
++    esac
++    RECEIPT="$CH14_RUN/$MODEL/export.json"
++    ACTUAL="$(python -c 'import json,sys;r=json.load(open(sys.argv[1]));assert r["status"]=="PASS" and r["model"]==sys.argv[2];print(r["onnx_sha256"])' "$RECEIPT" "$MODEL")"
++    SOURCE="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_sha256"])' "$RECEIPT")"
++    MODEL_ONNX="$CH14_RUN/$MODEL/$MODEL.onnx"
++    MODEL_PT="$CH14_CACHE/$MODEL.pt"
++    printf '%s  %s\n' "$ACTUAL" "$MODEL_ONNX" "$SOURCE" "$MODEL_PT" | sha256sum -c -
++    python python/compare_backends.py --onnx "$MODEL_ONNX" --sha256 "$ACTUAL" \
++      --prior-sha "$PRIOR" --pt "$MODEL_PT" --pt-sha "$SOURCE" \
++      --fixtures "$CH14_RUN/coco/manifest.json" --images "$CH14_RUN/coco/images" \
++      --output "$CH14_RUN/g02_$MODEL" --threads 2 --warmup 10 --iterations 100
++  done
++)
++~~~
++
++~~~bash
++python python/ov_inference.py --onnx "$ONNX" --sha256 "$SHA" \
++  --image "$CH14_RUN/coco/images/000000455085.jpg" --output "$CH14_RUN/ov_sample"
++~~~
++
++OpenVINO sample의 detections.json/annotated.jpg와 비교 결과 benchmark.json, model_api.csv, end_to_end.csv, plots, parity.json을 확인한다. 원본/생성 이미지·모델을 배포하지 않는다. 다른 fixture 결과를 G02 고정 fixture 합격으로 표시하지 않는다. 이 수정 경로의 신규 WSL2 실행은 미검수이며 기존 CI g02_cpu_compare.sh의 실제 증거와 구분한다.
++
+ ## 실측 결과 및 과제
+ Run 45748461194 PASS, 800 samples, actual CPU AMD EPYC 7763 4 logical affinity, both 2 threads. n API ORT68.139 / OV60.350 ms, E2E70.031/62.314 ms. s API184.577/170.960, E2E185.820/172.649. Explain why average improvement differs from P95 and max, and why n vs s affects 10Hz scheduling. n precision/recall .8667/.40625, s .8780/.5625 identical ORT/OV. All raw 40/40 and 71 paired, new GT miss0; original required n14/16, s15/16 remains FAIL, no threshold change. Student exercise: calculate mean, P95, max and sequential FPS from raw CSV, identify latency tails, verify per-image GT identity rather than count. Full report [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md). TensorRT/FP16 NOT_RUN, INT8 theory. CPU scope accepted, full gate and main HOLD.
+ 
+diff --git a/Ch14/docs/LAB_14_4_GUIDE_KO.md b/Ch14/docs/LAB_14_4_GUIDE_KO.md
+index f1c3c48..d4e3c86 100644
+--- a/Ch14/docs/LAB_14_4_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_4_GUIDE_KO.md
+@@ -4,17 +4,18 @@
+ 
+ > **실습 범위:** CPU 기본 경로. 외부 모델과 영상은 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 먼저 확인한다. 기존 실측은 해당 고정 환경의 범위 한정 결과이며 새 독자 환경에서의 성공을 보증하지 않는다.
+ 
+-코드 14-7/8. 환경: 기존 검증 CPU lock, ros-jazzy-message-filters, tf2-ros-py, diagnostic-msgs, vision-msgs, cv-bridge. Ch14/ros2_ws에서 venv Python으로 colcon build, install/setup.bash source. 실행 `ros2 launch ch14_ai_perception perception.launch.py onnx:=/absolute/yolov8n.onnx model_sha256:=ACTUAL_SHA mode:=async rgbd:=true target_frame:=odom use_sim_time:=true`. 실제 정렬된 RGB/Depth/CameraInfo optical frame 필요; Gazebo 센서 remap 및 TF는 별도 L2. CPU default ORT, OpenVINO는 별도 lock 설치 후 backend:=openvino (ROS 경로 자체 검증 미실행). 코드14-8 wrapper는 rgbd:=true 전달 필수. 기본 topic /camera/color/image_raw, /camera/aligned_depth_to_color/image_raw, /camera/color/camera_info. /perception/detections, /perception/image_annotated, /perception/target_point, /perception/diagnostics, /perception/heartbeat 관측. Latest slot frame1 처리 중 2,3,4 → 4만 pending; DDS drop과 overwrite 구분. Sync vs async 30Hz 150ms artificial delay, source age≤300ms, wall heartbeat goal 10Hz, interval>200ms counts. Replay image real COCO bus id455085, synthetic 2m depth and static TF; not actual Gazebo range proof. Invalid depth/frame/K/skew, stale/future, missing TF and pause/rewind fault scenarios. No valid PointStamped on invalid data. Ctrl+C own process; verify CH14_SHUTDOWN worker_joined. No motion command. G03 L2 actual scene scoped PASS; full release/owner L3 held. No model/image redistribution. See G03 L0/L1 and L2 actual execution reports.
++코드 14-7/8. 환경: 기존 검증 CPU lock, ros-jazzy-message-filters, tf2-ros-py, diagnostic-msgs, vision-msgs, cv-bridge. Ch14/ros2_ws에서 venv Python으로 colcon build, install/setup.bash source. 실행 `ros2 launch ch14_ai_perception perception.launch.py onnx:="$ONNX" model_sha256:="$SHA" mode:=async rgbd:=true target_frame:=odom use_sim_time:=true`. 실제 정렬된 RGB/Depth/CameraInfo optical frame 필요; Gazebo 센서 remap 및 TF는 별도 L2. CPU default ORT, OpenVINO는 별도 lock 설치 후 backend:=openvino (ROS 경로 자체 검증 미실행). 코드14-8 wrapper는 rgbd:=true 전달 필수. 기본 topic /camera/color/image_raw, /camera/aligned_depth_to_color/image_raw, /camera/color/camera_info. /perception/detections, /perception/image_annotated, /perception/target_point, /perception/diagnostics, /perception/heartbeat 관측. Latest slot frame1 처리 중 2,3,4 → 4만 pending; DDS drop과 overwrite 구분. Sync vs async 30Hz 150ms artificial delay, source age≤300ms, wall heartbeat goal 10Hz, interval>200ms counts. Replay image real COCO bus id455085, synthetic 2m depth and static TF; not actual Gazebo range proof. Invalid depth/frame/K/skew, stale/future, missing TF and pause/rewind fault scenarios. No valid PointStamped on invalid data. Ctrl+C own process; verify CH14_SHUTDOWN worker_joined. No motion command. G03 L2 actual scene scoped PASS; full release/owner L3 held. No model/image redistribution. See G03 L0/L1 and L2 actual execution reports.
+ 
+ ## 실제 실행 및 관찰
++[자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 공통 준비에서 n 모델과 고정 RGB 샘플을 취득·검증한다. 아래 명령은 같은 터미널의 변수 값을 사용한다. 수동 launch와 자동 검수기는 동시에 실행하지 않는다.
+ 기존 CPU venv 활성화, ROS underlay source. Ch14/ros2_ws에서 `python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)"`, `source install/setup.bash`. G03 당시 2/3개 패키지 검증; G04 이후 service dependency ch14_ai_interfaces 추가, 4개 설치 빌드 45755020128 실제 PASS. 코드14-7/8 실제 설치 경로에서 사용. G01의 `scripts/fetch_models.py` 및 `python/export_yolo.py`로 권리 확인 후 모델 확보, export.json에서 ONNX SHA를 확인. 실측 CI와 동일 n hash e8950e7e6edc29ee614a027ee7a07aa492afbda7f24faad049972be5b7c96546. 다른 SHA는 동일 파일이라고 간주하지 않는다.
+-- RGB only 실행: `ros2 launch ch14_ai_perception perception.launch.py onnx:=/absolute/yolov8n.onnx model_sha256:=ACTUAL_SHA mode:=async rgbd:=false use_sim_time:=false`. sync baseline은 mode:=sync.
+-- 실제 L1 검수기: `python scripts/g03_ros_dds_probe.py --onnx /absolute/yolov8n.onnx --sha256 ACTUAL_SHA --image /absolute/000000455085.jpg --out /absolute/evidence --phase all` (출력 디렉토리 사전 생성). 역사적 phase all 45750110277은 T07 성공, T08 일부 실패; 단일 통합 재실행 성공 보장 아님. 단계별 `rgbd`, `remaining`, `final_faults` 선택, 후자 둘 explicit RELIABLE 결함 주입. 원본 영상의 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4, 고정 G01 source/attribution 참고. 원본 재배포 금지.
++- RGB only 실행: `ros2 launch ch14_ai_perception perception.launch.py onnx:="$ONNX" model_sha256:="$SHA" mode:=async rgbd:=false use_sim_time:=false`. sync baseline은 mode:=sync.
++- 실제 L1 검수기: `python scripts/g03_ros_dds_probe.py --onnx "$ONNX" --sha256 "$SHA" --image "$IMAGE" --out "$CH14_RUN/g03-l1" --phase all` (먼저 mkdir "$CH14_RUN/g03-l1" 실행; 새 경로 사용). 역사적 phase all 45750110277은 T07 성공, T08 일부 실패; 단일 통합 재실행 성공 보장 아님. 단계별 `rgbd`, `remaining`, `final_faults` 선택, 후자 둘 explicit RELIABLE 결함 주입. 원본 영상의 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4, 고정 G01 source/attribution 참고. 원본 재배포 금지.
+ - 실제 T07: 240×2, offered 30Hz, +150ms, sync 39 callbacks/39 outputs, async 163/39 with123 overwrites/1 stale. HB misses 39→0. Subscriber age P95 1274.52→284.43ms. Observer backlog와 source publication age 분리. 60초 G05 실측은 별도.
+ - T08 2m synthetic depth + TF X=1: 실제 [0.9534399414,-0.0031417847,2.0]m. 49/50ms pass, 51ms actual receipt then no match, stale/duplicate/future/invalid frame/K/RGB/depth/TF protection and clock pause/rewind actual. Missing TF 3/3 independent 2D receipts, 3D output0. Actual four runs and scope in G03_L0_L1_EXECUTION_REPORT_KO.md.
+ - 과제: 240-163=77 pre-slot losses와123 overwrite 및1 stale을 구분; 동일 입력에서 sync heartbeat starvation 원인, ROS time vs wall monotonic, source Age vs subscriber Age, 16UC1 mm vs32FC1 m, aligned RGB-D와 단순 ATS 차이를 설명. Invalid 3D point를 마지막 정상 point로 대체하지 않는다.
+ ## 실제 Gazebo 검증 실습
+-`python scripts/g03_fetch_scene_assets.py /absolute/ch14-assets /absolute/scene-asset-receipt.json` (권리 조건 확인, source commit/git blob pin). `ros2 launch ch14_simulation semantic_rgbd.launch.py assets:=/absolute/ch14-assets onnx:=/absolute/yolov8n.onnx model_sha256:=ACTUAL_SHA` headless launch path (show-args checked; actual CI uses direct owned process runner). 동일 world의 실제 native RGBD/clock→bridge→detector. Mesh person, independent depth silhouette GT, RGB/Depth alignment, target person IoU>=.5, m point in odom, pause/resume. No actual GUI/owner L3 claim. L2 run 45751598173 separate from L1. Only owned process termination; no killall. Actual L2 PASS; see report.
++`python scripts/g03_fetch_scene_assets.py "$CH14_RUN/assets" "$CH14_RUN/scene-asset-receipt.json"` (권리 조건 확인, source commit/git blob pin). `ros2 launch ch14_simulation semantic_rgbd.launch.py assets:="$CH14_RUN/assets" onnx:="$ONNX" model_sha256:="$SHA"` headless launch path (show-args checked; actual CI uses direct owned process runner). 동일 world의 실제 native RGBD/clock→bridge→detector. Mesh person, independent depth silhouette GT, RGB/Depth alignment, target person IoU>=.5, m point in odom, pause/resume. No actual GUI/owner L3 claim. L2 run 45751598173 separate from L1. Only owned process termination; no killall. Actual L2 PASS; see report.
+ 
+ 
+ 실측 L2: 45751598173 / artifact15086325815 / internal 21/21. ONNX actual SHA `7a0036fa3389769f62f48fae0b26e0acec937cee0e3c8d78e0bab31a7dbcfc4e`; 기존 L1 binary와 구분한다. 정답 silhouette IoU .921768, RGB-depth alignment .993447, confidence .830920; odom point [2.253160,-.085880,.940894] m. 정상 10 + resume3 모두 PASS, source emits27 max Age86ms. 13개 독립 GT 대조만 성공 범위이며 모든 센서 프레임 보장 아님. 일시정지 후 새 출력 0, resume3, 4 owned processes exit0/force0. 원본 검수 경로는 `scripts/g03_gazebo_ci.sh` (CI pinned container), witness `scripts/g03_gazebo_witness.py`. G03_DDS push는 verifier/core 경로에 제한하며 기본 final_faults; 다음 변경 시 영향 phase를 명시, 전체 검수 성공으로 오인 금지. 60초 비교는 G05, GUI/WSL2 L3/ROS OV NOT_RUN. 외부 모델 배포권 별도.
+@@ -23,4 +24,4 @@ G04 이후 설치된 통합 launch `robot_ai_system.launch.py profile:=sim`의 a
+ 
+ 
+ ## 원고와 실행 코드의 차이
+-**필수 정오표(493–496쪽):** 원고의 주석 처리된 추론과 빈 `Detection2DArray` 발행 템플릿을 실제 탐지기로 사용하지 않는다. 현재 설치된 `ch14_ai_perception`의 `perception.launch.py`와 ORT CPU 실제 backend를 사용한다. `LatestSlot`은 pending 1개와 in-flight 1개를 분리하고 새 입력으로 pending을 교체한다. 단순 새 프레임 drop과 다르다. RGB·Depth·CameraInfo 세 입력을 queue10, slop 0.050000001초로 연결하고 50ms 경계, optical frame/정렬/단위·K, oldest stamp와 300ms freshness, clock epoch 및 촬영 시각 TF를 따로 검증한다. 스레드 분리 자체로 실시간 보장되지 않으며 heartbeat 실측과 실패 경계를 확인한다. 출력 header는 원본 촬영 시각을 계승하며 worker/loader 종료 결과를 확인한다. `start_rviz` 등의 실제 launch 인자는 해당 가이드에 따른다.
++**필수 정오표(493–496쪽):** 원고의 주석 처리된 추론과 빈 `Detection2DArray` 발행 템플릿을 실제 탐지기로 사용하지 않는다. 현재 설치된 `ch14_ai_perception`의 `perception.launch.py`와 ORT CPU 실제 backend를 사용한다. `LatestSlot`은 pending 1개와 in-flight 1개를 분리하고 새 입력으로 pending을 교체한다. 단순 새 프레임 drop과 다르다. RGB·Depth·CameraInfo 세 입력을 queue10, slop 0.050000001초로 연결하고 50ms 경계, optical frame/정렬/단위·K, oldest stamp와 300ms freshness, clock epoch 및 촬영 시각 TF를 따로 검증한다. 스레드 분리 자체로 실시간 보장되지 않으며 heartbeat 실측과 실패 경계를 확인한다. 출력 header는 원본 촬영 시각을 계승하며 worker/loader 종료 결과를 확인한다. `start_rviz` 등는 perception.launch.py에 없는 인자이므로 전달하지 않는다.
+diff --git a/Ch14/docs/LAB_14_5_GUIDE_KO.md b/Ch14/docs/LAB_14_5_GUIDE_KO.md
+index 81b5407..097e5f6 100644
+--- a/Ch14/docs/LAB_14_5_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_5_GUIDE_KO.md
+@@ -4,43 +4,47 @@
+ 
+ > **실습 범위:** CPU 기본 경로. 외부 모델과 영상은 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 먼저 확인한다. 기존 실측은 해당 고정 환경의 범위 한정 결과이며 새 독자 환경에서의 성공을 보증하지 않는다.
+ 
+-아래 수동 실행 예시는 먼저 1절의 준비를 완료한 뒤 사용한다. ACTUAL_SHA 및 /absolute 경로는 실제 registry와 SHA에 대응하는 설명용 자리표시자이다.
++아래 수동 실행 예시는 먼저 1절의 준비를 완료한 뒤 사용한다. 1절에서 실제 registry와 SHA를 설정한 동일 터미널의 값을 사용한다. launch는 실행 터미널에서, param/service/topic CLI는 별도 터미널에서 실행한다.
+ 
+-G03 기반 CPU ORT. 모델 파일/레지스트리는 절대 경로, publisher PT 해시와 권리 확인 후 로컬에서 생성; 모델/참조 tensor 재배포 금지. `python scripts/g04_prepare_registry.py --cache /absolute/models --output /absolute/registry --manifest models/model_manifest.json --receipt /absolute/registry-receipt.json`. 실제 설치 (Ch14/ros2_ws): `python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)"` (검증된 venv 사용). `source install/setup.bash`. 
++G03 기반 CPU ORT. 모델 파일/레지스트리는 절대 경로, publisher PT 해시와 권리 확인 후 로컬에서 생성; 모델/참조 tensor 재배포 금지. `scripts/g04_prepare_registry.py`. 실제 설치 (Ch14/ros2_ws): `python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)"` (검증된 venv 사용). `source install/setup.bash`.
+ ```bash
+ ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=replay \
+-  model_path:=/absolute/registry/yolov8n.onnx model_sha256:=ACTUAL_SHA \
+-  model_registry:=/absolute/registry/registry.json
++  model_path:="$REG/yolov8n.onnx" model_sha256:="$SHA" \
++  model_registry:="$REG/registry.json"
++```
++별도 터미널에서 동일 ROS underlay, venv 및 Ch14 overlay를 source한 뒤:
++```bash
+ ros2 param get /yolo_detector_node confidence_threshold
+ ros2 param set /yolo_detector_node confidence_threshold 1.0
+ ros2 param set /yolo_detector_node confidence_threshold 0.5
+ ros2 service call /ch14/swap_model ch14_ai_interfaces/srv/SwapModel "{model_id: yolov8s}"
+ ros2 topic echo /perception/heartbeat
+ ```
+-서비스 accepted는 요청 등록이며 교체 완료가 아니다. heartbeat swap_event의 request_id/state/generation/model_sha256으로 terminal 확인. 잘못된 후보는 이전 모델 유지. YAML config 기본값보다 명시 CLI launch override 우선. `profile:=sim assets:=/absolute/ch14-assets` (G03 scene fetcher), 기본 headless, gui:=true 선택 미검증. replay는 실제 외부 DDS 입력; bag replay G06 별도. 실제 검증 Run 45755020128, 아래 실행 및 해설 참조. 
++서비스 accepted는 요청 등록이며 교체 완료가 아니다. heartbeat swap_event의 request_id/state/generation/model_sha256으로 terminal 확인. 잘못된 후보는 이전 모델 유지. YAML config 기본값보다 명시 CLI launch override 우선. `profile:=sim assets:="$RUN/assets"` (G03 scene fetcher), 기본 headless, gui:=true 선택 미검증. replay는 실제 외부 DDS 입력; bag replay G06 별도. 실제 검증 Run 45755020128, 아래 실행 및 해설 참조.
+ 
+ ## 1. 실행 전 준비
+ G00의 검증된 CPU venv와 ROS Jazzy underlay를 활성화합니다. Ubuntu24.04/Jazzy/Harmonic, ros-jazzy-rosidl-default-generators, ros-jazzy-rosidl-default-runtime, ros-jazzy-ament-cmake, cv_bridge/vision_msgs/message_filters/tf2_ros/ros_gz_bridge 등 기존 G03 의존성을 갖춥니다. WSL2 실제 인수 전에는 로컬 실행 성공을 보장하지 않습니다. 작업은 Ch14 루트에서 진행. 아래 새 REG 디렉토리는 재사용/덮어쓰기하지 마십시오.
+ ```bash
+-source /opt/ros/jazzy/setup.bash
+-source "${CH14_VENV:-$HOME/ch14-reader-cpu-venv}/bin/activate"
+-cd "$HOME/physical_ai_ros2/Ch14"
+-CACHE="$HOME/ch14-model-cache"
+-RUN="$(mktemp -d "$HOME/ch14-g04.XXXXXX")"
+-REG="$RUN/registry"
++source /opt/ros/jazzy/setup.bash &&
++source "${CH14_VENV:-$HOME/ch14-reader-cpu-venv}/bin/activate" &&
++cd "$HOME/physical_ai_ros2/Ch14" &&
++CACHE="$HOME/ch14-assets/cache" &&
++RUN="$(mktemp -d "$HOME/ch14-g04.XXXXXX")" &&
++REG="$RUN/registry" &&
+ # AGPL 등 publisher 조건을 확인하고 동의한 경우에만 다음 2개 fetch 실행
+-python scripts/fetch_models.py yolov8n --cache "$CACHE" --fetch --acknowledge-agpl
+-python scripts/fetch_models.py yolov8s --cache "$CACHE" --fetch --acknowledge-agpl
+-(cd ros2_ws && python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)")
+-source ros2_ws/install/setup.bash
+-python scripts/g04_prepare_registry.py --cache "$CACHE" --output "$REG" --manifest models/model_manifest.json --receipt "$RUN/registry-receipt.json"
+-SHA="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["models"][0]["sha256"])' "$REG/registry.json")"
++python scripts/fetch_models.py yolov8n --cache "$CACHE" --fetch --acknowledge-agpl &&
++python scripts/fetch_models.py yolov8s --cache "$CACHE" --fetch --acknowledge-agpl &&
++(cd ros2_ws && python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)") &&
++source ros2_ws/install/setup.bash &&
++python scripts/g04_prepare_registry.py --cache "$CACHE" --output "$REG" --manifest models/model_manifest.json --receipt "$RUN/registry-receipt.json" &&
++SHA="$(python -c 'import json,sys;print(next(m["sha256"] for m in json.load(open(sys.argv[1]))["models"] if m["model_id"]=="yolov8n"))' "$REG/registry.json")" &&
++printf '%s  %s\n' "$SHA" "$REG/yolov8n.onnx" | sha256sum -c - &&
+ echo "$REG $SHA"
+ ```
+ Registry는 로컬 신뢰 파일입니다. 서비스에는 경로가 아니라 승인 모델 ID만 전달. PT/ONNX/ref tensor를 배포하지 않습니다. 이전 CI 모델과 SHA가 다르면 동일 바이너리로 간주하지 않습니다.
+ 
+ ## 2. 실제 ROS parameter/swap 검수 재현
+-CI에서 성공한 script: `python scripts/g04_actual_probe.py --registry "$REG/registry.json" --image /absolute/000000455085.jpg --out "$RUN"`. G01 고정 이미지 455085 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4 (기존 G01 라이선스/출처). 이 스크립트는 새 scratch registry에서만 실행하고 별도 detector를 띄우지 않습니다. 파일 누락/손상 시험을 위해 s 파일을 잠시 옮기고 복구하므로 실제 운영 모델 cache를 전달하지 않습니다. 실제 installed replay launch/parameter service/model swap/CLI/종료를 자동 검수하고 JSON/log를 저장합니다. 0.0 threshold는 설정 수용만 검사. 실제 영상 .5→1.0→.5는 검출1→0→1. CLI 수동 관찰은 위 launch 명령 실행 후 별도 terminal에서 setup source.
++[자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 고정 RGB 샘플 취득 블록을 적용한다. 이 절은 새 registry를 생성했으므로 별도 n export는 불필요하다. IMAGE 해시 확인 후 아래 검수기를 실행한다. RGB 취득 전에 `CH14_RUN="$RUN"`을 실행한다. CI에서 성공한 script: `python scripts/g04_actual_probe.py --registry "$REG/registry.json" --image "$IMAGE" --out "$RUN"`. G01 고정 이미지 455085 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4 (기존 G01 라이선스/출처). 이 스크립트는 새 scratch registry에서만 실행하고 별도 detector를 띄우지 않습니다. 파일 누락/손상 시험을 위해 s 파일을 잠시 옮기고 복구하므로 실제 운영 모델 cache를 전달하지 않습니다. 실제 installed replay launch/parameter service/model swap/CLI/종료를 자동 검수하고 JSON/log를 저장합니다. 0.0 threshold는 설정 수용만 검사. 실제 영상 .5→1.0→.5는 검출1→0→1. CLI 수동 관찰은 위 launch 명령 실행 후 별도 terminal에서 setup source.
+ - 정상값/비정상값 혼합은 `/yolo_detector_node/set_parameters_atomically` service로 한 묶음 요청. ros2 param set은 단일 설정 예시; 여러 번 호출은 한 transaction이 아님.
+ - 실제 hot swap request_id를 기록하고 `ros2 topic echo /perception/heartbeat`의 swap_event와 비교합니다. LOADING 동안 n, DRAINING에서 기존 in-flight 완료, SUCCEEDED에서 s/gen1. FAILED에서는 n/gen0 유지.
+ - /perception/detections, /perception/image_annotated, /perception/heartbeat, /perception/diagnostics 관찰. `ros2 topic hz`는 수신기 관측이며 source Age와 다릅니다.
+@@ -62,8 +66,8 @@ ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=sim \
+ ## G04 종료 경계 후속 검수 (2026-11-26)
+ 기존 회귀 45758721305에서는 인지 GT 3/3과 Worker join은 PASS지만 Gazebo exit -9. 서버 ACK만으로 종료 성공 판단 금지. 새 검수는 소비자 3개를 SIGINT로 먼저 종료하고 정상 종료를 확인 후 서버 stop 요청, 서버 실제 exit 확인, 마지막 launch 종료 순서. 실제 Run 45760289636, source 62dd619babc8c59ef38d3f5d6fb951065c1a241f, 3/3 GT, 4/4 clean, 601.262ms, forced0, artifact16/16. 아래 스크립트가 설치된 launch를 직접 소유하고 자동 실행·종료하므로 기존 launch와 동시에 실행하지 않습니다.
+ ```bash
+-mkdir -p /absolute/shutdown-evidence
+-python scripts/g06_shutdown_probe.py --onnx /absolute/yolov8n.onnx --sha256 VERIFIED_SHA --assets /absolute/ch14-assets --out /absolute/shutdown-evidence
++mkdir "$RUN/shutdown-evidence"
++python scripts/g06_shutdown_probe.py --onnx "$REG/yolov8n.onnx" --sha256 "$SHA" --assets "$RUN/assets" --out "$RUN/shutdown-evidence"
+ ```
+ 기존 G04 일반 Ctrl+C와 WSL2 GUI의 간헐적 종료 문제 원인 확정은 아님. 별도 profile, 같은 시험의 불필요한 반복 금지. [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md).
+ 
+diff --git a/Ch14/docs/LAB_14_6_GUIDE_KO.md b/Ch14/docs/LAB_14_6_GUIDE_KO.md
+index 91c1431..e854201 100644
+--- a/Ch14/docs/LAB_14_6_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_6_GUIDE_KO.md
+@@ -20,14 +20,11 @@ ros2 run rqt_plot rqt_plot /debug/inference_latency/data /debug/result_age/data
+ Debug topics ms Float32, /diagnostics와 기존 /perception/diagnostics. RQt GUI 및 CLI hz/bw 자체 WSL2 현장 미검증. Independent observer count와 source count를 비교. 같은 node-local ROS clock age와 wall pipeline은 다른 지표.
+ 
+ ## 실제 A/B/C 비교
+-Ch14 루트에서 실행. 아래 PT, ONNX, ASSETS를 실제 검증 절대 경로로 지정하고 SHA를 해당 export receipt에서 읽습니다. 새 output directory 사용 (script creates A/B/C children). 다른 실습을 동시에 실행하지 않습니다.
++Ch14 루트에서 실행. [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 공통 n 모델 및 Gazebo scene 취득·검증을 완료하고 같은 터미널에서 PT, ONNX, SHA, PT_SHA, ASSETS를 사용합니다. 새 output directory 사용 (script creates A/B/C children). 다른 실습을 동시에 실행하지 않습니다.
+ ```bash
+ export GZ_PARTITION=ch14_g05_lab
+-PT=/absolute/models/yolov8n.pt
+-ONNX=/absolute/exports/yolov8n.onnx
+-ASSETS=/absolute/ch14-assets
+-SHA="$(sha256sum "$ONNX" | cut -d' ' -f1)"
+-OUT="$(mktemp -d "$HOME/ch14-g05.XXXXXX")"
++printf '%s  %s\n' "$SHA" "$ONNX" "$PT_SHA" "$PT" | sha256sum -c - &&
++OUT="$(mktemp -d "$HOME/ch14-g05.XXXXXX")" &&
+ python scripts/g05_actual_compare.py --pt "$PT" --onnx "$ONNX" --sha256 "$SHA" --assets "$ASSETS" --out "$OUT" --profiles ABC
+ ```
+ ONNX SHA는 기존 export receipt와 사전 대조, PT는 pinned publisher만. CI actual image via scripts/g05_ci.sh; GUI 별도. A Torch CPU sync, B ORT CPU sync, C ORT CPU async, D optional TRT N/A. 각 10 actual output warmup 후 60 wall sec, fixed scene. Raw metrics.csv, callbacks.csv, resources.csv, observer.json, result.json 및 comparison.json/4 plots. 자세한 수치 [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md). 실제 CI 660 emissions/660 independent receipts, A/B/C inference mean90.782/78.406/82.670ms, heartbeat miss16/7/0. A/B local age is not comparable proof of actual freshness because sync executor /clock callbacks may lag; output interval distinct. CPU resource tradeoff and input synchronization bottleneck explain why fast model does not imply higher FPS. G04 latest shutdown regression remains HOLD, G05 three actual launches clean. No WSL2 L3 or full release claim.
+diff --git a/Ch14/docs/READER_ASSET_ACQUISITION_KO.md b/Ch14/docs/READER_ASSET_ACQUISITION_KO.md
+index 20b7676..4fb5a0b 100644
+--- a/Ch14/docs/READER_ASSET_ACQUISITION_KO.md
++++ b/Ch14/docs/READER_ASSET_ACQUISITION_KO.md
+@@ -11,6 +11,49 @@
+ - Ch12: [12.8](../../Ch12/docs/LAB_12_8_GUIDE_KO.md)의 CPU smoke 학습 경로를 사용합니다. 기존 best_model 배포 없이 두 물리 엔진 기능이 제한적으로 검수되었으며 안정 보행 성능을 의미하지 않습니다.
+ - Ch14: 원본 YOLO PT의 조건 확인 후 Ch14에서 `python python/export_yolo.py --manifest models/model_manifest.json --cache $HOME/ch14-assets/cache --model yolov8n --output $HOME/ch14-assets/export-new --threads 1`로 생성하고 실제 해시를 기록합니다. G07 정책과 혼동하지 않습니다.
+ 
++## 14.3~14.6 CPU 실습용 로컬 경로 준비
++
++[CPU 환경 준비](READER_CPU_ENV_KO.md)를 완료한 Ch14 루트의 동일 터미널에서 실행한다. 원본·이미지·scene의 이용 조건을 먼저 확인한다. 다운로드 동의와 재배포 승인은 별개다. 오류가 나면 다음 블록을 실행하지 않는다. 새 실습 디렉터리를 쓰고 원본 cache는 기존 해시 검사를 통해 재사용한다.
++
++~~~bash
++cd "$HOME/physical_ai_ros2/Ch14"
++CH14_RUN="$(mktemp -d "$HOME/ch14-cpu-lab.XXXXXX")"
++CH14_CACHE="$HOME/ch14-assets/cache"
++export CH14_RUN CH14_CACHE
++printf 'CH14_RUN=%s\n' "$CH14_RUN"
++~~~
++
++AGPL 조건에 동의하는 경우 다음을 실행한다. ONNX 해시는 새 export receipt에서 읽고 실제 파일과 대조한다. PT는 publisher manifest로 먼저 검증된다.
++
++~~~bash
++python scripts/fetch_models.py yolov8n --cache "$CH14_CACHE" --fetch --acknowledge-agpl &&
++python python/export_yolo.py --manifest models/model_manifest.json --cache "$CH14_CACHE" --model yolov8n --output "$CH14_RUN/yolov8n" --threads 1 &&
++PT="$CH14_CACHE/yolov8n.pt" &&
++ONNX="$CH14_RUN/yolov8n/yolov8n.onnx" &&
++SHA="$(python -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="PASS" and r["model"]=="yolov8n"; print(r["onnx_sha256"])' "$CH14_RUN/yolov8n/export.json")" &&
++PT_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_sha256"])' "$CH14_RUN/yolov8n/export.json")" &&
++printf '%s  %s\n' "$SHA" "$ONNX" "$PT_SHA" "$PT" | sha256sum -c -
++~~~
++
++14.4/14.5의 고정 RGB 샘플이 필요한 경우에만 다음을 실행한다. 원본 출처와 이용 조건은 G01 lock 및 14.7 가이드 참조. 14.3의 전체 fixture는 해당 가이드의 별도 취득 경로를 사용한다.
++
++~~~bash
++IMAGE="$CH14_RUN/000000455085.jpg"
++curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
++  --output "$IMAGE" \
++  https://huggingface.co/datasets/merve/coco/resolve/9e50abcdc1361852f34841af4939cbcd2d37c92f/val2017/000000455085.jpg &&
++printf '%s  %s\n' '022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4' "$IMAGE" | sha256sum -c -
++~~~
++
++Gazebo scene이 필요한 경우에만 다음을 실행한다. 이미 해당 경로를 성공적으로 준비했다면 새 취득을 반복하지 않는다.
++
++~~~bash
++ASSETS="$CH14_RUN/assets"
++python scripts/g03_fetch_scene_assets.py "$ASSETS" "$CH14_RUN/scene-asset-receipt.json"
++~~~
++
++새 터미널에서는 동일 ROS underlay·venv·workspace overlay를 활성화하고 필요한 변수의 실제 값을 기존 터미널에서 확인하여 설정한다. 이 명령 연결은 가이드 교정이며 신규 ROS/Gazebo/OpenVINO 종단 실행 성공을 뜻하지 않는다.
++
+ ## G07 고정 정책 원본
+ 
+ - ZIP 크기: 2,272,024 bytes.
