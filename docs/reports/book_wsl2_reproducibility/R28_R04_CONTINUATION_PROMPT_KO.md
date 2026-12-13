@@ -1,0 +1,10 @@
+# R28-R04 — Ch13 시작 보호 FAIL 원인 종결 및 독자 배포 후보 최종 동결
+
+## 기준
+개발 저장소 silverbjin/Pysical_AI_ROS2, 독자 저장소 silverbjin/physical_ai_ros2, 브랜치 feat/book-ch01-ch14-wsl2-reproducibility. 실제 최신 HEAD 및 BOOK_WSL2_STAGE_STATE.json, R28_R03_CONTINUATION_RECEIPT.json, BOOK_READER_R28_R03_WORKING_CANDIDATE_MANIFEST.json을 읽는다. 이 문서의 부모 권위 HEAD b0798040a25254c3d696b7744e8a3755073bf002. R03 커밋 999641f3c3cd68812f925df4ff71269762b34788, tree 3982baafd7a7fa3e8a73b388f380a9bd8271d633, 2101개, manifest SHA256 e0c198853911aa6d0914524d6b39b255a5e7f8b438211bfa5e8960c0627597d6. 로컬 /home/bookqa/bookqa-r28-7e94s1d6/r03-repo. 검증된 bundle /home/bookqa/bookqa-r28-7e94s1d6/R28_R03_checkpoint_999641f.bundle, SHA256 2007e919487ae5849e13588ae38c74d97ec331424f52cab9d92365138e318323. A08 03e0aa8884cb6b9e0f0b58780895891c27f5b28b 유지. 공개 승인 없음.
+
+## 순서
+1. R04-01: Ch13 신규 FAIL job_f5592707850e의 원시 evidence /home/jinho/book-r28-r03-reader-delta-a66d40a/r03_basic_out 를 읽고 source manifest, clock/joint/raw receipt 순서, startup readiness, launch 및 QoS를 기존 W08 실제 PASS와 대조한다. FUTURE_SOURCE:joints, startup/Nav2 readiness deadline, DISARMED, BT 요청 0, 종료 11/11, residual 0을 보존한다. 보호 정책과 임계치 변경 금지. 원인이 입증된 최소 수정만 실시하고 필수 Level2 Basic 실제 검수로 종결한다. 무조건 재실행 금지.
+2. R04-02: 94개 공식 원본, 87개 기존 lock, 386개 신규 freeze source, 9개 실제 빌드와 설치 감사 재사용. CPU45/RL14 wheel 및 lock check, G00 ABI/ONNX, 14.1 CPU 100회씩, T03 100개 입력, G07 Shadow 195/336·command 0 실제 PASS 재사용. 상속 PyNaCl cffi pip check RC1 및 최초 잘못된 domain 실패 보존. 신규 학습/전체 재실행 금지.
+3. R04-03: 125개 문서 351개 명시적 실행 대상 매핑을 이어받아 실제 독자가 복사 실행할 필수 명령의 변수·경로·옵션·권리 계약 및 동적 호출/외부 의존성만 완결한다. Ch14.3~14.6 자리표시자, Docker 변경 경로, GHCR 독립 공개 권한, 8개 승인 자산·NOTICE 및 최종 allowlist 검사. Docker 기존 증거 재사용 가능 범위 판정; 실제 미검수 PASS 금지. R01 대비 공개 main 추가 경로 27454개 및 과거 공개 history는 별도 정리; 무단 history rewrite 금지. G07 예정 tag book-ch01-ch14-v1.0.0 충돌 재확인, 승인 전 발행 금지.
+4. R04-04: 실제 clean Git commit/tree/manifest와 필요한 delta 실행 근거로 P01~P08 재판정. 전부 충족할 경우에만 R28-07 최종 동결 및 공개 사용자 승인 요청. P09·P10은 별도 승인 이후. 막혀도 독립 작업 계속, 기존 FAIL/HOLD/RED/NOT_RUN 보존, 유료 자원·main 변경·private 전환 금지. 작업 종료 시 다음 무중단 프롬프트와 Receipt를 GitHub에 게시하고 Readback한다.
