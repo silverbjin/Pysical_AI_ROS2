@@ -1,0 +1,67 @@
+diff --git a/Ch14/docs/LAB_14_4_GUIDE_KO.md b/Ch14/docs/LAB_14_4_GUIDE_KO.md
+index d4e3c86..88e66ed 100644
+--- a/Ch14/docs/LAB_14_4_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_4_GUIDE_KO.md
+@@ -9,6 +9,7 @@
+ ## 실제 실행 및 관찰
+ [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 공통 준비에서 n 모델과 고정 RGB 샘플을 취득·검증한다. 아래 명령은 같은 터미널의 변수 값을 사용한다. 수동 launch와 자동 검수기는 동시에 실행하지 않는다.
+ 기존 CPU venv 활성화, ROS underlay source. Ch14/ros2_ws에서 `python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)"`, `source install/setup.bash`. G03 당시 2/3개 패키지 검증; G04 이후 service dependency ch14_ai_interfaces 추가, 4개 설치 빌드 45755020128 실제 PASS. 코드14-7/8 실제 설치 경로에서 사용. G01의 `scripts/fetch_models.py` 및 `python/export_yolo.py`로 권리 확인 후 모델 확보, export.json에서 ONNX SHA를 확인. 실측 CI와 동일 n hash e8950e7e6edc29ee614a027ee7a07aa492afbda7f24faad049972be5b7c96546. 다른 SHA는 동일 파일이라고 간주하지 않는다.
++- 고정 RGB/RGB-D를 발행하는 **Reliable replay 발행자**와 연결할 때에는 위 launch에 `sensor_reliability:=reliable`을 명시할 수 있다. 기본 Best Effort는 유지하며 실제 카메라/Gazebo 발행자의 QoS를 먼저 `ros2 topic info -v /camera/color/image_raw` 등으로 확인한다. Best Effort 발행자에 Reliable 구독을 강제하지 않는다. 입력 추적이 필요할 때만 `trace_inputs:=true`를 지정한다. QoS 일치 여부와 300ms freshness는 별도 조건이다.
+ - RGB only 실행: `ros2 launch ch14_ai_perception perception.launch.py onnx:="$ONNX" model_sha256:="$SHA" mode:=async rgbd:=false use_sim_time:=false`. sync baseline은 mode:=sync.
+ - 실제 L1 검수기: `python scripts/g03_ros_dds_probe.py --onnx "$ONNX" --sha256 "$SHA" --image "$IMAGE" --out "$CH14_RUN/g03-l1" --phase all` (먼저 mkdir "$CH14_RUN/g03-l1" 실행; 새 경로 사용). 역사적 phase all 45750110277은 T07 성공, T08 일부 실패; 단일 통합 재실행 성공 보장 아님. 단계별 `rgbd`, `remaining`, `final_faults` 선택, 후자 둘 explicit RELIABLE 결함 주입. 원본 영상의 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4, 고정 G01 source/attribution 참고. 원본 재배포 금지.
+ - 실제 T07: 240×2, offered 30Hz, +150ms, sync 39 callbacks/39 outputs, async 163/39 with123 overwrites/1 stale. HB misses 39→0. Subscriber age P95 1274.52→284.43ms. Observer backlog와 source publication age 분리. 60초 G05 실측은 별도.
+diff --git a/Ch14/docs/LAB_14_5_GUIDE_KO.md b/Ch14/docs/LAB_14_5_GUIDE_KO.md
+index 097e5f6..a7aaa9b 100644
+--- a/Ch14/docs/LAB_14_5_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_5_GUIDE_KO.md
+@@ -12,6 +12,8 @@ ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=replay \
+   model_path:="$REG/yolov8n.onnx" model_sha256:="$SHA" \
+   model_registry:="$REG/registry.json"
+ ```
++고정 Reliable DDS replay 발행자를 사용하는 경우 위 launch에 `sensor_reliability:=reliable`을 추가한다. 발행자 QoS와의 일치 여부를 먼저 확인하고, 실제 Gazebo/카메라 기본 Best Effort를 무조건 변경하지 않는다. 입력 수신과 300ms freshness는 별도 조건이며 stale 출력은 재발행하지 않는다.
++
+ 별도 터미널에서 동일 ROS underlay, venv 및 Ch14 overlay를 source한 뒤:
+ ```bash
+ ros2 param get /yolo_detector_node confidence_threshold
+diff --git a/Ch14/ros2_ws/src/ch14_ai_perception/launch/perception.launch.py b/Ch14/ros2_ws/src/ch14_ai_perception/launch/perception.launch.py
+index af0bcf3..a446cd1 100644
+--- a/Ch14/ros2_ws/src/ch14_ai_perception/launch/perception.launch.py
++++ b/Ch14/ros2_ws/src/ch14_ai_perception/launch/perception.launch.py
+@@ -6,7 +6,8 @@ from launch_ros.parameter_descriptions import ParameterValue
+ 
+ def generate_launch_description():
+     args={'onnx':'','model_sha256':'','mode':'async','backend':'ort','rgbd':'false',
+-          'use_sim_time':'false','target_frame':'odom','target_class':'bus','threads':'2','delay_ms':'0.0'}
+-    params={k:ParameterValue(LaunchConfiguration(k),value_type=bool if k in ('rgbd','use_sim_time') else int if k=='threads' else float if k=='delay_ms' else str) for k in args}
++          'use_sim_time':'false','target_frame':'odom','target_class':'bus','threads':'2','delay_ms':'0.0',
++          'sensor_reliability':'best_effort','trace_inputs':'false'}
++    params={k:ParameterValue(LaunchConfiguration(k),value_type=bool if k in ('rgbd','use_sim_time','trace_inputs') else int if k=='threads' else float if k=='delay_ms' else str) for k in args}
+     return LaunchDescription([*(DeclareLaunchArgument(k,default_value=v) for k,v in args.items()),
+         Node(package='ch14_ai_perception',executable='detector_node',output='screen',parameters=[params])])
+diff --git a/Ch14/ros2_ws/src/ch14_ai_perception/test/test_perception_launch_qos.py b/Ch14/ros2_ws/src/ch14_ai_perception/test/test_perception_launch_qos.py
+new file mode 100644
+index 0000000..2d00c39
+--- /dev/null
++++ b/Ch14/ros2_ws/src/ch14_ai_perception/test/test_perception_launch_qos.py
+@@ -0,0 +1,21 @@
++"""Verify that the reader launch exposes the detector's existing replay QoS."""
++from importlib.util import spec_from_file_location,module_from_spec
++from pathlib import Path
++import unittest
++from launch.actions import DeclareLaunchArgument
++from launch_ros.actions import Node
++from launch import LaunchContext
++from launch.utilities import perform_substitutions
++
++class ReaderLaunch(unittest.TestCase):
++    def test_qos_and_trace_explicit_and_default(self):
++        path=Path(__file__).resolve().parents[1]/'launch/perception.launch.py'
++        spec=spec_from_file_location('reader_perception_launch',path)
++        m=module_from_spec(spec);spec.loader.exec_module(m)
++        entities=m.generate_launch_description().entities
++        declarations={e.name:e for e in entities if isinstance(e,DeclareLaunchArgument)}
++        for k,v in {'sensor_reliability':'best_effort','trace_inputs':'false'}.items():
++            self.assertIn(k,declarations)
++            self.assertEqual(perform_substitutions(LaunchContext(),declarations[k].default_value),v)
++        self.assertEqual(sum(isinstance(e,Node) for e in entities),1)
++if __name__=='__main__':unittest.main()
