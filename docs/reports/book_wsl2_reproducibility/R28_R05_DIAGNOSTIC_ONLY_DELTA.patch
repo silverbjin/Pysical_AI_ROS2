@@ -1,0 +1,154 @@
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/navigation_boundary.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/navigation_boundary.py
+index cba3012..7450b05 100644
+--- a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/navigation_boundary.py
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/navigation_boundary.py
+@@ -101,6 +101,7 @@ class NavigationBoundary(Node):
+     if self.vision_fault_record is None:self.vision_fault_record={'decision_wall':now,'clock_ns':self.c.g.clock_ns,'sample':self.vision.sample,'fault':self.vision.fault or 'VISION_OWNER_COUNT'}
+     self.c.trip(self.vision.fault or 'VISION_OWNER_COUNT')
+   stamp,vx,wz,phase,fault=self.c.output(now)
++  if self.trace is not None and fault and self.trace.guard_details is None:self.trace.guard_details=self.c.g.freshness_details(now)
+   self.capture_fault()
+   if self.held:vx=wz=0.
+   if stamp>0:
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/platform_adapter.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/platform_adapter.py
+index 6b6aeed..2caabe6 100644
+--- a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/platform_adapter.py
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/platform_adapter.py
+@@ -21,6 +21,7 @@ from .safety import Guard
+ from .state_adapter import adapt
+ from .wire import decode
+ from .callback_timing import CallbackTiming,timed_callback
++from . import r05_diagnostic as diag
+ 
+ class Platform(Node):
+     def __init__(self):
+@@ -114,7 +115,7 @@ class Platform(Node):
+             self.last_state=s
+         return q,v,s,tilt
+     def publish_state(self,p,s):
+-        value=s['stamp_ns'];c=Clock();set_stamp(c.clock,value);self.clock_pub.publish(c)
++        value=s['stamp_ns'];t0=diag.mark();c=Clock();set_stamp(c.clock,value);self.clock_pub.publish(c);diag.record('clock_publish',value,t0)
+         def odom(child,position,quat,linear,angular):
+             o=Odometry();set_stamp(o.header.stamp,value);o.header.frame_id='reuse/odom';o.child_frame_id=child
+             o.pose.pose.position.x,o.pose.pose.position.y,o.pose.pose.position.z=map(float,position)
+@@ -122,16 +123,16 @@ class Platform(Node):
+             o.twist.twist.linear.x,o.twist.twist.linear.y,o.twist.twist.linear.z=map(float,linear)
+             o.twist.twist.angular.x,o.twist.twist.angular.y,o.twist.twist.angular.z=map(float,angular)
+             return o
+-        self.base_pub.publish(odom('reuse/base',s['position'],s['quat_xyzw'],s['body_linear'],s['body_angular']))
++        t0=diag.mark();self.base_pub.publish(odom('reuse/base',s['position'],s['quat_xyzw'],s['body_linear'],s['body_angular']));diag.record('base_publish',value,t0)
+         yaw=s['yaw'];heading=(0.,0.,math.sin(yaw/2),math.cos(yaw/2))
+-        self.nav_pub.publish(odom('reuse/nav_base',(*s['position'][:2],0.),heading,s['nav_linear'],(0.,0.,s['nav_yaw_rate'])))
+-        j=JointState();set_stamp(j.header.stamp,value);j.header.frame_id='reuse/base';j.name=list(JOINT_NAMES);j.position=list(s['joint_positions']);j.velocity=list(s['joint_velocities']);self.joint_pub.publish(j)
++        t0=diag.mark();self.nav_pub.publish(odom('reuse/nav_base',(*s['position'][:2],0.),heading,s['nav_linear'],(0.,0.,s['nav_yaw_rate'])));diag.record('nav_publish',value,t0)
++        t0=diag.mark();j=JointState();set_stamp(j.header.stamp,value);j.header.frame_id='reuse/base';j.name=list(JOINT_NAMES);j.position=list(s['joint_positions']);j.velocity=list(s['joint_velocities']);self.joint_pub.publish(j);diag.record('joints_publish',value,t0)
+         def tf(parent,child,position,quat):
+             t=TransformStamped();set_stamp(t.header.stamp,value);t.header.frame_id=parent;t.child_frame_id=child
+             t.transform.translation.x,t.transform.translation.y,t.transform.translation.z=map(float,position)
+             t.transform.rotation.x,t.transform.rotation.y,t.transform.rotation.z,t.transform.rotation.w=map(float,quat)
+             return t
+-        transforms=[tf('reuse/odom','reuse/nav_base',(*s['position'][:2],0.),heading),tf('reuse/nav_base','reuse/base',(0.,0.,s['position'][2]),s['residual_quat_xyzw'])]
++        t0=diag.mark();transforms=[tf('reuse/odom','reuse/nav_base',(*s['position'][:2],0.),heading),tf('reuse/nav_base','reuse/base',(0.,0.,s['position'][2]),s['residual_quat_xyzw'])]
+         # Post-integration kinematics: do not stamp pre-step body transforms as new observations.
+         p._ch13_mujoco.mj_kinematics(p.mjModel,p.mjData)
+         for body in range(1,p.mjModel.nbody):
+@@ -144,7 +145,8 @@ class Platform(Node):
+             from ch13_manipulation_reuse.model import TCP_LINK6
+             transforms.append(tf('reuse/link6','reuse/tcp',TCP_LINK6,(0.,0.,0.,1.)))
+         if hasattr(p,'_ch13_sensors'):transforms.extend(p._ch13_sensors.transforms(tf))
+-        self.tf_pub.publish(TFMessage(transforms=transforms))
++        diag.record("tf_prepare",value,t0)
++        t0=diag.mark();self.tf_pub.publish(TFMessage(transforms=transforms));diag.record("tf_publish",value,t0)
+ 
+ def main():
+     parser=argparse.ArgumentParser();parser.add_argument('--repo-root',required=True);parser.add_argument('--max-sim-s',type=float,default=40.);parser.add_argument('--report',required=True);parser.add_argument('--scene',choices=['free','obstacle','blocked','vision']);parser.add_argument('--manipulation',choices=['true','false'],default='false');parser.add_argument('--pick-scene',choices=['true','false'],default='false');args=parser.parse_args()
+@@ -294,6 +296,7 @@ def main():
+         lockfile.close()
+         (report.parent/'engine_observations.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in rows))
+         (report.parent/'last_stop_500hz.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in last_window))
++        diag.write(report.parent/"r05_producer_timing.json")
+         report.write_text(json.dumps(S,indent=2)+'\n')
+         printed=S if node is None or node.manipulation is None else {'result':S['result'],'report':str(report),'error':S.get('error'),'rx_joined':S['rx_joined'],'upstream_threads_joined':S['upstream_threads_joined']}
+         print(json.dumps(printed,indent=2),flush=True)
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/r05_diagnostic.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/r05_diagnostic.py
+new file mode 100644
+index 0000000..2a29384
+--- /dev/null
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/r05_diagnostic.py
+@@ -0,0 +1,15 @@
++"""R05 diagnostic-only timing; not a reader product change."""
++from collections import deque
++from pathlib import Path
++import time,json
++rows=deque(maxlen=8192)
++total=0
++def mark():
++    return time.monotonic_ns(),time.thread_time_ns()
++def record(key,stamp,begin):
++    global total
++    end=time.monotonic_ns();cpu=time.thread_time_ns()
++    rows.append((key,stamp,begin[0],end,cpu-begin[1]))
++    total+=1
++def write(path):
++    Path(path).write_text(json.dumps(dict(scope="diagnostic-only producer timings; mono ns, thread CPU ns",total=total,dropped=total-len(rows),columns=["stage","stamp_ns","start_monotonic_ns","end_monotonic_ns","thread_cpu_ns"],rows=list(rows)))+"\n")
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/sensors.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/sensors.py
+index c316413..5deb189 100644
+--- a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/sensors.py
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/sensors.py
+@@ -12,6 +12,7 @@ from .command_gateway import N,set_stamp
+ from .camera_worker import CameraWorker
+ from .image_artifact import write_rgb
+ from .camera_publisher import FramePublisher
++from . import r05_diagnostic as diag
+ class HeadlessViewer:
+  def __init__(self):self.cam=mujoco.MjvCamera();self.closed=False
+  def is_running(self):return not self.closed
+@@ -55,7 +56,7 @@ class SensorSuite:
+    self.request_capture(q,stamp,wall);offer_end=time.monotonic()
+   if wall>=self.next_scan:
+    scan_start=time.monotonic()
+-   self.next_scan=wall+.1;m=LaserScan();set_stamp(m.header.stamp,stamp);m.header.frame_id='reuse/scan';m.angle_min=-math.pi;m.angle_max=math.pi;m.angle_increment=2*math.pi/180;m.range_min=.05;m.range_max=4.;m.scan_time=0. if self.last_scan_ns is None else (stamp-self.last_scan_ns)/1e9;self.last_scan_ns=stamp;m.ranges=ray_scan(p.mjModel,p.mjData);self.scan_pub.publish(m);self.scans+=1
++   self.next_scan=wall+.1;m=LaserScan();set_stamp(m.header.stamp,stamp);m.header.frame_id='reuse/scan';m.angle_min=-math.pi;m.angle_max=math.pi;m.angle_increment=2*math.pi/180;m.range_min=.05;m.range_max=4.;m.scan_time=0. if self.last_scan_ns is None else (stamp-self.last_scan_ns)/1e9;self.last_scan_ns=stamp;t0=diag.mark();m.ranges=ray_scan(p.mjModel,p.mjData);diag.record("scan_ray",stamp,t0);t0=diag.mark();self.scan_pub.publish(m);diag.record("scan_publish",stamp,t0);self.scans+=1
+    scan_wall_s=time.monotonic()-scan_start
+   if capture_due:
+    self.next_rgb=wall+1/15.
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/startup_trace.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/startup_trace.py
+index f9467cf..a51138f 100644
+--- a/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/startup_trace.py
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/ch13_navigation_reuse/startup_trace.py
+@@ -1,6 +1,6 @@
+ """Opt-in bounded metadata trace; never changes source stamps or gate policy."""
+ from collections import deque
+-import json,os
++import json,os,time
+ from pathlib import Path
+ 
+ 
+@@ -12,7 +12,7 @@ def require_startup_service(name):
+ class StartupTrace:
+     def __init__(self,directory,name,capacity=2048):
+         self.path=Path(directory)/(name+'_startup_trace.json');self.events=deque(maxlen=capacity)
+-        self.total=0;self.first_fault=None;self.name=name;self.pid=os.getpid()
++        self.total=0;self.first_fault=None;self.guard_details=None;self.name=name;self.pid=os.getpid()
+         self.boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+ 
+     @classmethod
+@@ -25,10 +25,11 @@ class StartupTrace:
+ 
+     def packet(self,key,stamp,info,now,clock_ns,clock_receipt):
+         self.add(event='packet',key=key,stamp_ns=stamp,native_receipt_wall=info['receipt_wall'],
+-                 process_wall=now,publisher_gid=info['publisher_gid'].hex(),relay_gid=info['relay_gid'],
++                 process_wall=now,source_system_ns=info['source_timestamp'],paired_system_ns=time.time_ns(),paired_monotonic_ns=time.monotonic_ns(),publisher_gid=info['publisher_gid'].hex(),relay_gid=info['relay_gid'],
+                  clock_ns=clock_ns,clock_receipt_wall=clock_receipt)
+ 
+     def inbox(self,event,key,stamp,receipt,clock_ns,now,clock_receipt):
++        if event=='immediate' and key.startswith('transform:'):return
+         self.add(event=event,key=key,stamp_ns=stamp,native_receipt_wall=receipt,process_wall=now,
+                  clock_ns=clock_ns,clock_receipt_wall=clock_receipt)
+ 
+@@ -46,4 +47,4 @@ class StartupTrace:
+         self.path.parent.mkdir(parents=True,exist_ok=True)
+         self.path.write_text(json.dumps(dict(name=self.name,pid=self.pid,boot_id=self.boot_id,
+             clock_domain='wall fields: CLOCK_MONOTONIC within this boot; stamp fields: simulation ns',
+-            fault=self.first_fault,events=list(self.events),discarded_events=self.total-len(self.events)),indent=2)+'\n')
++            fault=self.first_fault,guard_details=self.guard_details,events=list(self.events),discarded_events=self.total-len(self.events)),indent=2)+'\n')
