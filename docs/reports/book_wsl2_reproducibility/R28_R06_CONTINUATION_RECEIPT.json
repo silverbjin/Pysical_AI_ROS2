@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "date_kst": "2026-12-13",
+  "basis_authority": "09191982049e85c1dbb1818556802b9298f3309f",
+  "status": "R28_R06_CH13_TF_SCOPED_PASS_BASIC_AND_DDS_FAIL_G09_ACTIVE",
+  "next": "R28_R07_HOST_PERFORMANCE_AND_REQUIRED_DDS_CAUSAL_CLOSURE_THEN_RELEASE_GATE",
+  "owner_acceptance_preserved": true,
+  "public_release_authorized": false,
+  "private_transition_authorized": false,
+  "development_main_modified": false,
+  "reader_main_modified": false,
+  "local_checkpoint": {
+    "commit": "409e2939c58cf05421ed2e44be84608cfcb7c2a9",
+    "tree": "0a7305ce8aae2ff3277adfe553382650d49aa7ef",
+    "file_count": 2103,
+    "canonical_rows_sha256": "c7be7cf12bb9a9891b4361c9e1981a5db7b06ea3cf7a1c950f4549cdd998c18e",
+    "path": "/home/bookqa/bookqa-r28-7e94s1d6/r06-working-repo",
+    "clean": true,
+    "branch": "r06-working",
+    "basis_r05_commit": "246acf4cc3031358fc88960deef944c5971c0316",
+    "bundle": {
+      "path": "/home/bookqa/bookqa-r28-7e94s1d6/R28_R06_tf_batch_working.bundle",
+      "sha256": "e18fb939889fa428a0e1f8ecba6ce92016e47a815e3edcde9afa767790de3d30",
+      "verified": true
+    },
+    "owner_exact_clone": {
+      "path": "/home/jinho/book-r28-r03-reader-delta-a66d40a/r06-reader-exact.0olk7Y/repo",
+      "same_commit_tree": true,
+      "clean": true,
+      "bundle_sha256_match": true,
+      "transfer_attempts": "Initial shell quoting and base64 CRLF failures preserved; exact SHA256 success after CR normalization."
+    },
+    "manifest": "BOOK_READER_R28_R06_WORKING_CANDIDATE_MANIFEST.json",
+    "patch": {
+      "path": "docs/reports/book_wsl2_reproducibility/R28_R06_TF_BATCH_DELTA.patch",
+      "sha256": "dfc3105fb9aae482bda00d5aeaeb0332b907a5aba73d9cc37e2dbaaadcf67427",
+      "bytes": 6208,
+      "blob": "e3ee9fa5a92325af215465131ea11b844ce8e32e",
+      "apply_check": true,
+      "github_exact_readback": true
+    },
+    "delta": {
+      "modified": 1,
+      "added": 1,
+      "removed": 0,
+      "approved_assets_changed": 0
+    }
+  },
+  "ch13": {
+    "previous_r05": "Reuse prior Clock fanout and 35 regression tests; preserve all failures",
+    "benchmark": {
+      "root": "/home/jinho/book-r28-r03-reader-delta-a66d40a/r06-tf-benchmark.SAuhUk",
+      "source_job": "script_job_bc60505a2874481da25077e54690969c",
+      "rc": 0,
+      "states": 91,
+      "comparisons": 2184,
+      "body_count": 27,
+      "nq": 34,
+      "recorded_qpos_sha256": "ea3e3c23f28f052a51d1cd78e7f63656d0b356c6a9ccdd89e19500c7850efce8",
+      "max_position_component_abs": 5.551115123125783e-17,
+      "max_quat_component_abs": 0,
+      "samples_each": 364,
+      "thread_cpu_median_ms": {
+        "old": 3.51445,
+        "batch": 0.15645
+      },
+      "wall_median_ms": {
+        "old": 3.513797,
+        "batch": 0.154799
+      },
+      "wall_max_ms": {
+        "old": 44.969566,
+        "batch": 1.433401
+      },
+      "speedup_cpu": 22.463726430169384,
+      "scope": "relative transform arithmetic only, excludes post-integration kinematics, ROS messages, DDS and entire engine",
+      "script_sha256": "bd74598f4ab424a3caea5f107dbe77416a1b686dee7748ca88be57690f80ea05",
+      "raw_sha256": "46e61d2a3882dee3c2ec5708a1d28f487c86e7ac25a38997394835d616aedd0b",
+      "script": "R28_R06_TF_BENCHMARK_DIAGNOSTIC.py",
+      "raw": "R28_R06_TF_BENCHMARK_RAW.json"
+    },
+    "repair": {
+      "owner_commit": "0f15f8aa6350f374b5903cf943bfe467810f0038",
+      "owner_tree": "1d0c89f89e3baf2fe516ca143cca328c51c366d4",
+      "platform_sha256": "9c7e952d8c4ef30d612e728a3a924ecf03c6ddab616d36c0dd2c0ffec8b85227",
+      "test_sha256": "91fe9b22f70c63c004a209e4a1e6960de74f6369aca9a3bb172bb15ab4fcf5dd",
+      "ingress_binary_sha256": "d6402017c8acad3f645ed6bbc5e07fab744c45c59d09d16710961cc2dc24ffc9",
+      "scope": "batch same post-integration body transforms in original order; no change to frames, timestamps, messages, rates, safety or DDS QoS",
+      "red": {
+        "job": "script_job_b77612099bca4c26bd0c0de0cbcd7b79",
+        "test_rc": 1,
+        "wrapper_rc": 0,
+        "tests": 2,
+        "failed": 1,
+        "observed": "six instead of two Rotation.from_quat calls"
+      },
+      "green": {
+        "job": "job_cd7421bd8954",
+        "rc": 1,
+        "root": "/home/jinho/book-r28-r03-reader-delta-a66d40a/r06-tf-green.e89Apc",
+        "build_packages": 1,
+        "installed_source_sha_match": true,
+        "tests_passed": 19,
+        "test_batch_scan_unittest_no_collection_rc": 5,
+        "corrected_pytest": {
+          "tests": 10,
+          "rc": 0,
+          "log_sha256": "2770cb35070910199ef8e3f6ca037d8076f0b94d9c7c2e9be0a809f54ce644c4"
+        },
+        "total_passed": 29,
+        "residual": 0,
+        "lock_free": true
+      }
+    },
+    "basic": {
+      "job": "job_1bb390f4555b",
+      "rc": 1,
+      "duration_s": 75.49,
+      "root": "/home/jinho/book-r28-r03-reader-delta-a66d40a/r06-exact-basic.TkFKdc",
+      "case": "6333d36f-b95e-4f67-a840-afceadea41bc",
+      "sources": 388,
+      "assets": 94,
+      "source_manifest_sha256": "c78c734e7a5a43c3479005fae214b48c9e845885e3a25d30041fc097f205939e",
+      "checks_pass": 5,
+      "checks_total": 10,
+      "gateway_fault": null,
+      "gateway_ready_for_arm": true,
+      "gateway_clock_s": 0.66,
+      "pending": 0,
+      "navigation_fault": null,
+      "navigation_mode": "IDLE",
+      "frames_ready": true,
+      "platform": "DISARMED",
+      "stationary_ready": true,
+      "platform_clock_s": 0.67,
+      "renderer": "READY",
+      "engine": "COMPLETED",
+      "engine_sim_s": 0.684,
+      "engine_wall_s": 9.71283525,
+      "clean_launch_exits": 11,
+      "residual": 0,
+      "engine_lock_free": true,
+      "bt_terminal": "FAILURE",
+      "requested": [],
+      "error": "startup/Nav2 readiness deadline: clock >2s not reached; no motion",
+      "sha256": {
+        "basic": "fff2124bcf8ef96e6f6e707d1d97a9a90b567f19c20c5b0a8bbe09fb71e8aff1",
+        "navigation": "e699c0118bfce5fb622da74ff3d2e18dbd239636d21fac4d38a74ab9664e0f36",
+        "bt": "ec6a8798e5539a4d0c1a5ecd58b835b7aaf0ee0416065928d95e7d96fcf8bd57",
+        "engine": "1dc3608f652cb0198f200ac011cf52cea3edcb1e374cb4b479047d2f94445c90",
+        "renderer": "01602793755a6cbdf197aa85fa69b6e03afd8f7acf170921bad18842706ab792",
+        "capture": "1200aa8b906393d72875aabe773a697d94c055589252d23f8bc942299a32dc61",
+        "residual": "275587d50df5e7f8a120c2aa6d0840fede6acdbc3978c67b2bdcba39986be01e"
+      }
+    },
+    "performance": {
+      "compiled_model_sha256_same_W08_R05_R06": "6ab165146bd617a8d99e6e71109bd140a7c9d56d30ddc91b3cf98e66914d25ff",
+      "asset_manifest_sha256_same": "ed62c65d4e87ff90ca20ef5a5360c6bb60527088454a5fe986024f67e7c8fb8c",
+      "policy_hashes_equal_count": 4,
+      "state_publish_wall_median_ms": {
+        "W08": 9.6609069999,
+        "R05": 46.131335,
+        "R06": 18.04037
+      },
+      "state_publish_samples": {
+        "W08": 256,
+        "R05": 200,
+        "R06": 106
+      },
+      "scan_wall_median_ms": {
+        "W08": 1.971157,
+        "R05": 9.600857,
+        "R06": 5.148534
+      },
+      "renderer_parent_to_ready_s": {
+        "W08": 2.026532,
+        "R05": 3.621975,
+        "R06": 7.22604
+      },
+      "first_cpu_sampler_to_first_state_s": {
+        "W08": 4.966279,
+        "R05": 14.077056,
+        "R06": 23.378866
+      },
+      "r06_max_capture_outlier": {
+        "wall_ms": 447.227617,
+        "thread_cpu_ms": 6.2782
+      },
+      "r06_cpu_samples": 23,
+      "r06_owned_cpu_pct_median": 46.6467453275211,
+      "r06_owned_cpu_pct_max": 80.4189155697825,
+      "causal_disposition": "TF arithmetic and same-frame actual publication cost improved; exact full Basic still failed due startup clock. Off-CPU and renderer/import/startup budget remain unresolved, host scheduling cause not established."
+    }
+  },
+  "ch14": {
+    "previous_n_g02": "PASS reused, no repeat",
+    "s_and_registry": {
+      "job": "job_3f50d6a711f0",
+      "aggregate_rc": 1,
+      "duration_s": 463.19,
+      "root": "/home/bookqa/bookqa-r28-7e94s1d6/r06-ch14.B12jZj",
+      "s_pt_sha256": "268e5bb54c640c96c3510224833bc2eeacab4135c6deb41502156e39986b562d",
+      "s_onnx_sha256": "6b213b04c58fc0df0039d59f00b665b727943ebed2a6a393727a2423a95e50e9",
+      "s_export_rc": 0,
+      "export_receipt_sha256": "609a9ec868ab63d05944d118bca5043d2551144cbad6dbd1b2d6a49662286e70",
+      "registry_rc": 0,
+      "registry_models": 2,
+      "registry_receipt_sha256": "ad8ca990c31890000b63489bd7d26b763f7df1d69f48bd4d6cebfc3cb4bf0903",
+      "build_rc": 0,
+      "build_packages": 5,
+      "cpu_lock": 45,
+      "ov_lock": 2,
+      "fixture_count": 20,
+      "g02_s_rc": 0,
+      "g02_s_parity": "PASS",
+      "raw_allclose": 20,
+      "pairs": 41,
+      "new_gt_miss": 0,
+      "prior_G01_absolute_failure_preserved": true,
+      "parity_sha256": "37121efd7954bf6b6c2c924ac58212836106871a1e9cdc509b5e8020d885ce82",
+      "benchmark_sha256": "b00a7cee893f243e97cc45165cd7759f0dffeead95e85d43bd5133baf6649443",
+      "threads": 2,
+      "warmup": 10,
+      "iterations_each": 100,
+      "api_mean_ms": {
+        "ort": 584.47227458,
+        "openvino": 768.42192001
+      },
+      "e2e_mean_ms": {
+        "ort": 556.98554811,
+        "openvino": 644.77606866
+      },
+      "api_p95_ms": {
+        "ort": 1169.94813365,
+        "openvino": 1970.77693835
+      },
+      "g04_fault_injection": {
+        "rc": 1,
+        "parameter_accepted": 4,
+        "parameter_rejected": 10,
+        "invalid_startups": 2,
+        "precedence_pass": true,
+        "source_callbacks": 2,
+        "accepted": 2,
+        "published": 1,
+        "stale": 1,
+        "first_emit_age_ms": 228.780302,
+        "delay_ms": 60,
+        "terminal": "condition timeout at high threshold frame; no swap reached",
+        "clean_shutdown": true,
+        "launch_exit": 0,
+        "result_sha256": "679dc13b35d7d23938db17a8164994035a4bbe972f0a8f72025b626dfb1eff5e"
+      }
+    },
+    "dds": {
+      "job": "job_4520ac992efa",
+      "rc": 1,
+      "duration_s": 92.34,
+      "root": "/home/bookqa/bookqa-r28-7e94s1d6/r06-ch14-dds.bKQuNJ",
+      "normal_replay": {
+        "rc": 1,
+        "artificial_delay_ms": 0,
+        "sent": 1,
+        "source_callbacks": 0,
+        "monitor_rgb": 0,
+        "outputs": 0,
+        "thresholds": [],
+        "swap_not_reached": true,
+        "launch_exit": 0,
+        "worker_joined": true,
+        "receipt_sha256": "89d2637934cbef2e59bc59d5f5ffcf0901116308806ac9c5bf63522aefbe7f29",
+        "diagnostic_sha256": "5414abe1fdca30d528b6a289c8add88a3cf06df3bafd73beb3cffa852a98d4dd",
+        "diagnostic": "R28_R06_NORMAL_REPLAY_DIAGNOSTIC.py",
+        "log_sha256": "f4526a5c3e9eb3f47801dec54889081027ac8ad0001cd1f6be91c223998f8b66",
+        "scope": "default launch; reliable test publisher; no observation, exact middleware loss location unconfirmed"
+      },
+      "monitor": {
+        "rc": 0,
+        "seconds": 60,
+        "heartbeat": 600,
+        "diagnostics": 600,
+        "debug_invalid": 0,
+        "inputs": 0,
+        "outputs": 0,
+        "sha256": "79f21c17becb073821b7a7a44cf9ae9fab78e232b9ce32700b3181aa3a53e8bc",
+        "scope": "heartbeat and diagnostics only; not full G05 benchmark"
+      },
+      "g03_rgbd": {
+        "rc": 1,
+        "sent": 4,
+        "matched_pairs": 1,
+        "callbacks": 1,
+        "accepted": 1,
+        "stale": 1,
+        "points": 0,
+        "detector_outputs": 0,
+        "worker_joined": true,
+        "receipt_sha256": "a06339074d5550931d28ae4928e921d3cb45dd61e07db8f76dab089737a0d405",
+        "raw_dds_sha256": "38d79f4b7aef6ed4fd3effc5444036776eda410ca66eaf02033d8fdcb121ee1f",
+        "log_sha256": "f478e48ac5073d9d14e6c5d10a116fdd7939db340de180f09272d9fcef22c44c"
+      }
+    },
+    "historical_blob_rejoin": {
+      "matching_paths": 10,
+      "pins": [
+        "595e88a23856c9c791c227a189ea90388e0bb208",
+        "62dd619babc8c59ef38d3f5d6fb951065c1a241f",
+        "6c458e345236b124c9aa60f65788f35cfed74e62"
+      ],
+      "scope": "selected exact G05, G06, G09/G04/G03 source blobs; not whole dependency tree or new execution"
+    },
+    "gazebo": "Native BookQA gz CLI absent; owner gz sim8 8.15.0 and pinned GHCR local image available; new actual Gazebo integration NOT_RUN",
+    "g09": {
+      "job": "job_7cfcfdac8a61",
+      "status": "RUNNING",
+      "source_sha": "409e2939c58cf05421ed2e44be84608cfcb7c2a9",
+      "root": "/home/jinho/ch14-owner/run_20261213T041003Z_YzUEB3",
+      "scope": "actual reader verify_ch14.sh --profile cpu --headless --check build on exact isolated owner clone, no published main claim",
+      "host_preflight": "PASS",
+      "source_structure": "PASS",
+      "docker_server": "29.9.3",
+      "pinned_image": "sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6",
+      "settings_changed": false
+    }
+  },
+  "audit": {
+    "prior_evidence_reused": true,
+    "docs_changed": 0,
+    "approved_assets_changed": 0,
+    "license_policy_blob": "40fa18632ab60d099617cdaa07e84fec43292620",
+    "reader_asset_routes_blob": "b9bd630a4133738e80076c00b7920ea2a1c9ca81",
+    "ghcr_prior_anon_digest_pass": true,
+    "ghcr_settings": "UNVERIFIED",
+    "g07_tag_previous_http": 404,
+    "working_allowlist_final": false,
+    "reader_main_basis": "084c967bffa01f4690fc0c78b39ff39f116a0441"
+  },
+  "new_runtime_jobs_started": 4,
+  "new_training": 0,
+  "new_ci_runs": 0,
+  "new_paid_resources": 0,
+  "limitations": [
+    "Full Basic not accepted; no current successful navigation or safe stop proof. No safety relaxation.",
+    "G04 full probe and normal replay failed; G03 matched pair stale and no actual 3D output; monitor heartbeat only.",
+    "G09 running, not promoted; Gazebo integrated current route not executed.",
+    "Historical success and all RED/HOLD/NOT_RUN remain. No public release or private transition."
+  ]
+}
