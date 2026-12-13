@@ -1,0 +1,168 @@
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_clock_fanout.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_clock_fanout.py
+new file mode 100644
+index 0000000..cef9c67
+--- /dev/null
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_clock_fanout.py
+@@ -0,0 +1,66 @@
++"""Actual DDS: one Clock observation, unchanged provenance, per-destination relay GID."""
++import subprocess
++import sys
++import time
++import unittest
++from pathlib import Path
++
++import rclpy
++from ament_index_python.packages import get_package_prefix
++from rosgraph_msgs.msg import Clock
++from std_msgs.msg import String
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from ch13_navigation_reuse.command_gateway import ns, set_stamp
++from ch13_navigation_reuse.wire import decode
++
++class ClockFanoutTests(unittest.TestCase):
++    def exercise(self, manipulation):
++        exe = get_package_prefix('ch13_reuse_wire') + '/lib/ch13_reuse_wire/ingress'
++        proc = subprocess.Popen([exe] + (['--manipulation'] if manipulation else []),
++                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        rclpy.init()
++        node = rclpy.create_node('reuse_clock_fanout_test')
++        try:
++            topics = ['gateway', 'navigation'] + (['vision_clock'] if manipulation else [])
++            rows = {key: {} for key in topics}
++            def receive(key, packet):
++                kind, msg, info = decode(packet.data)
++                if kind == 'clock':
++                    rows[key][ns(msg.clock)] = info
++            subs = [node.create_subscription(String, '/ch13/reuse/ingress/'+key,
++                    lambda p, key=key: receive(key, p), 16) for key in topics]
++            pub = node.create_publisher(Clock, '/clock', 1)
++            def wait(predicate, limit=4.):
++                end=time.monotonic()+limit
++                while time.monotonic()<end:
++                    rclpy.spin_once(node, timeout_sec=.02)
++                    if predicate(): return True
++                return False
++            self.assertTrue(wait(lambda: pub.get_subscription_count()>0 and
++                all(node.count_publishers('/ch13/reuse/ingress/'+key)==1 for key in topics)))
++            # Discover a stable endpoint set before testing the invariant.
++            end=time.monotonic()+.25
++            while time.monotonic()<end: rclpy.spin_once(node, timeout_sec=.02)
++            self.assertEqual(pub.get_subscription_count(), 1,
++                'separate Clock subscriptions independently sample KEEP_LAST(1)')
++            for i in range(12):
++                stamp=2_000_000_000+i*20_000_000
++                m=Clock();set_stamp(m.clock, stamp);pub.publish(m)
++                self.assertTrue(wait(lambda: all(stamp in rows[key] for key in topics)))
++                infos=[rows[key][stamp] for key in topics]
++                self.assertEqual(len({a['publisher_gid'] for a in infos}),1)
++                self.assertEqual(len({a['receipt_wall'] for a in infos}),1)
++                self.assertEqual(len({a['source_timestamp'] for a in infos}),1)
++                self.assertEqual(len({a['relay_gid'] for a in infos}),len(topics))
++                self.assertTrue(all(a['source_timestamp']>0 for a in infos))
++        finally:
++            node.destroy_node();rclpy.shutdown()
++            if proc.poll() is None: proc.terminate()
++            proc.wait(timeout=5)
++    def test_navigation_profile(self):
++        self.exercise(False)
++    def test_manipulation_profile(self):
++        self.exercise(True)
++
++if __name__ == '__main__': unittest.main()
+diff --git a/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_ros_wire.py b/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_ros_wire.py
+index de883fe..36ac3c8 100644
+--- a/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_ros_wire.py
++++ b/Ch13/ros2_ws/src/ch13_navigation_reuse/test/test_ros_wire.py
+@@ -27,7 +27,7 @@ class FixtureClockAdmissionTests(unittest.TestCase):
+         fixture.g=SimpleNamespace(count_publishers=lambda name:1)
+         def publisher(name,count):
+             return SimpleNamespace(get_subscription_count=lambda:count,publish=lambda msg:sent.append(name))
+-        fixture.clock=publisher('clock',2);fixture.base=publisher('base',1)
++        fixture.clock=publisher('clock',1);fixture.base=publisher('base',1)
+         fixture.joints=publisher('joints',1);fixture.cmd=publisher('raw',1)
+         fixture.paused=False;fixture.rollback=False;fixture.future_base=False
+         fixture.base_enabled=True;fixture.joints_enabled=True;fixture.raw=True
+@@ -51,9 +51,9 @@ class WireTests(unittest.TestCase):
+     def send(self):
+         if not self.source_ready:
+             # Do not advance the synthetic clock while the relay is still
+-            # constructing/discovering its separate clock/state subscriptions.
++            # constructing/discovering its shared clock and state subscriptions.
+             # Once admitted, loss/replacement tests retain their original flow.
+-            discovered=(self.clock.get_subscription_count()==2
++            discovered=(self.clock.get_subscription_count()==1
+                 and self.base.get_subscription_count()==1
+                 and self.joints.get_subscription_count()==1
+                 and self.cmd.get_subscription_count()==1
+diff --git a/Ch13/ros2_ws/src/ch13_reuse_wire/src/ingress.cpp b/Ch13/ros2_ws/src/ch13_reuse_wire/src/ingress.cpp
+index 7cb7f24..5e2f149 100644
+--- a/Ch13/ros2_ws/src/ch13_reuse_wire/src/ingress.cpp
++++ b/Ch13/ros2_ws/src/ch13_reuse_wire/src/ingress.cpp
+@@ -49,6 +49,32 @@ class Ingress:public rclcpp::Node {
+         destination->publish(packet);
+       }));
+   }
++  // One native observation for all clock consumers. Independent KEEP_LAST(1)
++  // subscriptions can observe different subsets of the same source under load.
++  // Preserve original CDR, source GID, source timestamp and callback-entry
++  // monotonic receipt; only the destination relay GID differs.
++  void connect_clock(std::vector<rclcpp::Publisher<Packet>::SharedPtr> destinations) {
++    using Clock=rosgraph_msgs::msg::Clock;
++    subscriptions_.push_back(create_subscription<Clock>("/clock",
++      rclcpp::SensorDataQoS().keep_last(1),
++      [destinations](Clock::ConstSharedPtr message,const rclcpp::MessageInfo& info) {
++        timespec receipt{};clock_gettime(CLOCK_MONOTONIC,&receipt);
++        const auto wall_ns=int64_t(receipt.tv_sec)*1000000000LL+receipt.tv_nsec;
++        const auto& rmw=info.get_rmw_message_info();
++        rclcpp::Serialization<Clock> serialization;rclcpp::SerializedMessage serialized;
++        serialization.serialize_message(message.get(),&serialized);
++        const auto& cdr=serialized.get_rcl_serialized_message();
++        if(cdr.buffer_length>524288)return;
++        const auto prefix="r2v1|clock|"+hex(rmw.publisher_gid.data,RMW_GID_STORAGE_SIZE)+"|";
++        const auto suffix="|"+std::to_string(wall_ns)+"|"+
++          std::to_string(rmw.source_timestamp)+"|"+hex(cdr.buffer,cdr.buffer_length);
++        for(const auto& destination:destinations){
++          const auto relay_gid=destination->get_gid();
++          Packet packet;packet.data=prefix+hex(relay_gid.data,RMW_GID_STORAGE_SIZE)+suffix;
++          destination->publish(packet);
++        }
++      }));
++  }
+   template<class T> void connect_camera(const std::string& key,const std::string& topic) {
+     subscriptions_.push_back(create_subscription<T>(topic,rclcpp::QoS(camera_depth_).reliable(),
+       [this,key](typename T::ConstSharedPtr message,const rclcpp::MessageInfo& info) {
+@@ -71,7 +97,7 @@ public:
+     platform_=create_publisher<Packet>("/ch13/reuse/ingress/platform",16);
+     navigation_=create_publisher<Packet>("/ch13/reuse/ingress/navigation",16);
+     vision_=create_publisher<Packet>("/ch13/reuse/ingress/vision",16);
+-    connect<rosgraph_msgs::msg::Clock>("clock","/clock",navigation_);
++    std::vector<rclcpp::Publisher<Packet>::SharedPtr> clock_destinations{gateway_,navigation_};
+     connect<geometry_msgs::msg::TwistStamped>("nav","/ch13/reuse/nav_cmd",navigation_);
+     connect<geometry_msgs::msg::TwistStamped>("smooth","/ch13/reuse/smoothed_cmd",navigation_);
+     connect<sensor_msgs::msg::LaserScan>("scan","/ch13/reuse/scan",navigation_);
+@@ -82,7 +108,6 @@ public:
+     connect_camera<sensor_msgs::msg::CameraInfo>("camera_info","/ch13/reuse/camera_info");
+     connect_camera<std_msgs::msg::String>("camera_meta","/ch13/reuse/camera_capture");
+     if(!isolated_health)connect<std_msgs::msg::String>("vision_health","/ch13/reuse/vision/health",navigation_);
+-    connect<rosgraph_msgs::msg::Clock>("clock","/clock",gateway_);
+     connect<nav_msgs::msg::Odometry>("base","/ch13/reuse/engine_state",gateway_);
+     connect<sensor_msgs::msg::JointState>("joints","/ch13/reuse/joint_states",gateway_);
+     connect<geometry_msgs::msg::TwistStamped>("raw","/ch13/reuse/cmd_vel_raw",gateway_);
+@@ -97,7 +122,7 @@ public:
+         auto relay=create_publisher<Packet>("/ch13/reuse/ingress/vision_"+key,
+           key=="tf_static"?rclcpp::QoS(1).transient_local().reliable():rclcpp::QoS(1));
+         manipulation_relays_.push_back(relay);
+-        if(key=="clock")connect<rosgraph_msgs::msg::Clock>(key,"/clock",relay);
++        if(key=="clock")clock_destinations.push_back(relay);
+         else connect<tf2_msgs::msg::TFMessage>(key,"/"+key,relay,
+           key=="tf_static"?rclcpp::QoS(1).transient_local().reliable():rclcpp::SensorDataQoS().keep_last(1));
+       }
+@@ -122,6 +147,7 @@ public:
+       manipulation_relays_.push_back(goals);
+       connect<action_msgs::msg::GoalStatusArray>("manipulation_goals","/navigate_to_pose/_action/status",goals,rclcpp::QoS(1).transient_local().reliable());
+     }
++    connect_clock(clock_destinations);
+   }
+ };
+ int main(int argc,char**argv){bool manipulation=false;for(int i=1;i<argc;++i)if(std::string(argv[i])=="--manipulation")manipulation=true;rclcpp::init(argc,argv);rclcpp::spin(std::make_shared<Ingress>(manipulation));rclcpp::shutdown();return 0;}
