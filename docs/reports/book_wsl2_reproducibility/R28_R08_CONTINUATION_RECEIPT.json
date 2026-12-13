@@ -3,7 +3,7 @@
   "date_kst": "2026-12-13",
   "basis_authority": "1904b110047da03d633bece4cb2f0100735e721b",
   "basis_receipt": "R28_R07_CONTINUATION_RECEIPT.json",
-  "status": "R28_R08_WORKING_CHECKPOINT_MJB_PASS_BASIC_ACTIVE_FAULT_CH14_S_FRESHNESS_FAIL_GAZEBO_ACTIVE",
+  "status": "R28_R08_WORKING_CHECKPOINT_FROZEN_MJB_PASS_GAZEBO_PASS_BASIC_ACTIVE_FAULT_S_FRESHNESS_HOLD",
   "next": "R28_R09_CH13_ACTIVE_NATIVE_RECEIPT_CAUSAL_CLOSURE_AND_CH14_REQUIRED_OUTPUT_FEASIBILITY",
   "owner_acceptance_preserved": true,
   "public_release_authorized": false,
@@ -322,7 +322,7 @@
     },
     "gazebo": {
       "job": "job_8e7b6d6cac3b",
-      "status": "RUNNING",
+      "status": "SCOPED_PASS",
       "path": "/home/jinho/book-r28-r03-reader-delta-a66d40a/r08-gazebo-exact.qRf2Qd",
       "transfer_job": "job_3d0f683173aa",
       "transfer_rc": 0,
@@ -334,8 +334,60 @@
       "owner_source_rows_match": true,
       "registry_n_s_hash_match": true,
       "scope": "actual native Owner exact R08 Ch14 source and installed integrated headless profile; prior official scene assets checked, reuse pinned local wheelhouse, default QoS",
-      "last_observed": "2026-12-13T14:20:18+09:00",
-      "last_observed_phase": "45 CPU wheel install succeeded; colcon building, no actual terminal yet"
+      "rc": 0,
+      "finished_kst": "2026-12-13T14:21:48+09:00",
+      "duration_s": 265.77,
+      "scene_files": 14,
+      "scene_license_verified": true,
+      "cpu_lock_exact": 45,
+      "cpu_locked_direct_dependency_failures": 0,
+      "native_inherited_pip_check": "WARN/FAIL: unrelated inherited system packages; prior clean Docker pip check retained; no global environment modification",
+      "build_packages": 4,
+      "build_wall_report": "1min 19s",
+      "installed_source_matches": [
+        "detector_node.py",
+        "model_slot.py",
+        "robot_ai_system.launch.py"
+      ],
+      "offered_qos": "RELIABLE on RGB, Depth, CameraInfo from ros_gz_bridge; detector default best_effort retained",
+      "witness_rows": 3,
+      "witness_pass": 3,
+      "semantic_iou": 0.921887172865705,
+      "alignment_iou": 0.993447445841134,
+      "point_odom_m": [
+        2.253159761428833,
+        -0.08588913159122026,
+        0.9409519570609853
+      ],
+      "emit_sim_age_ms": [
+        225,
+        181,
+        175
+      ],
+      "counts": {
+        "rgb": 8,
+        "depth": 14,
+        "info": 28,
+        "det": 3,
+        "point": 3,
+        "ann": 2
+      },
+      "clock_samples": 2415,
+      "heartbeats": 78,
+      "matched_pairs": 5,
+      "published": 3,
+      "stale": 1,
+      "clock_paused": 2,
+      "shutdown_result": 1,
+      "server_stop_rc": 0,
+      "launch_exit": 0,
+      "worker_joined": true,
+      "owned_process_count": 0,
+      "probe_sha256": "22e4373dbd94f2cd81bd4288b613ef84b63e5a20d7690954767cf268a91837df",
+      "result_sha256": "05ca36e5a2ecf54f8acc541d27b1d7aea5f261b7e3717c5175c5e4eb1a64c6b5",
+      "build_sha256": "94e3078c48697a9a7af686e904b5446eb01202ec68da3ad0ee74acc635c77943",
+      "cpu_lock_sha256": "cba39c6b011b50a188c38772bf8c4f47e40cd77be0dc4e84ff309ffa064a2650",
+      "scope_limit": "headless static scene, actual integrated n model 3 witness rows; not full G03 fault suite or GUI, not guarantee all frames or wall-clock freshness"
     }
   },
   "diagnostic_archives": [
@@ -349,6 +401,12 @@
       "path": "R28_R08_CH14_TIMING_DIAGNOSTIC_EVIDENCE.json",
       "blob": "ce8d2bb08d3a6a7e9d239c71e8c97c90f73d82bf",
       "files": 3,
+      "exact_readback": true
+    },
+    {
+      "path": "R28_R08_GAZEBO_DIAGNOSTIC_EVIDENCE.json",
+      "blob": "521a6972765b1a7d18458e57b65c1a3563406e32",
+      "files": 4,
       "exact_readback": true
     }
   ],
@@ -365,35 +423,29 @@
   },
   "gates": {
     "P01": "PASS_EXACT_LOCAL_R08_WORKING_CHECKPOINT_NOT_FINAL_RELEASE_FREEZE",
-    "P02": "HOLD_ACTIVE_NAV_SOURCE_FRESHNESS_AND_S_FRESH_OUTPUT_GAZEBO_ACTIVE",
+    "P02": "HOLD_ACTIVE_NAV_SOURCE_FRESHNESS_AND_S_FRESH_OUTPUT_GAZEBO_SCOPED_PASS",
     "P03": "SCOPED_PRIOR_DOCS_REUSED_NO_DOC_CHANGE",
     "P04": "SCOPED_PRIOR_LINKS_REUSED_NO_LINK_CHANGE",
-    "P05": "SCOPED_R06_G09_BUILD6_R07_CH14_BUILD_R08_CH13_CHANGED_PACKAGE_11_PASS_GAZEBO_BUILD_ACTIVE",
+    "P05": "SCOPED_R06_G09_BUILD6_R07_CH14_BUILD_R08_CH13_11_PASS_R08_NATIVE_CH14_BUILD4_PASS",
     "P06": "SCOPED_PRIOR_ASSET_LOCKS_N_S_PARITY_PUBLIC_RELEASE_PENDING",
-    "P07": "HOLD_R08_BASIC_REACHED_MOTION_FAIL_FUTURE_SOURCE_BASE_NAV_INPUT_TIMEOUT_S_FRESHNESS_FAIL",
+    "P07": "HOLD_BASIC_ACTIVE_FAULT_AND_S_FRESHNESS_FAIL_ACTUAL_GAZEBO_3_WITNESS_PASS",
     "P08": "HOLD_A08_RIGHTS_REUSED_WORKING_ALLOWLIST_2105_GHCR_SETTINGS_AND_FINAL_DYNAMIC_OPEN",
     "P09": "NOT_RUN_PUBLICATION_NOT_AUTHORIZED",
     "P10": "NOT_RUN_PRIVATE_TRANSITION_NOT_AUTHORIZED"
   },
   "gate_verdict": "HOLD_NOT_ELIGIBLE",
   "new_runtime_runs": 6,
-  "runtime_count_scope": "six R08 diagnostic/build/mission job bundles (benchmark, RED/initial GREEN, corrected GREEN, actual Basic, Ch14 timing, actual Gazebo); transfer is not a runtime test; Gazebo terminal pending",
+  "runtime_count_scope": "six R08 diagnostic/build/mission job bundles (benchmark, RED/initial GREEN, corrected GREEN, actual Basic, Ch14 timing, actual Gazebo); transfer is not a runtime test; all six terminal results recovered",
   "new_training": 0,
   "new_ci_runs": 0,
   "new_paid_resources": 0,
-  "active_execution": {
-    "job_id": "job_8e7b6d6cac3b",
-    "status": "RUNNING_LAST_OBSERVED",
-    "scope": "exact R08 Ch14 native Gazebo installed integrated profile",
-    "root": "/home/jinho/book-r28-r03-reader-delta-a66d40a/r08-gazebo-exact.qRf2Qd",
-    "terminal_join_required": true
-  },
+  "active_execution": null,
   "continuation_prompt": "R28_R09_CONTINUATION_PROMPT_KO.md",
   "limitations": [
     "MJB benchmark only four first-render observations; full Basic still fails after actual motion; safe stop not accepted despite zero bag commands and goal cancel ACK.",
     "Initial Path shadowing failures preserved, corrected 11/11. R08 local candidate not public.",
     "n2 diagnostic fresh output 3/3, s2/s4 0/3, limited samples, no universal real-time guarantee.",
-    "Actual Gazebo job pending; no success asserted.",
+    "Actual Gazebo headless n-model static scene witness 3/3 PASS; not full fault suite or GUI. Inherited native pip-check warnings preserved; locked 45/45 and direct dependency check PASS.",
     "Physical CPU variability root cause unconfirmed. No model/safety/OS changes; GHCR package settings unverified."
   ]
 }
