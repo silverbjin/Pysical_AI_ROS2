@@ -306,9 +306,48 @@ index ba37522..390756a 100644
  ```
  
 -기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=basic_navigation_observation_only`, `full_mission_success=false`가정상적인범위표시다. 기본실습PASS는이동·관측·종료검사가모두통과했다는뜻이며파지·운반·놓기를뜻하지않는다.
-+기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=bas
-…[sentinelx: truncated 5277 bytes]…
- 실제 검수는 고정 소스와 외부 자산의 범위 한정 결과입니다. 현재 clone의 SHA와 설치·실행 결과를 확인합니다. 수동 GUI와 실기 및 전체 미션은 이 기본 실습의 성공 범위가 아닙니다.
++기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=basic_navigation_observation_only`, `full_mission_success=false`가정상적인범위표시다. Level2 Basic 심화 실습PASS는이동·관측·종료검사가모두통과했다는뜻이며파지·운반·놓기를뜻하지않는다.
+ 
+ |확인할 기록|판독|
+ |---|---|
+@@ -103,8 +114,8 @@ python3 Ch13/scripts/reuse_13_5/inspect_r2_residuals.py /tmp/ch13_after_basic.js
+ |engine.normal_shutdown_requested와thread join|정상종료요청/수신·정책스레드회수확인|
+ |after residual 검사|남은소유프로세스없음/공유lock해제확인|
+ 
+-관측수명초과·이동기한·사용자취소등이면동작결과는FAIL일수있다. 실패를숨기거나수치를바꾸어PASS로만들지않고, **어디까지완료→무엇이최초원인→어떻게정지·회수했는지**를실습보고서로제출한다. 오류원인판독과이동·관측PASS는별도학습항목이다. arm_probe.json/pick_mission.json이생겼다면기본모드실행인지확인한다.
++관측수명초과·이동기한·사용자취소등이면동작결과는FAIL일수있다. 실패를숨기거나수치를바꾸어PASS로만들지않고, **어디까지완료→무엇이최초원인→어떻게정지·회수했는지**를실습보고서로제출한다. 오류원인판독과이동·관측PASS는별도학습항목이다. arm_probe.json/pick_mission.json이생겼다면Basic 모드실행인지확인한다.
+ 
+-기존 실제 검수는 Level2 Basic 범위입니다. 전체 부품 시험을 독자에게 매번 요구하지 않습니다. `--exercise full` 및 evaluate_batch.py는미완료연속임무의개발자용이며기본실습명령에추가하지않는다.
++기존 실제 검수는 Level2 Basic 범위입니다. 전체 부품 시험을 독자에게 매번 요구하지 않습니다. `--exercise full` 및 evaluate_batch.py는미완료연속임무의개발자용이며Level2 Basic 심화 실습명령에추가하지않는다.
+ 
+ [이전 실습](LAB_13_7_GUIDE_KO.md) · [13장 목차](../README.md) · [다음 장](../../Ch14/README.md)
+diff --git a/Ch13/docs/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md b/Ch13/docs/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md
+index 08b40be..2de5b4e 100644
+--- a/Ch13/docs/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_8_SYSTEM_VALIDATION_GUIDE_KO.md
+@@ -2,7 +2,7 @@
+ 
+ > **실습 범위:** 전체 미션은 선택 심화 및 과거 실패 분석 범위이다. 10/10은 검사 항목이며 독립 미션 성공 10회가 아니다. live lease와 actuator 재생은 금지한다.
+ 
+-**학생용 최신 시작점은 [LAB_13_8_GUIDE_KO.md](LAB_13_8_GUIDE_KO.md)다.** 사용자가 확정한 기본실습은이동·관측·상태확인·안전종료·실패판독이며명령에`--exercise basic`을명시한다. 아래에는과거전체미션개발명령과시점별기록이포함돼있다. 운반·놓기는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md),연속임무·Level3파지는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)로분리했다.
++**학생용 최신 시작점은 [LAB_13_8_GUIDE_KO.md](LAB_13_8_GUIDE_KO.md)다.** 기본 실습은 13.2~13.4 구성 요소별 결과 확인이다. 이동·관측·상태 확인·안전 종료·실패 판독을 위한 기존 통합 실행은 선택 심화이며 명령에 `--exercise basic`을 명시한다. 아래에는과거전체미션개발명령과시점별기록이포함돼있다. 운반·놓기는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md),연속임무·Level3파지는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)로분리했다.
+ 
+ 선택 심화 및 역사적 실패 분석 자료이다. 연속 운반·내려놓기와 Level 1/2/3 평가는 [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)의 검수 범위를 확인한다. 명령의 존재나 BT SUCCESS만으로 물리 성공을 판단하지 않는다.
+ 
+diff --git a/Ch13/docs/START_HERE_13_8_KO.md b/Ch13/docs/START_HERE_13_8_KO.md
+index ba37522..390756a 100644
+--- a/Ch13/docs/START_HERE_13_8_KO.md
++++ b/Ch13/docs/START_HERE_13_8_KO.md
+@@ -1,9 +1,20 @@
+-# LAB 13.8 — Level2 Basic 이동·관측·안전 종료
++# LAB 13.8 — 복합 시스템 구성 요소 확인과 통합 검증
+ 
+-이 패키지의 교재 목표는 **이동·관측·상태 확인·안전 종료와 실패 판독**이다. 학생 실행은 아래 `--exercise basic`을 사용한다. 관측 후 파지하지 않고 종료하며 MoveIt 계획 서버를 기동하지 않고 팔/gripper 동작 명령을 발행하지 않는다. 원래 보행·native hold·센서·안전 감시는 유지한다. 전체 운반·놓기와 연속 임무는 심화 과제입니다.
++## 기본 실습 — 구성 요소별 실행 결과 확인
+ 
++기본 실습은 통합 로봇의 관절 동작·상태, ROS 2 노드와 서비스·액션, 시각 정보 처리 결과 및 종료 절차를 분리하여 확인하는 것이다. 이미 완료한 13.2~13.4의 결과를 재사용하며 같은 실습을 다시 실행할 필요는 없다. 저장소 루트의 [설치 안내](../../README.md)와 각 절의 준비·실행·결과 확인 명령을 그대로 따른다. 다른 실습 overlay나 엔진을 동시에 실행하지 않는다.
+ 
+-> 기존 실제 검수는 고정 소스와 외부 자산의 범위 한정 결과입니다. 현재 clone의 SHA와 설치·실행 결과를 확인합니다. 수동 GUI와 실기 및 전체 미션은 이 기본 실습의 성공 범위가 아닙니다.
 +| 순서 | 기존 가이드 | 실제 확인할 결과 |
 +|---|---|---|
 +| 1 | [13.2 Gazebo 실습](LAB_13_2_GUIDE_KO.md#4-gazebo-실습) | 네 컨트롤러 active, 관절 상태와 기존 probe의 실제 관절 변화, 소유 launch 종료 |
