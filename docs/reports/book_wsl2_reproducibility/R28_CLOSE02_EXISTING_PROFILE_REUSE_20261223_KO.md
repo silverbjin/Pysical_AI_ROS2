@@ -1,0 +1,26 @@
+# R28 CLOSE02 — 기존 성공 실행 프로파일 재사용 판정 (2026-12-23 KST)
+
+## 범위
+직전 원장 [R28_CLOSE02_EDITORIAL_READBACK_20261223_KO.md](R28_CLOSE02_EDITORIAL_READBACK_20261223_KO.md) 및 R28 CLOSE01/R27 범위 한정 인수 계승. 개발 브랜치 기준 HEAD `8dc64e18c30eafacdbaaad1fc8b7b9dae9ebe770`, 독자 로컬 후보 `0e1cacdf361a1b79dc6a0264bb77fa357bec645a`, tree `49861a9d4a0a712c109308411d6810fe7905ec99`(2105 paths, 문서 변경만). 기존 필수 문제 2개에 한정; 성능 최적화, 기능 추가, 모델/안전/시간 계약 변경, 전체 실습 반복 금지.
+
+## Ch13 — WSL2 기존 D08 성공 범위
+- 보존 owner workspace HEAD `e32391299dac032120ddf31e45ae29d2cbdc9e65`, 기존 원본 freeze SHA256 `59c95ffb3f380cca126e8a27b07c60ccb62f3a1a75de7b7db84080e5e48409fe` (408 source rows, 94 assets), case `c2162feb-034a-4ada-95b2-1ac2d1b4c0a4`, basic_result.json SHA256 `bd5a3580713c8c9d32deb3923ff0d10d1ff559c039b0e1807fdbc4ff16d66edf`.
+- 기존 W08_D08_NATIVE_BASIC_R02_SOFTWARE_TERMINAL_RECEIPT.json (63/63 원본 재해시 기존 증거), proc-local LIBGL_ALWAYS_SOFTWARE=true, actual checks 10/10, final position error 0.012218 m, zero arm events, 209 zero-command stop-tail observations, drift 1.852 mm, no owned residual / lock free. 과거 범위 한정 PASS 유지.
+- R08 현재 실행 freeze SHA256 `24dc3847217c876d9988f0d1e5e731e07125bf9f48c67b8f546c5f2b13fda90d` (389 source rows, 94 assets). 두 source freeze 비교: 362 동일, 24 변경, 22 기존 전용, 3 현재 전용; 94 assets 동일. 의존성 87개, 설정 2개, 검증 3개 일치. camera worker/platform adapter/ingress/launch 등 변경 존재. 변경 파일 자체가 실패 원인이라는 인과 증거는 없다.
+- R08 actual checks 5/10, FAILURE, FUTURE_SOURCE:base / NAV_INPUT_TIMEOUT; navigation_summary scan age 302.212 ms, vision capture age 약 54.86 ms. 현재 R08의 renderer env 자체는 확인 불가. 이전 소프트웨어 렌더링 성공만으로 현재 시간/센서 입력 및 안전 종료 계약을 해소했다고 볼 수 없다.
+- 과거 성공 독립 workspace는 존재하지만 현재 독자 배포 후보와 동일 실행 소스가 아니므로 이전 PASS를 최신 후보의 PASS로 승격하지 않는다. 과거 경로 재실행 또는 자동 revert는 현재 후보를 입증하지 못하므로 NOT_RUN. 독자용 검증 경로로 편입하려면 저자 승인 및 별도 공개 경로의 의존성/실행 계약 확인 필요; 그렇지 않으면 기존 범위 조정은 명시적 저자 결정 대상.
+
+## Ch14 — 기존 G04 실제 검출 성공과 실행 형상 비교
+- 과거 Linux CI run 45755020128, source commit `0a94aebe5438df0b6de462b0f961299bb90f5b3e`. G04 11/11 DDS checks, load 중 구세대 3회 output, 교체 후 generation 1 fresh output, max age 286.908555 ms, swap 704.046 ms, 정상 종료. Linux CI CPU 결과이며 owner WSL2 CPU의 결과로 확대 금지.
+- 기존 컨테이너 digest `sha256:8288028a25df2dee0f8a4980231b0b9594bfd1048cdab9fc8ac49298e079e82f`, CPU lock SHA256 `73a9ca05ed6d36893faf575a06398dd6420e609dfca80753b1f3bb7c9ea1ada3` 확인. 모델 n `e8950e7e6edc29ee614a027ee7a07aa492afbda7f24faad049972be5b7c96546`, s `6b213b04c58fc0df0039d59f00b665b727943ebed2a6a393727a2423a95e50e9`, reference 및 fixture 일치. 고정 영상 SHA256 `022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4`.
+- G04 관련 7개 파일 중 4개 동일, detector_node/model_slot/perception launch 3개 변경. 현재 probe 및 핵심 실행 소스 6개는 R08 원본 파일과 blob 일치; R08 exact Ch14 source archive 215 rows 확인. 기존 wheelhouse 45 패키지 재사용. 최신 실제 R08 s fresh 0/6, R09 fixed image 0/12 forward <=300 ms, fastest 321.817104 ms; 동일 계약 보존.
+- 기존 cached digest를 owner WSL2의 disposable offline Docker 컨테이너에서 사용, source/wheelhouse 읽기 전용, registry 별도 복사. 전체 14.5 Gazebo는 재실행하지 않고 원래 scripts/g04_actual_probe.py (installed DDS replay)만 선택. 첫 준비에서 ensurepip 누락, actual probe NOT_RUN; run.log SHA256 `c0f92707e3f27fe5fd7ab3a94f592837ed75fc6d745ef13f783e6fe98562d47c`, 컨테이너 제거 확인, 원본 registry 불변. 이미지의 기존 system pip --python으로 --without-pip venv 구성 가능 확인; 이미지나 package lock 변경 없이 준비 오류만 보정.
+
+## 신규 좁은 범위 실제 실행 결과 (owner WSL2, 동일 이미지)
+- SentinelX job `job_965caf93b150`: wrapper succeeded는 remote result 수신 성공일 뿐 실제 container exit 1 (81.49 s). 45 locked packages 설치 및 pip check PASS, ROS 2 4 packages build PASS (11.5 s), original G04 replay 진입. 전체 Gazebo 14.5는 NOT_RUN.
+- DDS replay: missing/corrupt 모델 거부 및 기존 n 유지 확인, 정상 s swap SUCCEEDED, generation 1, exact s SHA, elapsed 1663.934129 ms. model parity max_abs 0.00079345703125, mean_abs 1.055116285897384e-06, 2 warmups. DDS detections 9, 모두 구세대 n (CH14_EMIT); 교체 후 입력 1건의 fresh DDS output 0건, 3초 wait condition timeout. Heartbeat STALE_NO_OUTPUT, STALE counter 5 (누적), SWAP_SUCCEEDED 1, worker joined, launch_exit 0, clean_shutdown true, 컨테이너 제거 확인. 기존 max_age_sec 300 ms 그대로. 새 runtime contract FAIL; 전 CPU/모든 환경 실패로 일반화하지 않는다.
+- Raw evidence SHA256: g04-replay-dds.json `03e8a26114305d094aa5c58c16f1b67c499bad8b57648a3716c877a25525acc0`; g04-replay-result.json `ad3fa99982457e3874635f5f8da246f808a1f1597a2f3558d3e0305ae42268e0`; replay-launch.log `6bfc12d5e205a149107e2e4bd962fe54179f4d987a68af9371fabf349ad46a35`; run-fixed.log `93a1a21d9e4e19b6af7410b187b206cb1e8a677170f9ac0d0204f58db751e463`; container-command-fixed.txt `f464395576429663200105a64d3d71a0e222d5984f705de98488f5950c13b23e`. 보존된 owner evidence 원본에서 JSON 및 로그 readback 완료. 원본 보존 및 독자 후보 변경 없음.
+- 예전 hosted CI의 하드웨어/실행 소스가 현재와 완전히 동일하다고 확인되지 않았으며, 같은 이미지/lock/모델로 현재 owner에서 실제 replay FAIL이 재현되었다. 기존 CI 성공을 현재 필수 실습 PASS로 승격할 수 없다. 더 이상의 반복 검수/성능 개발은 금지.
+
+## 결론 및 종료 의사결정
+**BLOCKED_BY_REQUIRED_READER_LAB / 기존 프로파일 재사용 검토 완료.** 기존 Ch13/Ch14 성공 증거 유효 범위 유지; 두 현재 필수 계약의 직접 통과는 미확보. Ch13은 과거 검증 경로를 별도 독자용 지원 경로로 채택할지, 또는 실습 교육 범위를 명시 조정할지 저자 결정 필요. Ch14는 이전 CI의 성공 경로를 재현할 수 있는 지원 환경을 명시할지 또는 모델 교체 상태와 fresh 검출 성공을 구분해 교육 범위를 조정할지 저자 결정 필요. 안전/300ms 기준 완화, 모델 변경, 검수 결과 미화 금지. G07 공개와 익명 다운로드 및 최종 조판 PDF 확인은 직전 원장과 동일 상태. main 병합, 공개 배포, Release 생성, 코드/모델/안전 변경 없음. 이번 신규 actual replay 1회 FAIL; 환경 준비 시도 1회 NOT_RUN; Ch13 실제 신규 실행 0. 기존 검수 인프라 확대 및 전체 재실행을 수행하지 않는다.
