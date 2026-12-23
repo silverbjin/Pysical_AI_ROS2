@@ -1,0 +1,537 @@
+diff --git a/BOOK_ERRATA_KO.md b/BOOK_ERRATA_KO.md
+index b996d9d..22d19c3 100644
+--- a/BOOK_ERRATA_KO.md
++++ b/BOOK_ERRATA_KO.md
+@@ -25,7 +25,7 @@
+ | 13.2 (443~447쪽) | 실제 관절20(12+6+2), 위치 인터페이스. 원고의 18축 및 다리 effort는 설계 예시이며 이 실행 계약이 아니다. | [13.2 가이드](Ch13/docs/LAB_13_2_GUIDE_KO.md). |
+ | 13.3 (447~451쪽) | 50Hz 기립 기준 위치 명령, WALK 거부, lifecycle/측정 arm-safe/rollback, Pick dry-run 프로토콜. RT deadline/BT/PPO/MoveIt/실제 파지 보장 없음. | [13.3 가이드](Ch13/docs/LAB_13_3_GUIDE_KO.md). |
+ | 13.4 (451~456쪽) | 촬영 시각 TF의 odom 변환, 유효·freshness 조건. fixture 기하와 YOLO 의미 검증 분리. 기립 중 두 관절 추적은 선택; 이동 중 항상 정확한 위치·파지 보장 아님. | [13.4 가이드](Ch13/docs/LAB_13_4_GUIDE_KO.md). |
+-| 13.8 (473~475쪽) | 필수 범위는 Level2 Basic 이동·관측·종료. full pick/return/place, 10회90%,120초를 검증된 실습으로 주장하지 않는다. | [시작 가이드](Ch13/docs/LAB_13_8_GUIDE_KO.md). |
++| 13.8 (473~475쪽) | 필수 범위는 관절·통신·시각 처리와 각 결과·종료 확인. Level2 Basic 이동·관측·정착·종료는 선택 심화이며 최신 5/10 미충족. full pick/return/place, 10회90%,120초를 검증된 실습으로 주장하지 않는다. | [시작 가이드](Ch13/docs/LAB_13_8_GUIDE_KO.md). |
+ | 14.7~14.9 (506~514쪽) | 저장소 14.7 CPU Docker, 14.8 PPO→ONNX/Shadow, 14.9 보조 CPU headless 검수. 임의 zero fill 금지, 정확한 48/12 계약, GPU/TensorRT/HW 신규 검수 없음. | [14.7](Ch14/docs/LAB_14_7_GUIDE_KO.md), [14.8](Ch14/docs/LAB_14_8_GUIDE_KO.md), [14.9](Ch14/docs/LAB_14_9_GUIDE_KO.md). |
+ | 6.2 (177~183쪽) | 실제 KDL timeout 0.005s, position_only_ik 미설정. 원고 0.05s/위치 전용 예시 및 없는 audit 스크립트는 현재 실행 계약이 아니다. | [6.2 가이드](Ch06/docs/LAB_6_2_GUIDE_KO.md). 솔버 비교 실측 별도. |
+ | 6.3 (184~189쪽) | Ch06 모델과 SRDF의 실제 관절·체인을 사용하고 기존 설정은 덮어쓰지 않는다. 고정 virtual joint 및 ACM은 모델에 맞게 검토한다. | [6.3 가이드](Ch06/docs/LAB_6_3_GUIDE_KO.md). Setup Assistant GUI 미인수. |
+@@ -78,7 +78,7 @@
+ | 14.2 (482–486쪽) | CPU ORT lock, opset13, 고정 shape/hash. 미학습 MLP·semantic FAIL 보존. | [가이드](Ch14/docs/LAB_14_2_GUIDE_KO.md) |
+ | 14.3 (486–492쪽) | ORT/OpenVINO CPU FP32. TensorRT/FP16/INT8 미구현·선택 범위. | [가이드](Ch14/docs/LAB_14_3_GUIDE_KO.md) |
+ | 14.4 (492–496쪽) | 빈 메시지 템플릿이 아닌 실제 detector, RGB+Depth+CameraInfo/신선도/worker 종료. | [가이드](Ch14/docs/LAB_14_4_GUIDE_KO.md) |
+-| 14.5 (496–500쪽) | confidence_threshold/iou_threshold, atomic validator, 승인 registry swap terminal. | [가이드](Ch14/docs/LAB_14_5_GUIDE_KO.md) |
++| 14.5 (496–500쪽) | confidence_threshold/iou_threshold, atomic validator, 승인 registry swap terminal. 교체 상태와 최신 검출 출력을 구분하며 후자는 선택 심화. | [가이드](Ch14/docs/LAB_14_5_GUIDE_KO.md) |
+ | 14.6 (500–506쪽) | CPU A/B/C, monotonic/ROS age 구분. Jetson/GPU 예시와 실제 CI 구분. | [가이드](Ch14/docs/LAB_14_6_GUIDE_KO.md) |
+ 
+ ## R19 Ch08 추가 정오표
+@@ -257,7 +257,7 @@ PDF 색인 페이지 본문을 대조했다. 원본 PDF 신규 raw SHA 재검증
+ ## W10 R26-CLOSE-05 — 필수 실행 차단 오류 집중 정정 (2026-12-12)
+ 
+ - **ADD-32 (6.3, 184–189쪽):** 실제 Ch06 모델의 arm_group은 base_link→link_wrist, 관절 joint1~joint4 및 joint_wrist이다. 186–189쪽 shoulder_link, wrist_3_link, finger_joint1/2를 실제 link1(기존 SRDF 인접 쌍 예시), link_wrist, joint_finger1/2로 수정한다. 기존 SRDF/ACM을 축약 코드로 덮어쓰지 않고 Setup Assistant 생성물은 별도 디렉터리에 보관한다. 실제 기존 6.3 가이드 및 6.6 공식 overlay 준비를 따른다. 신규 GUI/MoveIt 실행 아님.
+-- **교정 47/48 범위 명확화:** 13.6/13.7의 전체 파지·held-cancel은 역사적 범위 한정 증거와 선택 심화로 명시하고, 13.8 Level2 Basic navigate/find/finish를 필수 실제 실행으로 유지한다. 469쪽 전역 `pip3 install py_trees` 삭제; 기존 ROS apt 또는 고정 BT deb 준비 경로를 사용한다. 현재 BookQA에서 고정 deb 5/5 실제 취득 및 SHA256 확인. 전체 새 Basic 빌드 또는 실행 PASS 아님.
++- **교정 47/48 범위 명확화:** 13.6/13.7의 전체 파지·held-cancel은 역사적 범위 한정 증거와 선택 심화로 명시하고, 당시 13.8 Level2 Basic navigate/find/finish를 필수 실행으로 유지했다(이전 결정 이력). 최종 저자 범위 변경으로 13.2~13.4 구성 요소별 결과 확인을 기본으로 하고 통합 Level2는 선택 심화로 구분한다. 469쪽 전역 `pip3 install py_trees` 삭제; 기존 ROS apt 또는 고정 BT deb 준비 경로를 사용한다. 현재 BookQA에서 고정 deb 5/5 실제 취득 및 SHA256 확인. 전체 새 Basic 빌드 또는 실행 PASS 아님.
+ - **13.1:** 기존 Gazebo 파지 FAIL을 실패 분석으로 보존한다. 새 파지 성공을 기본 필수 조건으로 추가하지 않는다.
+ 
+ 기존 85건 유지 + ADD-32 = 86건 후보(통합 DOCX 미작성). [공개 검수 범위 요약](BOOK_READER_VALIDATION_SCOPE_KO.md). 기존 110행 및 48/48 집중 증거 연결과 모든 FAIL/HOLD/RED/NOT_RUN 보존. A01~A07 전체 합격, R26 종료 및 A08 인수는 선언하지 않는다.
+diff --git a/BOOK_READER_TECHNICAL_NOTES_KO.md b/BOOK_READER_TECHNICAL_NOTES_KO.md
+index 6849197..c8b4879 100644
+--- a/BOOK_READER_TECHNICAL_NOTES_KO.md
++++ b/BOOK_READER_TECHNICAL_NOTES_KO.md
+@@ -12,10 +12,10 @@
+ 
+ ## Ch13 — 기본과 심화의 분리
+ 
+-원래 G1/G2 저속 crawl 및 하중 전환 연구는 수치 자식의 작업 계약, 물리 발 들기, 정착·안전 종료를 분리합니다. 수치 해·부품 회귀는 실제 G2 전체 통과가 아닙니다. 원본 upstream 정책과 별도 팔 소유권, capture timestamp와 freshness, 정지·정착 계약을 유지합니다. 기본 Level2 Basic은 navigate/find/finish만 요청하며 전체 pick/return/place는 기본 성공이 아닙니다. 이전 Level3 pregrasp 충돌 거부와 전체 미션 성능 실패는 역사 이력입니다. 세 대안 이후 중단된 사례를 무제한 튜닝으로 바꾸지 않습니다. [13.8 기본](Ch13/docs/LAB_13_8_GUIDE_KO.md), [13.5 준비](Ch13/docs/SUPPORT_13_5_REUSE_KO.md).
++원래 G1/G2 저속 crawl 및 하중 전환 연구는 수치 자식의 작업 계약, 물리 발 들기, 정착·안전 종료를 분리합니다. 수치 해·부품 회귀는 실제 G2 전체 통과가 아닙니다. 원본 upstream 정책과 별도 팔 소유권, capture timestamp와 freshness, 정지·정착 계약을 유지합니다. 기본은 구성 요소별 관절·통신·시각 처리 확인입니다. 선택 심화 Level2 Basic은 navigate/find/finish만 요청하며 기존 10/10과 최신 5/10의 검수 범위를 구분합니다. 전체 pick/return/place는 별도 심화입니다. 이전 Level3 pregrasp 충돌 거부와 전체 미션 성능 실패는 역사 이력입니다. 세 대안 이후 중단된 사례를 무제한 튜닝으로 바꾸지 않습니다. [13.8 시작 안내](Ch13/docs/LAB_13_8_GUIDE_KO.md), [13.5 준비](Ch13/docs/SUPPORT_13_5_REUSE_KO.md).
+ 
+ ## Ch14 — CPU 검수와 배포 제한
+ 
+-원본·변환의 출력 일치와 절대 의미 탐지 성능을 구분합니다. 원본 GT 누락과 CPU 추론의 기존 제한을 보존합니다. G04 일반 Ctrl+C와 WSLg 간헐 종료의 유일 원인은 확정하지 않습니다. GPU/TensorRT/실물 및 전체 자율조작은 별도 범위입니다. G07 고정 정책은 정확한 원본과 승인된 경로만 사용하고 임의 재학습으로 대체하지 않습니다. [자산 취득 안내](Ch14/docs/READER_ASSET_ACQUISITION_KO.md).
++원본·변환의 출력 일치와 절대 의미 탐지 성능을 구분합니다. 원본 GT 누락과 CPU 추론의 기존 제한을 보존합니다. 14.5에서는 기존 실제 n 검출과 모델 교체 상태 확인을 기본으로 구분하고, 교체 후 s 최신 검출 출력은 선택 심화로 두며 300ms 기준과 실패 이력을 유지합니다. G04 일반 Ctrl+C와 WSLg 간헐 종료의 유일 원인은 확정하지 않습니다. GPU/TensorRT/실물 및 전체 자율조작은 별도 범위입니다. G07 고정 정책은 정확한 원본과 승인된 경로만 사용하고 임의 재학습으로 대체하지 않습니다. [자산 취득 안내](Ch14/docs/READER_ASSET_ACQUISITION_KO.md).
+ 
+ [전체 검수 범위](BOOK_READER_VALIDATION_SCOPE_KO.md) · [정오표](BOOK_ERRATA_KO.md)
+diff --git a/BOOK_READER_VALIDATION_SCOPE_KO.md b/BOOK_READER_VALIDATION_SCOPE_KO.md
+index 724dd6b..90d5c4b 100644
+--- a/BOOK_READER_VALIDATION_SCOPE_KO.md
++++ b/BOOK_READER_VALIDATION_SCOPE_KO.md
+@@ -13,7 +13,7 @@
+ | Ch09–Ch10 | 모델링·기립 및 URDF 기반 기구학과 대표 보행 프로파일의 범위 한정 결과를 각 가이드에서 확인합니다. 다른 보행 유형·외란·속도·실물 성능으로 확대하지 않습니다. |
+ | Ch11 | 장애물 경고와 실제 물리 비상정지를 구분합니다. 기존 SLAM 저장 서비스 실패를 보존하며 기본 저장 경로는 공식 Nav2 map saver CLI입니다. |
+ | Ch12 | 로컬 생성 CPU smoke 정책과 MuJoCo/Gazebo 연동·정지·종료 대표 검수는 학습 수렴이나 안정 보행 인증이 아닙니다. 관측·행동 계약 및 ROS Python ABI를 유지합니다. |
+-| Ch13 | 기본은 Level2 Basic 이동·관측·정착·안전 종료입니다. 기존 전체 pick/return/place 성능 실패와 별도 센서·환경 조건의 한계를 유지합니다. |
+-| Ch14 | CPU 추론·Shadow 및 제한된 시뮬레이션 제어만 기본 범위입니다. GPU·실물 배포는 별도 심화 검증이며, 고정 G07 자산은 권리 및 실제 취득 경로가 확정되어야 합니다. |
++| Ch13 | 기본은 13.2~13.4의 관절·통신·시각 처리 및 종료 결과 확인입니다. 통합 Level2 Basic 이동·관측·정착·안전 종료는 선택 심화이며 과거 10/10, 최신 후보 5/10 결과를 구분합니다. 기존 전체 pick/return/place 성능 실패와 별도 센서·환경 조건의 한계를 유지합니다. |
++| Ch14 | CPU 추론·동적 파라미터·모델 교체 상태·Shadow 및 제한된 시뮬레이션 제어가 기본 범위입니다. 교체 후 최신 검출 출력은 선택 심화이며 최신 검사 미충족입니다. GPU·실물 배포는 별도 심화 검증이며, 고정 G07 자산은 권리 및 실제 취득 경로가 확정되어야 합니다. |
+ 
+ 정상 결과와 다른 경우 로그를 확인하고 해당 실습의 종료·복구 절차를 따릅니다. 실패 또는 미실행 상태를 성공으로 바꾸지 않습니다. [실습 목차](README.md) · [정오표](BOOK_ERRATA_KO.md) · [자산 취득](Ch14/docs/READER_ASSET_ACQUISITION_KO.md)
+diff --git a/Ch13/README.md b/Ch13/README.md
+index a02191d..187d995 100644
+--- a/Ch13/README.md
++++ b/Ch13/README.md
+@@ -14,7 +14,7 @@ Ch09~Ch12 및 MoveIt, ROS 2 액션·TF의 개념.
+ 
+ ## 공통 환경 및 준비
+ 
+-13.1~13.4의 독립 `ros2_ws`와 13.5 이후 공개 플랫폼 경로를 구분합니다. 13.8은 시작 가이드의 고정 upstream 94자산, 전용 venv, 인터페이스 및 실행 패키지 빌드를 사용합니다. 다른 장 overlay를 source하지 않습니다.
++13.1~13.4의 독립 `ros2_ws`와 13.5 이후 공개 플랫폼 경로를 구분합니다. 13.8 기본은 13.2~13.4의 기존 구성 요소별 결과를 재사용합니다. 통합 Level2 심화만 고정 upstream 94자산, 전용 venv 및 별도 빌드가 필요합니다. 다른 장 overlay를 source하지 않습니다.
+ 
+ ## 실습 목록
+ 
+@@ -30,11 +30,11 @@ Ch09~Ch12 및 MoveIt, ROS 2 액션·TF의 개념.
+ | [13.6](docs/LAB_13_6_GUIDE_KO.md) | MoveIt 작업 계획 | 기능·심화 범위 확인 |
+ | [13.7](docs/LAB_13_7_GUIDE_KO.md) | 행동 트리 | 기능·심화 범위 확인 |
+ | [13.8](docs/SUPPORT_13_8_SYSTEM_VALIDATION_KO.md) | 통합 검수 지원 | 지원 |
+-| [13.8](docs/LAB_13_8_GUIDE_KO.md) | Level2 Basic 시작 | 절별 기본 범위 |
++| [13.8](docs/LAB_13_8_GUIDE_KO.md) | 구성 요소 결과 확인·Level2 통합 | 기본·선택 심화 |
+ 
+ ## 완료 확인·종료·문제 해결
+ 
+-Level2 Basic은 이동·관측·정착·안전 종료이며 pick/return/place를 하지 않습니다. 다른 엔진과 중복 구동하지 않고 소유 runner에서 정상 종료합니다. 전체 임무는 심화 과제입니다. 기존 MuJoCo fixture 파지와 Gazebo fixture 파지 실패를 일반 파지 성공으로 해석하지 않습니다. 오류와 성공 여부는 해당 절의 실제 완료 조건을 따릅니다. 명령이나 화면이 존재한다는 이유만으로 성공을 판정하지 않습니다.
++기본은 관절·노드·통신·시각 처리 및 정상 종료의 개별 결과 확인입니다. Level2 Basic 통합 이동·관측·정착·안전 종료는 선택 심화입니다. 최신 통합 실행은 5/10으로 미충족이며 pick/return/place는 별도 심화입니다. 다른 엔진과 중복 구동하지 않고 소유 runner에서 정상 종료합니다. 전체 임무는 심화 과제입니다. 기존 MuJoCo fixture 파지와 Gazebo fixture 파지 실패를 일반 파지 성공으로 해석하지 않습니다. 오류와 성공 여부는 해당 절의 실제 완료 조건을 따릅니다. 명령이나 화면이 존재한다는 이유만으로 성공을 판정하지 않습니다.
+ 
+ ## 다음 학습
+ 
+diff --git a/Ch13/docs/LAB_13_1_GUIDE_KO.md b/Ch13/docs/LAB_13_1_GUIDE_KO.md
+index f4e69cc..5a916d7 100644
+--- a/Ch13/docs/LAB_13_1_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_1_GUIDE_KO.md
+@@ -76,7 +76,7 @@ MuJoCo의 success 조건은 실제 cube–양 손가락 접촉, 높이 증가 
+ 
+ ## 5. Gazebo 실행과 독립 판정 — 파지 결과는 실패 분석 자료
+ 
+-도서 기본 범위에서는 공통 모델·설치·상태·제어 경계와 기존 범위 한정 결과를 학습한다. 아래 Gazebo 물리 파지의 기존 FAIL을 보존하며, 새로운 Gazebo 파지 성공을 필수 실습의 조건으로 요구하지 않는다. 통합 이동·관측 필수 경로는 [13.8 Basic 시작 안내](LAB_13_8_GUIDE_KO.md)를 따른다.
++도서 기본 범위에서는 공통 모델·설치·상태·제어 경계와 기존 범위 한정 결과를 학습한다. 아래 Gazebo 물리 파지의 기존 FAIL을 보존하며, 새로운 Gazebo 파지 성공을 필수 실습의 조건으로 요구하지 않는다. 구성 요소별 기본 결과 확인과 통합 이동·관측 선택 심화는 [13.8 시작 안내](LAB_13_8_GUIDE_KO.md)를 따른다.
+ 
+ 앞 실행을 완전히 종료한 뒤 새 domain/partition을 사용한다.
+ 
+diff --git a/Ch13/docs/LAB_13_5_GUIDE_KO.md b/Ch13/docs/LAB_13_5_GUIDE_KO.md
+index abc02f0..602352f 100644
+--- a/Ch13/docs/LAB_13_5_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_5_GUIDE_KO.md
+@@ -1,6 +1,6 @@
+ # LAB 13.5 — 저속 crawl·navigation 검증 실습
+ 
+-> 기존 저속 crawl·G1/G2 실패 분석 실습입니다. 독자의 기본 이동·관측은 [공개 플랫폼 준비](SUPPORT_13_5_REUSE_KO.md)와 [13.8 Basic](LAB_13_8_GUIDE_KO.md)을 우선합니다. 기존 전체 G2 및 Nav2 종단 인수 미완료를 보존합니다.
++> 기존 저속 crawl·G1/G2 실패 분석 실습입니다. 독자의 기본 결과 확인은 [13.8 시작 안내](LAB_13_8_GUIDE_KO.md)를 우선합니다. 통합 이동·관측은 [공개 플랫폼 준비](SUPPORT_13_5_REUSE_KO.md)를 사용하는 선택 심화입니다. 기존 전체 G2 및 Nav2 종단 인수 미완료를 보존합니다.
+ 
+ 현재 문서는 Task8 검증 단계의 실습 가이드다. **G2 전체와 Nav2 종단 인수는 아직 미완료**다.
+ 하중 전환 부분 재설계는 [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)을 따른다.
+diff --git a/Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md b/Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md
+index 38e9d4e..a00e572 100644
+--- a/Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_5_REUSE_GUIDE_KO.md
+@@ -1,6 +1,6 @@
+ # SUPPORT 13.5 — Go2+Piper 이동·접근 준비 및 심화
+ 
+-> **실습 범위:** 고정 외부 자산 94개와 검증 절차를 유지한다. 기본 13.8 실습은 이 문서의 준비 1·3·4를 활용한다. 과거 114개 파일 동결 검사는 당시 형상에 대한 선택 심화 검사이며, 불일치 시 검사를 우회하지 않는다.
++> **실습 범위:** 고정 외부 자산 94개와 검증 절차를 유지한다. 13.8 Level2 통합 선택 심화 실습은 이 문서의 준비 1·3·4를 활용한다. 과거 114개 파일 동결 검사는 당시 형상에 대한 선택 심화 검사이며, 불일치 시 검사를 우회하지 않는다.
+ 
+ 이 가이드는 **소스 다운로드 → 고정 자산 준비 → 빌드 → 여섯 시나리오 → 결과 판독**을 직접 수행하는 실습이다. 각 절의 “구현 위치”에서 코드를 읽고, 바로 아래 명령으로 동작을 확인한다. 제공된 구현을 먼저 재현한 다음 부록의 수정 실습으로 진행한다.
+ 
+diff --git a/Ch13/docs/LAB_13_6_GUIDE_KO.md b/Ch13/docs/LAB_13_6_GUIDE_KO.md
+index 0af460a..f6a4cfb 100644
+--- a/Ch13/docs/LAB_13_6_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_6_GUIDE_KO.md
+@@ -7,7 +7,7 @@
+ 
+ > **검증 범위:** 과거 고정 소스와 자산의 검수 결과는 새 clone에 자동 승계되지 않는다. 현재 HEAD, 외부 자산 해시, 설치 및 실행 로그를 확인한다.
+ 
+-**기본 실습:** [13.8 Basic 시작 안내](LAB_13_8_GUIDE_KO.md)를 우선한다. 13.6의 계획·파지·hold·취소는 기존 범위 한정 증거의 해설 및 선택 심화 실습이다. 아래 고급 실습의 실행이나 새 파지 성공은 기본 실습 합격 조건이 아니다.
++**기본 실습:** [13.8 시작 안내](LAB_13_8_GUIDE_KO.md)를 우선한다. 13.6의 계획·파지·hold·취소는 기존 범위 한정 증거의 해설 및 선택 심화 실습이다. 아래 고급 실습의 실행이나 새 파지 성공은 기본 실습 합격 조건이 아니다.
+ 
+ 선택 심화에서 설치 후 핵심 재현은 **pick 실행→verify_pick 결과 확인**이다. 한 mission이 접근·정착·계획·파지·들기를 연결하며 앞선 시험의 PASS 파일을 요구하지 않는다. 소절별로 분리해서 배우려면 hold→arm_normal→moveit→pick을 수행한다. 각 명령의 검증 도구가 실제 결과와 종료를 자동 판독한다. 전체 부품 시험과 아래 실패 주입·13.5 회귀는 개발/선택 심화 과정이며 매 실습마다 전부 반복할 필요가 없다. [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)에 유지/제거 이유를 정리했다.
+ 
+@@ -193,7 +193,7 @@ cat Ch13/evidence/section_13_6_reuse/my_nav_free_01/navigation_verification.json
+ 
+ 소스 수정이나 설치 문제를 조사할 때 엔진을 모두 종료한 뒤 수행한다. 정상 배포본을 따라 하는 매회 실습의 필수 과정은 아니다.
+ 
+-선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 Basic의 필수 조건이 아니다.
++선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 기본 구성 요소 확인의 필수 조건이 아니다.
+ 
+ ```bash
+ bash Ch13/scripts/reuse_13_6/env.sh Ch13/scripts/reuse_13_6/run_tests.py Ch13/ros2_ws/src/ch13_navigation_reuse/test Ch13/ros2_ws/src/ch13_manipulation_reuse/test
+diff --git a/Ch13/docs/LAB_13_6_REUSE_GUIDE_KO.md b/Ch13/docs/LAB_13_6_REUSE_GUIDE_KO.md
+index 0af460a..f6a4cfb 100644
+--- a/Ch13/docs/LAB_13_6_REUSE_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_6_REUSE_GUIDE_KO.md
+@@ -7,7 +7,7 @@
+ 
+ > **검증 범위:** 과거 고정 소스와 자산의 검수 결과는 새 clone에 자동 승계되지 않는다. 현재 HEAD, 외부 자산 해시, 설치 및 실행 로그를 확인한다.
+ 
+-**기본 실습:** [13.8 Basic 시작 안내](LAB_13_8_GUIDE_KO.md)를 우선한다. 13.6의 계획·파지·hold·취소는 기존 범위 한정 증거의 해설 및 선택 심화 실습이다. 아래 고급 실습의 실행이나 새 파지 성공은 기본 실습 합격 조건이 아니다.
++**기본 실습:** [13.8 시작 안내](LAB_13_8_GUIDE_KO.md)를 우선한다. 13.6의 계획·파지·hold·취소는 기존 범위 한정 증거의 해설 및 선택 심화 실습이다. 아래 고급 실습의 실행이나 새 파지 성공은 기본 실습 합격 조건이 아니다.
+ 
+ 선택 심화에서 설치 후 핵심 재현은 **pick 실행→verify_pick 결과 확인**이다. 한 mission이 접근·정착·계획·파지·들기를 연결하며 앞선 시험의 PASS 파일을 요구하지 않는다. 소절별로 분리해서 배우려면 hold→arm_normal→moveit→pick을 수행한다. 각 명령의 검증 도구가 실제 결과와 종료를 자동 판독한다. 전체 부품 시험과 아래 실패 주입·13.5 회귀는 개발/선택 심화 과정이며 매 실습마다 전부 반복할 필요가 없다. [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)에 유지/제거 이유를 정리했다.
+ 
+@@ -193,7 +193,7 @@ cat Ch13/evidence/section_13_6_reuse/my_nav_free_01/navigation_verification.json
+ 
+ 소스 수정이나 설치 문제를 조사할 때 엔진을 모두 종료한 뒤 수행한다. 정상 배포본을 따라 하는 매회 실습의 필수 과정은 아니다.
+ 
+-선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 Basic의 필수 조건이 아니다.
++선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 기본 구성 요소 확인의 필수 조건이 아니다.
+ 
+ ```bash
+ bash Ch13/scripts/reuse_13_6/env.sh Ch13/scripts/reuse_13_6/run_tests.py Ch13/ros2_ws/src/ch13_navigation_reuse/test Ch13/ros2_ws/src/ch13_manipulation_reuse/test
+diff --git a/Ch13/docs/LAB_13_7_BT_GUIDE_KO.md b/Ch13/docs/LAB_13_7_BT_GUIDE_KO.md
+index b972b17..3cb7c10 100644
+--- a/Ch13/docs/LAB_13_7_BT_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_7_BT_GUIDE_KO.md
+@@ -1,8 +1,8 @@
+ # LAB 13.7 — Behavior Tree 미션 오케스트레이션
+ 
+-> **실습 범위:** 기본 필수 실행은 13.8 Basic의 navigate/find/finish이다. FAILURE 자체는 자동 취소를 보장하지 않는다. 안전 중단 가지 및 cancel/settle/latch 절차를 유지한다.
++> **실습 범위:** 기본은 모의 BT와 13.8 구성 요소별 결과 확인이다. Level2 Basic의 navigate/find/finish는 선택 심화이다. FAILURE 자체는 자동 취소를 보장하지 않는다. 안전 중단 가지 및 cancel/settle/latch 절차를 유지한다.
+ 
+-**기본 실습:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, 실제 필수 실행은 [13.8 Basic](LAB_13_8_GUIDE_KO.md)의 navigate/find/finish와 안전 종료로 확인한다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
++**기본 실습:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, [13.8 기본 실습](LAB_13_8_GUIDE_KO.md)의 구성 요소 결과를 연결하여 이해한다. 실제 통합 navigate/find/finish와 안전 종료는 선택 심화이다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
+ 
+ 이 실습은 기존 Go2+Piper의 Nav2 접근·RGB-D 관측·MoveIt 파지를 하나의 BT에서 지휘한다. 선택 심화 normal mission은 같은 engine에서 **이동→정착→새 관측→파지·lift·hold→권한 회수·정상 종료**다. 운반 귀환·기립·충전은 별도 모의 실습이다. 실제 배터리 센서·YOLO 일반 객체 인식·실기 검증으로 해석하지 않는다.
+ 
+@@ -83,7 +83,7 @@ bash Ch13/scripts/reuse_13_7/env.sh Ch13/scripts/reuse_13_7/run_mock.py not_foun
+ 
+ Nav2의 goal response와 결과 future를 분리하고, INVALID 뒤 늦게 수락된 goal도 소유자가 취소한다. 취소 ACK와 실제 terminal·정착은 다르다. 기존 팔/gripper actuator 경계·정책·힘 cap·속도·수명은 유지한다.
+ 
+-한 번에 하나의 engine만 실행한다. 새 사례 경로는 존재하지 않아야 한다. 다음은 **선택 심화 실제 실습**이다. 기존 범위 한정 인수 증거를 해설하는 데 사용할 수 있으나, 학생 기본 실습의 신규 전체 파지 성공 조건이 아니다. 기본 실제 실행은 [13.8 Basic 시작 안내](LAB_13_8_GUIDE_KO.md)의 `--exercise basic --scenario level2_obstacles`로 이동·관측·안전 종료를 확인한다. 별도 전체 unit/matrix나 과거 PASS 파일을 요구하지 않는다.
++한 번에 하나의 engine만 실행한다. 새 사례 경로는 존재하지 않아야 한다. 다음은 **선택 심화 실제 실습**이다. 기존 범위 한정 인수 증거를 해설하는 데 사용할 수 있으나, 학생 기본 실습의 신규 전체 파지 성공 조건이 아니다. 선택 심화 실행은 [13.8 시작 안내](LAB_13_8_GUIDE_KO.md)의 `--exercise basic --scenario level2_obstacles`로 이동·관측·안전 종료를 확인한다. 최신 후보의 전체 성공은 미확인이다. 별도 전체 unit/matrix나 과거 PASS 파일을 요구하지 않는다.
+ 
+ ```bash
+ bash Ch13/scripts/reuse_13_7/run_case.sh normal Ch13/evidence/section_13_7_bt/my_fetch_01
+@@ -129,7 +129,7 @@ freeze/source/install 불일치면 build 및 사용한 branch/환경부터 확
+ 
+ 개발자 부품·회귀는 engine이 모두 종료된 뒤 실행한다.
+ 
+-선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 Basic의 필수 조건이 아니다.
++선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 기본 구성 요소 확인의 필수 조건이 아니다.
+ 
+ ```bash
+ bash Ch13/scripts/reuse_13_7/env.sh Ch13/scripts/reuse_13_6/run_tests.py \
+diff --git a/Ch13/docs/LAB_13_7_GUIDE_KO.md b/Ch13/docs/LAB_13_7_GUIDE_KO.md
+index b972b17..3cb7c10 100644
+--- a/Ch13/docs/LAB_13_7_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_7_GUIDE_KO.md
+@@ -1,8 +1,8 @@
+ # LAB 13.7 — Behavior Tree 미션 오케스트레이션
+ 
+-> **실습 범위:** 기본 필수 실행은 13.8 Basic의 navigate/find/finish이다. FAILURE 자체는 자동 취소를 보장하지 않는다. 안전 중단 가지 및 cancel/settle/latch 절차를 유지한다.
++> **실습 범위:** 기본은 모의 BT와 13.8 구성 요소별 결과 확인이다. Level2 Basic의 navigate/find/finish는 선택 심화이다. FAILURE 자체는 자동 취소를 보장하지 않는다. 안전 중단 가지 및 cancel/settle/latch 절차를 유지한다.
+ 
+-**기본 실습:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, 실제 필수 실행은 [13.8 Basic](LAB_13_8_GUIDE_KO.md)의 navigate/find/finish와 안전 종료로 확인한다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
++**기본 실습:** 13.7의 BT 구조·모의 사례 및 기존 범위 한정 결과를 학습하고, [13.8 기본 실습](LAB_13_8_GUIDE_KO.md)의 구성 요소 결과를 연결하여 이해한다. 실제 통합 navigate/find/finish와 안전 종료는 선택 심화이다. 아래 전체 파지와 저전력/held-cancel 실제 사례는 역사적 검수와 선택 심화 범위이며 기본 합격의 선행조건이 아니다.
+ 
+ 이 실습은 기존 Go2+Piper의 Nav2 접근·RGB-D 관측·MoveIt 파지를 하나의 BT에서 지휘한다. 선택 심화 normal mission은 같은 engine에서 **이동→정착→새 관측→파지·lift·hold→권한 회수·정상 종료**다. 운반 귀환·기립·충전은 별도 모의 실습이다. 실제 배터리 센서·YOLO 일반 객체 인식·실기 검증으로 해석하지 않는다.
+ 
+@@ -83,7 +83,7 @@ bash Ch13/scripts/reuse_13_7/env.sh Ch13/scripts/reuse_13_7/run_mock.py not_foun
+ 
+ Nav2의 goal response와 결과 future를 분리하고, INVALID 뒤 늦게 수락된 goal도 소유자가 취소한다. 취소 ACK와 실제 terminal·정착은 다르다. 기존 팔/gripper actuator 경계·정책·힘 cap·속도·수명은 유지한다.
+ 
+-한 번에 하나의 engine만 실행한다. 새 사례 경로는 존재하지 않아야 한다. 다음은 **선택 심화 실제 실습**이다. 기존 범위 한정 인수 증거를 해설하는 데 사용할 수 있으나, 학생 기본 실습의 신규 전체 파지 성공 조건이 아니다. 기본 실제 실행은 [13.8 Basic 시작 안내](LAB_13_8_GUIDE_KO.md)의 `--exercise basic --scenario level2_obstacles`로 이동·관측·안전 종료를 확인한다. 별도 전체 unit/matrix나 과거 PASS 파일을 요구하지 않는다.
++한 번에 하나의 engine만 실행한다. 새 사례 경로는 존재하지 않아야 한다. 다음은 **선택 심화 실제 실습**이다. 기존 범위 한정 인수 증거를 해설하는 데 사용할 수 있으나, 학생 기본 실습의 신규 전체 파지 성공 조건이 아니다. 선택 심화 실행은 [13.8 시작 안내](LAB_13_8_GUIDE_KO.md)의 `--exercise basic --scenario level2_obstacles`로 이동·관측·안전 종료를 확인한다. 최신 후보의 전체 성공은 미확인이다. 별도 전체 unit/matrix나 과거 PASS 파일을 요구하지 않는다.
+ 
+ ```bash
+ bash Ch13/scripts/reuse_13_7/run_case.sh normal Ch13/evidence/section_13_7_bt/my_fetch_01
+@@ -129,7 +129,7 @@ freeze/source/install 불일치면 build 및 사용한 branch/환경부터 확
+ 
+ 개발자 부품·회귀는 engine이 모두 종료된 뒤 실행한다.
+ 
+-선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 Basic의 필수 조건이 아니다.
++선택 부품 시험은 정확한 TOTG 검수 fixture까지 확보한 경우에만 수행한다. 해당 자산의 배포 권리 및 취득 경로가 확정되지 않으면 이 시험은 HOLD이며 13.8 기본 구성 요소 확인의 필수 조건이 아니다.
+ 
+ ```bash
+ bash Ch13/scripts/reuse_13_7/env.sh Ch13/scripts/reuse_13_6/run_tests.py \
+diff --git a/Ch13/docs/LAB_13_8_GUIDE_KO.md b/Ch13/docs/LAB_13_8_GUIDE_KO.md
+index ba37522..390756a 100644
+--- a/Ch13/docs/LAB_13_8_GUIDE_KO.md
++++ b/Ch13/docs/LAB_13_8_GUIDE_KO.md
+@@ -1,9 +1,20 @@
+-# LAB 13.8 — Level2 Basic 이동·관측·안전 종료
++# LAB 13.8 — 복합 시스템 구성 요소 확인과 통합 검증
+ 
+-이 패키지의 교재 목표는 **이동·관측·상태 확인·안전 종료와 실패 판독**이다. 학생 실행은 아래 `--exercise basic`을 사용한다. 관측 후 파지하지 않고 종료하며 MoveIt 계획 서버를 기동하지 않고 팔/gripper 동작 명령을 발행하지 않는다. 원래 보행·native hold·센서·안전 감시는 유지한다. 전체 운반·놓기와 연속 임무는 심화 과제입니다.
++## 기본 실습 — 구성 요소별 실행 결과 확인
+ 
++기본 실습은 통합 로봇의 관절 동작·상태, ROS 2 노드와 서비스·액션, 시각 정보 처리 결과 및 종료 절차를 분리하여 확인하는 것이다. 이미 완료한 13.2~13.4의 결과를 재사용하며 같은 실습을 다시 실행할 필요는 없다. 저장소 루트의 [설치 안내](../../README.md)와 각 절의 준비·실행·결과 확인 명령을 그대로 따른다. 다른 실습 overlay나 엔진을 동시에 실행하지 않는다.
+ 
+-> 기존 실제 검수는 고정 소스와 외부 자산의 범위 한정 결과입니다. 현재 clone의 SHA와 설치·실행 결과를 확인합니다. 수동 GUI와 실기 및 전체 미션은 이 기본 실습의 성공 범위가 아닙니다.
++| 순서 | 기존 가이드 | 실제 확인할 결과 |
++|---|---|---|
++| 1 | [13.2 Gazebo 실습](LAB_13_2_GUIDE_KO.md#4-gazebo-실습) | 네 컨트롤러 active, 관절 상태와 기존 probe의 실제 관절 변화, 소유 launch 종료 |
++| 2 | [13.3 실제 엔진 기반 기능 확인](LAB_13_3_GUIDE_KO.md#5-실제-엔진-기반-기능-확인) | Gazebo 실행기의 기동·서비스·액션·취소·Inactive 출력 차단 결과 및 종료; 합성 시각 입력은 실제 카메라/SLAM으로 해석하지 않는다. |
++| 3 | [13.4 단독 YOLO 시험](LAB_13_4_GUIDE_KO.md#3-명시적-모델-준비와-단독-yolo-시험) | 고정 영상의 실제 검출 및 result.json 확인; 실제 통합 엔진에서의 물체 발견이나 이동 성공으로 해석하지 않는다. |
++
++각 실습에서 저장한 결과와 정상 종료를 확인하고, 13.5~13.7에서 다룬 이동·계획·BT의 역할을 설명한다. 13.7의 모의 BT 결과는 실제 물리 임무와 구별한다. 위 구성 요소의 성공을 동일 장면 이동·관측·정착의 종단 간 성공으로 합산하지 않는다. 실습 실패 시 기존 안내에 따라 해당 소유 프로세스를 종료하며, 실패를 성공으로 기록하지 않는다.
++
++## 선택 심화 — 기존 Level2 Basic 이동·관측·정착·안전 종료
++
++아래는 기존 통합 실행 코드와 가이드를 보존한 선택 심화 실습이다. Level2 Basic은 과거 고정 WSL2 형상에서 검사 10/10을 충족했지만 최신 후보는 5/10, 센서 시간/내비게이션 입력 timeout 및 정상 안전 종료 완전 증거 미충족이다. 소프트웨어 렌더링 설정을 그대로 적용한다고 해결이 보장되지 않는다. 따라서 독자는 기본 실습 완료를 위해 이 실행을 수행할 필요가 없다. 기존 이동·관측·정착·안전 종료의 합격 기준은 그대로이고, 통합 실습을 선택하는 경우 실패하면 중단하고 결과를 판독한다. 집기·운반·배치는 별도의 심화 프로젝트이다.
+ 
+ ## 1. 다운로드·의존성·분리 build
+ 
+@@ -21,7 +32,7 @@ export ROOT="$PWD"
+ git rev-parse HEAD
+ ```
+ 
+-위 sparse 범위는 기본 실행·빌드·검수에 필요한 코드와 준비 기록만 받는다. 과거 대용량 원본 로그는 실행에 필요하지 않습니다. 준비 스크립트가 사용하는 고정 기록은 포함합니다.
++위 sparse 범위는 통합 심화 실행·빌드·검수에 필요한 코드와 준비 기록만 받는다. 과거 대용량 원본 로그는 실행에 필요하지 않습니다. 준비 스크립트가 사용하는 고정 기록은 포함합니다.
+ 
+ OS/ROS2 Jazzy/Nav2·원본94자산·시뮬레이터venv는 [13.5 준비1·3·4](SUPPORT_13_5_REUSE_KO.md)를, MoveIt/TRAC-IK 등 기존 패키지 build 의존성은 [13.6 준비](LAB_13_6_GUIDE_KO.md)를 따른다. **준비4를 실행하기 전에** `export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"`를 지정하여 아래 13.8 build/audit와 동일한 venv를 사용한다. 13.5/13.6의 별도 build를 반복하지 않는다. 독자용 main의 13.8 코드를 사용합니다. 다른 브랜치로 체크아웃하지 않습니다. 기본 모드에서는 MoveIt 서버를 실행하지 않지만 기존 통합 패키지의 build 의존성은 남아 있다. 외부 자산은 `$ROOT/../upstream-iit-locomanipulation-d010212`에 두며 모델·정책 가중치를 저장소가 재배포하지 않는다.
+ 
+@@ -61,9 +72,9 @@ bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_8/stage_runtime.py \
+ RUN_ROOT="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["runtime_root"])' "$STAGE")"
+ ```
+ 
+-## 3. 기본 실습 실행
++## 3. Level2 Basic 심화 실습 실행
+ 
+-기본 실습은 Level2 하나를 선택합니다. Level3는 별도 심화 실험이며 기본 실습의 검수 범위가 아닙니다. 두engine을동시에시작하지않는다. engine중build/전체시험/큰분석을병행하지않는다.
++Level2 Basic 심화 실습은 Level2 하나를 선택합니다. Level3는 별도 심화 실험이며 Level2 Basic 심화 실습의 검수 범위가 아닙니다. 두engine을동시에시작하지않는다. engine중build/전체시험/큰분석을병행하지않는다.
+ 
+ ```bash
+ CASE="$(python3 -c 'import uuid;print(uuid.uuid4())')"
+@@ -75,7 +86,7 @@ bash Ch13/scripts/reuse_13_8/env.sh -u Ch13/scripts/reuse_13_8/run_mission.py \
+   --exercise basic --scenario level2_obstacles --auto-start
+ ```
+ 
+-**WSL2 헤드리스 Level2 Basic의 조건부 복구 방법:** 위 실행에서 `VISION_EXPIRED`가 발생하고 카메라 렌더링 지연이 확인되면, 위 `CH13_CAPTURE_OVERLAP=1 ...` 명령의 첫 환경 변수 앞에 `LIBGL_ALWAYS_SOFTWARE=true`를 추가하여 해당 실행 프로세스에만 적용한다. 기존 300ms 안전 계약과 원본 capture timestamp는 그대로 유지한다. 동일 PIN의 실제 WSL2 비교에서 기본 렌더러 실패 후 이 설정으로 Basic 10/10이 통과했으며, RGB-D/안전 회귀시험 15/15도 통과했다. 이는 해당 PC의 한 번의 조건부 성공으로, 모든 PC·모든 관측 구간·Level3·Full Mission·Gazebo/RViz/WSLg GUI에 대한 권장 전역 설정이 아니다. 이후 독자 배포 후보의 실제 Basic 검수에서는 10개 확인 항목 중 5개만 충족했고 안전 종료 증거도 불완전했다. 최신 후보에서 이동·관측·안전 종료의 전체 성공은 아직 확인되지 않았다. 실패나 안전 fault가 발생하면 실행을 중지하고 아래 결과 및 종료 기록을 확인한다. 기존 300ms 기준은 변경하지 않는다. `.bashrc` 또는 Windows GPU 설정은 변경하지 않는다.
++**WSL2 헤드리스 Level2 Basic의 과거 조건부 복구 방법:** 위 실행에서 `VISION_EXPIRED`가 발생하고 카메라 렌더링 지연이 확인되면, 위 `CH13_CAPTURE_OVERLAP=1 ...` 명령의 첫 환경 변수 앞에 `LIBGL_ALWAYS_SOFTWARE=true`를 추가하여 해당 실행 프로세스에만 적용한다. 기존 300ms 안전 계약과 원본 capture timestamp는 그대로 유지한다. 동일 PIN의 실제 WSL2 비교에서 기본 렌더러 실패 후 이 설정으로 Basic 10/10이 통과했으며, RGB-D/안전 회귀시험 15/15도 통과했다. 이는 해당 PC의 한 번의 조건부 성공으로, 모든 PC·모든 관측 구간·Level3·Full Mission·Gazebo/RViz/WSLg GUI에 대한 권장 전역 설정이 아니다. 이후 독자 배포 후보의 실제 Basic 검수에서는 10개 확인 항목 중 5개만 충족했고 안전 종료 증거도 불완전했다. 최신 후보에서 이동·관측·안전 종료의 전체 성공은 아직 확인되지 않았다. 실패나 안전 fault가 발생하면 실행을 중지하고 아래 결과 및 종료 기록을 확인한다. 기존 300ms 기준은 변경하지 않는다. `.bashrc` 또는 Windows GPU 설정은 변경하지 않는다.
+ 
+ `--auto-start`가 `/start_mission`을보내면 대기→관측지점이동→새RGB-D관측을이용한최종접근→실제정착→새관측확인→종료로진행한다. known upright원통관측이며일반물체인식이아니다. 상태확인을위해두번째터미널에서같은ROOT/build/venv를설정하고, 실행터미널의EVIDENCE경로값도복사해설정한뒤읽는다.
+ 
+@@ -83,7 +94,7 @@ bash Ch13/scripts/reuse_13_8/env.sh -u Ch13/scripts/reuse_13_8/run_mission.py \
+ cat "$EVIDENCE/live_status.json"
+ ```
+ 
+-진행표시의`completed`는navigate/find/finish를보인다. pick/return/place는기본실습의요청/완료목록에없어야한다. 파일표시지연은물리상태자체가아니므로최종결과와구분한다. 중간에종료하려면실행터미널에서Ctrl+C를한번누르고회수를기다린다. 반복강제종료로정상종료를대신하지않는다.
++진행표시의`completed`는navigate/find/finish를보인다. pick/return/place는Level2 Basic 심화 실습의요청/완료목록에없어야한다. 파일표시지연은물리상태자체가아니므로최종결과와구분한다. 중간에종료하려면실행터미널에서Ctrl+C를한번누르고회수를기다린다. 반복강제종료로정상종료를대신하지않는다.
+ 
+ ## 4. 결과와 실패 판독
+ 
+@@ -93,7 +104,7 @@ bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_8/inspect_case.py --ca
+ python3 Ch13/scripts/reuse_13_5/inspect_r2_residuals.py /tmp/ch13_after_basic.json
+ ```
+ 
+-기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=basic_navigation_observation_only`, `full_mission_success=false`가정상적인범위표시다. 기본실습PASS는이동·관측·종료검사가모두통과했다는뜻이며파지·운반·놓기를뜻하지않는다.
++기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=bas
+…[sentinelx: truncated 5277 bytes]…
+ 실제 검수는 고정 소스와 외부 자산의 범위 한정 결과입니다. 현재 clone의 SHA와 설치·실행 결과를 확인합니다. 수동 GUI와 실기 및 전체 미션은 이 기본 실습의 성공 범위가 아닙니다.
++| 순서 | 기존 가이드 | 실제 확인할 결과 |
++|---|---|---|
++| 1 | [13.2 Gazebo 실습](LAB_13_2_GUIDE_KO.md#4-gazebo-실습) | 네 컨트롤러 active, 관절 상태와 기존 probe의 실제 관절 변화, 소유 launch 종료 |
++| 2 | [13.3 실제 엔진 기반 기능 확인](LAB_13_3_GUIDE_KO.md#5-실제-엔진-기반-기능-확인) | Gazebo 실행기의 기동·서비스·액션·취소·Inactive 출력 차단 결과 및 종료; 합성 시각 입력은 실제 카메라/SLAM으로 해석하지 않는다. |
++| 3 | [13.4 단독 YOLO 시험](LAB_13_4_GUIDE_KO.md#3-명시적-모델-준비와-단독-yolo-시험) | 고정 영상의 실제 검출 및 result.json 확인; 실제 통합 엔진에서의 물체 발견이나 이동 성공으로 해석하지 않는다. |
++
++각 실습에서 저장한 결과와 정상 종료를 확인하고, 13.5~13.7에서 다룬 이동·계획·BT의 역할을 설명한다. 13.7의 모의 BT 결과는 실제 물리 임무와 구별한다. 위 구성 요소의 성공을 동일 장면 이동·관측·정착의 종단 간 성공으로 합산하지 않는다. 실습 실패 시 기존 안내에 따라 해당 소유 프로세스를 종료하며, 실패를 성공으로 기록하지 않는다.
++
++## 선택 심화 — 기존 Level2 Basic 이동·관측·정착·안전 종료
++
++아래는 기존 통합 실행 코드와 가이드를 보존한 선택 심화 실습이다. Level2 Basic은 과거 고정 WSL2 형상에서 검사 10/10을 충족했지만 최신 후보는 5/10, 센서 시간/내비게이션 입력 timeout 및 정상 안전 종료 완전 증거 미충족이다. 소프트웨어 렌더링 설정을 그대로 적용한다고 해결이 보장되지 않는다. 따라서 독자는 기본 실습 완료를 위해 이 실행을 수행할 필요가 없다. 기존 이동·관측·정착·안전 종료의 합격 기준은 그대로이고, 통합 실습을 선택하는 경우 실패하면 중단하고 결과를 판독한다. 집기·운반·배치는 별도의 심화 프로젝트이다.
+ 
+ ## 1. 다운로드·의존성·분리 build
+ 
+@@ -21,7 +32,7 @@ export ROOT="$PWD"
+ git rev-parse HEAD
+ ```
+ 
+-위 sparse 범위는 기본 실행·빌드·검수에 필요한 코드와 준비 기록만 받는다. 과거 대용량 원본 로그는 실행에 필요하지 않습니다. 준비 스크립트가 사용하는 고정 기록은 포함합니다.
++위 sparse 범위는 통합 심화 실행·빌드·검수에 필요한 코드와 준비 기록만 받는다. 과거 대용량 원본 로그는 실행에 필요하지 않습니다. 준비 스크립트가 사용하는 고정 기록은 포함합니다.
+ 
+ OS/ROS2 Jazzy/Nav2·원본94자산·시뮬레이터venv는 [13.5 준비1·3·4](SUPPORT_13_5_REUSE_KO.md)를, MoveIt/TRAC-IK 등 기존 패키지 build 의존성은 [13.6 준비](LAB_13_6_GUIDE_KO.md)를 따른다. **준비4를 실행하기 전에** `export CH13_REUSE_VENV="$HOME/ch13_reuse_iit_d010212_venv"`를 지정하여 아래 13.8 build/audit와 동일한 venv를 사용한다. 13.5/13.6의 별도 build를 반복하지 않는다. 독자용 main의 13.8 코드를 사용합니다. 다른 브랜치로 체크아웃하지 않습니다. 기본 모드에서는 MoveIt 서버를 실행하지 않지만 기존 통합 패키지의 build 의존성은 남아 있다. 외부 자산은 `$ROOT/../upstream-iit-locomanipulation-d010212`에 두며 모델·정책 가중치를 저장소가 재배포하지 않는다.
+ 
+@@ -61,9 +72,9 @@ bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_8/stage_runtime.py \
+ RUN_ROOT="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["runtime_root"])' "$STAGE")"
+ ```
+ 
+-## 3. 기본 실습 실행
++## 3. Level2 Basic 심화 실습 실행
+ 
+-기본 실습은 Level2 하나를 선택합니다. Level3는 별도 심화 실험이며 기본 실습의 검수 범위가 아닙니다. 두engine을동시에시작하지않는다. engine중build/전체시험/큰분석을병행하지않는다.
++Level2 Basic 심화 실습은 Level2 하나를 선택합니다. Level3는 별도 심화 실험이며 Level2 Basic 심화 실습의 검수 범위가 아닙니다. 두engine을동시에시작하지않는다. engine중build/전체시험/큰분석을병행하지않는다.
+ 
+ ```bash
+ CASE="$(python3 -c 'import uuid;print(uuid.uuid4())')"
+@@ -75,7 +86,7 @@ bash Ch13/scripts/reuse_13_8/env.sh -u Ch13/scripts/reuse_13_8/run_mission.py \
+   --exercise basic --scenario level2_obstacles --auto-start
+ ```
+ 
+-**WSL2 헤드리스 Level2 Basic의 조건부 복구 방법:** 위 실행에서 `VISION_EXPIRED`가 발생하고 카메라 렌더링 지연이 확인되면, 위 `CH13_CAPTURE_OVERLAP=1 ...` 명령의 첫 환경 변수 앞에 `LIBGL_ALWAYS_SOFTWARE=true`를 추가하여 해당 실행 프로세스에만 적용한다. 기존 300ms 안전 계약과 원본 capture timestamp는 그대로 유지한다. 동일 PIN의 실제 WSL2 비교에서 기본 렌더러 실패 후 이 설정으로 Basic 10/10이 통과했으며, RGB-D/안전 회귀시험 15/15도 통과했다. 이는 해당 PC의 한 번의 조건부 성공으로, 모든 PC·모든 관측 구간·Level3·Full Mission·Gazebo/RViz/WSLg GUI에 대한 권장 전역 설정이 아니다. 이후 독자 배포 후보의 실제 Basic 검수에서는 10개 확인 항목 중 5개만 충족했고 안전 종료 증거도 불완전했다. 최신 후보에서 이동·관측·안전 종료의 전체 성공은 아직 확인되지 않았다. 실패나 안전 fault가 발생하면 실행을 중지하고 아래 결과 및 종료 기록을 확인한다. 기존 300ms 기준은 변경하지 않는다. `.bashrc` 또는 Windows GPU 설정은 변경하지 않는다.
++**WSL2 헤드리스 Level2 Basic의 과거 조건부 복구 방법:** 위 실행에서 `VISION_EXPIRED`가 발생하고 카메라 렌더링 지연이 확인되면, 위 `CH13_CAPTURE_OVERLAP=1 ...` 명령의 첫 환경 변수 앞에 `LIBGL_ALWAYS_SOFTWARE=true`를 추가하여 해당 실행 프로세스에만 적용한다. 기존 300ms 안전 계약과 원본 capture timestamp는 그대로 유지한다. 동일 PIN의 실제 WSL2 비교에서 기본 렌더러 실패 후 이 설정으로 Basic 10/10이 통과했으며, RGB-D/안전 회귀시험 15/15도 통과했다. 이는 해당 PC의 한 번의 조건부 성공으로, 모든 PC·모든 관측 구간·Level3·Full Mission·Gazebo/RViz/WSLg GUI에 대한 권장 전역 설정이 아니다. 이후 독자 배포 후보의 실제 Basic 검수에서는 10개 확인 항목 중 5개만 충족했고 안전 종료 증거도 불완전했다. 최신 후보에서 이동·관측·안전 종료의 전체 성공은 아직 확인되지 않았다. 실패나 안전 fault가 발생하면 실행을 중지하고 아래 결과 및 종료 기록을 확인한다. 기존 300ms 기준은 변경하지 않는다. `.bashrc` 또는 Windows GPU 설정은 변경하지 않는다.
+ 
+ `--auto-start`가 `/start_mission`을보내면 대기→관측지점이동→새RGB-D관측을이용한최종접근→실제정착→새관측확인→종료로진행한다. known upright원통관측이며일반물체인식이아니다. 상태확인을위해두번째터미널에서같은ROOT/build/venv를설정하고, 실행터미널의EVIDENCE경로값도복사해설정한뒤읽는다.
+ 
+@@ -83,7 +94,7 @@ bash Ch13/scripts/reuse_13_8/env.sh -u Ch13/scripts/reuse_13_8/run_mission.py \
+ cat "$EVIDENCE/live_status.json"
+ ```
+ 
+-진행표시의`completed`는navigate/find/finish를보인다. pick/return/place는기본실습의요청/완료목록에없어야한다. 파일표시지연은물리상태자체가아니므로최종결과와구분한다. 중간에종료하려면실행터미널에서Ctrl+C를한번누르고회수를기다린다. 반복강제종료로정상종료를대신하지않는다.
++진행표시의`completed`는navigate/find/finish를보인다. pick/return/place는Level2 Basic 심화 실습의요청/완료목록에없어야한다. 파일표시지연은물리상태자체가아니므로최종결과와구분한다. 중간에종료하려면실행터미널에서Ctrl+C를한번누르고회수를기다린다. 반복강제종료로정상종료를대신하지않는다.
+ 
+ ## 4. 결과와 실패 판독
+ 
+@@ -93,7 +104,7 @@ bash Ch13/scripts/reuse_13_8/env.sh Ch13/scripts/reuse_13_8/inspect_case.py --ca
+ python3 Ch13/scripts/reuse_13_5/inspect_r2_residuals.py /tmp/ch13_after_basic.json
+ ```
+ 
+-기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=basic_navigation_observation_only`, `full_mission_success=false`가정상적인범위표시다. 기본실습PASS는이동·관측·종료검사가모두통과했다는뜻이며파지·운반·놓기를뜻하지않는다.
++기본결과는`basic_result.json`이다. 전체미션평가용`trial.json`을만들지않는다. `scope=basic_navigation_observation_only`, `full_mission_success=false`가정상적인범위표시다. Level2 Basic 심화 실습PASS는이동·관측·종료검사가모두통과했다는뜻이며파지·운반·놓기를뜻하지않는다.
+ 
+ |확인할 기록|판독|
+ |---|---|
+@@ -103,8 +114,8 @@ python3 Ch13/scripts/reuse_13_5/inspect_r2_residuals.py /tmp/ch13_after_basic.js
+ |engine.normal_shutdown_requested와thread join|정상종료요청/수신·정책스레드회수확인|
+ |after residual 검사|남은소유프로세스없음/공유lock해제확인|
+ 
+-관측수명초과·이동기한·사용자취소등이면동작결과는FAIL일수있다. 실패를숨기거나수치를바꾸어PASS로만들지않고, **어디까지완료→무엇이최초원인→어떻게정지·회수했는지**를실습보고서로제출한다. 오류원인판독과이동·관측PASS는별도학습항목이다. arm_probe.json/pick_mission.json이생겼다면기본모드실행인지확인한다.
++관측수명초과·이동기한·사용자취소등이면동작결과는FAIL일수있다. 실패를숨기거나수치를바꾸어PASS로만들지않고, **어디까지완료→무엇이최초원인→어떻게정지·회수했는지**를실습보고서로제출한다. 오류원인판독과이동·관측PASS는별도학습항목이다. arm_probe.json/pick_mission.json이생겼다면Basic 모드실행인지확인한다.
+ 
+-기존 실제 검수는 Level2 Basic 범위입니다. 전체 부품 시험을 독자에게 매번 요구하지 않습니다. `--exercise full` 및 evaluate_batch.py는미완료연속임무의개발자용이며기본실습명령에추가하지않는다.
++기존 실제 검수는 Level2 Basic 범위입니다. 전체 부품 시험을 독자에게 매번 요구하지 않습니다. `--exercise full` 및 evaluate_batch.py는미완료연속임무의개발자용이며Level2 Basic 심화 실습명령에추가하지않는다.
+ 
+ [이전 실습](LAB_13_7_GUIDE_KO.md) · [13장 목차](../README.md) · [다음 장](../../Ch14/README.md)
+diff --git a/Ch13/docs/SUPPORT_13_5_REUSE_KO.md b/Ch13/docs/SUPPORT_13_5_REUSE_KO.md
+index 38e9d4e..a00e572 100644
+--- a/Ch13/docs/SUPPORT_13_5_REUSE_KO.md
++++ b/Ch13/docs/SUPPORT_13_5_REUSE_KO.md
+@@ -1,6 +1,6 @@
+ # SUPPORT 13.5 — Go2+Piper 이동·접근 준비 및 심화
+ 
+-> **실습 범위:** 고정 외부 자산 94개와 검증 절차를 유지한다. 기본 13.8 실습은 이 문서의 준비 1·3·4를 활용한다. 과거 114개 파일 동결 검사는 당시 형상에 대한 선택 심화 검사이며, 불일치 시 검사를 우회하지 않는다.
++> **실습 범위:** 고정 외부 자산 94개와 검증 절차를 유지한다. 13.8 Level2 통합 선택 심화 실습은 이 문서의 준비 1·3·4를 활용한다. 과거 114개 파일 동결 검사는 당시 형상에 대한 선택 심화 검사이며, 불일치 시 검사를 우회하지 않는다.
+ 
+ 이 가이드는 **소스 다운로드 → 고정 자산 준비 → 빌드 → 여섯 시나리오 → 결과 판독**을 직접 수행하는 실습이다. 각 절의 “구현 위치”에서 코드를 읽고, 바로 아래 명령으로 동작을 확인한다. 제공된 구현을 먼저 재현한 다음 부록의 수정 실습으로 진행한다.
+ 
+diff --git a/Ch13/docs/SUPPORT_13_8_SYSTEM_VALIDATION_KO.md b/Ch13/docs/SUPPORT_13_8_SYSTEM_VALIDATION_KO.md
+index 08b40be..2de5b4e 100644
+--- a/Ch13/docs/SUPPORT_13_8_SYSTEM_VALIDATION_KO.md
++++ b/Ch13/docs/SUPPORT_13_8_SYSTEM_VALIDATION_KO.md
+@@ -2,7 +2,7 @@
+ 
+ > **실습 범위:** 전체 미션은 선택 심화 및 과거 실패 분석 범위이다. 10/10은 검사 항목이며 독립 미션 성공 10회가 아니다. live lease와 actuator 재생은 금지한다.
+ 
+-**학생용 최신 시작점은 [LAB_13_8_GUIDE_KO.md](LAB_13_8_GUIDE_KO.md)다.** 사용자가 확정한 기본실습은이동·관측·상태확인·안전종료·실패판독이며명령에`--exercise basic`을명시한다. 아래에는과거전체미션개발명령과시점별기록이포함돼있다. 운반·놓기는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md),연속임무·Level3파지는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)로분리했다.
++**학생용 최신 시작점은 [LAB_13_8_GUIDE_KO.md](LAB_13_8_GUIDE_KO.md)다.** 기본 실습은 13.2~13.4 구성 요소별 결과 확인이다. 이동·관측·상태 확인·안전 종료·실패 판독을 위한 기존 통합 실행은 선택 심화이며 명령에 `--exercise basic`을 명시한다. 아래에는과거전체미션개발명령과시점별기록이포함돼있다. 운반·놓기는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md),연속임무·Level3파지는[독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)로분리했다.
+ 
+ 선택 심화 및 역사적 실패 분석 자료이다. 연속 운반·내려놓기와 Level 1/2/3 평가는 [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md)의 검수 범위를 확인한다. 명령의 존재나 BT SUCCESS만으로 물리 성공을 판단하지 않는다.
+ 
+diff --git a/Ch14/README.md b/Ch14/README.md
+index cf99f99..0590167 100644
+--- a/Ch14/README.md
++++ b/Ch14/README.md
+@@ -24,7 +24,7 @@ Ubuntu 24.04/Jazzy/Python 3.12, CPU lock 및 실습별 venv/overlay. [독자 CPU
+ | [14.2](docs/LAB_14_2_GUIDE_KO.md) | ONNX 변환 | 절별 기본 범위 |
+ | [14.3](docs/LAB_14_3_GUIDE_KO.md) | CPU 추론 엔진 비교 | 절별 기본 범위 |
+ | [14.4](docs/LAB_14_4_GUIDE_KO.md) | ROS 2 RGB-D 추론 | 절별 기본 범위 |
+-| [14.5](docs/LAB_14_5_GUIDE_KO.md) | 동적 파라미터와 모델 교체 | 절별 기본 범위 |
++| [14.5](docs/LAB_14_5_GUIDE_KO.md) | 동적 파라미터와 모델 교체 상태 확인 | 기본·교체 후 최신 출력은 선택 심화 |
+ | [14.6](docs/LAB_14_6_GUIDE_KO.md) | 프로파일링 | 절별 기본 범위 |
+ | [14.7](docs/LAB_14_7_GUIDE_KO.md) | Docker 배포 | 절별 기본 범위 |
+ | [14.8](docs/LAB_14_8_GUIDE_KO.md) | 강화학습 정책 연동 | 자산 필요·제한 실습 |
+@@ -32,7 +32,7 @@ Ubuntu 24.04/Jazzy/Python 3.12, CPU lock 및 실습별 venv/overlay. [독자 CPU
+ 
+ ## 완료 확인·종료·문제 해결
+ 
+-CPU ONNX/ORT/OpenVINO 및 Shadow와 제한적 물리 제어를 구분합니다. 원본 YOLO의 필수 표적 탐지 실패, 안정 보행 미검수, GPU/실기·WSLg GUI 선택 범위를 유지합니다. 제어기는 기본 disabled이며 실제 시뮬레이션에서만 별도 enable합니다. 가이드의 controller→bridge→engine 종료 순서를 따릅니다. 오류와 성공 여부는 해당 절의 실제 완료 조건을 따릅니다. 명령이나 화면이 존재한다는 이유만으로 성공을 판정하지 않습니다.
++14.5의 파라미터 변경·모델 교체 상태와 최신 검출 출력을 구분합니다. 교체 후 최신 검출은 선택 심화입니다. CPU ONNX/ORT/OpenVINO 및 Shadow와 제한적 물리 제어를 구분합니다. 원본 YOLO의 필수 표적 탐지 실패, 안정 보행 미검수, GPU/실기·WSLg GUI 선택 범위를 유지합니다. 제어기는 기본 disabled이며 실제 시뮬레이션에서만 별도 enable합니다. 가이드의 controller→bridge→engine 종료 순서를 따릅니다. 오류와 성공 여부는 해당 절의 실제 완료 조건을 따릅니다. 명령이나 화면이 존재한다는 이유만으로 성공을 판정하지 않습니다.
+ 
+ ## 다음 학습
+ 
+diff --git a/Ch14/docs/LAB_14_5_GUIDE_KO.md b/Ch14/docs/LAB_14_5_GUIDE_KO.md
+index 1833182..4f37ca9 100644
+--- a/Ch14/docs/LAB_14_5_GUIDE_KO.md
++++ b/Ch14/docs/LAB_14_5_GUIDE_KO.md
+@@ -1,28 +1,8 @@
+ # LAB 14.5 — 동적 파라미터와 모델 교체
+ 
+-[독자 CPU 환경 준비](READER_CPU_ENV_KO.md)를 먼저 완료한다.
++기본 실습은 [14.4](LAB_14_4_GUIDE_KO.md)의 기존 YOLOv8n 실제 검출 결과와 별개로, 실제 ROS 2 파라미터 변경 및 승인 모델 교체 서비스의 요청·최종 상태를 확인한다. 교체 후 새 YOLOv8s 검출 결과의 300ms 이내 발행은 선택 심화이며 기본 합격에 포함하지 않는다. 서비스 accepted와 SUCCEEDED, 실제 검출 출력은 세 가지 다른 판정이다.
+ 
+-> **실습 범위:** CPU 기본 경로. 외부 모델과 영상은 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 먼저 확인한다. 기존 실측은 해당 고정 환경의 범위 한정 결과이며 새 독자 환경에서의 성공을 보증하지 않는다.
+-
+-아래 수동 실행 예시는 먼저 1절의 준비를 완료한 뒤 사용한다. 1절에서 실제 registry와 SHA를 설정한 동일 터미널의 값을 사용한다. launch는 실행 터미널에서, param/service/topic CLI는 별도 터미널에서 실행한다.
+-
+-G03 기반 CPU ORT. 모델 파일/레지스트리는 절대 경로, publisher PT 해시와 권리 확인 후 로컬에서 생성; 모델/참조 tensor 재배포 금지. `scripts/g04_prepare_registry.py`. 실제 설치 (Ch14/ros2_ws): `python "$(command -v colcon)" build --packages-select ch14_ai_common ch14_ai_interfaces ch14_ai_perception ch14_simulation --cmake-args -DPython3_EXECUTABLE="$(command -v python)"` (검증된 venv 사용). `source install/setup.bash`.
+-```bash
+-ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=replay \
+-  model_path:="$REG/yolov8n.onnx" model_sha256:="$SHA" \
+-  model_registry:="$REG/registry.json"
+-```
+-고정 Reliable DDS replay 발행자를 사용하는 경우 위 launch에 `sensor_reliability:=reliable`을 추가한다. 발행자 QoS와의 일치 여부를 먼저 확인하고, 실제 Gazebo/카메라 기본 Best Effort를 무조건 변경하지 않는다. 입력 수신과 300ms freshness는 별도 조건이며 stale 출력은 재발행하지 않는다.
+-
+-별도 터미널에서 동일 ROS underlay, venv 및 Ch14 overlay를 source한 뒤:
+-```bash
+-ros2 param get /yolo_detector_node confidence_threshold
+-ros2 param set /yolo_detector_node confidence_threshold 1.0
+-ros2 param set /yolo_detector_node confidence_threshold 0.5
+-ros2 service call /ch14/swap_model ch14_ai_interfaces/srv/SwapModel "{model_id: yolov8s}"
+-ros2 topic echo /perception/heartbeat
+-```
+-서비스 accepted는 요청 등록이며 교체 완료가 아니다. 기존 실제 교체 실험의 SUCCEEDED와 교체 후 새 검출 출력 성공은 별개이다. 이후 WSL2 후보에서 yolov8s의 고정 영상 추론 12회 모두 300ms freshness 기준을 넘었으며(최소 321.817ms), 해당 PC에서 교체 후 유효한 최신 검출 출력은 확인하지 못했다. 오래된 결과는 폐기되어야 하며 freshness 기준을 늘리거나 타임스탬프를 바꿔 성공으로 판정하지 않는다. 결과가 없으면 heartbeat와 diagnostics에서 교체 상태 및 지연을 확인하고 실패를 기록한다. heartbeat swap_event의 request_id/state/generation/model_sha256으로 terminal 확인. 잘못된 후보는 이전 모델 유지. YAML config 기본값보다 명시 CLI launch override 우선. `profile:=sim assets:="$RUN/assets"` (G03 scene fetcher), 기본 headless, gui:=true 선택 미검증. replay는 실제 외부 DDS 입력; bag replay G06 별도. 실제 검증 Run 45755020128, 아래 실행 및 해설 참조.
++먼저 [독자 CPU 환경 준비](READER_CPU_ENV_KO.md) 및 [자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)를 완료한다. 14.4의 실제 n 검출 결과는 재사용할 수 있다. 14.4 엔진·노드와 이전 실습을 종료하고 동일하게 미사용 ROS domain을 설정한다.
+ 
+ ## 1. 실행 전 준비
+ G00의 검증된 CPU venv와 ROS Jazzy underlay를 활성화합니다. Ubuntu24.04/Jazzy/Harmonic, ros-jazzy-rosidl-default-generators, ros-jazzy-rosidl-default-runtime, ros-jazzy-ament-cmake, cv_bridge/vision_msgs/message_filters/tf2_ros/ros_gz_bridge 등 기존 G03 의존성을 갖춥니다. WSL2 실제 인수 전에는 로컬 실행 성공을 보장하지 않습니다. 작업은 Ch14 루트에서 진행. 아래 새 REG 디렉토리는 재사용/덮어쓰기하지 마십시오.
+@@ -45,14 +25,45 @@ echo "$REG $SHA"
+ ```
+ Registry는 로컬 신뢰 파일입니다. 서비스에는 경로가 아니라 승인 모델 ID만 전달. PT/ONNX/ref tensor를 배포하지 않습니다. 이전 CI 모델과 SHA가 다르면 동일 바이너리로 간주하지 않습니다.
+ 
+-## 2. 실제 ROS parameter/swap 검수 재현
+-[자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 고정 RGB 샘플 취득 블록을 적용한다. 이 절은 새 registry를 생성했으므로 별도 n export는 불필요하다. IMAGE 해시 확인 후 아래 검수기를 실행한다. RGB 취득 전에 `CH14_RUN="$RUN"`을 실행한다. CI에서 성공한 script: `python scripts/g04_actual_probe.py --registry "$REG/registry.json" --image "$IMAGE" --out "$RUN"`. G01 고정 이미지 455085 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4 (기존 G01 라이선스/출처). 이 스크립트는 새 scratch registry에서만 실행하고 별도 detector를 띄우지 않습니다. 파일 누락/손상 시험을 위해 s 파일을 잠시 옮기고 복구하므로 실제 운영 모델 cache를 전달하지 않습니다. 실제 installed replay launch/parameter service/model swap/CLI/종료를 자동 검수하고 JSON/log를 저장합니다. 0.0 threshold는 설정 수용만 검사. 실제 영상 .5→1.0→.5는 검출1→0→1. CLI 수동 관찰은 위 launch 명령 실행 후 별도 terminal에서 setup source.
++## 2. 기본 실행 — 파라미터 및 교체 상태
++
++1절의 준비를 마친 터미널 A에서 다음을 실행한다. 이 기본 실습은 모델 교체 상태 확인을 위한 replay 노드 단독 실행으로, 센서 발행자를 기동하지 않는다. 따라서 실제 검출 결과는 14.4의 실행에서 확인하고 이 노드의 검출 메시지 수를 성공 조건으로 사용하지 않는다. 시스템/실기 제어기와 연결하지 않는다.
++
++```bash
++export ROS_DOMAIN_ID=73
++ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=replay   model_path:="$REG/yolov8n.onnx" model_sha256:="$SHA"   model_registry:="$REG/registry.json"
++```
++
++터미널 B에서 동일 ROS underlay, venv 및 Ch14 overlay를 source한다.
++
++```bash
++source /opt/ros/jazzy/setup.bash
++source "${CH14_VENV:-$HOME/ch14-reader-cpu-venv}/bin/activate"
++cd "$HOME/physical_ai_ros2/Ch14"
++source ros2_ws/install/setup.bash
++export ROS_DOMAIN_ID=73
++ros2 param get /yolo_detector_node confidence_threshold
++ros2 param set /yolo_detector_node confidence_threshold 0.8
++ros2 param get /yolo_detector_node confidence_threshold
++ros2 param set /yolo_detector_node confidence_threshold 0.5
++ros2 param get /yolo_detector_node confidence_threshold
++ros2 service call /ch14/swap_model ch14_ai_interfaces/srv/SwapModel "{model_id: yolov8s}"
++ros2 topic echo /perception/heartbeat --full-length
++```
++
++값 0.8과 0.5가 적용되는지 확인한다. heartbeat JSON이 잘리지 않도록 --full-length를 사용한다. 터미널 A의 CH14_SWAP 로그에서도 요청 ID와 terminal을 확인한다. 요청 ID와 heartbeat의 swap_event.request_id가 일치하고 state=SUCCEEDED, generation=1, active_id=yolov8s 및 SHA가 registry의 s와 일치해야 교체 성공이다. accepted만으로는 합격이 아니다. 센서 입력이 없으므로 검출 출력이 없는 것은 이 상태 확인 실습에서 예상된다. 기존 동일 소스의 CPU 컨테이너에서 파라미터 0.5→0.8→0.5 적용, swap SUCCEEDED와 MODEL_SWAPPED heartbeat, worker join을 실제 확인했다. 전체 독자 최초 설치나 수동 WSL GUI를 검수한 것은 아니다. 다른 실습과 ROS domain이 겹치면 사용하지 않는 동일 domain으로 두 터미널을 변경한다. heartbeat 확인 후 터미널 B에서 Ctrl+C, A에서 Ctrl+C를 한 번 누르고 해당 launch가 정상 종료되는지 확인한다.
++
++**실제 결과의 한계:** 이전 G04 CI는 모델 교체와 후속 검출까지 성공했지만 최신 WSL2 실제 replay에서는 n 검출 9건, s 교체 SUCCEEDED 이후 최신 s 검출 0건, STALE_NO_OUTPUT 및 timeout이 확인되었다. 300ms 계약을 유지하고 오래된 출력을 재발행하거나 시각을 바꾸지 않는다. 아래 전체 검수는 선택 심화이며 실패 상태를 그대로 보존한다.
++
++## 3. 선택 심화 — 실제 DDS 결과를 포함한 전체 교체 검수
++기본 실습의 단독 launch를 먼저 종료한다. 아래 검수기가 자체 launch와 고정 Reliable DDS replay 발행자를 실행한다. 수동으로 Reliable replay 발행자와 연결할 경우에만 launch에 `sensor_reliability:=reliable`을 명시한다. 실제 Gazebo/카메라 기본 Best Effort를 무조건 바꾸지 않으며 300ms freshness를 유지한다.
++[자산 취득 안내](READER_ASSET_ACQUISITION_KO.md)의 고정 RGB 샘플 취득 블록을 적용한다. 이 절은 새 registry를 생성했으므로 별도 n export는 불필요하다. IMAGE 해시 확인 후 아래 검수기를 실행한다. RGB 취득 전에 `CH14_RUN="$RUN"`을 실행한다. CI에서 성공한 script: `python scripts/g04_actual_probe.py --registry "$REG/registry.json" --image "$IMAGE" --out "$RUN"`. G01 고정 이미지 455085 SHA 022d2068d525b03a753287c333c09026fe22b9ae6d8071d4e8c757cbed32bdc4 (기존 G01 라이선스/출처). 이 스크립트는 새 scratch registry에서만 실행하고 별도 detector를 띄우지 않습니다. 파일 누락/손상 시험을 위해 s 파일을 잠시 옮기고 복구하므로 실제 운영 모델 cache를 전달하지 않습니다. 실제 installed replay launch/parameter service/model swap/CLI/종료를 자동 검수하고 JSON/log를 저장합니다. 0.0 threshold는 설정 수용만 검사. 실제 영상 .5→1.0→.5는 검출1→0→1. CLI 수동 관찰은 별도 replay 발행자가 있는 심화 환경에서만 수행한다. 기본 단독 launch의 무입력 상태 확인과 구분한다.
+ - 정상값/비정상값 혼합은 `/yolo_detector_node/set_parameters_atomically` service로 한 묶음 요청. ros2 param set은 단일 설정 예시; 여러 번 호출은 한 transaction이 아님.
+ - 실제 hot swap request_id를 기록하고 `ros2 topic echo /perception/heartbeat`의 swap_event와 비교합니다. LOADING 동안 n, DRAINING에서 기존 in-flight 완료, SUCCEEDED에서 s/gen1. FAILED에서는 n/gen0 유지.
+ - /perception/detections, /perception/image_annotated, /perception/heartbeat, /perception/diagnostics 관찰. `ros2 topic hz`는 수신기 관측이며 source Age와 다릅니다.
+ - 실제 검수 17 requests(7 정상/10 거부), in-flight snapshot 증거, old emits3 while loading, swap704.046ms, source age max286.909ms, output gap719.808ms(실험 pacing 포함), heartbeat max126.742ms. 공백은 존재하고 이전 모델 출력을 재발행하지 않습니다. Source trace CH14_EMIT, CH14_SWAP와 독립 DDS 기록 비교.
+ 
+-## 3. 실제 Gazebo 통합 실행
++## 4. 선택 심화 — 실제 Gazebo 통합 실행
+ ```bash
+ python scripts/g03_fetch_scene_assets.py "$RUN/assets" "$RUN/scene-asset-receipt.json"
+ ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=sim \
+@@ -61,7 +72,7 @@ ros2 launch ch14_ai_perception robot_ai_system.launch.py profile:=sim \
+ ```
+ 위 launch route는 실제 headless CI에서 검증했습니다. WSL2 GUI는 별도. 독립 검수기는 별도 launch를 스스로 구동하므로 위 launch와 동시에 실행하지 않습니다: `python scripts/g04_sim_launch_probe.py --registry "$REG/registry.json" --assets "$RUN/assets" --out "$RUN"`. 실제 sim 3/3 GT/point, RGB-D alignment .993447, source emit4/max123ms. Sim profile에서 model swap 자체는 재검증하지 않음; replay에서 실증. 실행 종료 Ctrl+C는 해당 launch만; 기존 로봇 프로세스 종료 금지.
+ 
+-## 4. 교육 실습 체크
++## 5. 심화 실습 체크
+ 기본값→YAML→CLI 우선순위 확인, 잘못된 묶음 요청 원자성, threshold snapshot과 generation 구분, model SHA/ref hash 검사, 실패 후보와 기존 활성 모델의 출력 확인, 관측 출력 공백과 데이터 Age 구분. 이전 G03 300ms freshness 계약을 완화하지 않습니다. 전체 장시간 성능은 G05. 보고서 [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md), 원장 [독자용 기술 검수 해설](../../BOOK_READER_TECHNICAL_NOTES_KO.md).
+ 
+ 
+diff --git a/README.md b/README.md
+index 37fff57..a7733d3 100644
+--- a/README.md
++++ b/README.md
+@@ -48,7 +48,7 @@ git rev-parse HEAD
+ 
+ ## 실습 범위 및 안전
+ 
+-Ch07의 기본은 계획 검증과 독립 그리퍼 개폐, Ch08은 학습·평가 기능과 정책 성능의 구분, Ch13은 Level2 Basic 이동·관측·안전 종료, Ch14는 CPU 추론과 제한된 정책 연동입니다. 자동 파지·운반 전체 미션, 안정 보행, 실기 및 GPU 성능은 기본 성공으로 간주하지 않습니다. 오류 시 해당 실습의 종료 절차로 소유 프로세스를 회수하고 다른 ROS 그래프나 실기와 연결하지 않습니다.
++Ch07의 기본은 계획 검증과 독립 그리퍼 개폐, Ch08은 학습·평가 기능과 정책 성능의 구분, Ch13은 관절·통신·시각 처리의 개별 결과 및 종료 확인(통합 Level2는 선택 심화), Ch14는 CPU 추론·파라미터·모델 교체 상태 확인과 제한된 정책 연동입니다. 자동 파지·운반 전체 미션, 안정 보행, 실기 및 GPU 성능은 기본 성공으로 간주하지 않습니다. 오류 시 해당 실습의 종료 절차로 소유 프로세스를 회수하고 다른 ROS 그래프나 실기와 연결하지 않습니다.
+ 
+ 기존 검수의 성공 범위와 제한은 [독자 실습의 검수 범위와 한계](BOOK_READER_VALIDATION_SCOPE_KO.md)에서 확인합니다.
+ 
